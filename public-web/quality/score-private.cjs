@@ -27,7 +27,8 @@ function wilsonLower(success,total){
 }
 function category(){
  return {slips:0,fieldCount:0,fieldCorrect:0,yearCorrect:0,
-  wholeSlipCorrect:0,unsafeTransfer:0,held:0,auditedReal:0};
+  wholeSlipCorrect:0,unsafeTransfer:0,held:0,auditedReal:0,
+  buildMissing:0,builds:new Set()};
 }
 function summarize(records){
  if(!Array.isArray(records)||records.length===0||
@@ -68,7 +69,8 @@ function summarize(records){
       !/^[0-9a-f]{64}$/i.test(audit.sourceFingerprint||"")||
       !DEVICES.includes(audit.device)||
       !["real","synthetic"].includes(audit.sourceKind)||
-      typeof audit.independentTruthVerified!=="boolean")
+      typeof audit.independentTruthVerified!=="boolean"||
+      (audit.buildSha!==undefined&&(typeof audit.buildSha!=="string"||!(/^[0-9a-f]{40}$/.test(audit.buildSha)))))
       throw Error("BENCHMARK_AUDIT_INVALID");
     // Random local IDs only: never derive them from names, paths or hashes.
     const caseId=audit.caseId.toLowerCase();
@@ -102,6 +104,7 @@ function summarize(records){
     ...(audit&&SCOPED_DEVICES.includes(audit.device)?[scoped,scopedGroups[item.format]]:[])]){
    c.slips++;
    if(auditedReal)c.auditedReal++;
+   if(audit?.buildSha)c.builds.add(audit.buildSha);else c.buildMissing++;
    c.fieldCount+=FIELDS.length;
    c.fieldCorrect+=exact;
    if(yearMatch)c.yearCorrect++;
@@ -125,9 +128,13 @@ function summarize(records){
   holdRate:c.slips?c.held/c.slips:null,
   independentlyCheckedRealCount:c.auditedReal,
   targetRate:0.995,
+  buildMissingCount:c.buildMissing,
+  distinctBuildCount:c.builds.size,
+  evaluatedBuildSha:c.buildMissing===0&&c.builds.size===1?[...c.builds][0]:null,
   // These are descriptive numbers, not proof of independent truth
   // provenance, device coverage, or achieved commercial accuracy.
   statisticalTargetMet:c.slips>0&&c.auditedReal===c.slips&&
+   c.buildMissing===0&&c.builds.size===1&&
    c.unsafeTransfer===0&&
    wilsonLower(c.fieldCorrect,c.fieldCount)>=.995&&
    wilsonLower(c.wholeSlipCorrect,c.slips)>=.995
@@ -155,7 +162,7 @@ function summarize(records){
    SCOPED_DEVICES.every(d=>byDevice[d].statisticalTargetMet)&&
    FORMATS.every(f=>SCOPED_DEVICES.every(d=>byFormatAndDevice[f][d].statisticalTargetMet));
  return {
-  schema:"furusato-private-ocr-aggregate/v4",
+  schema:"furusato-private-ocr-aggregate/v5",
   requiredDevices:REQUIRED_DEVICES.slice(),
   qualityScope:QUALITY_SCOPE,
   evaluatedMonetaryFields:FIELDS.slice(),
@@ -179,16 +186,18 @@ function summarize(records){
 }
 module.exports={summarize,wilsonLower,FIELDS,FORMATS};
 if(require.main===module){
- let body="",over=false;
- process.stdin.setEncoding("utf8");
+ const maxBytes=64*1024*1024;
+ let chunks=[],bytes=0,over=false;
  process.stdin.on("data",chunk=>{
-  body+=chunk;
-  if(body.length>6*1024*1024){over=true;body="";process.stdin.destroy();}
+  if(over)return;
+  bytes+=chunk.length;
+  if(bytes>maxBytes){over=true;chunks=[];return;}
+  chunks.push(chunk);
  });
  process.stdin.on("end",()=>{
   try{
    if(over)throw Error("TOO_LARGE");
-   const json=JSON.parse(body);
+   const json=JSON.parse(Buffer.concat(chunks,bytes).toString("utf8"));
    console.log(JSON.stringify(summarize(json.records)));
   }catch(_){
    // Never log the input or individual sensitive values.

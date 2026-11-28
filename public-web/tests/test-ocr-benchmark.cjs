@@ -69,7 +69,7 @@ assert.throws(()=>summarize([{format:"photo",truth,
 function auditFor(i,device="windows-edge",sourceKind="real"){
  return {caseId:"00000000-0000-4000-8000-"+i.toString(16).padStart(12,"0"),
   sourceFingerprint:i.toString(16).padStart(64,"0"),
-  device,sourceKind,independentTruthVerified:true,
+  device,sourceKind,independentTruthVerified:true,buildSha:"a".repeat(40),
   secondEntry:{...truth}};
 }
 const audited={format:"digital-pdf",truth,result:correct,
@@ -122,7 +122,7 @@ assert.equal(summarize(large.filter(r=>r.format==="digital-pdf"))
 // target or treat skipped Android as a pass. All rows here are fictional.
 const twoDevices=large.filter(r=>r.audit.device!=="android-chrome");
 const limited=summarize(twoDevices);
-assert.equal(limited.schema,"furusato-private-ocr-aggregate/v4");
+assert.equal(limited.schema,"furusato-private-ocr-aggregate/v5");
 assert.deepEqual(limited.requiredDevices,["windows-edge","iphone-safari","android-chrome"]);
 assert.equal(limited.overall.statisticalTargetMet,false);
 assert.deepEqual(limited.limitedDeviceScope.requiredDevices,["windows-edge","iphone-safari"]);
@@ -147,5 +147,39 @@ assert.equal(summarize([...twoDevices,{format:"photo",truth,result:wrong}]).limi
 // stratum is the smallest qualifying count, not a claim of actual data.
 assert.ok(wilsonLower(765,765)>=.995);
 assert.ok(wilsonLower(764,764)<.995);
+// Build-pinned statistical eligibility. Older records remain descriptive,
+// but cannot establish an accuracy claim for an identified OCR build.
+assert.equal(limited.limitedDeviceScope.overall.evaluatedBuildSha,"a".repeat(40));
+assert.equal(limited.limitedDeviceScope.overall.buildMissingCount,0);
+assert.equal(limited.limitedDeviceScope.overall.distinctBuildCount,1);
+const noBuild=twoDevices.map((r,i)=>i===0?{...r,audit:{...r.audit,buildSha:undefined}}:r);
+const unpinned=summarize(noBuild);
+assert.equal(unpinned.limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.equal(unpinned.limitedDeviceScope.overall.buildMissingCount,1);
+assert.equal(unpinned.limitedDeviceScope.overall.evaluatedBuildSha,null);
+const mixed=summarize(twoDevices.map((r,i)=>i===0?{...r,audit:{...r.audit,buildSha:"b".repeat(40)}}:r));
+assert.equal(mixed.limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.equal(mixed.limitedDeviceScope.overall.distinctBuildCount,2);
+assert.equal(mixed.limitedDeviceScope.overall.evaluatedBuildSha,null);
+const mixedGlobal=summarize(large.map(r=>r.audit.device==="android-chrome"?{...r,audit:{...r.audit,buildSha:"b".repeat(40)}}:r));
+assert.equal(mixedGlobal.overall.statisticalTargetMet,false);
+assert.equal(mixedGlobal.limitedDeviceScope.overall.statisticalTargetMet,true);
+for(const bad of ["a".repeat(39),"../private",null,42,"A".repeat(40)]){
+ assert.throws(()=>summarize([{...audited,audit:{...audited.audit,buildSha:bad}}]),/BENCHMARK_AUDIT_INVALID/);
+}
+// CLI failures must have nonzero exit and no private values in stdout/stderr.
+const cp=require("node:child_process"),path=require("node:path");
+const cli=path.resolve(__dirname,"../quality/score-private.cjs");
+const run=input=>cp.spawnSync(process.execPath,[cli],{input,encoding:"utf8",timeout:30000,maxBuffer:1024*1024});
+const success=run(JSON.stringify({records:twoDevices}));
+assert.equal(success.status,0,success.stderr);
+assert.deepEqual(JSON.parse(success.stdout),limited);
+for(const input of ["{broken PRIVATE_SENTINEL",JSON.stringify({records:[{...audited,truth:{...truth,salaryGross:"PRIVATE_SENTINEL"}}]}),Buffer.alloc(64*1024*1024+1,32)]){
+ const invalid=run(input);
+ assert.equal(invalid.status,2,invalid.error?.message);
+ assert.equal(invalid.stdout,"");
+ assert.equal(invalid.stderr.trim(),"PRIVATE_BENCHMARK_INPUT_INVALID");
+}
+console.log("PUBLIC_OCR_BUILD_PIN_AND_BOUNDED_CLI_SYNTHETIC_PASS; release HOLD");
 console.log("PUBLIC_OCR_LIMITED_DEVICE_SCOPE_SYNTHETIC_PASS; Android NOT_TESTED; release HOLD");
 console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records NOT included");

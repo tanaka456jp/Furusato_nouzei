@@ -23,7 +23,7 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 | 住宅ローン控除 | 1800 | 原票照合・継続条件、将来残高変動なし |
 | 所得割調整措置 | 統合140、製品HOLD44、受入24 | 按分時の中間端数未確定。製品ではHOLD維持 |
 | 確定申告任意寄附額 | 2048密集境界、非単調4 | 年税額差のみ、現実の納付・還付額ではない |
-| 年分改変・印刷 | 単票PASS | 一括CSVは今回修正後に再受入 |
+| 年分改変・印刷・CSV | 単票・一括PASS | 2027年以降は未対応 |
 
 件数は検証群の重複があるため合算しない。過去ログ内のuiIntegrated等は各試験の性質を示し、最新UI全体の受入を保証しない。
 
@@ -40,3 +40,7 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 - [直近税額ログ](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46145706360/job/140981183236)
 - [直近全4ジョブ成功・PC1](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46141086383)
 - [公開前受入記録](./RELEASE_ACCEPTANCE.md)
+
+## 2026-11-29 更新
+
+[Run #46145892286](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46145892286) と [Run #46146075464](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46146075464) は全4ジョブSUCCESS。後者は配布したモバイル検証ZIPと同一の信頼済みpush SHA 714fcf467fef04caeb9bb5af50c4935825d54b84。[PR Run #46168599558](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46168599558)（PR head 84d668cb969a029d893a3aef35aff7ad6ccae571、CI merge SHA 0bb0204534fe3e9ed9ddae54cf5ed8ef96ad1ce0）はホスト3ジョブSUCCESS、PC1意図的にSKIP。ログで税額オラクル群、年分防止、限定OCR採点、合成ZIP検証を確認。製品側最終承認や実原票精度を意味しない。今回の変更は非製品の採点・試験・文書のみ、最新CIは未確認。
