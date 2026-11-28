@@ -143,9 +143,9 @@ const unknown=summarize([...twoDevices,{format:"photo",truth,result:correct}]);
 assert.equal(unknown.limitedDeviceScope.excludedRecordCount,1);
 assert.equal(unknown.overall.statisticalTargetMet,false);
 assert.equal(summarize([...twoDevices,{format:"photo",truth,result:wrong}]).limitedDeviceScope.overall.statisticalTargetMet,false);
-// 95% Wilson lower bound with zero failures: 764 independent slips per
+// 95% Wilson lower bound with zero failures: 765 independent slips per
 // stratum is the smallest qualifying count, not a claim of actual data.
-assert.ok(wilsonLower(764,764)>=.995);
-assert.ok(wilsonLower(763,763)<.995);
+assert.ok(wilsonLower(765,765)>=.995);
+assert.ok(wilsonLower(764,764)<.995);
 console.log("PUBLIC_OCR_LIMITED_DEVICE_SCOPE_SYNTHETIC_PASS; Android NOT_TESTED; release HOLD");
 console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records NOT included");
