@@ -10,6 +10,9 @@ const FIELDS=Object.freeze([
 const FORMATS=Object.freeze(["digital-pdf","scan-pdf","photo"]);
 const REQUIRED_DEVICES=Object.freeze(["windows-edge","iphone-safari","android-chrome"]);
 const DEVICES=Object.freeze([...REQUIRED_DEVICES,"other"]);
+// Owner's current physical acceptance scope; NOT a replacement for the
+// all-device statistical target. No claim about untested Android.
+const SCOPED_DEVICES=Object.freeze(["windows-edge","iphone-safari"]);
 const CASE_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_RECORDS=100000;
 // Only these values and the income year count towards field accuracy.
@@ -29,6 +32,7 @@ function category(){
 function summarize(records){
  if(!Array.isArray(records)||records.length===0||
     records.length>MAX_RECORDS)throw Error("BENCHMARK_RECORD_COUNT_INVALID");
+ const scoped=category(),scopedGroups=Object.fromEntries(FORMATS.map(f=>[f,category()]));
  const overall=category(),groups=Object.fromEntries(
   FORMATS.map(f=>[f,category()])),
   devices=Object.fromEntries(DEVICES.map(d=>[d,category()])),
@@ -94,7 +98,8 @@ function summarize(records){
     result.candidates[key]===item.truth[key])exact++;
   const whole=yearMatch&&exact===FIELDS.length;
   for(const c of [overall,groups[item.format],
-    ...(audit?[devices[audit.device],strata[item.format][audit.device]]:[])]){
+    ...(audit?[devices[audit.device],strata[item.format][audit.device]]:[]),
+    ...(audit&&SCOPED_DEVICES.includes(audit.device)?[scoped,scopedGroups[item.format]]:[])]){
    c.slips++;
    if(auditedReal)c.auditedReal++;
    c.fieldCount+=FIELDS.length;
@@ -140,8 +145,17 @@ function summarize(records){
    REQUIRED_DEVICES.every(d=>byDevice[d].statisticalTargetMet)&&
    FORMATS.every(f=>REQUIRED_DEVICES.every(
      d=>byFormatAndDevice[f][d].statisticalTargetMet));
+ const scopedByFormat=Object.fromEntries(FORMATS.map(f=>[f,prepare(scopedGroups[f])]));
+ const scopedOverall=prepare(scoped);
+ // Excluded rows are explicit. An unsafe transfer anywhere blocks the
+ // limited-scope gate too; unaudited/other-device rows cannot boost it.
+ scopedOverall.statisticalTargetMet=scopedOverall.statisticalTargetMet&&
+   overall.unsafeTransfer===0&&
+   FORMATS.every(f=>scopedByFormat[f].statisticalTargetMet)&&
+   SCOPED_DEVICES.every(d=>byDevice[d].statisticalTargetMet)&&
+   FORMATS.every(f=>SCOPED_DEVICES.every(d=>byFormatAndDevice[f][d].statisticalTargetMet));
  return {
-  schema:"furusato-private-ocr-aggregate/v3",
+  schema:"furusato-private-ocr-aggregate/v4",
   requiredDevices:REQUIRED_DEVICES.slice(),
   qualityScope:QUALITY_SCOPE,
   evaluatedMonetaryFields:FIELDS.slice(),
@@ -149,6 +163,13 @@ function summarize(records){
   byFormat,
   byDevice,
   byFormatAndDevice,
+  limitedDeviceScope:{
+   requiredDevices:SCOPED_DEVICES.slice(),excludedDevice:"android-chrome",
+   androidStatus:devices["android-chrome"].slips===0?"NOT_TESTED":"OUTSIDE_LIMITED_SCOPE",
+   excludedRecordCount:overall.slips-scoped.slips,
+   overall:scopedOverall,byFormat:scopedByFormat,
+   accuracyCertified:false,release:"HOLD"
+  },
   sourceTextPersisted:false,sourceValuesIncluded:false,
   accuracyCertified:false,
   // Self-declared independent truth entry and device metadata remain

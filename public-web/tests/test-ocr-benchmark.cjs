@@ -118,4 +118,34 @@ assert.equal(summarize(large.filter(r=>r.audit.device==="windows-edge"))
 assert.equal(summarize(large.filter(r=>r.format==="digital-pdf"))
  .overall.statisticalTargetMet,false);
 
+// Limited scope is additional evidence only: never overwrite v3 all-device
+// target or treat skipped Android as a pass. All rows here are fictional.
+const twoDevices=large.filter(r=>r.audit.device!=="android-chrome");
+const limited=summarize(twoDevices);
+assert.equal(limited.schema,"furusato-private-ocr-aggregate/v4");
+assert.deepEqual(limited.requiredDevices,["windows-edge","iphone-safari","android-chrome"]);
+assert.equal(limited.overall.statisticalTargetMet,false);
+assert.deepEqual(limited.limitedDeviceScope.requiredDevices,["windows-edge","iphone-safari"]);
+assert.equal(limited.limitedDeviceScope.androidStatus,"NOT_TESTED");
+assert.equal(limited.limitedDeviceScope.overall.slipCount,4800);
+assert.equal(limited.limitedDeviceScope.overall.statisticalTargetMet,true);
+assert.equal(limited.limitedDeviceScope.excludedRecordCount,0);
+assert.equal(limited.limitedDeviceScope.accuracyCertified,false);
+assert.equal(limited.limitedDeviceScope.release,"HOLD");
+assert.equal(ideal.limitedDeviceScope.androidStatus,"OUTSIDE_LIMITED_SCOPE");
+assert.equal(ideal.limitedDeviceScope.excludedRecordCount,2400);
+assert.equal(ideal.limitedDeviceScope.overall.statisticalTargetMet,true);
+assert.equal(summarize(twoDevices.filter(r=>r.audit.device==="windows-edge")).limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.equal(summarize(twoDevices.filter(r=>!(r.format==="photo"&&r.audit.device==="iphone-safari"))).limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.equal(summarize(twoDevices.map((r,i)=>i===0?{...r,result:{eligibleForManualTransfer:false}}:r)).limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.equal(summarize(twoDevices.map((r,i)=>i===0?{...r,audit:{...r.audit,sourceKind:"synthetic"}}:r)).limitedDeviceScope.overall.statisticalTargetMet,false);
+const unknown=summarize([...twoDevices,{format:"photo",truth,result:correct}]);
+assert.equal(unknown.limitedDeviceScope.excludedRecordCount,1);
+assert.equal(unknown.overall.statisticalTargetMet,false);
+assert.equal(summarize([...twoDevices,{format:"photo",truth,result:wrong}]).limitedDeviceScope.overall.statisticalTargetMet,false);
+// 95% Wilson lower bound with zero failures: 764 independent slips per
+// stratum is the smallest qualifying count, not a claim of actual data.
+assert.ok(wilsonLower(764,764)>=.995);
+assert.ok(wilsonLower(763,763)<.995);
+console.log("PUBLIC_OCR_LIMITED_DEVICE_SCOPE_SYNTHETIC_PASS; Android NOT_TESTED; release HOLD");
 console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records NOT included");
