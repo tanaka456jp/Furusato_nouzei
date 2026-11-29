@@ -30,3 +30,15 @@ node public-web/quality/private-records.cjs score "D:\PrivateBenchmark"
 ~~~
 
 formatはdigital-pdf / scan-pdf / photo、deviceはwindows-edge / iphone-safari / android-chrome / other。単一原票ファイル8MiB以下、PDF/PNG/JPEG。複数ページや同一原票の異なる画像は別件としない。入力値と独立照合を厳密検査するが、真の出典、実機・SHAの真正性や別人による確認を自動認定しない。記録は個別の税額を含む秘密データ。出力される集計は個別値を含まないが、共有は別途確認する。途中異常でbenchmark.lockまたはrecords.pending.jsonが残った場合、他プロセスがないことと原本の保全を確認してから管理者が復旧する。自動削除しない。実原票精度・正式公開はHOLD。
+
+
+## 測定補助ツール専用ZIP（2026-11-29）
+
+Actionsの Private benchmark toolkit (PUBLIC CODE ONLY) にある Furusato_PRIVATE_BENCHMARK_TOOLKIT 成果物は、公開コード・手順書・合成セルフテスト5ファイルとハッシュ目録だけを含む。展開先で以下を実行（Node.js 22以上、npm install不要）。
+
+~~~powershell
+node public-web/quality/verify-private-kit.cjs --verify
+node public-web/tests/test-private-records.cjs
+~~~
+
+前者のtoolingSha・runIdを配布元Actionsと照合。後者は一時フォルダの架空データのみを生成し消去する。実原票・記録・鍵はZIPに含まない。toolingShaは測定補助ツールの版であり、draft.jsonのbuildShaには**実際に測定したOCRビルドのSHA**を入れる。両者を混同しない。目録は整合性検査であり署名ではない。展開フォルダに私的記録を置かない。実原票利用は別途承認された保護環境のみ。合成セルフテスト成功は実精度の証明ではない。
