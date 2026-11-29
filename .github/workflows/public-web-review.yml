@@ -6,7 +6,7 @@ on:
       - 'gas/Engine.gs'
       - '.github/workflows/public-web-review.yml'
   # Trusted branch push only; never execute physical PC jobs for PRs.
-  # Acceptance checkpoint: dedicated medical-claim single, print and mixed batch CSV evidence on PC1; product HOLD.
+  # Acceptance checkpoint: current PC1 acceptance and same-package WebKit synthetic OCR format comparison; product HOLD.
   push:
     branches: ['feature/public-web-ads-20261109']
     paths: ['.github/workflows/public-web-review.yml']
@@ -71,6 +71,7 @@ jobs:
           node --check public-web/tests/test-ocr-layout.cjs
           node --check public-web/tests/test-ocr-quality.cjs
           node --check public-web/tests/test-ocr-browser-smoke.cjs
+          node --check public-web/tests/test-webkit-format-candidates.cjs
           node --check public-web/tests/test-windows-edge-screenshots.cjs
           node --check public-web/tests/test-ocr-dom.cjs
       - name: Build private review site and run synthetic browser acceptance
@@ -261,6 +262,7 @@ jobs:
 
   webkit-browser:
     name: Linux WebKit local OCR browser acceptance (SYNTHETIC ONLY)
+    needs: public-web
     runs-on: ubuntu-24.04
     # The packaged browsers and OS dependencies are baked into the official
     # Playwright image. The previous --with-deps installation downloaded
@@ -269,7 +271,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
       options: --user 1001
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -281,11 +283,15 @@ jobs:
           node-version: '22'
       - name: Install isolated browser test dependency
         run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
-      - name: Install pinned local OCR and Japanese model
-        working-directory: public-web
-        run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
-      - name: Build offline review assets (NO DEPLOY)
-        run: node public-web/scripts/build.cjs
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact synthetic package revision
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify
+          node -e 'const m=require("./public-web/MOBILE_QA_MANIFEST.json");require("node:assert/strict").equal(m.buildSha,process.env.GITHUB_SHA);require("node:assert/strict").equal(m.runId,process.env.GITHUB_RUN_ID)'
       - name: Verify matching preinstalled WebKit runtime (NO APT)
         run: |
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
@@ -295,6 +301,8 @@ jobs:
         env:
           FURUSATO_BROWSER_CHANNEL: webkit
         run: node public-web/tests/test-ocr-browser-smoke.cjs
+      - name: Compare real synthetic OCR candidates across formats (not iPhone)
+        run: node public-web/tests/test-webkit-format-candidates.cjs
       - name: Record WebKit-only acceptance boundary
         run: |
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"

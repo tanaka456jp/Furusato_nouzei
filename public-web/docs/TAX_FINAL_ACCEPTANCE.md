@@ -93,3 +93,7 @@ PR Run [#46233796097](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 PR Run [#46243123525](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46243123525) at b73043d939a5 hosted three SUCCESS / PC1 SKIP。job 141284182524 で住宅独立1800件・按分36件・高額住宅576試行のログ確認。新規原票精度検査の単票・一括回帰も静的ジョブ合格。
 
 [国税庁 No.2260](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm) の課税所得千円未満切捨て、税率・速算控除額から対応範囲の算出所得税額は10円単位。[No.1211-1](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm) の通常の控除可能額は100円単位。[横浜市令和8年度以降税額控除](https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/zeigakukoujoR8.html) の5%/7%・97500/136500、[国税庁基礎控除](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm) に基づく対応範囲の課税所得等（基礎控除加算を含む）は1000円単位、よって住民税側控除限度額は5円単位。所得税控除残額と限度額の小さい方も5円単位で、3/5・2/5・4/5・1/5の按分は整数になる。この限定した通常の原票整合済み年間給与モデルでは按分端数方式の相違は結果に影響しない。端数方式の全国統一法令根拠を確定したという意味ではなく、所得割調整措置の按分は別問題。安全停止を解除しない。既存の端数安全検査を残し、100円単位の満額で分数按分が発生した場合の追加ガードと独立算術・実装回帰を追加。CI未確認。実原票不使用、公開HOLD。
+
+## 2026-11-30 通常住宅控除の整数按分検証結果
+
+PR Run [#46257194906](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46257194906) at 64598df9f4de hosted 3 SUCCESS / PC1 SKIP。job 141328405487 の web-housing-integral-share-invariant/v1 で taxableChecks 18051, capChecks 324918, engineChecks 320 PASS。通常の原票照合済み年間給与モデル限定、全国の中間丸め規定や所得割調整措置は未確定。公開HOLD。
