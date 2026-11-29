@@ -927,6 +927,11 @@ for(const [applied,possible,reason] of [["","500000",/G29.*未入力/],["0","500
  field("mortgageSourceApplied").value=applied;field("mortgageSourcePossible").value=possible;rawSubmit();
  assert.equal(view.className,"result hold");assert.match(view.textContent,reason);assert.equal(view.querySelector(".amount"),null);
 }
+for(const [applied,possible] of [["286500","500001"],["10001",""]]){
+ field("mortgageSourceApplied").value=applied;field("mortgageSourcePossible").value=possible;rawSubmit();
+ assert.equal(view.className,"result hold");assert.match(view.textContent,/100円単位/);
+ assert.equal(view.querySelector(".amount"),null);
+}
 field("mortgageSourcePossible").value="500000";
 field("mortgageSourceApplied").value="286499";rawSubmit();assert.equal(view.className,"result hold");
 field("mortgageSourceApplied").value="10000";field("mortgageSourcePossible").value="";

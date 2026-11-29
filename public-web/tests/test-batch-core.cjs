@@ -634,6 +634,28 @@ for(const mutate of [r=>{r.mortgageReviewed=false;},r=>{r.mortgageSourceApplied=
  assert.equal(batch.canOutputEstimate(r),false);assert.deepEqual(columns(r).slice(47),Array(4).fill(""));
  runFamily(r);assert.equal(r.status,"HOLD",r.reason);assert.equal(r.donationLimitYen,null);
 }
+// Possible amount precision: valid explicit and inferred amount accepted,
+ // actual capped G29 need not be in hundreds; invalid full amounts never exported.
+for(const [year,preTax,deductions] of [[2025,286500,1630000],[2026,278500,1670000]]){
+ const base={year,salaryIncome:5200000,deductions,moveInYear:2021,capClass:"standard5",reviewed:true};
+ for(const [appliedYen,possibleYen] of [[preTax,500001],[10001,null]]){
+  const out=familyTax.reconcileMortgageSource({...base,appliedYen,possibleYen});
+  assert.equal(out.status,"HOLD");assert.match(out.reason,/100円単位/);assert.equal(out.donationLimitYen,null);
+ }
+ for(const [appliedYen,possibleYen] of [[preTax,500000],[10000,null]]){
+  const out=familyTax.reconcileMortgageSource({...base,appliedYen,possibleYen});
+  assert.equal(out.status,"RECONCILED");assert.equal(out.calculation.possibleYen,possibleYen??appliedYen);
+ }
+ // Move the taxable income by 1000 yen into the 5% bracket; tax 50050.
+ const odd=familyTax.reconcileMortgageSource({...base,salaryIncome:2001000,deductions:1000000,appliedYen:50050,possibleYen:100000});
+ assert.equal(odd.status,"RECONCILED",odd.reason);
+}
+for(const [possible,applied] of [["500001","286500"],["","10001"]]){
+ const row=mortgageFixture(possible,applied);runFamily(row);
+ assert.equal(row.status,"HOLD");assert.match(row.reason,/100円単位/);
+ assert.equal(row.donationLimitYen,null);assert.equal(batch.canOutputEstimate(row),false);
+ assert.equal(columns(row)[11],"");assert.deepEqual(columns(row).slice(47),Array(4).fill(""));
+}
 const mortgageMed=mortgageFixture();batch.edit(mortgageMed,"medicalNetPaidYen","300000");mortgageMed.filing="return";
  mortgageMed.confirmed=true;mortgageMed.noExclusions=true;mortgageMed.forecastReviewed=true;mortgageMed.mortgageReviewed=true;
  runFamily(mortgageMed);assert.equal(mortgageMed.status,"前年参考概算",mortgageMed.reason);

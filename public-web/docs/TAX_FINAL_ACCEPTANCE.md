@@ -81,3 +81,9 @@ SHA 20cff2a36640013b65d65b052cd6a9b5e5312d08、push Run [#46218840782](https://g
 push Run [#46227497249](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46227497249) SHA 34f14f8708d8 全4 SUCCESS、PC1 job 141236101605、artifact 15297406299 result SHA一致・外部通信0。SYNTHETIC_MEDICAL_SINGLE_AND_PRINT_LABELS_PASS / SYNTHETIC_MEDICAL_BATCH_AND_CSV_LABELS_PASS をログ確認。medical-manual-details-360、medical-print-css、medical-batch-result-viewport の目視確認: 200000円控除、100000円足切、転記不可、33000円参考上限・1972円自己負担、混在HOLD非表示。印刷CSSは物理印刷の証拠ではない。
 
 [神奈川県税務取扱通達 10(1)(5)(6)](https://www.pref.kanagawa.jp/documents/6455/2_1.pdf) PDF8–9ページを目視し、県民税寄附金控除・住宅控除・申告特例控除の円未満切上げを確認。ただし同項に所得割調整措置（法附則3条の3）は列挙されず、同措置の中間按分端数は未確定。[豊中市税額控除](https://www.city.toyonaka.osaka.jp/kurashi/sizei/kojin/gimusyatokeisan/zeigakukoujyo.html) は住宅ローン控除の市民税3/5を切捨て、府民税2/5を切上げと明記。従来の有理数按分後100円切捨てとは税額差が出る条件がある。全国・指定都市への一般化は未承認。製品では按分切捨て／切上げで最終所得割額が異なる場合だけ、寄附前・寄附後ともHOLDとする。差がない場合の既存計算、研究用経路、前年住宅残高注記を維持。新規合成回帰16 HOLD / 20 既存処理維持、CI未確認。RELEASE HOLD。
+
+## 2026-11-29 住宅ローン控除可能額の原票整合性
+
+PR Run [#46233796097](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46233796097) at 242216e2d4b4: hosted 3 SUCCESS, PC1 SKIP。job 141255221724 のログで按分端数36件（16 HOLD/20従来維持）、住宅ローン独立1800件、高額給与住宅576試行、所得割調整端数反例12件PASS確認。
+
+[国税庁 No.1211-1](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm)、[No.1212](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1212.htm)、[No.1214](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1214.htm) は通常の控除額算定で100円未満切捨てを明示。対象範囲の年末調整済み単一継続住宅控除ではG36（記載なしはG29から推定）の満額が100円単位であることを確認する。G29が算出所得税額に制限されるケースはG36が100円単位ならG29の100円単位を要求しない。異例の原票は丸めずHOLD。単票・一括・CSV非表示の回帰を追加。既存按分HOLDと研究用経路は維持し、全国共通の按分端数確定とはしない。[横浜市R8税額控除](https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/zeigakukoujoR8.html) は指定都市の5分の1按分を示すが中間端数までは確認できず。総務省通達PDF 001071661.pdf は取得不可。新CI未確認、実原票不使用、RELEASE HOLD。

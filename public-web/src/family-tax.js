@@ -345,6 +345,14 @@
    if(n.incomeTax>0&&possible>0)return hold("原票の住宅ローン控除額0円が算出所得税額・控除可能額と一致しません。原票を確認してください");
    return hold("原票の住宅ローン控除額が0円のケースは個別確認が必要です。自動試算の対象外です");
   }
+  // Ordinary continuing housing credit: the full possible amount is
+  // computed with the sub-100-yen portion discarded (NTA No.1211-1,
+  // 1212, 1214). G29 can instead be the capped actual income-tax credit,
+  // so validate G36 (or G29 only when G36 is absent), NOT G29 alone.
+  // https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm
+  // https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1212.htm
+  // An unusual source must be individually reviewed, never rounded silently.
+  if(possible%100!==0)return hold("原票の住宅ローン控除可能額（G36、空欄の場合はG29）が100円単位ではありません。原票・適用区分を個別確認してください");
   if(n.incomeTax<=0||Math.min(n.incomeTax,possible)!==input.appliedYen)
    return hold("原票の住宅ローン控除額が算出所得税額と一致しません");
   return {status:"RECONCILED",release:"HOLD",calculation:{sourceYear:input.year,
