@@ -2567,3 +2567,46 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.deepEqual([holds,unchanged],[16,20]);
  console.log(JSON.stringify({schema:"web-housing-apportionment-rounding-safety/v1",holds,unchanged,nationalUniformityCertified:false,release:"HOLD"}));
 }
+
+
+// A source-reconciled full ordinary housing credit (multiple of 100)
+// cannot produce fractional /5 resident housing shares in the supported
+// annual model. Prove the finite statutory taxable-income/basis domains
+// using independent integer arithmetic, then check representative engine
+// paths including return donations, both municipalities and cap classes.
+{
+ const rates=[[1950000,5,0],[3300000,10,97500],[6950000,20,427500],[9000000,23,636000],[18050000,33,1536000]];
+ const basicAmounts=[950000,880000,680000,630000,580000,1040000,670000,620000];
+ let taxableChecks=0,capChecks=0;
+ for(let t=0;t<=18050000;t+=1000){
+  const [,rate,quick]=rates.find(x=>t<=x[0]);
+  const ordinary=t*rate/100-quick;
+  assert.equal(ordinary%10,0);
+  for(const b of [480000,...basicAmounts])for(const [r,limit] of [[5,97500],[7,136500]]){
+   const cap=Math.min(limit,(t+Math.max(0,b-480000))*r/100);
+   assert.equal(cap%5,0);capChecks++;
+  }
+  taxableChecks++;
+ }
+ let engineChecks=0;
+ for(const year of [2025,2026])for(const municipality of ["standard","designated"])
+ for(const capClass of ["standard5","transitional7"])
+ for(const possibleYen of [300000,300100,500000,500100])
+ for(const filing of ["return","one-stop"]){
+  const tax={year,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+  const source=familyTax.reconcileMortgageSource({year,salaryIncome:5200000,deductions:year===2025?1630000:1670000,moveInYear:2021,capClass,appliedYen:year===2025?286500:278500,possibleYen,reviewed:true});
+  assert.equal(source.status,"RECONCILED",source.reason);
+  for(const donation of [2000,2001,3000,33001,50000]){
+   const out=familyTax.mortgageTrial({tax,housing:{moveInYear:2021,capClass,possibleYen:source.calculation.possibleYen,eligibilityReviewed:true},filing},donation);
+   assert.equal(out.status,"COMPONENTS_ONLY",out.reason);
+   for(const state of [out.calculation.before,out.calculation.after]){
+    assert.equal(state.residentHousingYen%5,0);
+    const shares=municipality==="standard"?[3,2]:[4,1];
+    for(const share of shares)assert.equal(Number.isInteger(state.residentHousingYen*share/5),true);
+   }
+   engineChecks++;
+  }
+ }
+ assert.deepEqual([taxableChecks,capChecks,engineChecks],[18051,324918,320]);
+ console.log(JSON.stringify({schema:"web-housing-integral-share-invariant/v1",taxableChecks,capChecks,engineChecks,scope:"ordinary-reconciled-annual-salary-only",nationalUniformityCertified:false,reliefRoundingCertified:false,release:"HOLD"}));
+}

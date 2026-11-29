@@ -403,6 +403,13 @@
    const extraCredit=oneStop?Number((BigInt(special)*BigInt(90000-c.specialDenominator)+den-1n)/den):0;
    const donationCredit=ordinaryCredit+extraCredit;
    const housing100=n.residentHousingYen*p.share*20;
+   // For reconciled ordinary source credits (full amount divisible by 100),
+   // national taxable income is divisible by 1000; the supported rates
+   // and quick-deduction constants give a national tax divisible by 10.
+   // The 5%/7% local caps, including the basis uplift, are divisible by 5.
+   // Thus the residual credit is divisible by 5 and every /5 share is exact.
+   // Treat a violation as a regression/unsupported condition, not a rounding rule.
+   if(!research&&h.possibleYen%100===0&&housing100%100!==0)return null;
    const assess=credit100=>Math.max(0,Math.floor((p.beforeRounding100-credit100-donationCredit*100)/10000))*100;
    // Toyonaka explicitly floors the municipal housing share and ceils the
    // prefectural share. Kanagawa's handling notice also ceils prefectural
