@@ -395,18 +395,32 @@
    const extraCredit=oneStop?Number((BigInt(special)*BigInt(90000-c.specialDenominator)+den-1n)/den):0;
    const donationCredit=ordinaryCredit+extraCredit;
    const housing100=n.residentHousingYen*p.share*20;
-   const assessed=Math.max(0,Math.floor((p.beforeRounding100-housing100-donationCredit*100)/10000))*100;
+   const assess=credit100=>Math.max(0,Math.floor((p.beforeRounding100-credit100-donationCredit*100)/10000))*100;
+   // Toyonaka explicitly floors the municipal housing share and ceils the
+   // prefectural share. Kanagawa's handling notice also ceils prefectural
+   // housing credit. Nationwide/designated-city practice not yet certified.
+   // Keep the existing rational model only when either integer rounding
+   // direction yields the same final bill; otherwise do not publish an estimate.
+   // https://www.city.toyonaka.osaka.jp/kurashi/sizei/kojin/gimusyatokeisan/zeigakukoujyo.html
+   // https://www.pref.kanagawa.jp/documents/6455/2_1.pdf (10(5))
+   if(!research&&housing100%100!==0&&
+      assess(Math.floor(housing100/100)*100)!==assess(Math.ceil(housing100/100)*100))return null;
+   const assessed=assess(housing100);
    return {assessedYen:assessed,donationCreditYen:donationCredit,ordinaryDonationCreditYen:ordinaryCredit,applicationSpecialCreditYen:extraCredit};
   }
   const before=nationalHousing(c.nationalTaxableYen);
   if(!before)return hold("住宅ローン控除前の所得税額が0円の条件は個別確認が必要です");
-  const parts=[c.city,c.prefecture],localBefore=parts.map(p=>localTax(p,before,0,false).assessedYen);
+  const parts=[c.city,c.prefecture],beforeParts=parts.map(p=>localTax(p,before,0,false));
+  const housingRoundingHold=()=>hold("住宅ローン控除の市町村民税・道府県民税への按分端数で税額が変わるため、課税自治体または税理士に確認してください");
+  if(beforeParts.some(p=>p===null))return housingRoundingHold();
+  const localBefore=beforeParts.map(p=>p.assessedYen);
   function trial(donation){
    if(!valid(donation,c.incomeCapYen)||donation<2000)return hold("試算寄附額が範囲外です");
    const base=donation-2000,oneStop=request.filing==="one-stop";
    const after=oneStop?before:nationalHousing(floor1000(income-c.nationalDeductionsYen-base));
    if(!after)return hold("寄附後の住宅ローン控除前所得税額が0円の条件は個別確認が必要です");
    let localAfter=parts.map(p=>localTax(p,after,base,oneStop));
+   if(localAfter.some(p=>p===null))return housingRoundingHold();
    let baseline=localBefore,reliefComparison=null;
    if(research){
     const relief=reliefResearch.compareCredits({year,incomeYen:income,familyCount:c.family.familyCount,

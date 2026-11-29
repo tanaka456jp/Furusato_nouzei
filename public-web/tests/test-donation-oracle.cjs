@@ -2536,3 +2536,34 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  console.log(JSON.stringify({schema:"web-relief-intermediate-rounding-counterexample/v1",checks,
   exactFinalFloorYen:0,hypotheticalFloorReliefFirstYen:100,intermediateRoundingCertified:false,release:"HOLD"}));
 }
+
+// Housing-credit split rounding safety: Toyonaka city floor/prefecture ceil
+// differs from subtracting fractional shares before flooring the final bill.
+// Kanagawa notice 10(5) also specifies prefectural ceiling. Until national
+// uniformity is reviewed, differing final bills must HOLD in the product.
+// Independent fixed synthetic inputs, not actual source-slip data.
+{
+ let holds=0,unchanged=0;
+ for(const [year,preTax] of [[2025,286500],[2026,278500]])
+ for(const municipality of ["standard","designated"])
+ for(const filing of ["return","one-stop"]){
+  const tax={year,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],
+   conditions:"salary-basic-social-family-only-reviewed"};
+  const housing={moveInYear:2024,capClass:"standard5",possibleYen:preTax+1,eligibilityReviewed:true};
+  const request={tax,housing,filing};
+  for(const result of [familyTax.mortgageTrial(request,2000),familyTax.mortgagePrefix(request)]){
+   assert.equal(result.status,"HOLD");assert.match(result.reason,/按分端数/);
+   assert.equal(result.calculation,null);assert.equal(result.donationLimitYen,null);holds++;
+  }
+  // 4 yen has nonzero integer floors in both standard/designated shares
+  // except the designated prefectural share (0.8 yen); that case is HOLD.
+  for(const remainder of [5,100, ...(municipality==="standard"?[4]:[])]){
+   const out=familyTax.mortgageTrial({...request,housing:{...housing,possibleYen:preTax+remainder}},2000);
+   assert.equal(out.status,"COMPONENTS_ONLY",out.reason);
+   assert.equal(out.calculation.before.residentHousingYen,remainder);
+   assert.equal(out.calculation.selfPayYen,2000);assert.equal(out.donationLimitYen,null);unchanged++;
+  }
+ }
+ assert.deepEqual([holds,unchanged],[16,20]);
+ console.log(JSON.stringify({schema:"web-housing-apportionment-rounding-safety/v1",holds,unchanged,nationalUniformityCertified:false,release:"HOLD"}));
+}
