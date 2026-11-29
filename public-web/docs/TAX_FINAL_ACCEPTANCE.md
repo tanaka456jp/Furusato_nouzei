@@ -44,3 +44,16 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 ## 2026-11-29 更新
 
 [Run #46145892286](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46145892286) と [Run #46146075464](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46146075464) は全4ジョブSUCCESS。後者は配布したモバイル検証ZIPと同一の信頼済みpush SHA 714fcf467fef04caeb9bb5af50c4935825d54b84。[PR Run #46168599558](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46168599558)（PR head 84d668cb969a029d893a3aef35aff7ad6ccae571、CI merge SHA 0bb0204534fe3e9ed9ddae54cf5ed8ef96ad1ce0）はホスト3ジョブSUCCESS、PC1意図的にSKIP。ログで税額オラクル群、年分防止、限定OCR採点、合成ZIP検証を確認。製品側最終承認や実原票精度を意味しない。今回の変更は非製品の採点・試験・文書のみ、最新CIは未確認。
+
+## 2026-11-29 公的資料・実装の再照合（限定監査）
+
+対象 head 1a5540142fadc91c3e0ff0f7e7c85f332d0750aa。公開資料の版・施行日を区別し、年末年間試算以外へ拡張しない。
+
+| 論点 | 照合した資料 | コードとの照合・残課題 |
+|---|---|---|
+| R8所得税の施行 | [国税庁 R8基礎控除等改正](https://www.nta.go.jp/users/gensen/2026kiso/index.htm) | 原則2026-12-01施行、2026年分適用。11月まで月次源泉事務変更なし。年間試算専用で途中死亡・出国準確定・非居住者対象外。単票・一括・about・terms・READMEに明示。申告類型の自動識別はなく本人確認を要する。 |
+| R7/R8給与・扶養・勤労学生 | [長野市 R9年度改正](https://www.city.nagano.nagano.jp/n062000/contents/p005572.html)、[国税庁 No.1177](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1177.htm)、[No.1195](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1195.htm) | R8所得の住民税R9年度最低保障74万、扶養等62万、学生89万、特定親族上限123万・配偶者特別133万。family-deductions.js 年度閾値、既存境界試験と整合。自治体の概要表は給与所得の法定細区分表の代用不可。 |
+| 調整控除・特例控除 | [調布市 調整控除](https://www.city.chofu.lg.jp/030010/p014042.html)、[寄附金税額控除](https://www.city.chofu.lg.jp/030010/p014041.html) | 200万境界、5%・最低2500円、基礎人的差5万、父1万母5万、扶養・配偶者差を family-tax / family-deductions と照合。特例割合84.895/79.79/69.58/66.517/56.307%及び調整控除後20%上限、基礎控除48万超加算調整と一致。2027寄附改正は対象外。中間端数の法的確定は別課題。 |
+| 住宅ローン | [財務省 R8大綱](https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm)、[長野市 R9年度改正](https://www.city.nagano.nagano.jp/n062000/contents/p005572.html) | R8以降入居の住民税5%・97500上限。既存 mortgageContext の入居年別分岐と整合。製品UIは継続・原票照合済みのみ、初年度は対象外。所得税0円ケースHOLD維持。 |
+
+国税庁No.1199の取得本文にR7時点の旧表が残る経路があったため、R8の最新表の最終承認をこの取得だけで行わない。No.1140も更新版検索結果と旧取得本文の差があり、R8生命保険の最終条文照合は継続。所得割調整措置、医療費控除欄端数、自治体ごとの非標準税率、原票精度、物理iPhone、専門家最終承認は未完了。税額式の変更なし。新CIは未確認。RELEASE HOLD。

@@ -117,6 +117,12 @@ for(const file of ["dist/index.html","dist/about.html","dist/terms.html","README
  assert.ok(fs.readFileSync(path.join(__dirname,"..",file),"utf8").includes("2027年分（2028年度住民税）以降は未対応です。2026年分の計算を流用しないでください。"),file);
 }
 console.log("WEB_UNSUPPORTED_YEAR_SINGLE_AND_SCOPE_PASS");
+for(const file of ["dist/index.html","dist/about.html","dist/terms.html","README.md"]){
+ assert.ok(fs.readFileSync(path.join(__dirname,"..",file),"utf8").includes("居住者の年末時点の年間試算専用です。年の途中の死亡・出国による準確定申告や非居住者の計算は対象外です。2026年分は原則12月1日施行の改正を含む年間見込額で試算し、11月までの月次源泉徴収税額を計算するものではありません。"),file);
+}
+assert.match(field("acknowledgedExclusions").parentElement.textContent,/居住者の年末時点の年間試算/);
+assert.match(html,/年の途中の死亡・出国による準確定申告・非居住者など未対応条件がある方は、確認チェックを付けずHOLD/);
+console.log("WEB_ANNUAL_RESIDENT_SCOPE_DISCLOSURE_PASS");
 // Verified low-income manual case: no numeric ceiling, stale print blocked.
 field("year").value="2025";field("salaryGross").value="900000";
 field("socialInsurance").value="0";field("municipality").value="standard";

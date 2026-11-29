@@ -44,7 +44,7 @@
       <p class="eyebrow">無料 · ログイン不要 · 入力値はブラウザ内のみ</p>
       <h1>ふるさと納税の寄附目安額を、<br>わかりやすく試算。</h1>
       <p class="lead">給与と社会保険料などを入力するだけ。個人情報の送信や会員登録をせず、対応する条件で概算を確認できます。</p>
-      <p class="notice"><strong>検証中：</strong>このWebページは公開前の検証用です。現在は2025年・2026年の単一給与所得など限られた条件だけに対応し、申告・寄附額の確定には使えません。2025年源泉票を用いた2026年試算は、2026年見込額へ訂正・再確認した場合のみ行います。2027年分（2028年度住民税）以降は未対応です。2026年分の計算を流用しないでください。</p>
+      <p class="notice"><strong>検証中：</strong>このWebページは公開前の検証用です。現在は2025年・2026年の単一給与所得など限られた条件だけに対応し、申告・寄附額の確定には使えません。2025年源泉票を用いた2026年試算は、2026年見込額へ訂正・再確認した場合のみ行います。2027年分（2028年度住民税）以降は未対応です。2026年分の計算を流用しないでください。居住者の年末時点の年間試算専用です。年の途中の死亡・出国による準確定申告や非居住者の計算は対象外です。2026年分は原則12月1日施行の改正を含む年間見込額で試算し、11月までの月次源泉徴収税額を計算するものではありません。</p>
     </section>
     <div class="layout">
       <section class="panel" aria-labelledby="calc-title">
@@ -258,7 +258,7 @@
           </details>
           <label class="confirm"><input type="checkbox" name="correctedSourceReviewed"> OCRで取り込んだ金額を手修正した場合、原票・見込額の根拠を再照合しました（変更前のOCR判定は無効）</label>
           <label class="confirm"><input type="checkbox" name="forecastReviewed"> 前年の源泉徴収票を使う場合、給与・社会保険料・給与所得額・所得控除額を試算対象年の見込額に補正し、扶養等の条件を改めて確認しました（前年資料を使わない場合は不要）</label>
-          <label class="confirm"><input type="checkbox" name="acknowledgedExclusions" required> 上記の該当有無を確認しました（チェックがない場合は計算を停止します）</label>
+          <label class="confirm"><input type="checkbox" name="acknowledgedExclusions" required> 居住者の年末時点の年間試算であり、上記の対象外条件・控除の該当有無を確認しました（チェックがない場合は計算を停止します）</label>
           <button type="button" class="secondary" id="confirmBasicForecast" hidden>前年原票からの見込額補正と追加控除・未対応条件の有無をまとめて確認済みにする</button>
           <p id="basicForecastStatus" role="status" aria-live="polite"></p>
           <div class="actions"><button type="submit" class="primary">寄附目安額を試算する</button><button type="reset" class="secondary">入力をクリア</button></div>
@@ -289,7 +289,7 @@
       <p class="eyebrow">OPTIONAL · MULTI-PERSON LOCAL REVIEW</p>
       <h2 id="batch-title">複数人を一括試算（複数ページPDF）</h2>
       <p>1ページにつき<strong>1人分の源泉徴収票</strong>があるPDFを、端末内でページ順に読み取ります（最大20ページ・8MB）。受給者氏名はB列相当欄へ入力・訂正でき、参照源泉票の年分と試算対象年を別々に扱います。2025年原票から2026年を試算する場合は2026年の見込額へ修正してください。</p>
-      <p class="notice">同じ方の複数勤務先の源泉徴収票や1ページに複数人分を配置したPDFは自動合算できません。配偶者・扶養親族は各対象者の家族明細から原票年と試算年を照合します。住宅ローン控除初年度・複数給与など未対応条件がある方は、確認チェックを付けずHOLDのままにしてください。住民税所得割の非課税限度額付近の調整措置が必要となる可能性がある場合もHOLDです。入力を変更して回避せず、課税自治体または税理士に確認してください。</p>
+      <p class="notice">同じ方の複数勤務先の源泉徴収票や1ページに複数人分を配置したPDFは自動合算できません。配偶者・扶養親族は各対象者の家族明細から原票年と試算年を照合します。住宅ローン控除初年度・複数給与・年の途中の死亡・出国による準確定申告・非居住者など未対応条件がある方は、確認チェックを付けずHOLDのままにしてください。住民税所得割の非課税限度額付近の調整措置が必要となる可能性がある場合もHOLDです。入力を変更して回避せず、課税自治体または税理士に確認してください。</p>
       <label class="batch-file-label">複数ページの源泉徴収票PDF（端末内のみ）
         <input id="batchPdf" type="file" accept="application/pdf">
       </label>
