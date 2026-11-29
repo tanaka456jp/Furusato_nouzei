@@ -61,3 +61,11 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 ## 2026-11-29 生命保険料控除の申告書照合
 
 [国税庁 令和8年分保険料控除申告書（表裏）](https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf) の両ページを画像でも確認。計算式I（通常新契約）、II（23歳未満扶養特例）、III（旧契約）、一般の控除額欄、介護医療・年金欄、合計12万円、円未満切上げが insurance-deductions.js と一致。旧契約単独5万円も維持。裏面の注意4と [措通41の15の5-1](https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/15_5.htm) は共働き夫婦双方の特例適用を認める（扶養控除の重複適用ではない）。同申告書裏面の62万円以下、国税庁の[令和8年度基礎控除改正](https://www.nta.go.jp/users/gensen/2026kiso/index.htm) と年度別所得要件を照合。住民税は[札幌市税額算出方法](https://www.city.sapporo.jp/citytax/syurui/shiminzei/kojin_zeigaku.html) の新2.8万・旧3.5万・合計7万の従来枠。2027年特例延長は[財務省R8大綱](https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm) に記載されるが製品対象外。国税庁No.1140の取得経路による新旧混在を避け、年度明示の申告書を根拠とした。55件の直接照合試験追加、数式変更なし、CI未確認。個別契約資格・保険料の配当控除・二重契約選択・専門家最終承認は引き続き必要。
+
+## 2026-11-29 端数監査の追記・試算表示の明確化
+
+PR Run [#46216479466](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46216479466) at d5f5a35b83ab: hosted 3 jobs SUCCESS, PC1 SKIP. 静的ログ job 141201650411 で所得割調整措置の中間端数反例12件、生命保険55件、医療費課税所得等価性試験の成功を確認。反例は仮想の端数方式の比較であり、法定税額の確定例ではない。
+
+[国税庁 No.1120](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm) と [作成コーナーR7説明](https://www.keisan.nta.go.jp/r7yokuaru_sp/cat2/cat22/cat221/scid054.html) は5%足切を示すが、所得税控除欄の円未満処理を明示しない。[豊中市](https://www.city.toyonaka.osaka.jp/kurashi/sizei/kojin/gimusyatokeisan/syotokukoujyo.html) は住民税控除額の円未満切上げを明示。単票・一括・CSVで医療費控除額を試算用、足切額を計算用と明示し、申告書転記額ではない旨を画面表示。数式、CSVの列順・値、HOLD条件は変更しない（CSV見出し2項目のみ変更）。
+
+[板橋区](https://www.city.itabashi.tokyo.jp/tetsuduki/zei/kuminzei/1001751.html) の最終100円未満切捨ては中間按分端数を定めない。[デジタル庁データ要件・連携要件](https://www.digital.go.jp/policies/local_governments/specification) で個人住民税第11.0版（2026-09-30）の所在を確認したがZIP内部は未確認。[令和8年総務省令51号](https://laws.e-gov.go.jp/law/508M60000008051) は税額計算機能を要求するが中間端数の確証にはならない。製品HOLD継続。新CI・物理PC1は未確認。

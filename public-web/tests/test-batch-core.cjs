@@ -534,6 +534,10 @@ assert.equal(low.status,"概算",low.reason);
 assert.equal(low.medicalSummary.thresholdYen,Math.floor(lowIncome/20));
 assert.equal(low.medicalSummary.nationalDeductionYen,300000-Math.floor(lowIncome/20));
 assert.equal(low.appliedDeductionsYen,1040000+low.medicalSummary.nationalDeductionYen);
+const medicalCsvHeader=batch.csv([low]).split("\r\n")[0];
+assert.ok(medicalCsvHeader.includes("医療費控除額（試算用・所得税／住民税）"));
+assert.ok(medicalCsvHeader.includes("医療費控除の計算用足切額"));
+assert.deepEqual(columns(low).slice(39,42),[String(low.medicalSummary.nationalDeductionYen),"300000",String(low.medicalSummary.thresholdYen)]);
 const zero=medicalFixture("50000",false);runFamily(zero);assert.equal(zero.status,"概算",zero.reason);assert.equal(zero.medicalSummary.nationalDeductionYen,0);
 const cap=medicalFixture("2500000",false);runFamily(cap);assert.equal(cap.status,"概算",cap.reason);assert.equal(cap.medicalSummary.nationalDeductionYen,2000000);
 // High salary: G46/G47 mandatory only for the original high salary slip.
