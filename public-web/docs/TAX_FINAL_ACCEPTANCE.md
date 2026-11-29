@@ -57,3 +57,7 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 | 住宅ローン | [財務省 R8大綱](https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm)、[長野市 R9年度改正](https://www.city.nagano.nagano.jp/n062000/contents/p005572.html) | R8以降入居の住民税5%・97500上限。既存 mortgageContext の入居年別分岐と整合。製品UIは継続・原票照合済みのみ、初年度は対象外。所得税0円ケースHOLD維持。 |
 
 国税庁No.1199の取得本文にR7時点の旧表が残る経路があったため、R8の最新表の最終承認をこの取得だけで行わない。No.1140も更新版検索結果と旧取得本文の差があり、R8生命保険の最終条文照合は継続。所得割調整措置、医療費控除欄端数、自治体ごとの非標準税率、原票精度、物理iPhone、専門家最終承認は未完了。税額式の変更なし。新CIは未確認。RELEASE HOLD。
+
+## 2026-11-29 生命保険料控除の申告書照合
+
+[国税庁 令和8年分保険料控除申告書（表裏）](https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf) の両ページを画像でも確認。計算式I（通常新契約）、II（23歳未満扶養特例）、III（旧契約）、一般の控除額欄、介護医療・年金欄、合計12万円、円未満切上げが insurance-deductions.js と一致。旧契約単独5万円も維持。裏面の注意4と [措通41の15の5-1](https://www.nta.go.jp/law/tsutatsu/kobetsu/shotoku/sochiho/801226/sinkoku/57/41/15_5.htm) は共働き夫婦双方の特例適用を認める（扶養控除の重複適用ではない）。同申告書裏面の62万円以下、国税庁の[令和8年度基礎控除改正](https://www.nta.go.jp/users/gensen/2026kiso/index.htm) と年度別所得要件を照合。住民税は[札幌市税額算出方法](https://www.city.sapporo.jp/citytax/syurui/shiminzei/kojin_zeigaku.html) の新2.8万・旧3.5万・合計7万の従来枠。2027年特例延長は[財務省R8大綱](https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm) に記載されるが製品対象外。国税庁No.1140の取得経路による新旧混在を避け、年度明示の申告書を根拠とした。55件の直接照合試験追加、数式変更なし、CI未確認。個別契約資格・保険料の配当控除・二重契約選択・専門家最終承認は引き続き必要。

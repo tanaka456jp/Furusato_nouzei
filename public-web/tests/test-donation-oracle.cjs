@@ -2446,3 +2446,49 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.deepEqual([scenarios,trials,yearGuards,childChecks],[72,432,648,72]);
  console.log(JSON.stringify({schema:"web-single-parent-annual-adjustment-audit/v1",scenarios,trials,yearGuards,childChecks,"2027Supported":false,release:"HOLD"}));
 }
+
+
+// Direct reconstruction of R8 NTA premium deduction declaration boxes
+// (1)-(8), (i)-(iii). The actual form explicitly rounds each computed
+// amount up to yen and allows shared under-23 dependants for both spouses.
+// https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/gensen/pdf/2026bun_04.pdf
+{
+ const cases=[
+  // new general,old general,medical,new pension,old pension, ordinary general,enhanced general,medical,pension
+  [30001,25001,0,0,0,40000,55002,0,0],
+  [60001,1,40001,40001,25001,35002,45002,30001,40000],
+  [120001,100001,80001,80001,100001,50000,60000,40000,50000],
+  [0,100001,0,0,0,50000,50000,0,0],
+  [1,100001,0,0,0,50000,50001,0,0],
+  [30000,60000,20001,20001,0,40000,60000,20001,20001],
+  [120000,0,80000,80000,0,40000,60000,40000,40000],
+  [20001,25001,1,1,1,40000,45002,1,2]
+ ];
+ let checks=0;
+ for(const [gn,go,m,pn,po,g0,g1,med,pen] of cases){
+  const premium={...premiumsZero,generalNew:gn,generalOld:go,medicalNew:m,pensionNew:pn,pensionOld:po};
+  for(const [year,relatives,shared,enhanced] of [
+   [2025,[relative(22,580000)],false,false],
+   [2026,[relative(22,620000)],false,true],
+   [2026,[relative(22,620001)],false,false],
+   [2026,[relative(23,0)],false,false],
+   [2026,[relative(0,0)],false,true],
+   [2026,[],false,false],
+   ...(gn>0?[[2026,[],true,true]]:[])
+  ]){
+   const result=insurance.calculate({...insBase,year,
+    family:{...baseFamily,year,spouse:null,relatives},premiums:{...premium,...(shared?{otherClaimUnder23:true}:{})}});
+   assert.equal(result.status,"COMPONENTS_ONLY");
+   const q=result.calculation,gen=enhanced?g1:g0;
+   assert.equal(q.national.general.amountYen,gen,JSON.stringify({gn,go,year,enhanced,shared}));
+   assert.equal(q.national.medicalYen,med);
+   assert.equal(q.national.pension.amountYen,pen);
+   assert.equal(q.national.lifeYen,Math.min(120000,gen+med+pen));
+   assert.equal(q.adjustmentDifferenceYen,0);
+   assert.equal(result.donationLimitYen,null);
+   checks++;
+  }
+ }
+ assert.equal(checks,55);
+ console.log(JSON.stringify({schema:"web-nta-2026-premium-form-box-audit/v1",checks,source:"R8 NTA premium declaration front/back",release:"HOLD"}));
+}
