@@ -2492,3 +2492,47 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.equal(checks,55);
  console.log(JSON.stringify({schema:"web-nta-2026-premium-form-box-audit/v1",checks,source:"R8 NTA premium declaration front/back",release:"HOLD"}));
 }
+
+
+// 2026-11-29 statutory audit: local Tax Act supplementary Art. 3-3(2),(5)
+// confirms residual-levy proportional allocation, not the nominal tax shares.
+// https://laws.e-gov.go.jp/law/325AC0000000226/20261124_508AC0000000002?occasion_date=20261124&tab=compare
+// Yokohama FY2026 explicitly excludes application-special credit from
+// pre-relief credits; Itabashi confirms final 100-yen truncation.
+// https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/zeigakukoujoR8.html
+// https://www.city.itabashi.tokyo.jp/tetsuduki/zei/kuminzei/1001751.html
+// This is a counterexample to treating intermediate rounding as harmless:
+// exact relief of 99.5 and 50.5 leaves 99.5 and 50.5, both floor to 0;
+// rounding relief DOWN to whole yen first leaves 100 and 51, bill 100.
+// Hypothetical integer-yen post-credit states, NOT a certified tax bill.
+// No product unlock, no endorsement of either intermediate rounding rule.
+{
+ const research=require("../src/income-levy-relief.js");
+ let checks=0;
+ for(const year of [2025,2026])for(const familyCount of [0,1,3])for(const reverse of [false,true]){
+  const threshold=familyCount===0?450000:350000*(familyCount+1)+420000;
+  const incomeYen=threshold+150;
+  const residual=reverse?[101,199]:[199,101];
+  const state={cityAfterCredits100:residual[0]*100,prefectureAfterCredits100:residual[1]*100,
+   cityOneStop100:0,prefectureOneStop100:0};
+  const out=research.calculate({year,incomeYen,familyCount,stage:"after-ordinary-credits-before-relief-and-one-stop",
+   cityAfterCredits100:state.cityAfterCredits100,prefectureAfterCredits100:state.prefectureAfterCredits100});
+  assert.equal(out.status,"COMPONENTS_ONLY");assert.equal(out.calculation.thresholdYen,threshold);
+  assert.deepEqual(out.calculation.totalReliefYen,{numerator:"150",denominator:"1"});
+  for(const [i,part] of [out.calculation.city,out.calculation.prefecture].entries()){
+   const expected={numerator:String(residual[i]),denominator:"2"};
+   assert.deepEqual(part.reliefYen,expected);assert.deepEqual(part.remainingYen,expected);
+  }
+  assert.equal(out.calculation.finalRoundingCertified,false);
+  const comparison=research.compare({year,incomeYen,familyCount,filing:"return",before:state,after:state});
+  assert.equal(comparison.status,"COMPONENTS_ONLY");
+  assert.equal(comparison.calculation.before.totalYen,0);
+  const hypotheticalFloorFirst=residual.reduce((sum,n)=>sum+Math.floor((n-Math.floor(n/2))/100)*100,0);
+  assert.equal(hypotheticalFloorFirst,100);
+  assert.equal(comparison.calculation.intermediateRoundingCertified,false);
+  assert.equal(comparison.donationLimitYen,null);assert.equal(comparison.release,"HOLD");checks++;
+ }
+ assert.equal(checks,12);
+ console.log(JSON.stringify({schema:"web-relief-intermediate-rounding-counterexample/v1",checks,
+  exactFinalFloorYen:0,hypotheticalFloorReliefFirstYen:100,intermediateRoundingCertified:false,release:"HOLD"}));
+}
