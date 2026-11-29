@@ -66,6 +66,43 @@ async function main(){
   assert.equal(await page.locator("#result .result-tax-year").textContent(),"試算対象：2026年分 ／ 住民税：2027年度");
   assert.equal(await page.locator("#result .result-source-year").textContent(),"参照源泉票：2026年分（同年）");
   await save("confirmed-result",page.locator("#result"));
+  // Independently reviewed synthetic manual medical claim. Verify the
+  // actual calculation labels and warning, not just the static batch note.
+  await page.locator('#calculator button[type="reset"]').click();
+  await field("year").selectOption("2026");
+  await field("municipality").selectOption("standard");
+  await field("salaryGross").fill("7000000");
+  await field("socialInsurance").fill("1000000");
+  await field("medicalNetPaidYen").fill("300000");
+  assert.equal(await field("filing").inputValue(),"return");
+  await field("acknowledgedExclusions").check();
+  await page.locator('#calculator button[type="submit"]').click();
+  const medResult=page.locator("#result"),medDetails=medResult.locator("details").first();
+  assert.equal(await medResult.getAttribute("class"),"result");
+  await medDetails.locator("summary").click();
+  const medValues=await medDetails.locator("dt").evaluateAll(els=>Object.fromEntries(els.map(el=>[el.textContent,el.nextElementSibling.textContent])));
+  assert.equal(medValues["医療費控除額（試算用・所得税／住民税）"],"200,000円");
+  assert.equal(medValues["医療費控除の計算用足切額"],"100,000円");
+  assert.equal(medValues["補填後の医療費支払額"],"300,000円");
+  assert.equal(medValues["ワンストップ参考上限"],undefined);
+  assert.match(await medDetails.textContent(),/申告書への転記額ではありません/);
+  await save("medical-manual-details",medResult);
+  await page.setViewportSize({width:360,height:900});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await save("medical-manual-details-360",medResult);
+  await page.setViewportSize({width:1280,height:900});
+  await medDetails.locator("summary").click();
+  await page.emulateMedia({media:"print"});
+  await page.evaluate(()=>window.dispatchEvent(new Event("beforeprint")));
+  assert.equal(await medDetails.evaluate(el=>el.open),true);
+  assert.equal(await medDetails.getByText("医療費控除額（試算用・所得税／住民税）",{exact:true}).isVisible(),true);
+  assert.match(await medDetails.textContent(),/申告書への転記額ではありません/);
+  await save("medical-print-css",medResult);
+  await page.evaluate(()=>window.dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({media:"screen"});
+  assert.equal(await medDetails.evaluate(el=>el.open),false);
+  console.log("SYNTHETIC_MEDICAL_SINGLE_AND_PRINT_LABELS_PASS");
+
   await field("salaryGross").fill("7100000");
   assert.equal(await page.locator("#result").isVisible(),false);
   await page.locator('#calculator button[type="reset"]').click();
@@ -106,6 +143,31 @@ async function main(){
   assert.equal(lines.length,3);assert.equal(lines[1][11],"109000");
   assert.equal(lines[2][11],"");assert.equal(lines[2][12],"HOLD");
   await download.delete();
+  // Extend the already loaded mixed fixture rather than repeating OCR.
+  const medRow=page.locator("#batchRows tr").first();
+  await medRow.locator('[data-field="medicalNetPaidYen"]').fill("300000");
+  assert.equal(await medRow.locator('[data-field="filing"]').inputValue(),"return");
+  await medRow.locator('[data-field="confirmed"]').check();
+  await medRow.locator('[data-field="noExclusions"]').check();
+  await page.locator("#batchCalculate").click();
+  assert.deepEqual(await medRow.locator(".batch-medical-result").allTextContents(),["200,000円","300,000円","100,000円"]);
+  assert.equal(await page.locator("#batchRows .batch-result").nth(1).textContent(),"—");
+  const medCsvPending=page.waitForEvent("download");
+  await page.locator("#batchDownload").click();
+  const medCsv=await medCsvPending;
+  const medLines=fs.readFileSync(await medCsv.path(),"utf8").trim().split(/\r?\n/).map(line=>line.split('","').map(value=>value.replace(/^"|"$/g,"")));
+  const medColumns=["医療費控除額（試算用・所得税／住民税）","補填後の医療費支払額","医療費控除の計算用足切額"];
+  for(const [i,label] of medColumns.entries()){
+    const index=medLines[0].indexOf(label);assert.ok(index>=0,label);
+    assert.equal(medLines[1][index],["200000","300000","100000"][i]);
+    assert.equal(medLines[2][index],"");
+  }
+  await medCsv.delete();
+  await medRow.locator(".batch-medical-result").first().evaluate(el=>el.scrollIntoView({block:"center",inline:"center"}));
+  await page.screenshot({path:path.join(out,"medical-batch-result-viewport.png"),animations:"disabled",fullPage:false});
+  checks.push("medical-batch-result-viewport");
+  console.log("SYNTHETIC_MEDICAL_BATCH_AND_CSV_LABELS_PASS");
+
   await page.locator("#batchClear").click();
   const repeatReads=[];
   // Use the unmodified, real browser OCR path (no worker mocks).

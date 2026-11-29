@@ -69,3 +69,9 @@ PR Run [#46216479466](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 [国税庁 No.1120](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm) と [作成コーナーR7説明](https://www.keisan.nta.go.jp/r7yokuaru_sp/cat2/cat22/cat221/scid054.html) は5%足切を示すが、所得税控除欄の円未満処理を明示しない。[豊中市](https://www.city.toyonaka.osaka.jp/kurashi/sizei/kojin/gimusyatokeisan/syotokukoujyo.html) は住民税控除額の円未満切上げを明示。単票・一括・CSVで医療費控除額を試算用、足切額を計算用と明示し、申告書転記額ではない旨を画面表示。数式、CSVの列順・値、HOLD条件は変更しない（CSV見出し2項目のみ変更）。
 
 [板橋区](https://www.city.itabashi.tokyo.jp/tetsuduki/zei/kuminzei/1001751.html) の最終100円未満切捨ては中間按分端数を定めない。[デジタル庁データ要件・連携要件](https://www.digital.go.jp/policies/local_governments/specification) で個人住民税第11.0版（2026-09-30）の所在を確認したがZIP内部は未確認。[令和8年総務省令51号](https://laws.e-gov.go.jp/law/508M60000008051) は税額計算機能を要求するが中間端数の確証にはならない。製品HOLD継続。新CI・物理PC1は未確認。
+
+## 2026-11-29 PC1表示受入と標準仕様調査
+
+SHA 20cff2a36640013b65d65b052cd6a9b5e5312d08、push Run [#46218840782](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46218840782) 全4ジョブSUCCESS、PR Run #46218844140 ホスト3 SUCCESS / PC1 SKIP。PC1 job 141209143978 (PC1-Furusato-Excel / PC159N)、artifact 15293401533 の result.json が同SHA、外部通信0。18-raster-batch-rows.png の医療費試算用・転記不可注意文と109000/HOLD、29-forecast-confirmed-360.png の2025原票/2026所得/2027住民税57000を目視確認。医療費入力状態の専用画面は未取得だったため、手入力単票・印刷CSS・混在一括CSVの物理Edge試験を追加。新CI未確認。
+
+[デジタル庁標準仕様一覧](https://www.digital.go.jp/policies/local_governments/specification) 検索表示は11.0版(2026-09-30)、取得本文は10.0版(2026-02-27)の旧キャッシュ。10.0版ZIP取得はunsupported content-type、[総務省税務標準仕様](https://www.soumu.go.jp/main_sosiki/kenkyu/zeimu_hyojunka/index.html) は取得不可。11.0版ZIP内部未確認。[東京都北区](https://www.city.kita.lg.jp/living/tax/1001899/1001911/1026301.html) 2026-07-17と[名古屋市](https://www.city.nagoya.jp/kurashi/zeikin/1037356/1011880/1011883/1034714.html) は調整措置の総額算式を再確認できるが中間按分端数は明示しない。既存製品HOLDと数式を維持。個別の税務課照会・専門家承認を要する。実原票の使用なし。
