@@ -2271,6 +2271,29 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(t.status,"COMPONENTS_ONLY",t.reason);assert.equal(t.donationLimitYen,null);
   const c=t.calculation;assert.equal(c.researchOnly,true);assert.equal(c.intermediateRoundingCertified,false);
   assert.deepEqual([c.before.residentHousingYen,c.after.residentHousingYen,...c.localBefore,...c.localAfter.map(x=>x.assessedYen),c.nationalSavingYen,c.residentSavingYen,c.selfPayYen],[hb,ha,cb,pb,ca,pa,ns,rs,self]);
+  const e=c.reliefComparison.roundingEnvelope;
+  assert.equal(e.hypotheticalRulesOnly,true);assert.equal(e.intermediateRoundingCertified,false);
+  const gap=1900000-1820000;
+  function independentBillBounds(state,oneStop){
+   const raw=state.map(p=>oneStop?p.after100:p.before100);
+   const extra=state.map(p=>oneStop?p.applicationSpecialCreditYen*100:0);
+   const total=raw[0]+raw[1],relief=Math.max(0,total-gap*100);
+   const choices=raw.map((p,i)=>{
+    // BigInt oracle enumerates independent adjacent integer relief amounts.
+    const n=BigInt(p)*BigInt(relief),den=BigInt(total||1)*100n;
+    const q=n/den;
+    const amounts=n%den?[q,q+1n]:[q];
+    return amounts.map(a=>Math.max(0,Math.floor((p-extra[i]-Number(a)*100)/10000))*100);
+   });
+   const bills=choices[0].flatMap(a=>choices[1].map(b=>a+b));
+   return [Math.min(...bills),Math.max(...bills)];
+  }
+  const ob=independentBillBounds(c.reliefComparison.parts,false),oa=independentBillBounds(c.reliefComparison.parts,true);
+  assert.deepEqual([e.before.minYen,e.before.maxYen],ob);
+  assert.deepEqual([e.after.minYen,e.after.maxYen],oa);
+  const low=donation-ns-(ob[1]-oa[0]),high=donation-ns-(ob[0]-oa[1]);
+  assert.deepEqual(c.selfPayEnvelope,{minYen:low,maxYen:high,thresholdClassification:high<=2000?"ALL_TESTED_WITHIN":low>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",hypotheticalRulesOnly:true});
+  assert.ok(low<=self&&self<=high);
   integrated++;
   for(const p of [familyTax.calculate(tax),familyTax.mortgageTrial(request,donation),familyTax.mortgagePrefix(request)]){
    assert.equal(p.status,"HOLD");assert.equal(p.calculation,null);assert.equal(p.donationLimitYen,null);productHolds++;
@@ -2284,6 +2307,9 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(a.status,"COMPONENTS_ONLY");assert.equal(b.status,"COMPONENTS_ONLY");
   for(const k of ["localBefore","localAfter","nationalSavingYen","residentSavingYen","selfPayYen"])
    assert.deepEqual(a.calculation[k],b.calculation[k],k);
+  assert.equal("selfPayEnvelope" in a.calculation,false);
+  assert.equal("reliefComparison" in a.calculation,false);
+  assert.deepEqual([b.calculation.selfPayEnvelope.minYen,b.calculation.selfPayEnvelope.maxYen],[a.calculation.selfPayYen,a.calculation.selfPayYen]);
   unaffected++;
  }
  assert.deepEqual([integrated,productHolds,invalid,unaffected],[20,60,40,20]);

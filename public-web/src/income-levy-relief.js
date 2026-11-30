@@ -99,10 +99,13 @@ function compareCredits(input){
   prefectureAfterCredits100:after?parts[1].after100:parts[1].before100,
   cityOneStop100:after?parts[0].applicationSpecialCreditYen*100:0,
   prefectureOneStop100:after?parts[1].applicationSpecialCreditYen*100:0});
- const out=compare({year:input.year,incomeYen:input.incomeYen,familyCount:input.familyCount,
-  filing:input.filing,before:state(false),after:state(true)});
+ const comparisonInput={year:input.year,incomeYen:input.incomeYen,familyCount:input.familyCount,
+  filing:input.filing,before:state(false),after:state(true)};
+ const out=compare(comparisonInput);
  if(out.status!=="COMPONENTS_ONLY")return out;
- return {...out,calculation:{...out.calculation,parts,upstreamHousingCertified:false}};
+ const envelope=roundingEnvelope(comparisonInput);
+ if(envelope.status!=="COMPONENTS_ONLY")return hold();
+ return {...out,calculation:{...out.calculation,parts,roundingEnvelope:envelope.calculation,upstreamHousingCertified:false}};
 }
 // Bound the effect of hypothetical floor/ceil whole-yen apportionment
 // of each relief component independently. This deliberately allows

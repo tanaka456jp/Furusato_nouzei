@@ -101,3 +101,7 @@ PR Run [#46257194906](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 ## 2026-11-30 所得割調整措置の端数感応度（研究専用）
 
 [早島町 税額計算](https://www.town.hayashima.lg.jp/soshiki/zeimu/gyomu/zeikin/kojinjuminzei/2096.html) の調整措置・税額控除後100円未満切捨て、[射水市](https://www.city.imizu.toyama.jp/guide/svGuideDtl.aspx?servno=54771) の措置を再確認。中間按分の円未満処理は確定できない。[所得税法73条](https://laws.e-gov.go.jp/law/340AC0000000033?occasion_date=20260306) と国税庁No.1120にも申告欄の円未満処理の明示は確認できない。所得割調整措置の研究モジュールに各按分控除を仮に円単位で切捨て・切上げした場合の最終所得割および寄附前後差の保守的上下限を追加。各按分を独立に丸めるため合計額が保存されない仮想組合せも含み、法定方式の認定ではない。独立560件の境界回帰と既知反例を追加、製品UI・配布エンジン不変更。法令・専門家確認までHOLD維持、CI未確認。
+
+## 2026-12-01 調整措置の住宅・寄附併用時の端数感応度
+
+PR Run [#46434554132](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46434554132) at f4f41c5fc6a6 hosted 3 SUCCESS / physical SKIP。job 141902914834 の端数感応度560件（不変466、変動94）と既知反例12件を確認。地方税法20条の4の2第3項・板橋区の計算説明は最終確定税額の100円未満処理を示すが中間按分は明示しない。国税庁No.1120・所得税法73条にも控除欄の円未満処理は確認できない。研究専用の compareCredits と mortgageReliefResearchTrial に端数感応度を伝播し、仮想方式による自己負担の上下限・2000円判定の変動を記録。既存の独立20住宅併用ケースに仮想方式の組合せ列挙を追加し、製品への非露出、既存HOLDと通常ケースを維持する。各上下限は仮定した端数方式に限り、他の法定処理や住宅控除・寄附金控除の根拠確定ではない。最新CI未確認。公開HOLD。

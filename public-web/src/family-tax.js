@@ -451,10 +451,22 @@
    const nationalSaving=before.nationalTaxYen-after.nationalTaxYen;
    const residentSaving=baseline.reduce((sum,v,i)=>sum+v-localAfter[i].assessedYen,0);
    const selfPay=donation-nationalSaving-residentSaving;
+   // Research only: propagate hypothetical local rounding bounds into
+   // self-pay. Never use the bounds to unlock the production relief HOLD.
+   let selfPayEnvelope=null;
+   if(research){
+    const e=reliefComparison?.roundingEnvelope?.residentSaving;
+    if(!e||!Number.isSafeInteger(e.minYen)||!Number.isSafeInteger(e.maxYen)||e.minYen>e.maxYen||
+       residentSaving<e.minYen||residentSaving>e.maxYen)
+     return hold("調整措置の研究用端数範囲を確認できません");
+    const minYen=donation-nationalSaving-e.maxYen,maxYen=donation-nationalSaving-e.minYen;
+    selfPayEnvelope={minYen,maxYen,thresholdClassification:maxYen<=2000?"ALL_TESTED_WITHIN":
+     minYen>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",hypotheticalRulesOnly:true};
+   }
    return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
     year,residentYear:year+1,filing:request.filing,donationYen:donation,
     housingPossibleYen:h.possibleYen,before,after,localBefore:baseline,localAfter,
-    ...(research?{reliefComparison,researchOnly:true,intermediateRoundingCertified:false}:{}),
+    ...(research?{reliefComparison,selfPayEnvelope,researchOnly:true,intermediateRoundingCertified:false}:{}),
     nationalSavingYen:nationalSaving,residentSavingYen:residentSaving,selfPayYen:selfPay,
     within2000:selfPay<=2000,excessOver2000Yen:Math.max(0,selfPay-2000),
     forecastNote:"前年の住宅ローン控除可能額を使用する場合、住宅ローン残高の変動は考慮していません。"}};
