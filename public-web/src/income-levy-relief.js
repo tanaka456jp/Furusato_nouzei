@@ -104,4 +104,35 @@ function compareCredits(input){
  if(out.status!=="COMPONENTS_ONLY")return out;
  return {...out,calculation:{...out.calculation,parts,upstreamHousingCertified:false}};
 }
-module.exports=Object.freeze({calculate,compare,compareCredits});
+// Bound the effect of hypothetical floor/ceil whole-yen apportionment
+// of each relief component independently. This deliberately allows
+// combinations that need not preserve the aggregate relief; it is a
+// conservative envelope, not a statement of the legally permitted rules.
+// Never feed this research output to the UI or unlock a product HOLD.
+function roundingEnvelope(input){
+ const exact=compare(input);
+ if(exact.status!=="COMPONENTS_ONLY")return hold();
+ const bounds=(state)=>{
+  const c=calculate({year:input.year,incomeYen:input.incomeYen,familyCount:input.familyCount,
+   cityAfterCredits100:state.cityAfterCredits100,prefectureAfterCredits100:state.prefectureAfterCredits100,stage:STAGE}).calculation;
+  const part=(key,pre,extra)=>{
+   const f=c[key].reliefYen,n=BigInt(f.numerator),den=BigInt(f.denominator);
+   const floor=n/den,ceil=(n+den-1n)/den;
+   const bill=relief=>{
+    const rest=BigInt(pre)-BigInt(extra)-100n*relief;
+    return rest<=0n?0:Number(rest/10000n*100n);
+   };
+   return {minYen:bill(ceil),maxYen:bill(floor)};
+  };
+  const city=part("city",state.cityAfterCredits100,state.cityOneStop100),
+   prefecture=part("prefecture",state.prefectureAfterCredits100,state.prefectureOneStop100);
+  return {city,prefecture,minYen:city.minYen+prefecture.minYen,maxYen:city.maxYen+prefecture.maxYen};
+ };
+ const before=bounds(input.before),after=bounds(input.after);
+ const minYen=before.minYen-after.maxYen,maxYen=before.maxYen-after.minYen;
+ return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+  before,after,residentSaving:{minYen,maxYen},
+  invariantUnderTestedRounding:before.minYen===before.maxYen&&after.minYen===after.maxYen,
+  hypotheticalRulesOnly:true,intermediateRoundingCertified:false,upstreamCreditsCertified:false}};
+}
+module.exports=Object.freeze({calculate,compare,compareCredits,roundingEnvelope});

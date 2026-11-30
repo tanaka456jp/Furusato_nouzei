@@ -2610,3 +2610,44 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.deepEqual([taxableChecks,capChecks,engineChecks],[18051,324918,320]);
  console.log(JSON.stringify({schema:"web-housing-integral-share-invariant/v1",taxableChecks,capChecks,engineChecks,scope:"ordinary-reconciled-annual-salary-only",nationalUniformityCertified:false,reliefRoundingCertified:false,release:"HOLD"}));
 }
+
+
+// Independent integer-yen enumeration of hypothetical relief rounding.
+// The bounds do not assert that any particular choice is lawful.
+{
+ const research=require("../src/income-levy-relief.js");
+ let cases=0,invariant=0,ambiguous=0;
+ const state=(a,b,x=0,y=0)=>({cityAfterCredits100:a,prefectureAfterCredits100:b,cityOneStop100:x,prefectureOneStop100:y});
+ const oracle=(s,gap)=>{
+  const gross=[s.cityAfterCredits100,s.prefectureAfterCredits100],extra=[s.cityOneStop100,s.prefectureOneStop100];
+  const total=gross[0]+gross[1],relief=Math.max(0,total-gap*100);
+  const choices=gross.map((p,i)=>{
+   // Small bounded integers: enumerate the adjacent integer yen choices.
+   const value=total===0?0:p*relief/(total*100);
+   return [...new Set([Math.floor(value),Math.ceil(value)])].map(v=>Math.max(0,Math.floor((p-extra[i]-100*v)/10000))*100);
+  });
+  const totals=choices[0].flatMap(a=>choices[1].map(b=>a+b));
+  return [Math.min(...totals),Math.max(...totals)];
+ };
+ for(const year of [2025,2026])for(const filing of ["return","one-stop"])
+ for(const gap of [1,99,100,150,199,200,300])for(const a of [0,9900,10000,19900,20001])
+ for(const b of [0,10100,19900,20101]){
+  const before=state(a,b),after=state(Math.max(0,a-101),Math.max(0,b-55),filing==="one-stop"?100:0,0);
+  const input={year,incomeYen:450000+gap,familyCount:0,filing,before,after};
+  const out=research.roundingEnvelope(input),e=out.calculation,ob=oracle(before,gap),oa=oracle(after,gap);
+  assert.equal(out.status,"COMPONENTS_ONLY");
+  assert.deepEqual([e.before.minYen,e.before.maxYen],ob);
+  assert.deepEqual([e.after.minYen,e.after.maxYen],oa);
+  assert.deepEqual(e.residentSaving,{minYen:ob[0]-oa[1],maxYen:ob[1]-oa[0]});
+  assert.equal(e.invariantUnderTestedRounding,ob[0]===ob[1]&&oa[0]===oa[1]);
+  assert.equal(e.intermediateRoundingCertified,false);assert.equal(out.donationLimitYen,null);assert.equal(out.release,"HOLD");
+  if(e.invariantUnderTestedRounding)invariant++;else ambiguous++;
+  cases++;
+ }
+ const s=state(19900,10100);
+ const counter=research.roundingEnvelope({year:2026,incomeYen:450150,familyCount:0,filing:"return",before:s,after:s});
+ assert.deepEqual([counter.calculation.before.minYen,counter.calculation.before.maxYen],[0,100]);
+ assert.equal(research.roundingEnvelope({}).status,"HOLD");
+ assert.equal(cases,560);assert.ok(invariant>0&&ambiguous>0);
+ console.log(JSON.stringify({schema:"web-relief-hypothetical-rounding-envelope/v1",cases,invariant,ambiguous,intermediateRoundingCertified:false,uiIntegrated:false,release:"HOLD"}));
+}

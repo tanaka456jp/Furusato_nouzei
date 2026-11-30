@@ -97,3 +97,7 @@ PR Run [#46243123525](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 ## 2026-11-30 通常住宅控除の整数按分検証結果
 
 PR Run [#46257194906](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46257194906) at 64598df9f4de hosted 3 SUCCESS / PC1 SKIP。job 141328405487 の web-housing-integral-share-invariant/v1 で taxableChecks 18051, capChecks 324918, engineChecks 320 PASS。通常の原票照合済み年間給与モデル限定、全国の中間丸め規定や所得割調整措置は未確定。公開HOLD。
+
+## 2026-11-30 所得割調整措置の端数感応度（研究専用）
+
+[早島町 税額計算](https://www.town.hayashima.lg.jp/soshiki/zeimu/gyomu/zeikin/kojinjuminzei/2096.html) の調整措置・税額控除後100円未満切捨て、[射水市](https://www.city.imizu.toyama.jp/guide/svGuideDtl.aspx?servno=54771) の措置を再確認。中間按分の円未満処理は確定できない。[所得税法73条](https://laws.e-gov.go.jp/law/340AC0000000033?occasion_date=20260306) と国税庁No.1120にも申告欄の円未満処理の明示は確認できない。所得割調整措置の研究モジュールに各按分控除を仮に円単位で切捨て・切上げした場合の最終所得割および寄附前後差の保守的上下限を追加。各按分を独立に丸めるため合計額が保存されない仮想組合せも含み、法定方式の認定ではない。独立560件の境界回帰と既知反例を追加、製品UI・配布エンジン不変更。法令・専門家確認までHOLD維持、CI未確認。
