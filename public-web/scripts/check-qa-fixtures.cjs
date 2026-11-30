@@ -31,7 +31,15 @@ const expected=[
   "26-jpeg-minus.jpg",
   "27-jpeg-duplicate.jpg",
   "28-jpeg-year-conflict.jpg",
-  "29-jpeg-prior-year.jpg"
+  "29-jpeg-prior-year.jpg",
+  "30-faint-08-positive-image.png",
+  "31-faint-09-positive-lines.png",
+  "32-faint-10-bilingual-varied.png",
+  "33-faint-19-bilingual-previous-year.png",
+  "34-faint-11-bilingual-printed-period.png",
+  "35-faint-12-bilingual-printed-minus.png",
+  "36-faint-13-bilingual-duplicate-label.png",
+  "37-faint-14-bilingual-conflicting-year.png"
 ];
 const root=path.resolve(__dirname,"../qa-fixtures");
 assert.ok(fs.lstatSync(root).isDirectory(),"QA_FIXTURE_DIRECTORY_INVALID");
@@ -51,4 +59,4 @@ for(const name of expected){
   ext===".jpg"?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:false;
  assert.ok(valid,"QA_FIXTURE_SIGNATURE");
 }
-console.log("SYNTHETIC_QA_FIXTURE_INVENTORY_29_PASS");
+console.log("SYNTHETIC_QA_FIXTURE_INVENTORY_37_PASS");

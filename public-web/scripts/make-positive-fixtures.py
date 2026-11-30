@@ -55,7 +55,17 @@ def main():
              "23-raster-year-conflict.pdf", "24-raster-prior-year.pdf",
              "25-jpeg-period.jpg", "26-jpeg-minus.jpg", "27-jpeg-duplicate.jpg",
              "28-jpeg-year-conflict.jpg", "29-jpeg-prior-year.jpg"]
-    if any((dest / n).exists() for n in names + [v[0] for v in research] + extra):
+    faint = [
+        ("08-positive-image.png", "30-faint-08-positive-image.png"),
+        ("09-positive-lines.png", "31-faint-09-positive-lines.png"),
+        ("10-bilingual-varied.png", "32-faint-10-bilingual-varied.png"),
+        ("19-bilingual-previous-year.png", "33-faint-19-bilingual-previous-year.png"),
+        ("11-bilingual-printed-period.png", "34-faint-11-bilingual-printed-period.png"),
+        ("12-bilingual-printed-minus.png", "35-faint-12-bilingual-printed-minus.png"),
+        ("13-bilingual-duplicate-label.png", "36-faint-13-bilingual-duplicate-label.png"),
+        ("14-bilingual-conflicting-year.png", "37-faint-14-bilingual-conflicting-year.png"),
+    ]
+    if any((dest / n).exists() for n in names + [v[0] for v in research] + extra + [v[1] for v in faint]):
         raise ValueError("Refuse to overwrite existing QA files")
     with tempfile.TemporaryDirectory() as tmp:
         font = Path(tmp) / "subset.otf"
@@ -125,7 +135,23 @@ def main():
                     page.insert_image(page.rect, filename=str(dest/image))
                     assert not page.get_text().strip()
                 doc.save(dest/filename, garbage=4, deflate=True)
-    for name in names + [v[0] for v in research] + extra:
+    # Derive from the fixed fictional PNGs only; same white-anchored
+    # 170..255 mapping as the recovered browser synthetic probes.
+    lut = bytes(170 + (v * 85 + 127) // 255 for v in range(256))
+    for source, target in faint:
+        pix = fitz.Pixmap(str(dest/source))
+        assert pix.n == 3 and not pix.alpha
+        rgb = pix.samples
+        assert len(rgb) == pix.width * pix.height * 3
+        assert rgb[0::3] == rgb[1::3] == rgb[2::3]
+        mapped = rgb.translate(lut)
+        assert min(mapped) >= 170 and max(mapped) == 255
+        assert min(mapped) < 215
+        result = fitz.Pixmap(fitz.csRGB, pix.width, pix.height, mapped, False)
+        result.save(str(dest/target))
+        check = fitz.Pixmap(str(dest/target))
+        assert (check.width, check.height, check.samples) == (pix.width, pix.height, mapped)
+    for name in names + [v[0] for v in research] + extra + [v[1] for v in faint]:
         assert 100 < (dest/name).stat().st_size < 8*1024*1024
     print("MOBILE_POSITIVE_FIXTURES_AND_BILINGUAL_FORMATS_CREATED; fictional only")
 

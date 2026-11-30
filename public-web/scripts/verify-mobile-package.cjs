@@ -31,7 +31,15 @@ const fixtures=[
  "26-jpeg-minus.jpg",
  "27-jpeg-duplicate.jpg",
  "28-jpeg-year-conflict.jpg",
- "29-jpeg-prior-year.jpg"
+ "29-jpeg-prior-year.jpg",
+ "30-faint-08-positive-image.png",
+ "31-faint-09-positive-lines.png",
+ "32-faint-10-bilingual-varied.png",
+ "33-faint-19-bilingual-previous-year.png",
+ "34-faint-11-bilingual-printed-period.png",
+ "35-faint-12-bilingual-printed-minus.png",
+ "36-faint-13-bilingual-duplicate-label.png",
+ "37-faint-14-bilingual-conflicting-year.png"
 ];
 const docs=["docs/MOBILE_QA.md","docs/OCR_QUALITY_ACCEPTANCE.md","docs/RELEASE_ACCEPTANCE.md"];
 const scripts=["scripts/serve-review.cjs","scripts/verify-mobile-package.cjs"];

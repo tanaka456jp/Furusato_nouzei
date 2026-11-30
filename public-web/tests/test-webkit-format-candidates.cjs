@@ -28,8 +28,8 @@ const cases=[
  "20-raster-period.pdf","21-raster-minus.pdf","22-raster-duplicate.pdf","23-raster-year-conflict.pdf",
  "25-jpeg-period.jpg","26-jpeg-minus.jpg","27-jpeg-duplicate.jpg","28-jpeg-year-conflict.jpg"].map(name=>[name,null,false])
 ];
-// Derive additional faint-print probes at runtime from fixed, already
-// verified synthetic fixtures. Never read or package user documents.
+// Compare the packaged faint fixtures with the original browser transform.
+// Test the exact packaged files that a physical iPhone user will select.
 // Positive HOLD counts as a failure in this separate measurement cohort.
 const faintCases=[
  ["08-positive-image.png",current,true,true],
@@ -42,6 +42,8 @@ const faintCases=[
  ["14-bilingual-conflicting-year.png",null,false,true]
 ];
 async function faintFile(page,name){
+ const packaged={"08-positive-image.png":"30-faint-08-positive-image.png","09-positive-lines.png":"31-faint-09-positive-lines.png","10-bilingual-varied.png":"32-faint-10-bilingual-varied.png","19-bilingual-previous-year.png":"33-faint-19-bilingual-previous-year.png","11-bilingual-printed-period.png":"34-faint-11-bilingual-printed-period.png","12-bilingual-printed-minus.png":"35-faint-12-bilingual-printed-minus.png","13-bilingual-duplicate-label.png":"36-faint-13-bilingual-duplicate-label.png","14-bilingual-conflicting-year.png":"37-faint-14-bilingual-conflicting-year.png"}[name];
+ assert.ok(packaged);
  const image=await page.locator("#slipFile").evaluate(async input=>{
   const url=URL.createObjectURL(input.files[0]);
   const canvas=document.createElement("canvas");
@@ -69,9 +71,23 @@ async function faintFile(page,name){
  });
  assert.equal(image.triage,"REVIEW","Faint synthetic print was rejected before OCR: "+name);
  assert.equal(image.certified,false);
- await page.locator("#slipFile").setInputFiles({
-  name:"synthetic-faint-"+name,mimeType:"image/png",buffer:Buffer.from(image.data,"base64")
- });
+ await page.locator("#slipFile").setInputFiles(path.join(fixtures,packaged));
+ const matched=await page.locator("#slipFile").evaluate(async (input,expected)=>{
+  const url=URL.createObjectURL(input.files[0]),canvas=document.createElement("canvas");
+  const decode=src=>new Promise((resolve,reject)=>{
+   const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;
+  });
+  try{
+   const [a,b]=await Promise.all([decode(url),decode("data:image/png;base64,"+expected)]);
+   if(a.naturalWidth!==b.naturalWidth||a.naturalHeight!==b.naturalHeight)return false;
+   canvas.width=a.naturalWidth;canvas.height=a.naturalHeight;
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});
+   ctx.drawImage(a,0,0);const original=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   ctx.drawImage(b,0,0);const reference=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   return original.every((v,i)=>v===reference[i]);
+  }finally{URL.revokeObjectURL(url);canvas.width=canvas.height=0;}
+ },image.data);
+ assert.equal(matched,true,"Packaged faint image differs from recovered transform: "+packaged);
 }
 async function main(){
  const review=createReviewServer({root:path.resolve(__dirname,"../dist"),port:0});

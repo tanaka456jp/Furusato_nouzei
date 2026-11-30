@@ -180,6 +180,14 @@ jobs:
             public-web/qa-fixtures/27-jpeg-duplicate.jpg
             public-web/qa-fixtures/28-jpeg-year-conflict.jpg
             public-web/qa-fixtures/29-jpeg-prior-year.jpg
+            public-web/qa-fixtures/30-faint-08-positive-image.png
+            public-web/qa-fixtures/31-faint-09-positive-lines.png
+            public-web/qa-fixtures/32-faint-10-bilingual-varied.png
+            public-web/qa-fixtures/33-faint-19-bilingual-previous-year.png
+            public-web/qa-fixtures/34-faint-11-bilingual-printed-period.png
+            public-web/qa-fixtures/35-faint-12-bilingual-printed-minus.png
+            public-web/qa-fixtures/36-faint-13-bilingual-duplicate-label.png
+            public-web/qa-fixtures/37-faint-14-bilingual-conflicting-year.png
             public-web/docs/OCR_QUALITY_ACCEPTANCE.md
           if-no-files-found: error
           retention-days: 1
