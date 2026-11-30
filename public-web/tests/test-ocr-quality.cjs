@@ -26,6 +26,17 @@ assert.equal(good.sourcePixelsPersisted,false);
    faded[i]=faded[i+1]=faded[i+2]=180;
  const fadedResult=q.analyzePixels(128,128,faded);
  assert.equal(fadedResult.status,"REVIEW");
+ assert.equal(fadedResult.warnings.includes("IMAGE_FAINT_BRIGHT_PRINT"),true);
+ assert.equal(good.warnings.includes("IMAGE_FAINT_BRIGHT_PRINT"),false);
+ assert.equal(q.faintGray(170,170,170),0);
+ assert.equal(q.faintGray(180,180,180),30);
+ assert.equal(q.faintGray(255,255,255),255);
+ let last=-1;
+ for(let i=0;i<=255;i++){
+  const v=q.faintGray(i,i,i);
+  assert.equal(Number.isInteger(v)&&v>=0&&v<=255&&v>=last,true);
+  last=v;
+ }
  assert.equal(fadedResult.accuracyCertified,false);
  assert.equal(fadedResult.sourcePixelsPersisted,false);
  const sparse=pixels(128,128,"white");

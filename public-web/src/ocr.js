@@ -260,7 +260,7 @@
       throw error;
     }
   }
-  function contrastVariant(original){
+  function contrastVariant(original,faint){
     var alternate=document.createElement("canvas");
     alternate.width=original.width;alternate.height=original.height;
     try{
@@ -271,7 +271,7 @@
       var data=pixels.data;
       for(var i=0;i<data.length;i+=4){
         var grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];
-        var adjusted=Math.max(0,Math.min(255,Math.round((grey-128)*1.35+139)));
+        var adjusted=faint?window.FurusatoImageQuality.faintGray(data[i],data[i+1],data[i+2]):Math.max(0,Math.min(255,Math.round((grey-128)*1.35+139)));
         data[i]=data[i+1]=data[i+2]=adjusted;
       }
       context.putImageData(pixels,0,0);
@@ -456,12 +456,12 @@
     if(typeof window.Tesseract==="undefined"||
       typeof window.Tesseract.createWorker!=="function")
       throw Error("端末内OCRエンジンを読み込めません。");
-    var original=image,enhanced=null,rectified=null,deskewed=null,rawReview=null,worker=null,session=null;
+    var original=image,enhanced=null,rectified=null,deskewed=null,faintBase=null,rawReview=null,worker=null,session=null;
     function guarded(result){
-      if(!deskewed||(!result.eligibleForManualTransfer&&!window.FurusatoPdfGCodes?.canConfirmSocialZero(result)))return result;
+      if((!deskewed&&!faintBase)||(!result.eligibleForManualTransfer&&!window.FurusatoPdfGCodes?.canConfirmSocialZero(result)))return result;
       if(window.FurusatoPerspective.deskewConsistent(rawReview,result))return result;
       return {schema:"furusato-slip-deskew-review/v1",status:"REQUIRES_SOURCE_REVIEW",year:null,candidates:{},
-        reasons:["DESKEW_SOURCE_DISAGREEMENT"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
+        reasons:[faintBase?"FAINT_SOURCE_DISAGREEMENT":"DESKEW_SOURCE_DISAGREEMENT"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
     }
     try{
       ensureCurrent();
@@ -496,6 +496,15 @@
           original=deskewed;
         }
       }
+      // Restrict faint normalization to unrectified, non-deskewed images.
+      // Both normalized reads still require all existing agreement/crop
+      // gates. The untouched read is an additional veto, never a rescue.
+      if(!rectified&&!deskewed&&quality.warnings?.includes("IMAGE_FAINT_BRIGHT_PRINT")&&
+         typeof window.FurusatoImageQuality.faintGray==="function"&&
+         typeof window.FurusatoPerspective?.deskewConsistent==="function"){
+        faintBase=contrastVariant(original,true);
+        original=faintBase;
+      }
       enhanced=contrastVariant(original);
       ensureCurrent();
       var paths={
@@ -508,7 +517,7 @@
       session={worker:worker,stopPromise:null,cancelled:false,interrupt:null};
       activeOcrSession=session;
       ensureCurrent();
-      if(deskewed){
+      if(deskewed||faintBase){
         const untouched=await runOcrOperation(session,"recognize",image);
         ensureCurrent();
         rawReview=window.FurusatoSlipReview.reviewText(untouched?.data?.text,true);
@@ -762,6 +771,7 @@
         }
       }finally{
         if(enhanced){enhanced.width=0;enhanced.height=0;}
+        if(faintBase){faintBase.width=0;faintBase.height=0;}
         if(rectified){rectified.width=0;rectified.height=0;}
         if(deskewed){deskewed.width=0;deskewed.height=0;}
       }

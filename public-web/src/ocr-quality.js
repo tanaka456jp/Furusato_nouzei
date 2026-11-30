@@ -46,6 +46,7 @@
     if(mean<35)reasons.push("IMAGE_TOO_DARK");
     if(spread<35||lowInk)reasons.push("IMAGE_BLANK_OR_LOW_CONTRAST");
     var warnings=[];
+    if(!reasons.length&&dark/count<0.0003&&brightPaperInk)warnings.push("IMAGE_FAINT_BRIGHT_PRINT");
     if(mean<100||mean>248)warnings.push("IMAGE_EXPOSURE_REVIEW");
     if(edges&&gradient/edges<2)warnings.push("IMAGE_SHARPNESS_REVIEW");
     return {
@@ -54,6 +55,12 @@
       // Deliberately no image, text, source name, pixel histogram or amount.
       sourcePixelsPersisted:false,accuracyCertified:false
     };
+  }
+  // Fixed white-anchored monotone transform; selected from image quality,
+  // not recognized text. No thresholding, morphology or digit-specific edits.
+  function faintGray(r,g,b){
+    var gray=(299*r+587*g+114*b)/1000;
+    return Math.max(0,Math.min(255,Math.round(255-3*(255-gray))));
   }
   function assessCanvas(canvas){
     if(!canvas||!Number.isSafeInteger(canvas.width)||
@@ -78,5 +85,5 @@
       sample.width=0;sample.height=0;
     }
   }
-  return {analyzePixels:analyzePixels,assessCanvas:assessCanvas};
+  return {analyzePixels:analyzePixels,assessCanvas:assessCanvas,faintGray:faintGray};
 }));
