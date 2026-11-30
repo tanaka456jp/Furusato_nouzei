@@ -9,18 +9,18 @@ const fixtures=path.resolve(__dirname,"../qa-fixtures");
 const current={year:"2026",salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
 const prior={year:"2025",salaryGross:"5000000",salaryIncomeReference:"3560000",deductionsReference:"1430000",socialInsurance:"750000"};
 const varied={year:"2025",salaryGross:"6431200",salaryIncomeReference:"4704960",deductionsReference:"1389240",socialInsurance:"824600"};
-// Four previously recovered WebKit positives are now mandatory regressions.
-// Six additional positive fixtures are measured, not assumed to recover.
+// All ten positives recovered in PR run 46341518269 (job 141594477914).
+// Require every recovered format; a normal HOLD is a regression, not a pass.
 const cases=[
  ["06-positive-electronic.pdf",current,true],
- ["08-positive-image.png",current,false],
- ["09-positive-lines.png",current,false],
- ["10-bilingual-varied.png",varied,false],
+ ["08-positive-image.png",current,true],
+ ["09-positive-lines.png",current,true],
+ ["10-bilingual-varied.png",varied,true],
  ["15-bilingual-jpeg.jpg",current,true],
- ["16-bilingual-low-contrast.png",current,false],
+ ["16-bilingual-low-contrast.png",current,true],
  ["17-bilingual-raster.pdf",current,true],
- ["19-bilingual-previous-year.png",prior,false],
- ["24-raster-prior-year.pdf",prior,false],
+ ["19-bilingual-previous-year.png",prior,true],
+ ["24-raster-prior-year.pdf",prior,true],
  ["29-jpeg-prior-year.jpg",prior,true],
  ...["11-bilingual-printed-period.png","12-bilingual-printed-minus.png","13-bilingual-duplicate-label.png","14-bilingual-conflicting-year.png",
  "20-raster-period.pdf","21-raster-minus.pdf","22-raster-duplicate.pdf","23-raster-year-conflict.pdf",
