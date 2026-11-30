@@ -26,11 +26,51 @@ const cases=[
  "20-raster-period.pdf","21-raster-minus.pdf","22-raster-duplicate.pdf","23-raster-year-conflict.pdf",
  "25-jpeg-period.jpg","26-jpeg-minus.jpg","27-jpeg-duplicate.jpg","28-jpeg-year-conflict.jpg"].map(name=>[name,null,false])
 ];
+// Derive additional faint-print probes at runtime from fixed, already
+// verified synthetic fixtures. Never read or package user documents.
+// Positive HOLD counts as a failure in this separate measurement cohort.
+const faintCases=[
+ ["08-positive-image.png",current,false,true],
+ ["11-bilingual-printed-period.png",null,false,true],
+ ["13-bilingual-duplicate-label.png",null,false,true]
+];
+async function faintFile(page,name){
+ const image=await page.locator("#slipFile").evaluate(async input=>{
+  const url=URL.createObjectURL(input.files[0]);
+  const canvas=document.createElement("canvas");
+  try{
+   const img=await new Promise((resolve,reject)=>{
+    const v=new Image();v.onload=()=>resolve(v);v.onerror=reject;v.src=url;
+   });
+   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});
+   ctx.drawImage(img,0,0);
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+   const d=pixels.data;
+   for(let i=0;i<d.length;i+=4){
+    const gray=Math.round((299*d[i]+587*d[i+1]+114*d[i+2])/1000);
+    d[i]=d[i+1]=d[i+2]=170+Math.round(gray*85/255);
+    d[i+3]=255;
+   }
+   ctx.putImageData(pixels,0,0);
+   const triage=window.FurusatoImageQuality.assessCanvas(canvas);
+   // All source pixels are >=170: the old <145 ink gate necessarily
+   // rejected this family of images, even after downsampling.
+   return {triage:triage.status,certified:triage.accuracyCertified,
+    data:canvas.toDataURL("image/png").split(",")[1]};
+  }finally{URL.revokeObjectURL(url);canvas.width=canvas.height=0;}
+ });
+ assert.equal(image.triage,"REVIEW","Faint synthetic print was rejected before OCR: "+name);
+ assert.equal(image.certified,false);
+ await page.locator("#slipFile").setInputFiles({
+  name:"synthetic-faint-"+name,mimeType:"image/png",buffer:Buffer.from(image.data,"base64")
+ });
+}
 async function main(){
  const review=createReviewServer({root:path.resolve(__dirname,"../dist"),port:0});
  await review.listen();
  const origin="http://127.0.0.1:"+review.server.address().port;
- const results=[];
+ const results=[],faintResults=[];
  let browser,external=0;
  try{
   browser=await webkit.launch({headless:true});
@@ -44,11 +84,12 @@ async function main(){
   const field=n=>page.locator('#calculator [name="'+n+'"]');
   const keys=Object.keys(current).filter(k=>k!=="year");
   const blank=async()=>{for(const k of keys)assert.equal(await field(k).inputValue(),"","Unexpected transfer: "+k);};
-  for(const [name,truth,required] of cases){
+  for(const [name,truth,required,faint] of [...cases,...faintCases]){
    await page.goto(origin+"/index.html",{waitUntil:"load"});
    await field("year").selectOption("2026");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.locator("#slipFile").setInputFiles(path.join(fixtures,name));
+   if(faint)await faintFile(page,name);
    const started=Date.now();
    await page.locator("#slipScan").click();
    await page.waitForFunction(()=>!document.getElementById("slipScan").disabled&&!document.getElementById("slipReview").hidden,null,{timeout:180000});
@@ -71,8 +112,8 @@ async function main(){
     assert.equal(await page.locator("#slipConfirm").isEnabled(),false);
     // Report all observed results before failing mandatory regressions.
    }
-   const record={fixture:name,expected:truth?"positive":"negative",required,status,elapsedMs:Date.now()-started};
-   results.push(record);console.log(JSON.stringify(record));
+   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,elapsedMs:Date.now()-started};
+   (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
   }
   // Same browser and build, but independent mixed-page product route.
   // Previously recovered normal raster page must also be usable in batch.
@@ -102,6 +143,11 @@ async function main(){
   console.log(JSON.stringify({schema:"web-linux-webkit-real-synthetic-format/v2",buildSha:process.env.GITHUB_SHA,scope:"synthetic-headless-linux-not-iphone",positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
   assert.deepEqual(results.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered WebKit fixtures regressed");
   assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch");
+  assert.equal(faintResults.length,3);
+  assert.equal(faintResults.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,2);
+  const faintPositive=faintResults.find(x=>x.expected==="positive");
+  assert.ok(faintPositive);
+  console.log(JSON.stringify({schema:"web-linux-webkit-faint-print/v1",scope:"synthetic-only-not-iphone",triageReview:3,positiveExact:faintPositive.status==="EXACT_CANDIDATE"?1:0,positiveHold:faintPositive.status==="HOLD"?1:0,negativeHold:2,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
   await context.close();
  }finally{
   if(browser)await browser.close();
