@@ -108,3 +108,7 @@ M01～M08の各M番号ごとに、合成ファイル番号、認識（EXACT/HOLD
 | 37 | 14 | HOLD・転記不可 |
 
 正常のHOLDは認識失敗として記録し、異常の転記可能はFAIL。派生画像は独立実原票の統計に加算しない。スマートフォンへのコピーはこの固定合成ファイルだけを使用する。NO DEPLOY / NO ADS / RELEASE HOLD。
+
+### 2026-12-01 37件パッケージ受入とWindows互換性修正
+
+[Run #46528324053](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46528324053) at 22127e108707: 静的・Windows hosted・WebKit SUCCESS。37資料・93ファイルの整合性、WebKitで派生画像の全画素一致、正常14/14、異常16/16 HOLD、誤転記0・外部通信0をログ確認。PC1 job 142236122722 はパッケージ検証成功後、Windows PowerShell 5.1による node -e 内の引用符消失で構文エラー、OCR未実行。CI専用 --verify-ci を追加し、環境変数のSHAとrun IDを検証スクリプト内部で照合する。Linux・Windowsで共通の引数を使用し、欠落・不正・不一致の拒否試験を追加。手動 --verify は従来どおり。新CI・物理iPhone・PC2未受入、公開HOLD。

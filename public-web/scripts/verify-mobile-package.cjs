@@ -78,16 +78,29 @@ function validate(m,files){
  assert.ok(typeof m.runId==="string"&&/^[0-9]+$/.test(m.runId));
  assert.deepEqual(m.files,files);
 }
+// CI callers use environment values instead of shell-quoted JavaScript.
+// Missing or malformed provenance is a hard failure, even with valid hashes.
+function validateProvenance(m,env){
+ assert.ok(typeof env.GITHUB_SHA==="string"&&/^[a-f0-9]{40}$/.test(env.GITHUB_SHA));
+ assert.ok(typeof env.GITHUB_RUN_ID==="string"&&/^[0-9]+$/.test(env.GITHUB_RUN_ID));
+ assert.equal(m.buildSha,env.GITHUB_SHA);
+ assert.equal(m.runId,env.GITHUB_RUN_ID);
+}
 try{
  const args=process.argv.slice(2),files=snapshot();
  if(args.length===3&&args[0]==="--create"){
   const m={schema:"furusato-mobile-synthetic-package/v1",buildSha:args[1],runId:args[2],syntheticOnly:true,release:"HOLD",files};
   validate(m,files);
   for(const bad of [{...m,files:files.slice(1)},{...m,files:files.map((x,i)=>i?x:{...x,sha256:"0".repeat(64)})},{...m,release:"PASS"},{...m,syntheticOnly:false}])assert.throws(()=>validate(bad,files));
+  const expected={GITHUB_SHA:m.buildSha,GITHUB_RUN_ID:m.runId};
+  validateProvenance(m,expected);
+  for(const bad of [{},{...expected,GITHUB_SHA:""},{...expected,GITHUB_RUN_ID:""},{...expected,GITHUB_SHA:"INVALID"},{...expected,GITHUB_RUN_ID:"invalid"},{...expected,GITHUB_SHA:m.buildSha==="0".repeat(40)?"1".repeat(40):"0".repeat(40)},{...expected,GITHUB_RUN_ID:m.runId==="0"?"1":"0"}])
+   assert.throws(()=>validateProvenance(m,bad));
   fs.writeFileSync(path.join(root,manifestName),JSON.stringify(m,null,2)+"\n",{flag:"wx"});
- }else if(args.length===1&&args[0]==="--verify"){
+ }else if(args.length===1&&["--verify","--verify-ci"].includes(args[0])){
   const m=JSON.parse(fs.readFileSync(regular(manifestName),"utf8"));
   validate(m,files);
+  if(args[0]==="--verify-ci")validateProvenance(m,process.env);
   console.log(JSON.stringify({status:"MOBILE_SYNTHETIC_PACKAGE_INTEGRITY_PASS",buildSha:m.buildSha,runId:m.runId,files:files.length,fixtures:fixtures.length,release:"HOLD"}));
  }else throw Error("PACKAGE_ARGUMENTS_INVALID");
 }catch(_){console.error("MOBILE_SYNTHETIC_PACKAGE_VERIFICATION_FAILED");process.exitCode=1;}

@@ -139,7 +139,10 @@ jobs:
       - name: Create and verify synthetic mobile package manifest
         run: |
           node public-web/scripts/verify-mobile-package.cjs --create "$GITHUB_SHA" "$GITHUB_RUN_ID"
-          node public-web/scripts/verify-mobile-package.cjs --verify
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          if GITHUB_SHA=invalid node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
+          if GITHUB_RUN_ID=invalid node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
+          if env -u GITHUB_SHA -u GITHUB_RUN_ID node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
       - name: Upload mobile local QA package (SYNTHETIC ONLY; NO DEPLOY)
         uses: actions/upload-artifact@v4
         with:
@@ -298,8 +301,7 @@ jobs:
           path: public-web
       - name: Verify exact synthetic package revision
         run: |
-          node public-web/scripts/verify-mobile-package.cjs --verify
-          node -e 'const m=require("./public-web/MOBILE_QA_MANIFEST.json");require("node:assert/strict").equal(m.buildSha,process.env.GITHUB_SHA);require("node:assert/strict").equal(m.runId,process.env.GITHUB_RUN_ID)'
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
       - name: Verify matching preinstalled WebKit runtime (NO APT)
         run: |
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
@@ -354,10 +356,9 @@ jobs:
           QA_RUNNER_NAME: ${{ runner.name }}
         run: |
           if ($env:FURUSATO_PHYSICAL_TARGET -eq 'PC2' -and $env:QA_RUNNER_NAME -notmatch '(?i)(-Furusato-PC2$|^PC2-Furusato-Excel$)') { throw 'PC2 runner role/name mismatch; no acceptance recorded' }
-          node public-web/scripts/verify-mobile-package.cjs --verify
-          if ($LASTEXITCODE -ne 0) { throw 'Package integrity failed' }
-          node -e 'const m=require("./public-web/MOBILE_QA_MANIFEST.json");require("node:assert/strict").equal(m.buildSha,process.env.GITHUB_SHA);require("node:assert/strict").equal(m.runId,process.env.GITHUB_RUN_ID)'
-          if ($LASTEXITCODE -ne 0) { throw 'Package SHA/run mismatch' }
+          # Windows PowerShell 5.1 removes nested quotes in native node -e arguments.
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          if ($LASTEXITCODE -ne 0) { throw 'Package integrity or SHA/run mismatch' }
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'HEAD mismatch' }
           if (!(Test-Path public-web/dist/index.html) -or !(Test-Path public-web/qa-fixtures/06-positive-electronic.pdf)) { throw 'Missing QA assets' }
           node --check public-web/tests/test-windows-edge-screenshots.cjs
