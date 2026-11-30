@@ -16,7 +16,7 @@
        width<=0||height<=0||!rgba||rgba.length!==width*height*4)
       return {status:"HOLD",reasons:["IMAGE_PIXELS_INVALID"]};
     var count=width*height, sum=0, minimum=255,maximum=0;
-    var dark=0,veryLight=0,transparency=0, gradient=0,edges=0;
+    var dark=0,midInk=0,veryLight=0,transparency=0, gradient=0,edges=0;
     var previous=new Uint8Array(width);
     for(var y=0;y<height;y++){
       var left=0;
@@ -27,7 +27,7 @@
         var grey=Math.max(0,Math.min(255,Math.round(
           (rgba[i]*299+rgba[i+1]*587+rgba[i+2]*114)/1000)));
         minimum=Math.min(minimum,grey);maximum=Math.max(maximum,grey);
-        sum+=grey;if(grey<145)dark++;if(grey>235)veryLight++;
+        sum+=grey;if(grey<145)dark++;if(grey<=215)midInk++;if(grey>235)veryLight++;
         if(x>0){gradient+=Math.abs(grey-left);edges++;}
         if(y>0){gradient+=Math.abs(grey-previous[x]);edges++;}
         left=grey;previous[x]=grey;
@@ -35,7 +35,12 @@
     }
     var mean=sum/count;
     var spread=maximum-minimum;
-    var lowInk=dark/count<0.0003;
+    // A light-gray scan can contain readable ink without any pixels below
+    // the absolute 145 threshold. Allow a bounded bright-paper alternative
+    // only with substantial mid-tone ink; blank/flat/dark/alpha gates remain.
+    // This permits an OCR attempt, never a transferable candidate by itself.
+    var brightPaperInk=mean>=200&&veryLight/count>=0.65&&midInk/count>=0.003;
+    var lowInk=dark/count<0.0003&&!brightPaperInk;
     var reasons=[];
     if(transparency/count>0.01)reasons.push("IMAGE_ALPHA_UNSUPPORTED");
     if(mean<35)reasons.push("IMAGE_TOO_DARK");

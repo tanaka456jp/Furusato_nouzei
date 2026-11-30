@@ -19,6 +19,25 @@ let good=q.analyzePixels(128,128,pixels(128,128,"text"));
 assert.equal(good.status,"REVIEW");
 assert.equal(good.accuracyCertified,false);
 assert.equal(good.sourcePixelsPersisted,false);
+ // Faded but distinct gray print on bright paper previously failed the
+ // fixed dark-pixel threshold. Triage is not evidence of OCR correctness.
+ const faded=pixels(128,128,"text");
+ for(let i=0;i<faded.length;i+=4)if(faded[i]===38)
+   faded[i]=faded[i+1]=faded[i+2]=180;
+ const fadedResult=q.analyzePixels(128,128,faded);
+ assert.equal(fadedResult.status,"REVIEW");
+ assert.equal(fadedResult.accuracyCertified,false);
+ assert.equal(fadedResult.sourcePixelsPersisted,false);
+ const sparse=pixels(128,128,"white");
+ for(let i=0;i<8*4;i+=4)sparse[i]=sparse[i+1]=sparse[i+2]=180;
+ assert.equal(q.analyzePixels(128,128,sparse).status,"HOLD");
+ const flat=pixels(128,128,"text");
+ for(let i=0;i<flat.length;i+=4)if(flat[i]===38)
+   flat[i]=flat[i+1]=flat[i+2]=222;
+ assert.equal(q.analyzePixels(128,128,flat).status,"HOLD");
+ const fadedAlpha=faded.slice();
+ for(let i=3;i<1024;i+=4)fadedAlpha[i]=0;
+ assert.equal(q.analyzePixels(128,128,fadedAlpha).status,"HOLD");
 const transparent=pixels(128,128,"text");
 for(let i=3;i<transparent.length;i+=4)transparent[i]=0;
 assert.equal(q.analyzePixels(128,128,transparent).status,"HOLD");
