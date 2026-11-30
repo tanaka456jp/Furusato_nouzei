@@ -6,7 +6,7 @@ on:
       - 'gas/Engine.gs'
       - '.github/workflows/public-web-review.yml'
   # Trusted branch push only; never execute physical PC jobs for PRs.
-  # Acceptance checkpoint: current PC1 acceptance and same-package WebKit synthetic OCR format comparison; product HOLD.
+  # Acceptance checkpoint: expanded faint-print matrix on trusted physical Edge and WebKit; product HOLD.
   push:
     branches: ['feature/public-web-ads-20261109']
     paths: ['.github/workflows/public-web-review.yml']
@@ -348,6 +348,10 @@ jobs:
           FURUSATO_BROWSER_CHANNEL: msedge
           FURUSATO_POSITIVE_FIXTURES: '1'
         run: node public-web/tests/test-ocr-browser-smoke.cjs
+      - name: Measure same-package synthetic format and faint-print candidates on physical Edge
+        env:
+          FURUSATO_BROWSER_CHANNEL: msedge
+        run: node public-web/tests/test-webkit-format-candidates.cjs
       - name: Capture layouts, raster and bounded JPEG product acceptance
         env:
           FURUSATO_SCREENSHOT_DIR: ${{ runner.temp }}/furusato-web-synthetic-${{ github.run_id }}-${{ github.run_attempt }}

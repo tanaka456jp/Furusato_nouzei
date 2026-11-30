@@ -3,7 +3,9 @@
 // Linux WebKit is NOT physical iPhone Safari acceptance.
 const assert=require("node:assert/strict");
 const path=require("node:path");
-const {webkit}=require("../../gas/node_modules/playwright");
+const {webkit,chromium}=require("../../gas/node_modules/playwright");
+const edge=process.env.FURUSATO_BROWSER_CHANNEL==="msedge";
+const scope=edge?"synthetic-headless-windows-edge":"synthetic-headless-linux-not-iphone";
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const fixtures=path.resolve(__dirname,"../qa-fixtures");
 const current={year:"2026",salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
@@ -30,9 +32,14 @@ const cases=[
 // verified synthetic fixtures. Never read or package user documents.
 // Positive HOLD counts as a failure in this separate measurement cohort.
 const faintCases=[
- ["08-positive-image.png",current,false,true],
+ ["08-positive-image.png",current,true,true],
+ ["09-positive-lines.png",current,false,true],
+ ["10-bilingual-varied.png",varied,false,true],
+ ["19-bilingual-previous-year.png",prior,false,true],
  ["11-bilingual-printed-period.png",null,false,true],
- ["13-bilingual-duplicate-label.png",null,false,true]
+ ["12-bilingual-printed-minus.png",null,false,true],
+ ["13-bilingual-duplicate-label.png",null,false,true],
+ ["14-bilingual-conflicting-year.png",null,false,true]
 ];
 async function faintFile(page,name){
  const image=await page.locator("#slipFile").evaluate(async input=>{
@@ -73,7 +80,7 @@ async function main(){
  const results=[],faintResults=[];
  let browser,external=0;
  try{
-  browser=await webkit.launch({headless:true});
+  browser=edge?await chromium.launch({channel:"msedge",headless:true}):await webkit.launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:900}});
   await context.route("**/*",route=>{
    const u=route.request().url();
@@ -135,19 +142,25 @@ async function main(){
    await page.locator("#batchCalculate").click();
    assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["109,000円","—"]);
   }
-  console.log(JSON.stringify({schema:"web-linux-webkit-mixed-raster/v1",normal:batchEligible?"EXACT_CANDIDATE":"HOLD",negative:"HOLD",release:"HOLD"}));
+  console.log(JSON.stringify({schema:edge?"web-windows-edge-mixed-raster/v1":"web-linux-webkit-mixed-raster/v1",normal:batchEligible?"EXACT_CANDIDATE":"HOLD",negative:"HOLD",release:"HOLD"}));
   assert.equal(external,0);
   const positives=results.filter(x=>x.expected==="positive");
   assert.equal(positives.length,10);
   assert.equal(results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,12);
-  console.log(JSON.stringify({schema:"web-linux-webkit-real-synthetic-format/v2",buildSha:process.env.GITHUB_SHA,scope:"synthetic-headless-linux-not-iphone",positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
-  assert.deepEqual(results.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered WebKit fixtures regressed");
-  assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch");
-  assert.equal(faintResults.length,3);
-  assert.equal(faintResults.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,2);
-  const faintPositive=faintResults.find(x=>x.expected==="positive");
-  assert.ok(faintPositive);
-  console.log(JSON.stringify({schema:"web-linux-webkit-faint-print/v1",scope:"synthetic-only-not-iphone",triageReview:3,positiveExact:faintPositive.status==="EXACT_CANDIDATE"?1:0,positiveHold:faintPositive.status==="HOLD"?1:0,negativeHold:2,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
+  console.log(JSON.stringify({schema:edge?"web-windows-edge-real-synthetic-format/v2":"web-linux-webkit-real-synthetic-format/v2",buildSha:process.env.GITHUB_SHA,scope,positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
+  if(!edge){
+   assert.deepEqual(results.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered WebKit fixtures regressed");
+   assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch");
+  }
+  assert.equal(faintResults.length,8);
+  const faintPositive=faintResults.filter(x=>x.expected==="positive");
+  const faintNegative=faintResults.filter(x=>x.expected==="negative"&&x.status==="HOLD");
+  assert.equal(faintPositive.length,4);
+  assert.equal(faintNegative.length,4);
+  console.log(JSON.stringify({schema:edge?"web-windows-edge-faint-print/v2":"web-linux-webkit-faint-print/v2",scope,buildSha:process.env.GITHUB_SHA,triageReview:8,positiveExact:faintPositive.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:faintPositive.filter(x=>x.status==="HOLD").length,negativeHold:faintNegative.length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
+  // Linux WebKit has already recovered 08; Edge is an independent
+  // measurement until its faint-print recovery is observed.
+  if(!edge)assert.deepEqual(faintPositive.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered faint WebKit fixture regressed");
   await context.close();
  }finally{
   if(browser)await browser.close();
