@@ -312,8 +312,12 @@ jobs:
     name: Physical Windows Edge synthetic acceptance and screenshots (NO DEPLOY)
     if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109'
     needs: public-web
-    runs-on: [self-hosted, Windows, furusato-excel]
+    # Only an explicit trusted branch push checkpoint selects PC2; PRs never run on a private PC.
+    # Normal shared-runner operation is unchanged. One physical job per run.
+    runs-on: ${{ fromJSON(startsWith(github.event.head_commit.message, '[PC2-WEB-QA]') && '["self-hosted","Windows","furusato-excel","pc2"]' || '["self-hosted","Windows","furusato-excel"]') }}
     timeout-minutes: 45
+    env:
+      FURUSATO_PHYSICAL_TARGET: ${{ startsWith(github.event.head_commit.message, '[PC2-WEB-QA]') && 'PC2' || 'SHARED' }}
     permissions:
       contents: read
     steps:
@@ -338,7 +342,14 @@ jobs:
           path: ${{ runner.temp }}/furusato-eng-research-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Confirm exact revision and positive fixtures
         shell: powershell
+        env:
+          QA_RUNNER_NAME: ${{ runner.name }}
         run: |
+          if ($env:FURUSATO_PHYSICAL_TARGET -eq 'PC2' -and $env:QA_RUNNER_NAME -notmatch '(?i)(-Furusato-PC2$|^PC2-Furusato-Excel$)') { throw 'PC2 runner role/name mismatch; no acceptance recorded' }
+          node public-web/scripts/verify-mobile-package.cjs --verify
+          if ($LASTEXITCODE -ne 0) { throw 'Package integrity failed' }
+          node -e 'const m=require("./public-web/MOBILE_QA_MANIFEST.json");require("node:assert/strict").equal(m.buildSha,process.env.GITHUB_SHA);require("node:assert/strict").equal(m.runId,process.env.GITHUB_RUN_ID)'
+          if ($LASTEXITCODE -ne 0) { throw 'Package SHA/run mismatch' }
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'HEAD mismatch' }
           if (!(Test-Path public-web/dist/index.html) -or !(Test-Path public-web/qa-fixtures/06-positive-electronic.pdf)) { throw 'Missing QA assets' }
           node --check public-web/tests/test-windows-edge-screenshots.cjs

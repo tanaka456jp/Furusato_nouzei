@@ -125,3 +125,9 @@
 - 2026-11-30: PR #46257194906 at 64598df9f4de hosted three SUCCESS / PC1 SKIP; integral housing share invariant 18051 taxable, 324918 cap, 320 engine checks PASS. Added same-run SHA-verified package Linux WebKit real synthetic OCR candidate comparison (4 positives, 2 negatives; positive HOLD separately counted; zero wrong transferable required), plus trusted PC1 trigger for current revision. Not physical iPhone acceptance, no real slips, new CI pending. RELEASE HOLD.
 
 - 2026-11-30: trusted push #46290643315 at dcf48d052889 all four SUCCESS; WebKit actual OCR 4 positive exact / 2 negative HOLD, 0 wrong and external requests, PC1 format matrix 6 exact. Automated task latest run completed but no commit. Expanded WebKit comparison to 10 positives (4 required), 12 negatives and mixed raster batch using same verified package. No product change or PC1 duplicate trigger; new CI pending. Real OCR accuracy/physical iPhone remain unproven. RELEASE HOLD.
+
+### PC2専用の合成受入経路（2026-11-30）
+
+通常の信頼済みbranch pushの共有実機経路は維持。workflowファイルを変更する明示的な受入checkpointのコミット件名を `[PC2-WEB-QA]` で開始した場合のみ、同一の物理ジョブを `self-hosted, Windows, furusato-excel, pc2` に限定する。PRから私設PCを起動しない。PC2専用ラベルと登録スクリプトの命名規則（末尾-Furusato-PC2、またはPC2-Furusato-Excel）を確認し、不一致は合格にしない。登録名は物理端末の独立性の証明ではない。専用ラベルが未登録・オフラインならキュー待ちとなり、PASSとは扱わない。他のリポジトリのrunner登録や設定は変更しない。
+
+同一runの固定合成パッケージのmanifest検証、SHA・run ID照合を物理Edgeにも追加。通常・薄い印字の正常14件、異常16件、混在画像PDF、既存画面受入を実行し、result.jsonに要求roleのみ記録する。実原票・個人情報・端末固有識別子を新たに公開成果物に記録しない。PC2試験結果・目視は未確認。正式公開HOLD。
