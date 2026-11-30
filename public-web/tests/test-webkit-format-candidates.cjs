@@ -8,13 +8,23 @@ const {createReviewServer}=require("../scripts/serve-review.cjs");
 const fixtures=path.resolve(__dirname,"../qa-fixtures");
 const current={year:"2026",salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
 const prior={year:"2025",salaryGross:"5000000",salaryIncomeReference:"3560000",deductionsReference:"1430000",socialInsurance:"750000"};
+const varied={year:"2025",salaryGross:"6431200",salaryIncomeReference:"4704960",deductionsReference:"1389240",socialInsurance:"824600"};
+// Four previously recovered WebKit positives are now mandatory regressions.
+// Six additional positive fixtures are measured, not assumed to recover.
 const cases=[
  ["06-positive-electronic.pdf",current,true],
- ["15-bilingual-jpeg.jpg",current,false],
- ["17-bilingual-raster.pdf",current,false],
- ["29-jpeg-prior-year.jpg",prior,false],
- ["20-raster-period.pdf",null,false],
- ["25-jpeg-period.jpg",null,false]
+ ["08-positive-image.png",current,false],
+ ["09-positive-lines.png",current,false],
+ ["10-bilingual-varied.png",varied,false],
+ ["15-bilingual-jpeg.jpg",current,true],
+ ["16-bilingual-low-contrast.png",current,false],
+ ["17-bilingual-raster.pdf",current,true],
+ ["19-bilingual-previous-year.png",prior,false],
+ ["24-raster-prior-year.pdf",prior,false],
+ ["29-jpeg-prior-year.jpg",prior,true],
+ ...["11-bilingual-printed-period.png","12-bilingual-printed-minus.png","13-bilingual-duplicate-label.png","14-bilingual-conflicting-year.png",
+ "20-raster-period.pdf","21-raster-minus.pdf","22-raster-duplicate.pdf","23-raster-year-conflict.pdf",
+ "25-jpeg-period.jpg","26-jpeg-minus.jpg","27-jpeg-duplicate.jpg","28-jpeg-year-conflict.jpg"].map(name=>[name,null,false])
 ];
 async function main(){
  const review=createReviewServer({root:path.resolve(__dirname,"../dist"),port:0});
@@ -59,14 +69,39 @@ async function main(){
     status="EXACT_CANDIDATE";
    }else{
     assert.equal(await page.locator("#slipConfirm").isEnabled(),false);
-    assert.ok(!required,"Electronic positive fixture must recover");
+    // Report all observed results before failing mandatory regressions.
    }
-   const record={fixture:name,expected:truth?"positive":"negative",status,elapsedMs:Date.now()-started};
+   const record={fixture:name,expected:truth?"positive":"negative",required,status,elapsedMs:Date.now()-started};
    results.push(record);console.log(JSON.stringify(record));
   }
+  // Same browser and build, but independent mixed-page product route.
+  // Previously recovered normal raster page must also be usable in batch.
+  await page.goto(origin+"/index.html",{waitUntil:"load"});
+  await page.setViewportSize({width:390,height:900});
+  await page.locator("#batchPdf").setInputFiles(path.join(fixtures,"18-bilingual-raster-mixed.pdf"));
+  await page.locator("#batchScan").click();
+  await page.waitForFunction(()=>!document.getElementById("batchScan").disabled&&document.querySelectorAll("#batchRows tr").length===2,null,{timeout:240000});
+  const rows=page.locator("#batchRows tr"),first=rows.first(),second=rows.nth(1);
+  assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["—","—"]);
+  assert.equal(await second.locator('[data-field="confirmed"]').isEnabled(),false);
+  const batchEligible=await first.locator('[data-field="confirmed"]').isEnabled();
+  if(batchEligible){
+   for(const k of keys)assert.equal(await first.locator('[data-field="'+k+'"]').inputValue(),current[k]);
+   assert.equal(await first.locator('[data-field="sourceYear"]').inputValue(),current.year);
+   await first.locator('[data-field="municipality"]').selectOption("standard");
+   await first.locator('[data-field="confirmed"]').check();
+   await first.locator('[data-field="noExclusions"]').check();
+   await page.locator("#batchCalculate").click();
+   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["109,000円","—"]);
+  }
+  console.log(JSON.stringify({schema:"web-linux-webkit-mixed-raster/v1",normal:batchEligible?"EXACT_CANDIDATE":"HOLD",negative:"HOLD",release:"HOLD"}));
   assert.equal(external,0);
   const positives=results.filter(x=>x.expected==="positive");
-  console.log(JSON.stringify({schema:"web-linux-webkit-real-synthetic-format/v1",buildSha:process.env.GITHUB_SHA,scope:"synthetic-headless-linux-not-iphone",positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
+  assert.equal(positives.length,10);
+  assert.equal(results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,12);
+  console.log(JSON.stringify({schema:"web-linux-webkit-real-synthetic-format/v2",buildSha:process.env.GITHUB_SHA,scope:"synthetic-headless-linux-not-iphone",positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
+  assert.deepEqual(results.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered WebKit fixtures regressed");
+  assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch");
   await context.close();
  }finally{
   if(browser)await browser.close();
