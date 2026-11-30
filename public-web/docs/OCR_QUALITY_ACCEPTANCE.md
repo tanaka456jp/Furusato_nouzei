@@ -339,3 +339,9 @@ v5 では各 `audit.buildSha` に実際に測定した公開リポジトリの40
 ### WebKit形式比較の拡大（2026-11-30）
 
 push Run [#46290643315](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46290643315) at dcf48d052889 全4 SUCCESS。WebKit job 141433630408 の06/15/17/29正常4/4完全一致、20/25負例2/2 HOLD、誤転記0・外部通信0をログ確認。PC1 job 141433630412 は15/16/17/19/24/29完全一致。WebKit側で既成功4件を必須回帰に格上げし、08/09/10/16/19/24の正常探索6件、全形式の負例12件、18混在画像PDFの正常候補照合・異常行HOLD・確認後109000円の試験を追加。正常探索HOLDは認識失敗であり精度成功にしない。固定合成資料だけ、物理iPhoneの代替ではない。新CI未確認。
+
+### PC1 Edge・Linux WebKit 薄い印字の合成受入（2026-11-30）
+
+信頼済みpush [Run #46424036313](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46424036313)、SHA `d7401d4e5a0bca75d379019142d58b3f9a98685f`、全4ジョブSUCCESS。PC1 job 141867188335 と WebKit job 141867188341 のログで各通常正常10/10・薄印字正常4/4完全一致・異常16/16 HOLD・外部通信0・誤転記候補0、混在画像PDFの正常候補一致と異常行HOLDを確認。artifact 15382995185 の result.json SHA一致、PASS、Edge 158.0.4370.45、OS 10.0.26300、外部通信0。16-format-review、25-jpeg-product-hold、18-raster-batch-rows、19-forecast-confirmed-360、medical-manual-details-360 を目視確認（薄印字派生8件の専用スクリーンショットは未取得）。同じ固定合成資料の反復であり独立実原票精度ではない。
+
+両ブラウザの既成功14正常件を必須回帰に変更。補正前読取の金額・年分・重複・不正区切り・異種帳票の矛盾が補正後一致を拒否するDOM回帰を追加。新CI未確認。現行の所有者指定はWindows Edgeと物理iPhone Safariの6層、AndroidはNOT_TESTEDであり上記11/25の9層必須という記載は全端末評価の歴史的条件。限定公開可否の最終承認は別途必要。PC2・物理iPhone・独立実原票・専門家確認は未完了、RELEASE HOLD。

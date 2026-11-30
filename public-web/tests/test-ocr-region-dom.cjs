@@ -71,7 +71,7 @@ function tableBlocks(){
 win.FurusatoImageQuality={assessCanvas:()=>({status:"REVIEW"})};
 evaluate("ocr-perspective.js");
 const deskewModel=win.FurusatoPerspective;
-let deskewMock=false,rawOverride=null,rawRead=false;
+let deskewMock=false,faintMock=false,rawOverride=null,rawRead=false;
 win.FurusatoPerspective={tryRectify:()=>({status:"UNVERIFIED",canvas:null}),
  deskewConsistent:deskewModel.deskewConsistent,
  tryDeskew:()=>{if(!deskewMock)return {status:"UNVERIFIED",canvas:null};
@@ -90,7 +90,7 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
   gridParameters++;
  },recognize:async(_image,options,output)=>{
   calls++;
-  if(deskewMock&&!rawRead){rawRead=true;return {data:{text:rawOverride??full,confidence:95}};}
+  if((deskewMock||faintMock)&&!rawRead){rawRead=true;return {data:{text:rawOverride??full,confidence:95}};}
   if(gridMode){
    if(gridLabelMode&&gridReadIndex>=13){
     const idx=gridReadIndex++-13;
@@ -201,6 +201,32 @@ async function main(){
   if(!accepted)assert.equal(dom.getElementById("slipReview").textContent.includes("7,100,000"),false);
  }
  deskewMock=false;rawOverride=null;
+ // Faint normalization requires an untouched read too. Even when both
+ // normalized passes and all four region reads agree, raw contradictions veto.
+ faintMock=true;
+ win.FurusatoImageQuality.assessCanvas=()=>({status:"REVIEW",warnings:["IMAGE_FAINT_BRIGHT_PRINT"]});
+ win.FurusatoImageQuality.faintGray=()=>128;
+ for(const [raw,accepted] of [
+  [full,true],
+  [full.replace("7,000,000","7,100,000"),false],
+  [full.replace("令和8年","令和7年"),false],
+  [full+"\n令和7年分",false],
+  [full+"\n支払金額 7,000,000円",false],
+  [full.replace("1,670,000","1.670.000"),false],
+  [full+"\n退職所得の源泉徴収票",false]
+ ]){
+  rawOverride=raw;file("faint-veto.png");const start=calls,stopped=closed;await run();
+  assert.equal(calls-start,7);assert.equal(closed-stopped,1);
+  assert.equal(transfer.disabled,!accepted);
+  assert.equal(dom.getElementById("slipConfirm").disabled,!accepted);
+  assert.equal(dom.getElementById("slipConfirm").checked,false);
+  assert.equal(form.elements.namedItem("salaryGross").value,"");
+  assert.equal(dom.getElementById("result").hidden,true);
+  if(!accepted)assert.equal(dom.getElementById("slipReview").textContent.includes("7,100,000"),false);
+ }
+ faintMock=false;rawOverride=null;
+ win.FurusatoImageQuality.assessCanvas=assess;
+ delete win.FurusatoImageQuality.faintGray;
  separateMode=true;recheckWrong=false;
  file("separate.png");
  const sepBefore=calls;

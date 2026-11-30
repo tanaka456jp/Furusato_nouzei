@@ -33,9 +33,9 @@ const cases=[
 // Positive HOLD counts as a failure in this separate measurement cohort.
 const faintCases=[
  ["08-positive-image.png",current,true,true],
- ["09-positive-lines.png",current,false,true],
- ["10-bilingual-varied.png",varied,false,true],
- ["19-bilingual-previous-year.png",prior,false,true],
+ ["09-positive-lines.png",current,true,true],
+ ["10-bilingual-varied.png",varied,true,true],
+ ["19-bilingual-previous-year.png",prior,true,true],
  ["11-bilingual-printed-period.png",null,false,true],
  ["12-bilingual-printed-minus.png",null,false,true],
  ["13-bilingual-duplicate-label.png",null,false,true],
@@ -148,19 +148,17 @@ async function main(){
   assert.equal(positives.length,10);
   assert.equal(results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,12);
   console.log(JSON.stringify({schema:edge?"web-windows-edge-real-synthetic-format/v2":"web-linux-webkit-real-synthetic-format/v2",buildSha:process.env.GITHUB_SHA,scope,positiveExact:positives.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:positives.filter(x=>x.status==="HOLD").length,negativeHold:results.filter(x=>x.expected==="negative"&&x.status==="HOLD").length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
-  if(!edge){
-   assert.deepEqual(results.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered WebKit fixtures regressed");
-   assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch");
-  }
+  // Trusted push 46424036313 confirmed all ten on both environments.
+  assert.deepEqual(positives.filter(x=>x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered normal fixtures regressed: "+scope);
+  assert.equal(batchEligible,true,"Previously recovered raster must also recover in mixed batch: "+scope);
   assert.equal(faintResults.length,8);
   const faintPositive=faintResults.filter(x=>x.expected==="positive");
   const faintNegative=faintResults.filter(x=>x.expected==="negative"&&x.status==="HOLD");
   assert.equal(faintPositive.length,4);
   assert.equal(faintNegative.length,4);
   console.log(JSON.stringify({schema:edge?"web-windows-edge-faint-print/v2":"web-linux-webkit-faint-print/v2",scope,buildSha:process.env.GITHUB_SHA,triageReview:8,positiveExact:faintPositive.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:faintPositive.filter(x=>x.status==="HOLD").length,negativeHold:faintNegative.length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
-  // Linux WebKit has already recovered 08; Edge is an independent
-  // measurement until its faint-print recovery is observed.
-  if(!edge)assert.deepEqual(faintPositive.filter(x=>x.required&&x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered faint WebKit fixture regressed");
+  // All four recovered on PC1 Edge and Linux WebKit, same trusted SHA.
+  assert.deepEqual(faintPositive.filter(x=>x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered faint fixtures regressed: "+scope);
   await context.close();
  }finally{
   if(browser)await browser.close();
