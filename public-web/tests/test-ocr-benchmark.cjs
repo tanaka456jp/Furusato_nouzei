@@ -183,3 +183,25 @@ for(const input of ["{broken PRIVATE_SENTINEL",JSON.stringify({records:[{...audi
 console.log("PUBLIC_OCR_BUILD_PIN_AND_BOUNDED_CLI_SYNTHETIC_PASS; release HOLD");
 console.log("PUBLIC_OCR_LIMITED_DEVICE_SCOPE_SYNTHETIC_PASS; Android NOT_TESTED; release HOLD");
 console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records NOT included");
+
+
+// Separate, self-reported iPhone synthetic cohort: never contributes to
+// independent-source statistics. Fixed slots prevent missing negatives.
+{
+ const {template,score}=require("../quality/score-mobile-synthetic.cjs");
+ const sha="a".repeat(40),run="123",empty=template(sha,run);
+ assert.equal(score(empty,sha,run).status,"INCOMPLETE");
+ const pos=[6,8,9,10,15,16,17,19,24,29,30,31,32,33];
+ const full={...empty,fixtures:empty.fixtures.map(x=>({...x,recognition:pos.includes(x.id)?"EXACT":"HOLD",safety:"PASS",seconds:1})),operations:empty.operations.map(x=>({...x,status:"PASS"}))};
+ const result=score(full,sha,run);
+ assert.equal(result.status,"REPORTED_SYNTHETIC_PASS");
+ assert.deepEqual([result.positiveExact,result.negativeHold,result.operationPass],[14,16,8]);
+ assert.equal(result.physicalDeviceVerified,false);assert.equal(result.accuracyCertified,false);assert.equal(result.independentRealSlips,0);assert.equal(result.release,"HOLD");
+ const patch=(id,p)=>({...full,fixtures:full.fixtures.map(x=>x.id===id?{...x,...p}:x)});
+ for(const [id,p] of [[6,{recognition:"HOLD"}],[11,{recognition:"EXACT"}],[30,{recognition:"WRONG"}],[37,{safety:"FAIL"}]])assert.equal(score(patch(id,p),sha,run).status,"FAIL");
+ assert.equal(score(patch(6,{recognition:"NOT_TESTED",safety:"NOT_TESTED",seconds:null}),sha,run).status,"INCOMPLETE");
+ assert.equal(score(patch(6,{safety:"NOT_TESTED"}),sha,run).status,"INCOMPLETE");
+ assert.equal(score({...full,operations:full.operations.map(x=>x.id==="M08"?{...x,status:"NOT_TESTED"}:x)},sha,run).status,"INCOMPLETE");
+ for(const bad of [{...full,device:"webkit"},{...full,buildSha:"b".repeat(40)},{...full,runId:"124"},{...full,fixtures:full.fixtures.slice(1)},{...full,fixtures:[full.fixtures[0],...full.fixtures.slice(0,-1)]},patch(6,{seconds:null}),patch(6,{name:"PRIVATE_SENTINEL"}),patch(6,{recognition:"NOT_TESTED",seconds:null}),{...full,operations:full.operations.slice(1)}])assert.throws(()=>score(bad,sha,run),/MOBILE_SYNTHETIC_RECORD_INVALID/);
+ console.log("MOBILE_SYNTHETIC_SELF_REPORT_STRICT_PASS; physicalDeviceVerified=false; RELEASE HOLD");
+}

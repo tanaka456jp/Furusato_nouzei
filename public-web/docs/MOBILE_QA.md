@@ -112,3 +112,7 @@ M01～M08の各M番号ごとに、合成ファイル番号、認識（EXACT/HOLD
 ### 2026-12-01 37件パッケージ受入とWindows互換性修正
 
 [Run #46528324053](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46528324053) at 22127e108707: 静的・Windows hosted・WebKit SUCCESS。37資料・93ファイルの整合性、WebKitで派生画像の全画素一致、正常14/14、異常16/16 HOLD、誤転記0・外部通信0をログ確認。PC1 job 142236122722 はパッケージ検証成功後、Windows PowerShell 5.1による node -e 内の引用符消失で構文エラー、OCR未実行。CI専用 --verify-ci を追加し、環境変数のSHAとrun IDを検証スクリプト内部で照合する。Linux・Windowsで共通の引数を使用し、欠落・不正・不一致の拒否試験を追加。手動 --verify は従来どおり。新CI・物理iPhone・PC2未受入、公開HOLD。
+
+### iPhone合成試験の集計（2026-12-01）
+
+リポジトリの `public-web/quality/score-mobile-synthetic.cjs` は固定正常14・異常16資料とM01～M08の自己申告記録専用。モバイルZIPとは別に取得し、Node 22で `node score-mobile-synthetic.cjs --template <buildSha> <runId>` から未実施テンプレートを作る。各行を実測した結果のみ記入し、`--score <buildSha> <runId>` にJSONを標準入力で渡す。PowerShell 5.1では `Get-Content -Raw report.json | node score-mobile-synthetic.cjs --score <buildSha> <runId>`。SHA/run IDは実際に使用したパッケージのmanifestから照合する。未実施、正常HOLD、誤候補、異常候補、操作失敗を区別し、全38項目の報告合格でも物理端末の真正性や独立実原票精度を認定しない。M01～M08は上記手順全体を実施した場合のみPASS。機種・OS・ブラウザ版の記録は従来どおり別にローカル保管。原票・金額・氏名・端末ID等の入力を禁止。製品・公開判定に使用しない。
