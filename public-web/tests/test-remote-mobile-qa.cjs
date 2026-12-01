@@ -4,6 +4,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),http=require("node:http"),crypto=require("node:crypto");
 const {webkit}=require("../../gas/node_modules/playwright");
 const {build}=require("../scripts/build-remote-mobile-qa.cjs");
+const {audit}=require("../scripts/audit-remote-mobile-https.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
 async function testRemote(){
  const parent=fs.mkdtempSync(path.join(os.tmpdir(),"furusato-remote-qa-")),site=path.join(parent,"site");
@@ -46,7 +47,7 @@ async function testRemote(){
    for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
    if(!["GET","HEAD"].includes(req.method)){res.writeHead(405);return res.end();}
    const name=req.url===prefix?"index.html":req.url?.startsWith(prefix)?req.url.slice(prefix.length):"";
-   if(!files.has(name)){res.writeHead(404);return res.end();}
+   if(!files.has(name)&&name!=="QA_SITE_MANIFEST.json"){res.writeHead(404);return res.end();}
    const bytes=fs.readFileSync(path.join(site,name));
    res.writeHead(200,{"Content-Type":types[path.extname(name)]||"text/plain","Content-Length":bytes.length});res.end(req.method==="HEAD"?undefined:bytes);
   });
@@ -54,6 +55,28 @@ async function testRemote(){
   const origin="http://127.0.0.1:"+server.address().port,url=origin+prefix;
   for(const n of ["about.html","privacy.html","terms.html","MOBILE_QA_MANIFEST.json","scripts/serve-review.cjs","__qa/qa-fixtures/01-electronic-not-slip.pdf"])assert.equal((await fetch(url+n)).status,404);
   assert.equal((await fetch(url,{method:"POST"})).status,405);
+  // Exercise the static HTTPS preflight logic against the isolated local
+  // server via a test adapter. This is NOT a public HTTPS access result.
+  const manifestBytes=fs.readFileSync(path.join(site,"QA_SITE_MANIFEST.json"));
+  const preflight={url:"https://furusato-synthetic-mobile-qa.vercel.app",manifestBytes,
+   manifestSha256:crypto.createHash("sha256").update(manifestBytes).digest("hex"),
+   buildSha:built.buildSha,runId:built.runId};
+  const localRequest=(u,options)=>fetch(url+new URL(u).pathname.slice(1),options);
+  const checked=await audit(preflight,localRequest);
+  assert.equal(checked.status,"STATIC_HTTP_PREFLIGHT_PASS");
+  assert.equal(checked.verifiedAssets,manifest.files.length-3);
+  assert.equal(checked.deniedRoutes,7);
+  assert.equal(checked.browserRunVerified,false);
+  await assert.rejects(audit({...preflight,url:"https://unrelated.vercel.app"},localRequest),/Unapproved QA host/);
+  await assert.rejects(audit({...preflight,manifestSha256:"0".repeat(64)},localRequest),/Manifest pin mismatch/);
+  await assert.rejects(audit(preflight,async()=>new Response("wrong",{status:200})),/Security header mismatch/);
+  await assert.rejects(audit(preflight,async(u,opts)=>{
+   const res=await localRequest(u,opts);
+   const changed=Buffer.alloc(files.get("index.html").size,0);
+   await res.body?.cancel();
+   return new Response(changed,{status:200,headers:res.headers});
+  }),/Root hash mismatch/);
+  console.log(JSON.stringify({...checked,schema:"web-remote-host-preflight-local-adapter/v1",httpsHostVerified:false}));
   browser=await webkit.launch({headless:true});
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const quiet=await nojs.newPage();await quiet.goto(url);assert.equal(await quiet.locator("#slipFile").isVisible(),false);assert.equal(await quiet.locator("#batchPdf").isVisible(),false);await nojs.close();

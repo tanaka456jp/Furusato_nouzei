@@ -166,3 +166,10 @@ HEAD 9154a7ea1f9c のPR全4成功。trusted push Run #46563319973 のPC1 job 142
 LAN接続不可のため、正式版と分離した固定合成32資料専用の静的配信用候補を作成する。現行main・Excel/GAS・製品distは変更しない。通常の製品HTML、入力UIへのリンク、実原票、収集API、広告、解析タグは配信しない。既存の実製品ハンドラは非表示/inertのDOMで固定資料を自動試験するためのみ利用する。CSP metaとホスト用_headers、noindex/robots、404を同梱。GitHub Pagesのサブパスにも相対URLで対応する。公開はこの合成専用成果物のみに限定され、税務計算正式公開はHOLD。公開URL・HTTPSヘッダー・外部通信・自動32件はホスト上で別途検証する。GitHub Pagesは現時点has_pages=false、管理用APIは利用できない。専用ホスト接続・設定が必要。新CI未確認、未デプロイ。
 
 静的候補の回帰: 同じビルドのパッケージから一時ディレクトリに再生成、マニフェスト全ファイル照合、サブパスで通常ページ/原資料の不在、JS無効時にも入力UI不可視、32資料の自動実行・外部要求0・JSONダウンロードをWebKitで検証する。ローカル検証サーバーであり物理iPhone・実際のHTTPSホストの認定ではない。実際の外部配信は専用プロジェクトのみで、ホスト設定・URL・ヘッダー確認後に案内する。
+
+
+## 実配信後の静的HTTPS照合（未受入）
+
+`scripts/audit-remote-mobile-https.cjs` は、独立検査済みCI ZIPから得た `QA_SITE_MANIFEST.json` とそのSHA-256、CIの実build SHA・run IDを使用し、検証専用Vercelホストのルート、配信ファイル、7セキュリティヘッダー、固定資料のMIME、禁止7パスの404を読み取り専用GETで照合する。ホスティング設定ファイル3件はHTTP取得対象外。公開URLは所有者が専用プロジェクトのデプロイ記録から確認したものを使用すること。実際のHTTPS照合・外部通信とワンクリック試験・JSON保存・物理iPhoneは別工程で、静的照合PASSのみで公開受入としない。ローカルアダプタ試験では本物のHTTPSを主張しない。
+
+`node public-web/scripts/audit-remote-mobile-https.cjs URL BUILD_SHA RUN_ID MANIFEST_FILE MANIFEST_SHA256`
