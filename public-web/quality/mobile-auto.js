@@ -57,6 +57,15 @@
   if(text.includes("処理区分：IMAGE_DECODE"))return "IMAGE_DECODE";
   if(text.includes("処理区分：IMAGE_OCR"))return "IMAGE_OCR";
   if(text.startsWith("OCRを完了できませんでした"))return "READ_ERROR";
+  // Match fixed UI messages only; never log the actual message or OCR text.
+  const detail=$("slipReview").querySelectorAll("p")[1]?.textContent||"";
+  if(detail.includes("薄い印字の補正前後の読み取り結果が一致しません"))return "FAINT_SOURCE_DISAGREEMENT";
+  if(detail.includes("傾き補正前後の読み取り結果が一致しません"))return "DESKEW_SOURCE_DISAGREEMENT";
+  if(detail.includes("金額欄の位置が2回の読み取りで一致しません"))return "BILINGUAL_GEOMETRY_DISAGREEMENT";
+  if(detail.includes("金額欄の再読み取りで完全一致または必要な信頼度を確認できません"))return "BILINGUAL_AMOUNT_UNVERIFIED";
+  if(detail.includes("金額欄の再読み取りを完了できません"))return "BILINGUAL_RECHECK_FAILED";
+  if(detail.includes("所得年の読み取り結果が一致しません"))return "YEAR_DISAGREEMENT";
+  if(detail.includes("必要な項目をすべて確認できません"))return "INCOMPLETE_OCR";
   return "CANDIDATE_HOLD";
  }
  const blank=()=>keys.every(k=>form.elements.namedItem(k).value==="")&&!form.dataset.ocrYear&&$("result").hidden;

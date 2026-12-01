@@ -676,6 +676,56 @@ async function main(){
  assert.equal(field("salaryGross").value,"7000000");
  assert.equal(field("acknowledgedExclusions").checked,true);
  assert.equal(calc().className,"result");
+ // Force the faint-print route with synthetic OCR only. The two normalized
+ // reads agree, but the untouched source disagrees: no transfer or approval.
+ // In a second explicit attempt all three agree and confirmation is required.
+ const originalQuality=win.FurusatoImageQuality.assessCanvas;
+ const originalRectify=win.FurusatoPerspective.tryRectify;
+ const originalDeskew=win.FurusatoPerspective.tryDeskew;
+ const originalWorker=win.Tesseract.createWorker;
+ const originalContext=win.HTMLCanvasElement.prototype.getContext;
+ let reads=0,draws=0,rawConflict=true;
+ win.FurusatoImageQuality.assessCanvas=()=>({status:"REVIEW",warnings:["IMAGE_FAINT_BRIGHT_PRINT"]});
+ win.FurusatoPerspective.tryRectify=()=>({status:"UNCHANGED"});
+ win.FurusatoPerspective.tryDeskew=()=>({status:"UNCHANGED"});
+ win.HTMLCanvasElement.prototype.getContext=function(...args){
+   const ctx=originalContext.apply(this,args);
+   ctx.drawImage=()=>{draws++;};
+   return ctx;
+ };
+ win.Tesseract.createWorker=async()=>({
+   recognize:async()=>{
+     const index=reads++%3;
+     return {data:{text:index===0&&rawConflict?text.replace("7,000,000","7,100,000"):text}};
+   },
+   terminate:async()=>{}
+ });
+ try{
+   form.reset();field("year").value="2026";
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-faint.png")]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);assert.equal(reads,3);
+   // Decode draws once; enhanced contrast draws once. No additional faint
+   // normalization redraw, no perspective/deskew, no region plan.
+   assert.equal(draws,2);
+   assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+   assert.match(doc.getElementById("slipReview").textContent,/薄い印字の補正前後の読み取り結果が一致しません/);
+   assert.equal(field("salaryGross").value,"");
+   rawConflict=false;scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);assert.equal(reads,6);assert.equal(draws,4);
+   assert.equal(transfer.disabled,false);assert.equal(check.disabled,false);assert.equal(check.checked,false);
+   transfer.click();assert.equal(field("salaryGross").value,"");
+   check.checked=true;transfer.click();assert.equal(field("salaryGross").value,"7000000");
+ }finally{
+   win.FurusatoImageQuality.assessCanvas=originalQuality;
+   win.FurusatoPerspective.tryRectify=originalRectify;
+   win.FurusatoPerspective.tryDeskew=originalDeskew;
+   win.Tesseract.createWorker=originalWorker;
+   win.HTMLCanvasElement.prototype.getContext=originalContext;
+ }
  assert.equal(networkAttempts,0);
  dom.window.close();
  console.log("PUBLIC_OCR_MANUAL_TRANSFER_DOM_PASS; synthetic; no network; not accuracy proof");

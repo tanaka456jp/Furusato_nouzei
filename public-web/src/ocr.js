@@ -266,8 +266,19 @@
     try{
       var context=alternate.getContext("2d",{willReadFrequently:true});
       if(!context)throw Error("画像補正に対応していません。");
-      context.drawImage(original,0,0);
-      var pixels=context.getImageData(0,0,alternate.width,alternate.height);
+      // For faint-print normalization read the existing source pixels
+      // directly. A same-size canvas redraw is unnecessary and can add a
+      // browser-dependent color/rasterization round trip. getImageData
+      // returns a copy; the untouched source remains available for veto.
+      var pixels;
+      if(faint){
+        var sourceContext=original.getContext("2d",{willReadFrequently:true});
+        if(!sourceContext)throw Error("画像補正に対応していません。");
+        pixels=sourceContext.getImageData(0,0,original.width,original.height);
+      }else{
+        context.drawImage(original,0,0);
+        pixels=context.getImageData(0,0,alternate.width,alternate.height);
+      }
       var data=pixels.data;
       for(var i=0;i<data.length;i+=4){
         var grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];
@@ -961,6 +972,7 @@
         BILINGUAL_GEOMETRY_DISAGREEMENT:"金額欄の位置が2回の読み取りで一致しません",
         BILINGUAL_AMOUNT_UNVERIFIED:"金額欄の再読み取りで完全一致または必要な信頼度を確認できません",
         BILINGUAL_RECHECK_FAILED:"金額欄の再読み取りを完了できません",
+        FAINT_SOURCE_DISAGREEMENT:"薄い印字の補正前後の読み取り結果が一致しません",
         DESKEW_SOURCE_DISAGREEMENT:"傾き補正前後の読み取り結果が一致しません"
       };
       const fields=window.FurusatoSlipReview.FIELDS;
