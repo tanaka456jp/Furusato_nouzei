@@ -173,3 +173,8 @@ LAN接続不可のため、正式版と分離した固定合成32資料専用の
 `scripts/audit-remote-mobile-https.cjs` は、独立検査済みCI ZIPから得た `QA_SITE_MANIFEST.json` とそのSHA-256、CIの実build SHA・run IDを使用し、検証専用Vercelホストのルート、配信ファイル、7セキュリティヘッダー、固定資料のMIME、禁止7パスの404を読み取り専用GETで照合する。ホスティング設定ファイル3件はHTTP取得対象外。公開URLは所有者が専用プロジェクトのデプロイ記録から確認したものを使用すること。実際のHTTPS照合・外部通信とワンクリック試験・JSON保存・物理iPhoneは別工程で、静的照合PASSのみで公開受入としない。ローカルアダプタ試験では本物のHTTPSを主張しない。
 
 `node public-web/scripts/audit-remote-mobile-https.cjs URL BUILD_SHA RUN_ID MANIFEST_FILE MANIFEST_SHA256`
+
+
+## 2026-12-01 HTTPS配信・利用者提出の自動合成試験結果
+
+専用Vercel検証サイトの実配信READYを確認。配信対象は合成専用CI #46587919196、build SHA 53feddb7cd04a93d404f04702cd59f9e9b4e601d。配信ソース87ファイル、HTTPS応答200、7セキュリティヘッダー、禁止7パス404をVercel経由で確認。利用者が返送した自動試験JSON（v3）を独立再集計し、配信build/run ID、固定順序30単票＋2一括、各行の期待値・認識・安全性、全件完了を確認。通常正常10/10、薄印字4/4、異常16/16 HOLD、一括2/2 PASS、誤転記0、安全失敗0。個別処理時間合計67.715秒（待機・ページ遷移を除く）、単票中央値2.124秒、最大2.794秒。利用者提供の実行報告であり、JSON自体の physicalDeviceVerified=false、manualOperations=NOT_TESTED、accuracyCertified=false、independentRealSlips=0 を維持。機種・OS・Safari版の本人確認、M01～M08手動受入、実際の外部通信監視、独立実原票精度は未確定。原本JSON、個人情報、端末IDはGitHubへ送信しない。正式公開HOLD。配信済みビルドの証拠と最新PR CIの証拠を区別する。
