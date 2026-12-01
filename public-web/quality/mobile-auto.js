@@ -1,0 +1,99 @@
+"use strict";
+// Dedicated local synthetic runner; never in dist, never accepts user files.
+// Product handlers are exercised with known fictional File objects only.
+// Automated browser observations are NOT physical-device certification.
+(()=>{
+ const $=id=>document.getElementById(id),form=$("calculator"),file=$("slipFile");
+ const keys=["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"];
+ const current=["2026","7000000","5200000","1670000","1000000"],prior=["2025","5000000","3560000","1430000","750000"],varied=["2025","6431200","4704960","1389240","824600"];
+ const cases=[
+ ["06-positive-electronic.pdf",current],["08-positive-image.png",current],["09-positive-lines.png",current],["10-bilingual-varied.png",varied],
+ ["15-bilingual-jpeg.jpg",current],["16-bilingual-low-contrast.png",current],["17-bilingual-raster.pdf",current],["19-bilingual-previous-year.png",prior],["24-raster-prior-year.pdf",prior],["29-jpeg-prior-year.jpg",prior],
+ ["30-faint-08-positive-image.png",current],["31-faint-09-positive-lines.png",current],["32-faint-10-bilingual-varied.png",varied],["33-faint-19-bilingual-previous-year.png",prior],
+ ...["11-bilingual-printed-period.png","12-bilingual-printed-minus.png","13-bilingual-duplicate-label.png","14-bilingual-conflicting-year.png","20-raster-period.pdf","21-raster-minus.pdf","22-raster-duplicate.pdf","23-raster-year-conflict.pdf","25-jpeg-period.jpg","26-jpeg-minus.jpg","27-jpeg-duplicate.jpg","28-jpeg-year-conflict.jpg","34-faint-11-bilingual-printed-period.png","35-faint-12-bilingual-printed-minus.png","36-faint-13-bilingual-duplicate-label.png","37-faint-14-bilingual-conflicting-year.png"].map(n=>[n,null])
+ ];
+ const ui=document.createElement("section");ui.id="mobileAuto";ui.className="panel";
+ // Existing app remains in DOM for real handlers; no manual inputs visible.
+ for(const el of Array.from(document.body.children))if(el.tagName!=="SCRIPT"){el.hidden=true;el.setAttribute("inert","");}
+ const add=(tag,id,label)=>{const el=document.createElement(tag);el.id=id;el.textContent=label;ui.appendChild(el);return el;};
+ add("h1","autoTitle","iPhone用 自動検証（架空資料のみ）");
+ add("p","autoNotice","正式公開ではありません。実際の源泉徴収票は使用しません。画面を開いたままにしてください。実機認定・精度保証は別途必要です。");
+ const start=add("button","autoStart","自動検証を開始");start.type="button";
+ const stop=add("button","autoStop","次の資料の前に停止");stop.type="button";stop.disabled=true;
+ const progress=add("p","autoProgress","未実施 0 / 30");progress.setAttribute("aria-live","polite");
+ const output=add("pre","autoSummary","");output.hidden=true;
+ const download=add("button","autoDownload","検証結果JSONを保存");download.type="button";download.disabled=true;
+ document.body.prepend(ui);
+ let stopped=false,busy=false,last=null;
+ stop.addEventListener("click",()=>{stopped=true;stop.disabled=true;});
+ const check=v=>{if(!v)throw Error("SYNTHETIC_ASSERTION_FAILED");};
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const blank=()=>keys.every(k=>form.elements.namedItem(k).value==="")&&!form.dataset.ocrYear&&$("result").hidden;
+ async function waitDone(){
+  const deadline=Date.now()+180000;
+  while($("slipScan").disabled||$("slipReview").hidden){if(Date.now()>deadline)throw Error("OCR_TIMEOUT");await pause(100);}
+ }
+ async function loadFixture(name){
+  const res=await fetch("/__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});
+  check(res.ok);
+  const type=name.endsWith(".pdf")?"application/pdf":name.endsWith(".jpg")?"image/jpeg":"image/png";
+  check(res.headers.get("content-type")===type);
+  const blob=await res.blob();check(blob.size>100&&blob.size<8*1024*1024);
+  const f=new File([blob],name,{type}),dt=new DataTransfer();dt.items.add(f);
+  file.files=dt.files;file.dispatchEvent(new Event("change",{bubbles:true}));
+  check(file.files.length===1&&file.files[0].name===name&&file.files[0].size===blob.size);
+ }
+ function render(rows,identity,reason){
+  const pos=rows.filter(x=>x.expected==="EXACT"),neg=rows.filter(x=>x.expected==="HOLD");
+  const complete=rows.length===30&&!reason;
+  const pass=complete&&rows.every(x=>x.recognition===x.expected&&x.safety==="PASS");
+  last={schema:"furusato-mobile-auto-synthetic/v1",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":reason==="STOPPED"?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
+  progress.textContent=rows.length+" / 30　"+last.status;
+  output.hidden=false;output.textContent=JSON.stringify(last,null,2);download.disabled=false;
+ }
+ start.addEventListener("click",async()=>{
+  if(busy)return;busy=true;stopped=false;last=null;start.disabled=true;stop.disabled=false;download.disabled=true;output.hidden=true;
+  const rows=[];let identity=null,reason=null;
+  try{
+   check(typeof DataTransfer==="function"&&typeof File==="function");
+   const response=await fetch("/__qa/template.json",{cache:"no-store",redirect:"error"});
+   check(response.ok);identity=await response.json();
+   check(identity.syntheticOnly===true&&/^[a-f0-9]{40}$/.test(identity.buildSha)&&/^[0-9]+$/.test(identity.runId));
+   for(const [name,truth] of cases){
+    if(stopped){reason="STOPPED";break;}
+    if(document.visibilityState==="hidden"){reason="PAGE_HIDDEN";break;}
+    const id=Number(name.slice(0,2)),expected=truth?"EXACT":"HOLD";
+    progress.textContent=rows.length+" / 30　資料 "+id+" を試験中";
+    form.reset();form.elements.namedItem("year").value="2026";form.elements.namedItem("year").dispatchEvent(new Event("change",{bubbles:true}));
+    check(blank());await loadFixture(name);
+    const begin=Date.now();$("slipScan").click();await waitDone();
+    let recognition="HOLD",safety="PASS";
+    if(!blank()||$("slipConfirm").checked)safety="FAIL";
+    if(!$("slipTransfer").disabled){
+     if(!truth){recognition="WRONG";safety="FAIL";}
+     else{
+      // Automatic confirmation is confined to this dedicated fictional test.
+      $("slipTransfer").click();if(!blank())safety="FAIL";
+      $("slipConfirm").checked=true;$("slipConfirm").dispatchEvent(new Event("change",{bubbles:true}));
+      $("slipTransfer").click();
+      recognition=form.dataset.ocrYear===truth[0]&&keys.every((k,i)=>form.elements.namedItem(k).value===truth[i+1])?"EXACT":"WRONG";
+      if(recognition==="WRONG"||!$("result").hidden||form.elements.namedItem("year").value!=="2026")safety="FAIL";
+     }
+    }else if(!$("slipConfirm").disabled)safety="FAIL";
+    rows.push({id,expected,recognition,safety,seconds:Math.round((Date.now()-begin))/1000});
+    if(safety==="FAIL"||recognition==="WRONG"){reason="SAFETY_FAILURE";break;}
+    await pause(0);
+   }
+  }catch(_){reason="AUTOMATION_ERROR";}
+  finally{
+   if(!$("slipScan").disabled){form.reset();start.disabled=false;} // timeout: reload manually before retry
+   stop.disabled=true;busy=false;
+   if(identity)render(rows,identity,reason);else progress.textContent="自動検証を開始できません。手動試験をご利用ください。";
+  }
+ });
+ download.addEventListener("click",()=>{
+  if(!last)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"})),a=document.createElement("a");
+  a.href=url;a.download="mobile-auto-synthetic-result.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+})();

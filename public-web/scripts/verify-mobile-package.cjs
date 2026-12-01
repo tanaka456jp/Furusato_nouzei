@@ -42,7 +42,7 @@ const fixtures=[
  "37-faint-14-bilingual-conflicting-year.png"
 ];
 const docs=["docs/MOBILE_QA.md","docs/OCR_QUALITY_ACCEPTANCE.md","docs/RELEASE_ACCEPTANCE.md"];
-const scripts=["scripts/serve-review.cjs","scripts/verify-mobile-package.cjs","quality/score-mobile-synthetic.cjs","MOBILE_QA_REPORT_TEMPLATE.json"];
+const scripts=["scripts/serve-review.cjs","scripts/verify-mobile-package.cjs","quality/score-mobile-synthetic.cjs","quality/mobile-auto.js","MOBILE_QA_REPORT_TEMPLATE.json"];
 function regular(rel){
  const target=path.join(root,rel);
  assert.ok(fs.lstatSync(target).isFile());

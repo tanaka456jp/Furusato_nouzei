@@ -66,6 +66,8 @@ jobs:
           node --check public-web/tests/test-ocr-accuracy-metrics.cjs
           node --check public-web/quality/score-private.cjs
           node --check public-web/quality/score-mobile-synthetic.cjs
+          node --check public-web/quality/mobile-auto.js
+          node --check public-web/tests/test-mobile-auto.cjs
           node --check public-web/quality/private-records.cjs
           node --check public-web/tests/test-private-records.cjs
           node --check public-web/tests/test-ocr-benchmark.cjs
@@ -155,6 +157,7 @@ jobs:
             public-web/scripts/serve-review.cjs
             public-web/scripts/verify-mobile-package.cjs
             public-web/quality/score-mobile-synthetic.cjs
+            public-web/quality/mobile-auto.js
             public-web/MOBILE_QA_REPORT_TEMPLATE.json
             public-web/MOBILE_QA_MANIFEST.json
             public-web/docs/MOBILE_QA.md
@@ -318,6 +321,8 @@ jobs:
         run: node public-web/tests/test-ocr-browser-smoke.cjs
       - name: Compare real synthetic OCR candidates across formats (not iPhone)
         run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Verify one-button mobile synthetic harness (not iPhone)
+        run: node public-web/tests/test-mobile-auto.cjs
       - name: Record WebKit-only acceptance boundary
         run: |
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"

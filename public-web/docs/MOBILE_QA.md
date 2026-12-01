@@ -126,3 +126,7 @@ M01～M08の各M番号ごとに、合成ファイル番号、認識（EXACT/HOLD
 [Run #46541928234](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46541928234) SHA 747cf7f3fc79ebb6ab63edb0cce7f23e611708a0 は全4 SUCCESS、PC1 job 142283504822 で95ファイル・37資料、正常14/14、異常16/16 HOLD、外部通信0・誤転記0を確認。artifact 15436752453 を取得して全95 SHA256、manifest/テンプレート照合、誤SHA拒否を独立再検証。物理iPhoneの実測は未実施。
 
 Node 22で展開先から `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | ConvertFrom-Json` を実行。JSONに代えて `node quality/score-mobile-synthetic.cjs --template-csv $m.buildSha $m.runId | Set-Content -Encoding ASCII report.csv` （新規ファイルのみ）でExcel用CSVを作成できる。Excelで開き、実測後にrecognition/safety/seconds/operationのみを編集。build/run/id/expectedと見出しは固定、金額や氏名などは入力しない。CSV UTF-8（カンマ区切り）で保存し、`Get-Content -Raw report.csv | node quality/score-mobile-synthetic.cjs --score-csv $m.buildSha $m.runId` で集計する。初期状態はINCOMPLETE、すべての実測が合格の場合のみREPORTED_SYNTHETIC_PASS。UTF-8 BOM・CRLF/LFに対応、自由記述・数式・不正値・重複・欠落・別ビルドを拒否する。従来JSON経路も維持。新CI未確認、公開HOLD。
+
+### 自動試験の開発版（2026-12-01）
+
+スマートフォンでの手作業を減らすため、合成試験専用の `/mobile-auto.html` を実装。製品distは不変更、既定サーバーでは404。新パッケージの整合性検証後に、従来のLAN起動コマンドの末尾へ `--mobile-auto` を追加すると、自動試験専用URLが表示される。SafariでそのURLを開き「自動検証を開始」を押す。固定合成30件（正常14、異常16）の原票選択、OCR、確認前未転記、正常候補の年分・4金額一致、異常HOLDを順次試験し、結果JSONを端末に保存できる。実際の原票選択画面は非表示。HTTPは暗号化されないため実原票禁止。途中停止は現資料の終了後。画面を開いたままにする。File/DataTransferが使えない端末やタイムアウト時は手動試験へ切替。自動結果には機種証明・M02～M08の操作受入・実原票精度を含めない。Linux WebKitで全30件、既定ルート拒否・任意ファイル拒否・POST拒否・外部通信0を検証するCIを追加。新CI未確認、物理iPhone未受入、公開HOLD。
