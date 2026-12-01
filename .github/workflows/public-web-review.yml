@@ -68,6 +68,7 @@ jobs:
           node --check public-web/quality/score-mobile-synthetic.cjs
           node --check public-web/quality/mobile-auto.js
           node --check public-web/scripts/start-mobile-qa.cjs
+          node --check public-web/tests/test-mobile-launcher-windows.cjs
           node --check public-web/tests/test-mobile-auto.cjs
           node --check public-web/quality/private-records.cjs
           node --check public-web/tests/test-private-records.cjs
@@ -376,6 +377,8 @@ jobs:
           if (!(Test-Path public-web/dist/index.html) -or !(Test-Path public-web/qa-fixtures/06-positive-electronic.pdf)) { throw 'Missing QA assets' }
           node --check public-web/tests/test-windows-edge-screenshots.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Screenshot test syntax error' }
+      - name: Execute packaged Windows mobile launcher (cancel only, no LAN listener)
+        run: node public-web/tests/test-mobile-launcher-windows.cjs
       - name: Windows Edge real browser OCR and PDF regression
         env:
           FURUSATO_BROWSER_CHANNEL: msedge
