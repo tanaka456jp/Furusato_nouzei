@@ -67,6 +67,7 @@ jobs:
           node --check public-web/quality/score-private.cjs
           node --check public-web/quality/score-mobile-synthetic.cjs
           node --check public-web/quality/mobile-auto.js
+          node --check public-web/scripts/build-remote-mobile-qa.cjs
           node --check public-web/scripts/start-mobile-qa.cjs
           node --check public-web/tests/test-mobile-launcher-windows.cjs
           node --check public-web/tests/test-mobile-auto.cjs
@@ -150,6 +151,16 @@ jobs:
           if GITHUB_SHA=invalid node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
           if GITHUB_RUN_ID=invalid node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
           if env -u GITHUB_SHA -u GITHUB_RUN_ID node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
+      - name: Build isolated HTTPS-hostable synthetic-only candidate (NO DEPLOY)
+        run: node public-web/scripts/build-remote-mobile-qa.cjs "$RUNNER_TEMP/furusato-remote-qa"
+      - name: Upload remote synthetic-only site (NO DEPLOY)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_REMOTE_SYNTHETIC_QA_${{ github.run_id }}
+          path: ${{ runner.temp }}/furusato-remote-qa/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
       - name: Upload mobile local QA package (SYNTHETIC ONLY; NO DEPLOY)
         uses: actions/upload-artifact@v4
         with:

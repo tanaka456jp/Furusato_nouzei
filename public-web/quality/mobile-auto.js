@@ -66,7 +66,7 @@
  }
  async function loadFixture(name,input=file){
   let res;
-  try{res=await fetch("/__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});}
+  try{res=await fetch("./__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});}
   catch(_){throw Error("FIXTURE_FETCH_FAILED");}
   requireCondition(res.ok,"FIXTURE_FETCH_FAILED");
   const type=name.endsWith(".pdf")?"application/pdf":name.endsWith(".jpg")?"image/jpeg":"image/png";
@@ -119,7 +119,7 @@
   output.hidden=false;output.textContent=JSON.stringify(last,null,2);download.disabled=false;
  }
  async function getIdentity(){
-  const response=await fetch("/__qa/template.json",{cache:"no-store",redirect:"error"});
+  const response=await fetch("./__qa/template.json",{cache:"no-store",redirect:"error"});
   check(response.ok);const identity=await response.json();
   check(identity.syntheticOnly===true&&/^[a-f0-9]{40}$/.test(identity.buildSha)&&/^[0-9]+$/.test(identity.runId));
   return identity;

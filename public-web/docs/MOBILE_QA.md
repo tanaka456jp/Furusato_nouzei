@@ -160,3 +160,7 @@ HEAD 9154a7ea1f9c のPR全4成功。trusted push Run #46563319973 のPC1 job 142
 ### 2026-12-01 自動試験JSONの独立再集計
 
 自動ページの結果v3（failedFixture追加済みの版）を既存のスコアCLIで独立検査できるようにした。展開した検証パッケージで `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | ConvertFrom-Json`、`Get-Content -Raw mobile-auto-synthetic-result.json | node quality/score-mobile-synthetic.cjs --score-auto $m.buildSha $m.runId`。固定順序30+2、年分・4金額照合の報告結果、SHA/run、集計値・中断/失敗状態を再照合。既に正常HOLD等が観測された中断は独立集計FAIL。余分な項目や自由記述、別ビルド、不正件数、順序/重複/欠落、物理端末認定の偽装を拒否する。CLIは物理端末の真正性や実原票精度を認定しない。実ブラウザCIで実出力の正常・中断・503取得失敗もスコアと照合する。旧CI実行中、実機iPhone未実施、公開HOLD。
+
+### 2026-12-01 別LANのiPhone向けHTTPS専用候補（ユーザー承認済み）
+
+LAN接続不可のため、正式版と分離した固定合成32資料専用の静的配信用候補を作成する。現行main・Excel/GAS・製品distは変更しない。通常の製品HTML、入力UIへのリンク、実原票、収集API、広告、解析タグは配信しない。既存の実製品ハンドラは非表示/inertのDOMで固定資料を自動試験するためのみ利用する。CSP metaとホスト用_headers、noindex/robots、404を同梱。GitHub Pagesのサブパスにも相対URLで対応する。公開はこの合成専用成果物のみに限定され、税務計算正式公開はHOLD。公開URL・HTTPSヘッダー・外部通信・自動32件はホスト上で別途検証する。GitHub Pagesは現時点has_pages=false、管理用APIは利用できない。専用ホスト接続・設定が必要。新CI未確認、未デプロイ。
