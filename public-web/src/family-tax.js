@@ -453,7 +453,7 @@
    const selfPay=donation-nationalSaving-residentSaving;
    // Research only: propagate hypothetical local rounding bounds into
    // self-pay. Never use the bounds to unlock the production relief HOLD.
-   let selfPayEnvelope=null;
+   let selfPayEnvelope=null,conservedWholeYenSelfPayEnvelope=null;
    if(research){
     const e=reliefComparison?.roundingEnvelope?.residentSaving;
     if(!e||!Number.isSafeInteger(e.minYen)||!Number.isSafeInteger(e.maxYen)||e.minYen>e.maxYen||
@@ -462,11 +462,23 @@
     const minYen=donation-nationalSaving-e.maxYen,maxYen=donation-nationalSaving-e.minYen;
     selfPayEnvelope={minYen,maxYen,thresholdClassification:maxYen<=2000?"ALL_TESTED_WITHIN":
      minYen>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",hypotheticalRulesOnly:true};
+    const narrow=reliefComparison?.conservedWholeYenEnvelope?.residentSaving;
+    if(narrow){
+     if(!Number.isSafeInteger(narrow.minYen)||!Number.isSafeInteger(narrow.maxYen)||
+        narrow.minYen>narrow.maxYen||narrow.minYen<e.minYen||narrow.maxYen>e.maxYen)
+      return hold("調整措置の研究用合計保存端数範囲を確認できません");
+     const low=donation-nationalSaving-narrow.maxYen,high=donation-nationalSaving-narrow.minYen;
+     // Exact fractional allocation need not itself be a conserved integer
+     // allocation. Do not assert containment of selfPay in this subset.
+     conservedWholeYenSelfPayEnvelope={minYen:low,maxYen:high,
+      thresholdClassification:high<=2000?"ALL_TESTED_WITHIN":low>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",
+      hypotheticalRulesOnly:true,aggregateReliefConserved:true};
+    }
    }
    return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
     year,residentYear:year+1,filing:request.filing,donationYen:donation,
     housingPossibleYen:h.possibleYen,before,after,localBefore:baseline,localAfter,
-    ...(research?{reliefComparison,selfPayEnvelope,researchOnly:true,intermediateRoundingCertified:false}:{}),
+    ...(research?{reliefComparison,selfPayEnvelope,conservedWholeYenSelfPayEnvelope,researchOnly:true,intermediateRoundingCertified:false}:{}),
     nationalSavingYen:nationalSaving,residentSavingYen:residentSaving,selfPayYen:selfPay,
     within2000:selfPay<=2000,excessOver2000Yen:Math.max(0,selfPay-2000),
     forecastNote:"前年の住宅ローン控除可能額を使用する場合、住宅ローン残高の変動は考慮していません。"}};

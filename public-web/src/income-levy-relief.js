@@ -105,7 +105,12 @@ function compareCredits(input){
  if(out.status!=="COMPONENTS_ONLY")return out;
  const envelope=roundingEnvelope(comparisonInput);
  if(envelope.status!=="COMPONENTS_ONLY")return hold();
- return {...out,calculation:{...out.calculation,parts,roundingEnvelope:envelope.calculation,upstreamHousingCertified:false}};
+ // Keep the broader envelope authoritative for research; the narrower
+ // model is optional and explicitly inapplicable to fractional-yen input.
+ const conserved=conservedWholeYenEnvelope(comparisonInput);
+ return {...out,calculation:{...out.calculation,parts,roundingEnvelope:envelope.calculation,
+  conservedWholeYenEnvelope:conserved.status==="COMPONENTS_ONLY"?conserved.calculation:null,
+  upstreamHousingCertified:false}};
 }
 // Bound the effect of hypothetical floor/ceil whole-yen apportionment
 // of each relief component independently. This deliberately allows

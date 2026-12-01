@@ -2294,6 +2294,42 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   const low=donation-ns-(ob[1]-oa[0]),high=donation-ns-(ob[0]-oa[1]);
   assert.deepEqual(c.selfPayEnvelope,{minYen:low,maxYen:high,thresholdClassification:high<=2000?"ALL_TESTED_WITHIN":low>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",hypotheticalRulesOnly:true});
   assert.ok(low<=self&&self<=high);
+  // Independent conserved whole-yen enumeration using the actual credit
+  // bridge states. Do not assume that an exact rational bill belongs to
+  // the narrower set of integer allocations.
+  function conservedOracle(parts,after){
+   const raw=parts.map(p=>after?p.after100:p.before100);
+   const extra=parts.map(p=>after?p.applicationSpecialCreditYen*100:0);
+   if([...raw,...extra].some(v=>v%100!==0))return null;
+   const a=BigInt(raw[0]/100),b=BigInt(raw[1]/100),total=a+b;
+   const relief=total>BigInt(gap)?total-BigInt(gap):0n;
+   const options=[a,b].map(v=>{
+    const den=total||1n,n=v*relief,q=n/den;
+    return n%den?[q,q+1n]:[q];
+   });
+   const bill=(v,x,d)=>Math.max(0,Math.floor((Number(v-d)-x/100)/100))*100;
+   const bills=[];
+   for(const city of options[0])for(const pref of options[1]){
+    if(city+pref===relief)bills.push(bill(a,extra[0],city)+bill(b,extra[1],pref));
+   }
+   assert.ok(bills.length>0);
+   return [Math.min(...bills),Math.max(...bills)];
+  }
+  const cbounds=conservedOracle(c.reliefComparison.parts,false);
+  const abounds=conservedOracle(c.reliefComparison.parts,true);
+  const narrow=c.reliefComparison.conservedWholeYenEnvelope;
+  if(cbounds&&abounds){
+   assert.deepEqual([narrow.before.minYen,narrow.before.maxYen],cbounds);
+   assert.deepEqual([narrow.after.minYen,narrow.after.maxYen],abounds);
+   assert.ok(cbounds[1]-cbounds[0]<=100&&abounds[1]-abounds[0]<=100);
+   const clow=donation-ns-cbounds[1]+abounds[0],chigh=donation-ns-cbounds[0]+abounds[1];
+   assert.deepEqual(c.conservedWholeYenSelfPayEnvelope,{minYen:clow,maxYen:chigh,
+    thresholdClassification:chigh<=2000?"ALL_TESTED_WITHIN":clow>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",
+    hypotheticalRulesOnly:true,aggregateReliefConserved:true});
+   assert.ok(low<=clow&&chigh<=high&&chigh-clow<=200);
+  }else{
+   assert.equal(narrow,null);assert.equal(c.conservedWholeYenSelfPayEnvelope,null);
+  }
   integrated++;
   for(const p of [familyTax.calculate(tax),familyTax.mortgageTrial(request,donation),familyTax.mortgagePrefix(request)]){
    assert.equal(p.status,"HOLD");assert.equal(p.calculation,null);assert.equal(p.donationLimitYen,null);productHolds++;
@@ -2308,6 +2344,7 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   for(const k of ["localBefore","localAfter","nationalSavingYen","residentSavingYen","selfPayYen"])
    assert.deepEqual(a.calculation[k],b.calculation[k],k);
   assert.equal("selfPayEnvelope" in a.calculation,false);
+  assert.equal("conservedWholeYenSelfPayEnvelope" in a.calculation,false);
   assert.equal("reliefComparison" in a.calculation,false);
   assert.deepEqual([b.calculation.selfPayEnvelope.minYen,b.calculation.selfPayEnvelope.maxYen],[a.calculation.selfPayYen,a.calculation.selfPayYen]);
   unaffected++;
@@ -2753,6 +2790,7 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(out.status,"COMPONENTS_ONLY");
   const c=out.calculation;
   assert.deepEqual(c.before,ob);assert.deepEqual(c.after,oa);
+  assert.ok(c.before.maxYen-c.before.minYen<=100&&c.after.maxYen-c.after.minYen<=100);
   assert.deepEqual(c.residentSaving,{minYen:ob.minYen-oa.maxYen,maxYen:ob.maxYen-oa.minYen});
   const broad=research.roundingEnvelope(input).calculation;
   for(const k of ["before","after"]){
