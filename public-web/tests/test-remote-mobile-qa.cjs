@@ -23,6 +23,23 @@ async function testRemote(){
   assert.ok(html.includes('id="qaProduct" hidden inert aria-hidden="true"')&&html.includes('http-equiv="Content-Security-Policy"'));
   assert.ok(!/<a\b[^>]*\bhref=/i.test(html));
   const headers=Object.fromEntries(fs.readFileSync(path.join(site,"_headers"),"utf8").trim().split("\n").slice(1).map(line=>{const i=line.indexOf(":");return [line.slice(0,i).trim(),line.slice(i+1).trim()];}));
+  // Independently verify Vercel's native config against the generic policy
+  // and an explicit security contract. No fallback rewrites or functions.
+  const vc=JSON.parse(fs.readFileSync(path.join(site,"vercel.json"),"utf8"));
+  assert.deepEqual(Object.keys(vc),["headers"]);
+  assert.equal(vc.headers.length,1);
+  assert.deepEqual(Object.keys(vc.headers[0]).sort(),["headers","source"]);
+  assert.equal(vc.headers[0].source,"/(.*)");
+  const native=Object.fromEntries(vc.headers[0].headers.map(x=>[x.key,x.value]));
+  assert.equal(vc.headers[0].headers.length,7);
+  assert.deepEqual(native,headers);
+  assert.deepEqual(native,{
+   "Content-Security-Policy":"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+   "X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY",
+   "Referrer-Policy":"no-referrer","Permissions-Policy":"camera=(), microphone=(), geolocation=()",
+   "X-Robots-Tag":"noindex, nofollow, noarchive","Cache-Control":"no-store"
+  });
+  assert.ok(files.has("vercel.json"));
   const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".wasm":"application/wasm",".gz":"application/gzip",".json":"application/json",".png":"image/png",".jpg":"image/jpeg",".pdf":"application/pdf"};
   const prefix="/qa-check/";
   server=http.createServer((req,res)=>{

@@ -47,6 +47,15 @@ function build(out){
  add("__qa/template.json",read("MOBILE_QA_REPORT_TEMPLATE.json"));
  add("robots.txt","User-agent: *\nDisallow: /\n");
  add("_headers","/*\n  Content-Security-Policy: "+metaPolicy+"; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Robots-Tag: noindex, nofollow, noarchive\n  Cache-Control: no-store\n");
+ // Vercel does not interpret the generic _headers file. Translate the
+ // same policy into native static hosting configuration; no rewrites,
+ // functions, analytics, build hooks or product routes are introduced.
+ const genericHeaders=files.get("_headers").toString("utf8").trim().split("\n").slice(1).map(line=>{
+  const i=line.indexOf(":");assert.ok(i>0);
+  return {key:line.slice(0,i).trim(),value:line.slice(i+1).trim()};
+ });
+ assert.equal(genericHeaders.length,7);
+ add("vercel.json",JSON.stringify({headers:[{source:"/(.*)",headers:genericHeaders}]},null,2)+"\n");
  add("404.html",'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>検証資料なし</title><p>検証資料が見つかりません。</p></html>');
  // GitHub Pages branch publishing may otherwise exclude __qa.
  add(".nojekyll","");
