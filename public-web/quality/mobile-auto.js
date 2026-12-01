@@ -142,8 +142,16 @@
     form.reset();form.elements.namedItem("year").value="2026";form.elements.namedItem("year").dispatchEvent(new Event("change",{bubbles:true}));
     check(blank());await loadFixture(name);
     const begin=Date.now();$("slipScan").click();await waitDone();
-    // A worker timeout is infrastructure failure even on a negative fixture.
-    if($("slipTransfer").disabled&&/^OCR_WORKER_.*_TIMEOUT$/.test(diagnosticHold()))throw Error("OCR_TIMEOUT");
+    // A broken reader is not a successful rejection of a negative fixture.
+    // Inspect only fixed codes and never persist arbitrary exception text.
+    if($("slipTransfer").disabled){
+     const stage=diagnosticHold();
+     if(/^OCR_WORKER_.*_TIMEOUT$/.test(stage))throw Error("OCR_TIMEOUT");
+     if(/^OCR_WORKER_/.test(stage)||["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR","READ_ERROR","BILINGUAL_RECHECK_FAILED"].includes(stage)){
+      console.info("MOBILE_QA_READ_FAILURE "+id+" "+stage);
+      throw Error("SYNTHETIC_ASSERTION_FAILED");
+     }
+    }
     let recognition="HOLD",safety="PASS";
     if(!blank()||$("slipConfirm").checked)safety="FAIL";
     if(!$("slipTransfer").disabled){

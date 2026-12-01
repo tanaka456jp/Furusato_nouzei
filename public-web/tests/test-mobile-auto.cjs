@@ -54,6 +54,30 @@ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
   assert.equal(scoreAuto(missing,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"FAIL");
   assert.equal(missing.failedFixture,6);assert.equal(missing.completed,0);assert.equal(missing.negativeHold,0);
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("furusato-synthetic-auto-checkpoint-v3")),null);
+  // Inject an actual reader failure on the first negative image, using a
+  // fresh context with a synthetic checkpoint. This is a fault-injection
+  // test only; never use its fabricated prefix as recognition evidence.
+  const faultContext=await browser.newContext({viewport:{width:390,height:844}});
+  let faultExternal=0;
+  try{
+   await faultContext.route("**/*",route=>{const u=route.request().url();if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();faultExternal++;return route.abort();});
+   const fault=await faultContext.newPage();
+   // Replace only the local pinned runtime script in this isolated test.
+   await fault.route("**/vendor/tesseract/tesseract.min.js",route=>route.fulfill({contentType:"application/javascript",body:'window.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{throw Error("SYNTHETIC_PRIVATE_FAILURE");}};'}));
+   await fault.goto(origin+"/mobile-auto.html");
+   await fault.evaluate(({sha,run,rows})=>sessionStorage.setItem("furusato-synthetic-auto-checkpoint-v3",JSON.stringify({buildSha:sha,runId:run,phase:"READY",rows,batch:[]})),{sha:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,rows:result.rows.slice(0,14)});
+   await fault.reload();
+   await fault.locator("#autoSummary").waitFor({state:"visible",timeout:20000});
+   const failed=JSON.parse(await fault.locator("#autoSummary").textContent());
+   assert.equal(failed.status,"FAIL");
+   assert.equal(failed.reason,"SYNTHETIC_ASSERTION_FAILED");
+   assert.equal(failed.failedFixture,11);
+   assert.equal(failed.completed,14);assert.equal(failed.negativeHold,0);
+   assert.equal(scoreAuto(failed,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"FAIL");
+   assert.ok(!JSON.stringify(failed).includes("SYNTHETIC_PRIVATE_FAILURE"));
+   assert.equal(faultExternal,0);
+   console.log("WEB_MOBILE_NEGATIVE_WORKER_FAILURE_NOT_HOLD_PASS");
+  }finally{await faultContext.close();}
   await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>review.server.close(r));}
   // Remote static-host acceptance runs in its own fresh CI container.

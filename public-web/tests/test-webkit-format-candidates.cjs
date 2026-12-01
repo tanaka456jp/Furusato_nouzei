@@ -149,7 +149,7 @@ async function main(){
    }):null;
    const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,elapsedMs:Date.now()-started};
    (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
-   assert.ok(!/^OCR_WORKER_.*_TIMEOUT$/.test(holdStage||""),"Worker timeout is not successful negative recognition: "+name);
+   assert.ok(holdStage===null||holdStage==="CANDIDATE_HOLD","Reader failure is not successful negative recognition: "+name+" "+holdStage);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
   }
