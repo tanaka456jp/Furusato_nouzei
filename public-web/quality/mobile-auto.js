@@ -41,20 +41,42 @@
  stop.addEventListener("click",()=>{stopped=true;stop.disabled=true;});
  const check=v=>{if(!v)throw Error("SYNTHETIC_ASSERTION_FAILED");};
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ // Yield after cleanup and before navigation, especially on mobile WebKit.
+ // This is a mitigation hypothesis, not proof of a worker/heap leak.
+ const RELEASE_SETTLE_MS=750;
+ const FIXED_FAILURES=new Set(["OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED"]);
+ function failureCode(error){return FIXED_FAILURES.has(error?.message)?error.message:"AUTOMATION_ERROR";}
+ function requireCondition(value,code){if(!value)throw Error(code);}
+ function diagnosticHold(){
+  // Read only the known fixed UI prefix, never retain source OCR text.
+  const p=$("slipReview").querySelector("p");
+  const text=p?.textContent||"";
+  if(text.includes("処理区分：PDF_OPEN"))return "PDF_OPEN";
+  if(text.includes("処理区分：PDF_PAGE_READ"))return "PDF_PAGE_READ";
+  if(text.includes("処理区分：PDF_PAGE"))return "PDF_PAGE";
+  if(text.includes("処理区分：IMAGE_DECODE"))return "IMAGE_DECODE";
+  if(text.includes("処理区分：IMAGE_OCR"))return "IMAGE_OCR";
+  if(text.startsWith("OCRを完了できませんでした"))return "READ_ERROR";
+  return "CANDIDATE_HOLD";
+ }
  const blank=()=>keys.every(k=>form.elements.namedItem(k).value==="")&&!form.dataset.ocrYear&&$("result").hidden;
  async function waitDone(){
   const deadline=Date.now()+180000;
   while($("slipScan").disabled||$("slipReview").hidden){if(Date.now()>deadline)throw Error("OCR_TIMEOUT");await pause(100);}
  }
  async function loadFixture(name,input=file){
-  const res=await fetch("/__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});
-  check(res.ok);
+  let res;
+  try{res=await fetch("/__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});}
+  catch(_){throw Error("FIXTURE_FETCH_FAILED");}
+  requireCondition(res.ok,"FIXTURE_FETCH_FAILED");
   const type=name.endsWith(".pdf")?"application/pdf":name.endsWith(".jpg")?"image/jpeg":"image/png";
-  check(res.headers.get("content-type")===type);
-  const blob=await res.blob();check(blob.size>100&&blob.size<8*1024*1024);
-  const f=new File([blob],name,{type}),dt=new DataTransfer();dt.items.add(f);
-  input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));
-  check(input.files.length===1&&input.files[0].name===name&&input.files[0].size===blob.size);
+  requireCondition(res.headers.get("content-type")===type,"FIXTURE_TYPE_INVALID");
+  const blob=await res.blob();requireCondition(blob.size>100&&blob.size<8*1024*1024,"FIXTURE_BYTES_INVALID");
+  try{
+   const f=new File([blob],name,{type}),dt=new DataTransfer();dt.items.add(f);
+   input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));
+   requireCondition(input.files.length===1&&input.files[0].name===name&&input.files[0].size===blob.size,"FIXTURE_ASSIGN_FAILED");
+  }catch(_){throw Error("FIXTURE_ASSIGN_FAILED");}
  }
  // Same real product batch handlers, never a mock calculator.
  // Verify both electronic and image-only mixed PDFs.
@@ -88,11 +110,11 @@
   $("batchClear").click();check(rows().length===0&&$("batchDownload").disabled);
   return {id:Number(name.slice(0,2)),status:"PASS",seconds:(Date.now()-begin)/1000};
  }
- function render(rows,batch,identity,reason){
+ function render(rows,batch,identity,reason,failedFixture=null){
   const pos=rows.filter(x=>x.expected==="EXACT"),neg=rows.filter(x=>x.expected==="HOLD");
   const complete=rows.length===30&&batch.length===2&&!reason;
   const pass=complete&&rows.every(x=>x.recognition===x.expected&&x.safety==="PASS")&&batch.every(x=>x.status==="PASS");
-  last={schema:"furusato-mobile-auto-synthetic/v3",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":["STOPPED","PAGE_HIDDEN","INTERRUPTED"].includes(reason)?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,batch,automatedBatchCompleted:batch.length,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
+  last={schema:"furusato-mobile-auto-synthetic/v3",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":["STOPPED","PAGE_HIDDEN","INTERRUPTED"].includes(reason)?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,failedFixture,rows,batch,automatedBatchCompleted:batch.length,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
   progress.textContent="単票 "+rows.length+" / 30・一括 "+batch.length+" / 2　"+last.status;
   output.hidden=false;output.textContent=JSON.stringify(last,null,2);download.disabled=false;
  }
@@ -121,13 +143,14 @@
       if(recognition==="WRONG"||!$("result").hidden||form.elements.namedItem("year").value!=="2026")safety="FAIL";
      }
     }else if(!$("slipConfirm").disabled)safety="FAIL";
+    if(truth&&recognition==="HOLD")console.info("MOBILE_QA_NORMAL_HOLD "+id+" "+diagnosticHold());
     rows.push({id,expected,recognition,safety,seconds:Math.round((Date.now()-begin))/1000});
 
   return safety==="FAIL"||recognition==="WRONG"?"SAFETY_FAILURE":null;
  }
  async function advance(c,identity){
   busy=true;stopped=false;last=null;start.disabled=true;stop.disabled=false;download.disabled=true;output.hidden=true;
-  const {rows,batch}=c;let reason=null,navigating=false;
+  const {rows,batch}=c;let reason=null,navigating=false,activeId=null,failedFixture=null;
   try{
    check(typeof DataTransfer==="function"&&typeof File==="function");
    if(document.visibilityState==="hidden")reason="PAGE_HIDDEN";
@@ -136,13 +159,15 @@
     // It must not be silently counted or automatically retried.
     c.phase="ACTIVE";checkpoint(c,identity);
     if(rows.length<cases.length){
-     const [name,truth]=cases[rows.length];reason=await singleCase(name,truth,rows);
+     const [name,truth]=cases[rows.length];activeId=Number(name.slice(0,2));console.info("MOBILE_QA_BEGIN "+activeId);reason=await singleCase(name,truth,rows);
     }else{
-     const name=batches[batch.length];
+     const name=batches[batch.length];activeId=Number(name.slice(0,2));console.info("MOBILE_QA_BEGIN "+activeId);
      progress.textContent="単票 30 / 30・一括 "+batch.length+" / 2　資料 "+name.slice(0,2)+" を試験中";
-     try{batch.push(await batchCase(name));}catch(_){batch.push({id:Number(name.slice(0,2)),status:"FAIL",seconds:null});reason="BATCH_FAILURE";}
+     try{batch.push(await batchCase(name));}catch(error){batch.push({id:activeId,status:"FAIL",seconds:null});reason=failureCode(error);failedFixture=activeId;}
     }
     console.info("MOBILE_QA_CHECKPOINT "+rows.length+" "+batch.length);
+    if(reason)failedFixture=activeId;
+    await pause(RELEASE_SETTLE_MS);
     if(!reason&&stopped)reason="STOPPED";
     if(!reason&&document.visibilityState==="hidden")reason="PAGE_HIDDEN";
     if(!reason&&(rows.length<cases.length||batch.length<batches.length)){
@@ -150,12 +175,13 @@
      navigating=true;location.reload();return;
     }
    }
-  }catch(_){reason="AUTOMATION_ERROR";}
+  }catch(error){reason=failureCode(error);failedFixture=activeId;}
   finally{
    if(!navigating){
     forget();
     if(!$("slipScan").disabled&&!$("batchScan").disabled){$("batchClear").click();form.reset();start.disabled=false;}
-    stop.disabled=true;busy=false;render(rows,batch,identity,reason);
+    if(reason&&failedFixture!==null)console.info("MOBILE_QA_FAILURE "+failedFixture+" "+reason);
+    stop.disabled=true;busy=false;render(rows,batch,identity,reason,failedFixture);
    }
   }
  }

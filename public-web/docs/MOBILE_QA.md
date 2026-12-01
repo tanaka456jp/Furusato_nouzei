@@ -152,3 +152,7 @@ Node 22で展開先から `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | Conve
 ### 2026-12-01 改行修正後CIとWindows起動確認
 
 HEAD 0433b3a8a99a のPR4ワークフローSUCCESS。GAS Run #46562193780 Windows detached checkout guard PASS。WEB Run #46562193709 WebKit job 142352923284 のログ本文で単票30、一括2、外部要求0、98ファイル整合性を確認。artifact 15446980183 のPRマージSHA c3c367adb48c9ed4ded88a51dbacefa0c1c10e14 とrun IDを照合し、全98ファイルのSHA256・サイズ・余剰欠落なし・distにmobile-autoなしを独立検証。Node 22.16.0のLinux環境で --verify-ci と起動CLIの終了コード0・取消し/候補なしを確認。cmdは展開物でCRLF13行。物理Windowsでのcmd取消し試験を既存trusted push物理CIに追加し、標準入力空行で終了、LAN起動なし・ログにローカルIPを含めないことを検査する。新CI未確認。PC上でのLAN接続許可・物理iPhone受入は利用者の操作が必要。合成のみ。公開HOLD。
+
+### 2026-12-01 連続自動検証の再発調査
+
+HEAD 9154a7ea1f9c のPR全4成功。trusted push Run #46563319973 のPC1 job 142356761456 で起動cmdの安全取消しステップSUCCESS（LAN非起動）、残り画面試験実行中。WebKit job 142356761491 は通常個別OCR正常14/14、異常16/16 HOLD、外部要求0だが連続自動検証で正常33がHOLD、18件終了後の次資料20で180秒待機しFAIL。正常13/14（未成功1）、異常4/16、残り未実施。原因は未確定。新対策: 各処理終了後750msの解放待ち、資料開始ID・正常HOLDの固定区分・失敗IDと固定エラー分類を記録。取得失敗をOCRのHOLDと混同しない。リトライによる成功への置換なし。固定合成503注入回帰を追加。実原票/OCR文字列/金額/任意例外文は記録しない。実機iPhoneへの依頼は安定性確認後。製品コード不変。新CI未確認。公開HOLD。
