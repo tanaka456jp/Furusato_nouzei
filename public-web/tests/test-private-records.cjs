@@ -45,6 +45,14 @@ try{
  assert.equal(result.overall.slipCount,2);assert.equal(result.overall.fullSlipCorrect,1);assert.equal(result.overall.holdCount,1);
  assert.equal(result.overall.statisticalTargetMet,false);
  assert.equal(result.accuracyCertified,false);
- for(const token of ["7000000","sourceFingerprint","originalFingerprint","originalId","caseId","SYNTHETIC_SENTINEL","fixture.pdf"])assert.ok(!JSON.stringify(result).includes(token));
+ // Check exact forbidden keys recursively, separately from secret values.
+ const forbiddenKeys=["sourceFingerprint","originalFingerprint","originalId","caseId"];
+ const forbiddenValues=["7000000","SYNTHETIC_SENTINEL","fixture.pdf",originalId,"00000000-0000-4000-8000-000000000002"];
+ const hasForbiddenKey=value=>value!==null&&typeof value==="object"&&Object.entries(value).some(([key,child])=>forbiddenKeys.includes(key)||hasForbiddenKey(child));
+ const leaks=value=>hasForbiddenKey(value)||forbiddenValues.some(token=>JSON.stringify(value).includes(token));
+ assert.equal(leaks({overall:{originalIdentityMissingCount:0}}),false);
+ for(const key of forbiddenKeys)assert.equal(leaks({nested:[{[key]:"synthetic"}]}),true);
+ for(const token of forbiddenValues)assert.equal(leaks({nested:[token]}),true);
+ assert.equal(leaks(result),false,"aggregate must not disclose private keys or synthetic secret values");
  console.log("PRIVATE_RECORDS_SYNTHETIC_LOCAL_COLLECTION_PASS; no real data; release HOLD");
 }finally{fs.rmSync(root,{recursive:true,force:true});}
