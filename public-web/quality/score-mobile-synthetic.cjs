@@ -78,18 +78,69 @@ function scoreCsv(text,sha,run){
  }
  return score({...report,fixtures,operations},sha,run);
 }
-module.exports=Object.freeze({template,score,templateCsv,scoreCsv});
+// Independently recompute the browser's automatic report, never trust its
+// totals or certify a physical device from a self-reported JSON file.
+const AUTO_BATCH=Object.freeze([7,18]);
+const AUTO_IDS=Object.freeze([...POS,...NEG]);
+const AUTO_INTERRUPTED=new Set(["STOPPED","PAGE_HIDDEN","INTERRUPTED"]);
+const AUTO_FAILURES=new Set(["OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED","AUTOMATION_ERROR","SAFETY_FAILURE"]);
+function scoreAuto(input,sha,run){
+ identity(sha,run);
+ check(exact(input,["schema","buildSha","runId","scope","status","positiveExact","negativeHold","wrongTransferable","safetyFail","completed","expectedTotal","reason","failedFixture","rows","batch","automatedBatchCompleted","automatedBatchExpected","manualOperations","physicalDeviceVerified","accuracyCertified","independentRealSlips","release"]));
+ check(input.schema==="furusato-mobile-auto-synthetic/v3"&&input.buildSha===sha&&input.runId===run&&input.scope==="automated-browser-synthetic-only");
+ check(input.manualOperations==="NOT_TESTED"&&input.physicalDeviceVerified===false&&input.accuracyCertified===false&&input.independentRealSlips===0&&input.release==="HOLD");
+ const {rows,batch,reason,failedFixture}=input;
+ check(Array.isArray(rows)&&rows.length<=AUTO_IDS.length&&Array.isArray(batch)&&batch.length<=AUTO_BATCH.length&&(rows.length===AUTO_IDS.length||batch.length===0));
+ check(reason===null||AUTO_INTERRUPTED.has(reason)||AUTO_FAILURES.has(reason));
+ check(failedFixture===null||AUTO_IDS.includes(failedFixture)||AUTO_BATCH.includes(failedFixture));
+ const timeOk=n=>Number.isFinite(n)&&n>=0&&n<=86400;
+ let positiveExact=0,positiveHold=0,negativeHold=0,wrongTransferable=0,safetyFail=0,batchPass=0,batchFail=0;
+ for(let i=0;i<rows.length;i++){
+  const x=rows[i],id=AUTO_IDS[i],expected=POS.includes(id)?"EXACT":"HOLD";
+  check(exact(x,["id","expected","recognition","safety","seconds"])&&x.id===id&&x.expected===expected&&["EXACT","HOLD","WRONG"].includes(x.recognition)&&["PASS","FAIL"].includes(x.safety)&&timeOk(x.seconds));
+  // Negative eligible candidates are always classified WRONG by the browser.
+  check(!(expected==="HOLD"&&x.recognition==="EXACT"));
+  check(x.recognition!=="WRONG"||x.safety==="FAIL");
+  if(expected==="EXACT"&&x.recognition==="EXACT")positiveExact++;
+  if(expected==="EXACT"&&x.recognition==="HOLD")positiveHold++;
+  if(expected==="HOLD"&&x.recognition==="HOLD")negativeHold++;
+  if(x.recognition==="WRONG")wrongTransferable++;
+  if(x.safety==="FAIL"){safetyFail++;check(i===rows.length-1&&batch.length===0&&reason==="SAFETY_FAILURE"&&failedFixture===id);}
+ }
+ for(let i=0;i<batch.length;i++){
+  const x=batch[i];
+  check(exact(x,["id","status","seconds"])&&x.id===AUTO_BATCH[i]&&["PASS","FAIL"].includes(x.status));
+  check(x.status==="PASS"?timeOk(x.seconds):x.seconds===null);
+  if(x.status==="PASS")batchPass++;else{batchFail++;check(i===batch.length-1&&AUTO_FAILURES.has(reason)&&failedFixture===x.id);}
+ }
+ if(reason==="SAFETY_FAILURE")check(safetyFail===1);
+ if(reason===null)check(rows.length===30&&batch.length===2&&failedFixture===null);
+ if(AUTO_INTERRUPTED.has(reason))check(failedFixture===null);
+ if(failedFixture!==null){
+  const ids=[...AUTO_IDS,...AUTO_BATCH],done=rows.length+batch.length;
+  check(AUTO_FAILURES.has(reason)&&(ids[done]===failedFixture||ids[done-1]===failedFixture));
+ }
+ const complete=rows.length===30&&batch.length===2&&reason===null;
+ const pass=complete&&positiveExact===14&&negativeHold===16&&safetyFail===0&&wrongTransferable===0&&batchPass===2;
+ const reported=pass?"AUTOMATED_SYNTHETIC_PASS":AUTO_INTERRUPTED.has(reason)?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE";
+ check(input.status===reported&&input.positiveExact===positiveExact&&input.negativeHold===negativeHold&&input.wrongTransferable===wrongTransferable&&input.safetyFail===safetyFail&&input.completed===rows.length&&input.expectedTotal===30&&input.automatedBatchCompleted===batch.length&&input.automatedBatchExpected===2);
+ // A measured failure remains a failure even if a subsequent interruption
+ // made the browser's progress report incomplete.
+ const status=positiveHold||wrongTransferable||safetyFail||batchFail||AUTO_FAILURES.has(reason)?"FAIL":pass?"REPORTED_AUTOMATED_SYNTHETIC_PASS":"INCOMPLETE";
+ return {schema:"furusato-mobile-auto-summary/v1",buildSha:sha,runId:run,status,reportedStatus:reported,positiveExact,positiveHold,negativeHold,wrongTransferable,safetyFail,batchPass,batchFail,untested:30-rows.length,batchUntested:2-batch.length,reason,failedFixture,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,androidStatus:"NOT_TESTED",release:"HOLD"};
+}
+module.exports=Object.freeze({template,score,templateCsv,scoreCsv,scoreAuto});
 if(require.main===module){
  try{
   const [mode,sha,run,...rest]=process.argv.slice(2);check(rest.length===0);identity(sha,run);
   if(mode==="--template")console.log(JSON.stringify(template(sha,run),null,2));
   else if(mode==="--template-csv")process.stdout.write(templateCsv(sha,run));
-  else if(mode==="--score"||mode==="--score-csv"){
+  else if(mode==="--score"||mode==="--score-csv"||mode==="--score-auto"){
    const fs=require("node:fs"),buf=Buffer.alloc(65537);let n=0,k;
    while(n<buf.length&&(k=fs.readSync(0,buf,n,buf.length-n,null))>0)n+=k;
    check(n<buf.length);
    const input=buf.subarray(0,n).toString("utf8");
-   const result=mode==="--score-csv"?scoreCsv(input,sha,run):score(JSON.parse(input),sha,run);
+   const result=mode==="--score-csv"?scoreCsv(input,sha,run):mode==="--score-auto"?scoreAuto(JSON.parse(input.replace(/^\uFEFF/,"")),sha,run):score(JSON.parse(input),sha,run);
    console.log(JSON.stringify(result,null,2));
   }else check(false);
  }catch(_){console.error("MOBILE_SYNTHETIC_RECORD_INVALID");process.exitCode=2;}

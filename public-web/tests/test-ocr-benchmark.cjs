@@ -228,3 +228,24 @@ console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records
  for(const bad of [patch("F06",0,"sha:"+"b".repeat(40)),patch("F06",1,"run:124"),patch("F06",2,"F08"),patch("F06",3,"HOLD"),patch("F06",6,"1e3"),patch("F06",6,"-1"),patch("F06",6,"=1+1"),patch("F06",6,"99999"),patch("F06",5,"PRIVATE_SENTINEL"),patch("M01",6,"1"),csv+"\r\n",full.slice(0,-1).join("\r\n"),csv.replace("build,run","wrong,run")])assert.throws(()=>scoreCsv(bad,sha,run),/MOBILE_SYNTHETIC_RECORD_INVALID/);
  console.log("MOBILE_SYNTHETIC_CSV_STRICT_PASS; no physical certification; RELEASE HOLD");
 }
+
+
+{
+ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
+ const sha="a".repeat(40),run="123",pos=[6,8,9,10,15,16,17,19,24,29,30,31,32,33],neg=[11,12,13,14,20,21,22,23,25,26,27,28,34,35,36,37];
+ const rows=[...pos,...neg].map(id=>({id,expected:pos.includes(id)?"EXACT":"HOLD",recognition:pos.includes(id)?"EXACT":"HOLD",safety:"PASS",seconds:1.5}));
+ const full={schema:"furusato-mobile-auto-synthetic/v3",buildSha:sha,runId:run,scope:"automated-browser-synthetic-only",status:"AUTOMATED_SYNTHETIC_PASS",positiveExact:14,negativeHold:16,wrongTransferable:0,safetyFail:0,completed:30,expectedTotal:30,reason:null,failedFixture:null,rows,batch:[{id:7,status:"PASS",seconds:1},{id:18,status:"PASS",seconds:2}],automatedBatchCompleted:2,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
+ const score=x=>scoreAuto(x,sha,run),p=score(full);
+ assert.equal(p.status,"REPORTED_AUTOMATED_SYNTHETIC_PASS");assert.deepEqual([p.positiveExact,p.negativeHold,p.batchPass,p.untested,p.batchUntested],[14,16,2,0,0]);assert.equal(p.physicalDeviceVerified,false);assert.equal(p.accuracyCertified,false);assert.equal(p.release,"HOLD");
+ const empty={...full,status:"INCOMPLETE",positiveExact:0,negativeHold:0,completed:0,rows:[],batch:[],automatedBatchCompleted:0,reason:"INTERRUPTED"};
+ assert.equal(score(empty).status,"INCOMPLETE");
+ const timeout={...empty,status:"FAIL",reason:"OCR_TIMEOUT",failedFixture:6};assert.equal(score(timeout).status,"FAIL");
+ const hold={...empty,rows:[{...rows[0],recognition:"HOLD"}],completed:1,reason:"STOPPED"};
+ assert.equal(score(hold).status,"FAIL");
+ const wrong={...empty,status:"FAIL",rows:[{...rows[0],recognition:"WRONG",safety:"FAIL"}],completed:1,wrongTransferable:1,safetyFail:1,reason:"SAFETY_FAILURE",failedFixture:6};
+ assert.equal(score(wrong).wrongTransferable,1);assert.equal(score(wrong).status,"FAIL");
+ const batchFail={...full,status:"FAIL",reason:"BATCH_TIMEOUT",failedFixture:18,batch:[full.batch[0],{id:18,status:"FAIL",seconds:null}]};
+ assert.equal(score(batchFail).batchFail,1);
+ for(const x of [{...full,buildSha:"b".repeat(40)},{...full,runId:"124"},{...full,physicalDeviceVerified:true},{...full,accuracyCertified:true},{...full,release:"PASS"},{...full,positiveExact:15},{...full,completed:29},{...full,rows:rows.slice(1)},{...full,rows:[rows[1],rows[0],...rows.slice(2)]},{...full,rows:[{...rows[0],seconds:-1},...rows.slice(1)]},{...full,rows:[{...rows[0],note:"PRIVATE_SENTINEL"},...rows.slice(1)]},{...full,batch:[full.batch[0],full.batch[0]]},{...full,reason:"PRIVATE_SENTINEL"},{...full,status:"PASS"},{...empty,failedFixture:6},{...timeout,failedFixture:37},{...full,manualOperations:"PASS"}])assert.throws(()=>score(x),/MOBILE_SYNTHETIC_RECORD_INVALID/);
+ console.log("MOBILE_AUTOMATED_REPORT_INDEPENDENT_SCORE_PASS; synthetic self-report only; RELEASE HOLD");
+}

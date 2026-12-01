@@ -156,3 +156,7 @@ HEAD 0433b3a8a99a のPR4ワークフローSUCCESS。GAS Run #46562193780 Windows
 ### 2026-12-01 連続自動検証の再発調査
 
 HEAD 9154a7ea1f9c のPR全4成功。trusted push Run #46563319973 のPC1 job 142356761456 で起動cmdの安全取消しステップSUCCESS（LAN非起動）、残り画面試験実行中。WebKit job 142356761491 は通常個別OCR正常14/14、異常16/16 HOLD、外部要求0だが連続自動検証で正常33がHOLD、18件終了後の次資料20で180秒待機しFAIL。正常13/14（未成功1）、異常4/16、残り未実施。原因は未確定。新対策: 各処理終了後750msの解放待ち、資料開始ID・正常HOLDの固定区分・失敗IDと固定エラー分類を記録。取得失敗をOCRのHOLDと混同しない。リトライによる成功への置換なし。固定合成503注入回帰を追加。実原票/OCR文字列/金額/任意例外文は記録しない。実機iPhoneへの依頼は安定性確認後。製品コード不変。新CI未確認。公開HOLD。
+
+### 2026-12-01 自動試験JSONの独立再集計
+
+自動ページの結果v3（failedFixture追加済みの版）を既存のスコアCLIで独立検査できるようにした。展開した検証パッケージで `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | ConvertFrom-Json`、`Get-Content -Raw mobile-auto-synthetic-result.json | node quality/score-mobile-synthetic.cjs --score-auto $m.buildSha $m.runId`。固定順序30+2、年分・4金額照合の報告結果、SHA/run、集計値・中断/失敗状態を再照合。既に正常HOLD等が観測された中断は独立集計FAIL。余分な項目や自由記述、別ビルド、不正件数、順序/重複/欠落、物理端末認定の偽装を拒否する。CLIは物理端末の真正性や実原票精度を認定しない。実ブラウザCIで実出力の正常・中断・503取得失敗もスコアと照合する。旧CI実行中、実機iPhone未実施、公開HOLD。

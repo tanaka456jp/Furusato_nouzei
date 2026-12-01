@@ -2,6 +2,7 @@
 const assert=require("node:assert/strict"),path=require("node:path");
 const {webkit}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
+const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
 (async()=>{
  const root=path.resolve(__dirname,"../dist");
  const ordinary=createReviewServer({root,port:0});await ordinary.listen();
@@ -29,6 +30,7 @@ const {createReviewServer}=require("../scripts/serve-review.cjs");
   assert.deepEqual([result.completed,result.positiveExact,result.negativeHold,result.wrongTransferable,result.safetyFail,external],[30,14,16,0,0,0]);
   assert.equal(result.schema,"furusato-mobile-auto-synthetic/v3");
   assert.equal(result.failedFixture,null);
+  assert.equal(scoreAuto(result,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"REPORTED_AUTOMATED_SYNTHETIC_PASS");
   assert.ok(navigations>=32,"Each fixed case must use a fresh document");
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("furusato-synthetic-auto-checkpoint-v3")),null);
   assert.deepEqual(result.batch.map(x=>[x.id,x.status]),[[7,"PASS"],[18,"PASS"]]);
@@ -40,6 +42,7 @@ const {createReviewServer}=require("../scripts/serve-review.cjs");
   await page.reload();
   await page.locator("#autoSummary").waitFor({state:"visible",timeout:15000});
   const interrupted=JSON.parse(await page.locator("#autoSummary").textContent());
+  assert.equal(scoreAuto(interrupted,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"INCOMPLETE");
   assert.equal(interrupted.status,"INCOMPLETE");assert.equal(interrupted.reason,"INTERRUPTED");assert.equal(interrupted.completed,0);
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("furusato-synthetic-auto-checkpoint-v3")),null);
   // A known fixture transport failure is not a negative OCR result or a pass.
@@ -48,6 +51,7 @@ const {createReviewServer}=require("../scripts/serve-review.cjs");
   await page.locator("#autoSummary").waitFor({state:"visible",timeout:15000});
   const missing=JSON.parse(await page.locator("#autoSummary").textContent());
   assert.equal(missing.status,"FAIL");assert.equal(missing.reason,"FIXTURE_FETCH_FAILED");
+  assert.equal(scoreAuto(missing,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"FAIL");
   assert.equal(missing.failedFixture,6);assert.equal(missing.completed,0);assert.equal(missing.negativeHold,0);
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("furusato-synthetic-auto-checkpoint-v3")),null);
   await context.close();
