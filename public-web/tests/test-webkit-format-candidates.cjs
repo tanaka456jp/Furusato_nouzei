@@ -147,9 +147,24 @@ async function main(){
     }
     return msg.startsWith("OCRを完了できませんでした")?"READ_ERROR":"CANDIDATE_HOLD";
    }):null;
-   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,elapsedMs:Date.now()-started};
+   // Keep the existing holdStage acceptance gate; add only fixed detail codes
+   // for a content-level HOLD. Never print OCR text or arbitrary DOM text.
+   const holdDetail=holdStage==="CANDIDATE_HOLD"?await page.locator("#slipReview").evaluate(el=>{
+    const detail=el.querySelectorAll("p")[1]?.textContent||"";
+    const rules=[
+     ["薄い印字の補正前後の読み取り結果が一致しません","FAINT_SOURCE_DISAGREEMENT"],
+     ["傾き補正前後の読み取り結果が一致しません","DESKEW_SOURCE_DISAGREEMENT"],
+     ["金額欄の位置が2回の読み取りで一致しません","BILINGUAL_GEOMETRY_DISAGREEMENT"],
+     ["金額欄の再読み取りで完全一致または必要な信頼度を確認できません","BILINGUAL_AMOUNT_UNVERIFIED"],
+     ["金額欄の再読み取りを完了できません","BILINGUAL_RECHECK_FAILED"],
+     ["所得年の読み取り結果が一致しません","YEAR_DISAGREEMENT"],
+     ["必要な項目をすべて確認できません","INCOMPLETE_OCR"]
+    ];
+    return rules.find(([message])=>detail.includes(message))?.[1]||"OTHER_CANDIDATE_HOLD";
+   }):null;
+   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,elapsedMs:Date.now()-started};
    (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
-   assert.ok(holdStage===null||holdStage==="CANDIDATE_HOLD","Reader failure is not successful negative recognition: "+name+" "+holdStage);
+   assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
   }
