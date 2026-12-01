@@ -138,3 +138,9 @@ Node 22で展開先から `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | Conve
 ### 連続自動検証のブラウザ終了対策（2026-12-01）
 
 [Run #46550061974](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46550061974) のLinux WebKit job 142311401952で従来個別試験は正常14/14、負例16/16 HOLD、誤転記0・外部通信0。しかし連続自動ページの試験は約67秒後にpage/context/browser closedで失敗した。メモリ蓄積は原因候補であり、OSのOOMを確認したわけではない。対策として各資料の完了ごとにページを再読み込みし、合成結果の固定スキーマ・順序・SHA/run IDのみを専用ページのsessionStorageに一時保持する。READYのみ自動継続、ACTIVEで予期せぬ再読込時はINCOMPLETE（INTERRUPTED）、完了・停止時は消去。実原票・OCRテキスト・金額は保存しない。製品ページは変更しない。結果v3のCIで32回以上のナビゲーション、全30+2件、終了時記録消去、ACTIVE中断を検査する。原因確定・対策の実ブラウザ効果は新CIまで未確認、物理iPhone未受入。公開HOLD。
+
+### 2026-12-01 自動検証の受入とPC起動簡略化
+
+[Run #46551160909](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46551160909) のWebKit job 142315263952のログ本文でチェックポイント30+2、正常14/14、異常16/16 HOLD、一括2/2、外部要求0を確認。PR HEAD 456fe4d0dbdb、実際のPRマージ検証SHA 78ed4baf0a3540331f6c4e884232a043f49d92ce。artifact 15441188154 の96ファイルSHA256・全NOT_TESTEDテンプレート・製品distに検証コードが含まれないことを独立照合。物理iPhone未実施、PC1のこのSHAはSKIPPED。定期タスクは既存修正を確認（新規コミットなし）。
+
+新パッケージではWindows PCで `START_MOBILE_QA.cmd` をダブルクリックし、同一の信頼済みLANのプライベートIPv4を番号で明示選択、YESと入力するとパッケージ整合性を検証して専用URLを表示する。Node.js 22以上が必要。ネットワーク選択を自動推定しない。ファイアウォール・ルーター設定は変更しない。Safariで表示URLを開き、開始ボタンを押す。作業後PCのウィンドウでCtrl+C。新起動スクリプトは合成専用、実原票禁止、公開HOLD。今回追加した2ファイルもmanifestの対象（98ファイル予定）。実機ランチャー起動と新CIは未確認。

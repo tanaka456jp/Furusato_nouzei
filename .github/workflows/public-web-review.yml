@@ -67,6 +67,7 @@ jobs:
           node --check public-web/quality/score-private.cjs
           node --check public-web/quality/score-mobile-synthetic.cjs
           node --check public-web/quality/mobile-auto.js
+          node --check public-web/scripts/start-mobile-qa.cjs
           node --check public-web/tests/test-mobile-auto.cjs
           node --check public-web/quality/private-records.cjs
           node --check public-web/tests/test-private-records.cjs
@@ -158,6 +159,8 @@ jobs:
             public-web/scripts/verify-mobile-package.cjs
             public-web/quality/score-mobile-synthetic.cjs
             public-web/quality/mobile-auto.js
+            public-web/scripts/start-mobile-qa.cjs
+            public-web/START_MOBILE_QA.cmd
             public-web/MOBILE_QA_REPORT_TEMPLATE.json
             public-web/MOBILE_QA_MANIFEST.json
             public-web/docs/MOBILE_QA.md

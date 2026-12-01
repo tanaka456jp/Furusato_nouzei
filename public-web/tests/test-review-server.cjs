@@ -31,3 +31,13 @@ for(const name of [".env","_headers","private.pdf","vendor/","scripts/serve-revi
   console.log("PUBLIC_LOCAL_REVIEW_SERVER_READ_ONLY_PASS; synthetic only; no deploy");
  }finally{await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+
+const {candidates,selectAddress}=require("../scripts/start-mobile-qa.cjs");
+const interfaces={a:[{family:"IPv4",internal:false,address:"192.168.1.20"},{family:"IPv6",internal:false,address:"fe80::1"},{family:4,internal:false,address:"10.0.0.2"},{family:"IPv4",internal:false,address:"8.8.8.8"}],b:[{family:"IPv4",internal:true,address:"192.168.1.1"},{family:"IPv4",internal:false,address:"192.168.1.20"},{family:"IPv4",internal:false,address:"172.32.0.1"}]};
+const choices=candidates(interfaces);
+assert.deepEqual(choices,["10.0.0.2","192.168.1.20"]);
+assert.deepEqual(candidates({}),[]);
+assert.equal(selectAddress("1",choices),"10.0.0.2");assert.equal(selectAddress("2",choices),"192.168.1.20");
+for(const bad of ["","0","3","01","1.0","1e0","-1","192.168.1.20",null])assert.equal(selectAddress(bad,choices),null);
+console.log("MOBILE_QA_EXPLICIT_PRIVATE_INTERFACE_SELECTION_PASS");
