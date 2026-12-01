@@ -205,3 +205,26 @@ console.log("PUBLIC_OCR_AGGREGATE_ONLY_BENCHMARK_SYNTHETIC_PASS; private records
  for(const bad of [{...full,device:"webkit"},{...full,buildSha:"b".repeat(40)},{...full,runId:"124"},{...full,fixtures:full.fixtures.slice(1)},{...full,fixtures:[full.fixtures[0],...full.fixtures.slice(0,-1)]},patch(6,{seconds:null}),patch(6,{name:"PRIVATE_SENTINEL"}),patch(6,{recognition:"NOT_TESTED",seconds:null}),{...full,operations:full.operations.slice(1)}])assert.throws(()=>score(bad,sha,run),/MOBILE_SYNTHETIC_RECORD_INVALID/);
  console.log("MOBILE_SYNTHETIC_SELF_REPORT_STRICT_PASS; physicalDeviceVerified=false; RELEASE HOLD");
 }
+
+
+// Excel-compatible fixed CSV records are the same self-report gate as JSON.
+{
+ const {templateCsv,scoreCsv,template,score}=require("../quality/score-mobile-synthetic.cjs");
+ const sha="a".repeat(40),run="123",empty=templateCsv(sha,run);
+ assert.equal(scoreCsv(empty,sha,run).status,"INCOMPLETE");
+ assert.deepEqual(scoreCsv("\uFEFF"+empty.replace(/\r\n/g,"\n"),sha,run),score(template(sha,run),sha,run));
+ const lines=empty.trimEnd().split("\r\n");
+ const full=lines.map((line,i)=>{
+  if(!i)return line;
+  const c=line.split(",");
+  if(c[2].startsWith("F")){c[4]=c[3];c[5]="PASS";c[6]="1.25";}else c[7]="PASS";
+  return c.join(",");
+ });
+ const csv=full.join("\r\n")+"\r\n";
+ assert.equal(scoreCsv(csv,sha,run).status,"REPORTED_SYNTHETIC_PASS");
+ const patch=(id,col,value)=>full.map(line=>{const c=line.split(",");if(c[2]===id)c[col]=value;return c.join(",");}).join("\r\n")+"\r\n";
+ for(const [id,col,v] of [["F06",4,"HOLD"],["F11",4,"EXACT"],["F30",4,"WRONG"],["F37",5,"FAIL"],["M08",7,"FAIL"]])assert.equal(scoreCsv(patch(id,col,v),sha,run).status,"FAIL");
+ assert.equal(scoreCsv(patch("F06",5,"NOT_TESTED"),sha,run).status,"INCOMPLETE");
+ for(const bad of [patch("F06",0,"sha:"+"b".repeat(40)),patch("F06",1,"run:124"),patch("F06",2,"F08"),patch("F06",3,"HOLD"),patch("F06",6,"1e3"),patch("F06",6,"-1"),patch("F06",6,"=1+1"),patch("F06",6,"99999"),patch("F06",5,"PRIVATE_SENTINEL"),patch("M01",6,"1"),csv+"\r\n",full.slice(0,-1).join("\r\n"),csv.replace("build,run","wrong,run")])assert.throws(()=>scoreCsv(bad,sha,run),/MOBILE_SYNTHETIC_RECORD_INVALID/);
+ console.log("MOBILE_SYNTHETIC_CSV_STRICT_PASS; no physical certification; RELEASE HOLD");
+}

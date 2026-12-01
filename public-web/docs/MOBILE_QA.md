@@ -120,3 +120,9 @@ M01～M08の各M番号ごとに、合成ファイル番号、認識（EXACT/HOLD
 ### 2026-12-01 PC1実機受入完了・集計機能同梱
 
 [Run #46535106271](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46535106271) SHA 0f60a9a1d8a4a24b284f15112c2f900761024dd0 全4 SUCCESS。PC1 job 142259877265 で新 --verify-ci が成功（37資料、93ファイル）、通常10/10・薄印字4/4、負例16/16 HOLD、誤転記0・外部通信0。artifact 15435197938 の result.json SHA一致・PASS、Edge 158.0.4370.45、OS 10.0.26300。16-format-review、25-jpeg-product-hold、18-raster-batch-rows、29-forecast-confirmed-360、medical-manual-details-360、batch-cancelled の6画面を目視（薄印字の専用画面なし）。PR 4bed06c67da9 の5ワークフローSUCCESS。今回から集計CLIと未実施テンプレートの2ファイルをmanifestに追加し、テンプレートの内容・SHA/run ID一致を検査する。合計95ファイルを想定、新CI未確認。PC2は旧Run #46434087705 割当待ち、旧SHAは互換性修正前。物理iPhone未受入、独立実原票未評価、公開HOLD。
+
+### Excelでの合成試験記録（2026-12-01）
+
+[Run #46541928234](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46541928234) SHA 747cf7f3fc79ebb6ab63edb0cce7f23e611708a0 は全4 SUCCESS、PC1 job 142283504822 で95ファイル・37資料、正常14/14、異常16/16 HOLD、外部通信0・誤転記0を確認。artifact 15436752453 を取得して全95 SHA256、manifest/テンプレート照合、誤SHA拒否を独立再検証。物理iPhoneの実測は未実施。
+
+Node 22で展開先から `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | ConvertFrom-Json` を実行。JSONに代えて `node quality/score-mobile-synthetic.cjs --template-csv $m.buildSha $m.runId | Set-Content -Encoding ASCII report.csv` （新規ファイルのみ）でExcel用CSVを作成できる。Excelで開き、実測後にrecognition/safety/seconds/operationのみを編集。build/run/id/expectedと見出しは固定、金額や氏名などは入力しない。CSV UTF-8（カンマ区切り）で保存し、`Get-Content -Raw report.csv | node quality/score-mobile-synthetic.cjs --score-csv $m.buildSha $m.runId` で集計する。初期状態はINCOMPLETE、すべての実測が合格の場合のみREPORTED_SYNTHETIC_PASS。UTF-8 BOM・CRLF/LFに対応、自由記述・数式・不正値・重複・欠落・別ビルドを拒否する。従来JSON経路も維持。新CI未確認、公開HOLD。
