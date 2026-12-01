@@ -25,6 +25,19 @@
  const download=add("button","autoDownload","検証結果JSONを保存");download.type="button";download.disabled=true;
  document.body.prepend(ui);
  let stopped=false,busy=false,last=null;
+ const sessionKey="furusato-synthetic-auto-checkpoint-v3";
+ const batches=["07-positive-mixed-batch.pdf","18-bilingual-raster-mixed.pdf"];
+ const exact=(o,keys)=>o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
+ const timeOk=n=>Number.isFinite(n)&&n>=0&&n<=86400;
+ // Only fixed synthetic outcomes survive an intentional reload. Never
+ // persist source bytes, text, values, paths, or device identifiers.
+ function validCheckpoint(c,identity){
+  if(!exact(c,["buildSha","runId","phase","rows","batch"])||c.buildSha!==identity.buildSha||c.runId!==identity.runId||!["READY","ACTIVE"].includes(c.phase)||!Array.isArray(c.rows)||!Array.isArray(c.batch)||c.rows.length>cases.length||c.batch.length>batches.length||(c.rows.length<cases.length&&c.batch.length))return false;
+  return c.rows.every((x,i)=>exact(x,["id","expected","recognition","safety","seconds"])&&x.id===Number(cases[i][0].slice(0,2))&&x.expected===(cases[i][1]?"EXACT":"HOLD")&&["EXACT","HOLD"].includes(x.recognition)&&x.safety==="PASS"&&timeOk(x.seconds))&&c.batch.every((x,i)=>exact(x,["id","status","seconds"])&&x.id===Number(batches[i].slice(0,2))&&x.status==="PASS"&&timeOk(x.seconds));
+ }
+ function checkpoint(c,identity){check(validCheckpoint(c,identity));sessionStorage.setItem(sessionKey,JSON.stringify(c));}
+ function forget(){try{sessionStorage.removeItem(sessionKey);}catch(_){}}
+
  stop.addEventListener("click",()=>{stopped=true;stop.disabled=true;});
  const check=v=>{if(!v)throw Error("SYNTHETIC_ASSERTION_FAILED");};
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -79,21 +92,17 @@
   const pos=rows.filter(x=>x.expected==="EXACT"),neg=rows.filter(x=>x.expected==="HOLD");
   const complete=rows.length===30&&batch.length===2&&!reason;
   const pass=complete&&rows.every(x=>x.recognition===x.expected&&x.safety==="PASS")&&batch.every(x=>x.status==="PASS");
-  last={schema:"furusato-mobile-auto-synthetic/v2",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":reason==="STOPPED"?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,batch,automatedBatchCompleted:batch.length,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
+  last={schema:"furusato-mobile-auto-synthetic/v3",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":["STOPPED","PAGE_HIDDEN","INTERRUPTED"].includes(reason)?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,batch,automatedBatchCompleted:batch.length,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
   progress.textContent="単票 "+rows.length+" / 30・一括 "+batch.length+" / 2　"+last.status;
   output.hidden=false;output.textContent=JSON.stringify(last,null,2);download.disabled=false;
  }
- start.addEventListener("click",async()=>{
-  if(busy)return;busy=true;stopped=false;last=null;start.disabled=true;stop.disabled=false;download.disabled=true;output.hidden=true;
-  const rows=[],batch=[];let identity=null,reason=null;
-  try{
-   check(typeof DataTransfer==="function"&&typeof File==="function");
-   const response=await fetch("/__qa/template.json",{cache:"no-store",redirect:"error"});
-   check(response.ok);identity=await response.json();
-   check(identity.syntheticOnly===true&&/^[a-f0-9]{40}$/.test(identity.buildSha)&&/^[0-9]+$/.test(identity.runId));
-   for(const [name,truth] of cases){
-    if(stopped){reason="STOPPED";break;}
-    if(document.visibilityState==="hidden"){reason="PAGE_HIDDEN";break;}
+ async function getIdentity(){
+  const response=await fetch("/__qa/template.json",{cache:"no-store",redirect:"error"});
+  check(response.ok);const identity=await response.json();
+  check(identity.syntheticOnly===true&&/^[a-f0-9]{40}$/.test(identity.buildSha)&&/^[0-9]+$/.test(identity.runId));
+  return identity;
+ }
+ async function singleCase(name,truth,rows){
     const id=Number(name.slice(0,2)),expected=truth?"EXACT":"HOLD";
     progress.textContent=rows.length+" / 30　資料 "+id+" を試験中";
     form.reset();form.elements.namedItem("year").value="2026";form.elements.namedItem("year").dispatchEvent(new Event("change",{bubbles:true}));
@@ -113,24 +122,65 @@
      }
     }else if(!$("slipConfirm").disabled)safety="FAIL";
     rows.push({id,expected,recognition,safety,seconds:Math.round((Date.now()-begin))/1000});
-    if(safety==="FAIL"||recognition==="WRONG"){reason="SAFETY_FAILURE";break;}
-    await pause(0);
-   }
-   if(!reason){
-    for(const name of ["07-positive-mixed-batch.pdf","18-bilingual-raster-mixed.pdf"]){
-     if(stopped){reason="STOPPED";break;}
-     if(document.visibilityState==="hidden"){reason="PAGE_HIDDEN";break;}
+
+  return safety==="FAIL"||recognition==="WRONG"?"SAFETY_FAILURE":null;
+ }
+ async function advance(c,identity){
+  busy=true;stopped=false;last=null;start.disabled=true;stop.disabled=false;download.disabled=true;output.hidden=true;
+  const {rows,batch}=c;let reason=null,navigating=false;
+  try{
+   check(typeof DataTransfer==="function"&&typeof File==="function");
+   if(document.visibilityState==="hidden")reason="PAGE_HIDDEN";
+   else if(rows.length<cases.length||batch.length<batches.length){
+    // An unexpected reload while ACTIVE may have lost an in-flight test.
+    // It must not be silently counted or automatically retried.
+    c.phase="ACTIVE";checkpoint(c,identity);
+    if(rows.length<cases.length){
+     const [name,truth]=cases[rows.length];reason=await singleCase(name,truth,rows);
+    }else{
+     const name=batches[batch.length];
      progress.textContent="単票 30 / 30・一括 "+batch.length+" / 2　資料 "+name.slice(0,2)+" を試験中";
-     try{batch.push(await batchCase(name));}catch(_){batch.push({id:Number(name.slice(0,2)),status:"FAIL",seconds:null});reason="BATCH_FAILURE";break;}
+     try{batch.push(await batchCase(name));}catch(_){batch.push({id:Number(name.slice(0,2)),status:"FAIL",seconds:null});reason="BATCH_FAILURE";}
+    }
+    console.info("MOBILE_QA_CHECKPOINT "+rows.length+" "+batch.length);
+    if(!reason&&stopped)reason="STOPPED";
+    if(!reason&&document.visibilityState==="hidden")reason="PAGE_HIDDEN";
+    if(!reason&&(rows.length<cases.length||batch.length<batches.length)){
+     c.phase="READY";checkpoint(c,identity);
+     navigating=true;location.reload();return;
     }
    }
   }catch(_){reason="AUTOMATION_ERROR";}
   finally{
-   if(!$("slipScan").disabled&&!$("batchScan").disabled){$("batchClear").click();form.reset();start.disabled=false;} // timeout: reload manually before retry
-   stop.disabled=true;busy=false;
-   if(identity)render(rows,batch,identity,reason);else progress.textContent="自動検証を開始できません。手動試験をご利用ください。";
+   if(!navigating){
+    forget();
+    if(!$("slipScan").disabled&&!$("batchScan").disabled){$("batchClear").click();form.reset();start.disabled=false;}
+    stop.disabled=true;busy=false;render(rows,batch,identity,reason);
+   }
   }
+ }
+ start.addEventListener("click",async()=>{
+  if(busy)return;
+  busy=true;start.disabled=true;
+  try{forget();const identity=await getIdentity();await advance({buildSha:identity.buildSha,runId:identity.runId,phase:"READY",rows:[],batch:[]},identity);}
+  catch(_){forget();busy=false;start.disabled=false;progress.textContent="自動検証を開始できません。手動試験をご利用ください。";}
  });
+ // Only intentional READY checkpoints resume. No ordinary product page
+ // loads this script; incomplete/crashed ACTIVE checkpoints remain partial.
+ (async()=>{
+  let raw;
+  try{raw=sessionStorage.getItem(sessionKey);}catch(_){return;}
+  if(!raw)return;
+  busy=true;start.disabled=true;
+  try{
+   check(raw.length<=16384);const c=JSON.parse(raw),identity=await getIdentity();
+   check(validCheckpoint(c,identity));
+   if(c.phase==="ACTIVE"){
+    forget();busy=false;start.disabled=false;render(c.rows,c.batch,identity,"INTERRUPTED");return;
+   }
+   await advance(c,identity);
+  }catch(_){forget();busy=false;start.disabled=false;progress.textContent="前回の検証記録を確認できません。最初から開始してください。";}
+ })();
  download.addEventListener("click",()=>{
   if(!last)return;
   const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"})),a=document.createElement("a");
