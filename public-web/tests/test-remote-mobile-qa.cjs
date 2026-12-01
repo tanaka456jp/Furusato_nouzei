@@ -8,7 +8,7 @@ const {audit}=require("../scripts/audit-remote-mobile-https.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
 async function testRemote(){
  const parent=fs.mkdtempSync(path.join(os.tmpdir(),"furusato-remote-qa-")),site=path.join(parent,"site");
- let server,browser;
+ let server,browser,intentionalClose=false;
  try{
   const built=build(site);
   assert.equal(built.fixtures,32);assert.equal(built.buildSha,process.env.GITHUB_SHA);assert.equal(built.runId,process.env.GITHUB_RUN_ID);
@@ -83,6 +83,8 @@ async function testRemote(){
   const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});let external=0;
   await context.route("**/*",route=>{const u=route.request().url();if(u.startsWith(url)||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();external++;return route.abort();});
   const page=await context.newPage();
+  browser.on("disconnected",()=>{if(!intentionalClose)console.error("REMOTE_WEBKIT_UNEXPECTED_DISCONNECT");});
+  page.on("crash",()=>console.error("REMOTE_WEBKIT_PAGE_CRASH"));
   let navigations=0;
   page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});
   // As in the local harness, expose fixed synthetic case/stage codes only.
@@ -111,9 +113,11 @@ async function testRemote(){
   await context.close();
   console.log(JSON.stringify({schema:"web-remote-synthetic-qa-subpath/v1",completed:30,batchPass:2,externalRequests:0,physicalDeviceVerified:false,httpsHostVerified:false,release:"HOLD"}));
  }finally{
+  intentionalClose=true;
   if(browser)await browser.close();
   if(server)await new Promise(resolve=>server.close(resolve));
   fs.rmSync(parent,{recursive:true,force:true});
  }
 }
 module.exports={testRemote};
+if(require.main===module){testRemote().catch(error=>{console.error(error);process.exitCode=1;});}

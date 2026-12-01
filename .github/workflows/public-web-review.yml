@@ -343,6 +343,59 @@ jobs:
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
+  webkit-remote-browser:
+    name: Linux WebKit isolated remote synthetic acceptance (NO DEPLOY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    # The packaged browsers and OS dependencies are baked into the official
+    # Playwright image. The previous --with-deps installation downloaded
+    # hundreds of apt packages and exhausted the 20-minute job window.
+    # Keep this image version equal to gas/package.json playwright 1.56.1.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact synthetic package revision
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+      - name: Verify matching preinstalled WebKit runtime (NO APT)
+        run: |
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record isolated container resource boundary
+        run: |
+          df -h /dev/shm
+          for f in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.events; do
+            if test -r "$f"; then cat "$f"; fi
+          done
+      - name: Verify static hosting and complete one-button remote harness (not iPhone)
+        run: node public-web/tests/test-remote-mobile-qa.cjs
+      - name: Record final isolated container memory events
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Record WebKit-only acceptance boundary
+        run: |
+          echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
   windows-physical-edge:
     name: Physical Windows Edge synthetic acceptance and screenshots (NO DEPLOY)
     if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109'
