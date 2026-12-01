@@ -188,3 +188,8 @@ LAN接続不可のため、正式版と分離した固定合成32資料専用の
 ## 2026-12-01 負例故障注入の受入・一括PDF検査拡張
 
 [Run #46650111146](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46650111146) HEAD 8e08630d2b13 / merge SHA edacdd01860d7fe6fea98f73954a401dc48b13fa。ホスト4ジョブSUCCESS、物理Windows SKIP。job 142652724838 の実ログで単票故障注入 WEB_MOBILE_NEGATIVE_WORKER_FAILURE_NOT_HOLD_PASS、通常10/10・薄印字4/4、負例16/16、一括2/2、外部要求0を確認。独立配信 job 142652724866 も正常14/14、異常16/16、一括2/2、外部要求0、32ナビゲーション。両WebKit oom_kill 0。2コミット連続全ホスト成功は長期安定性の確証ではない。一括PDFでは既存batch.jsがreadPage例外を「読取不能：手入力・原票確認が必要」とするため、検証側で内容矛盾HOLDと区別する。混在電子PDF07の第2ページだけ読取例外を注入し、合格済み単票行を故障試験用checkpointに再利用、集計FAIL・原文非記録を検査する。前置行は追加OCR実績ではない。製品計算・認識条件・配信済みサイト不変更、新CI未確認、公開HOLD。
+
+
+## 2026-12-01 最新物理Edge受入チェックポイント
+
+PR #6のHEAD 586fed7314b4 に対する Run #46654224045 は静的・Windows hosted合格、WebKit2ジョブ実行中（新変更時点）。過去PC1 job 142356761456 SUCCESS、専用PC2旧 Run #46434087705 job 141902456672 は依然queued（旧SHA）。専用PC2の重複起動は行わない。最新開発の信頼済みbranch pushでは既存shared Windowsラベルを利用し、静的・Windows hosted・ローカルWebKit・独立配信WebKitの全合格後のみ物理Windowsジョブを起動するよう依存関係を強化する。最新のHTTPS監査スクリプト・remote試験のsyntax gateも追加。PRから私有PC実行禁止、既存の権限・ラベル・固定合成資料のみ・配信済み版不変。今回のCIおよび物理受入は未確認。公開HOLD。

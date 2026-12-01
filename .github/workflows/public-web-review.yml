@@ -68,6 +68,8 @@ jobs:
           node --check public-web/quality/score-mobile-synthetic.cjs
           node --check public-web/quality/mobile-auto.js
           node --check public-web/scripts/build-remote-mobile-qa.cjs
+          node --check public-web/scripts/audit-remote-mobile-https.cjs
+          node --check public-web/tests/test-remote-mobile-qa.cjs
           node --check public-web/scripts/start-mobile-qa.cjs
           node --check public-web/tests/test-mobile-launcher-windows.cjs
           node --check public-web/tests/test-mobile-auto.cjs
@@ -407,7 +409,8 @@ jobs:
   windows-physical-edge:
     name: Physical Windows Edge synthetic acceptance and screenshots (NO DEPLOY)
     if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109'
-    needs: public-web
+    # Require all hosted checks before occupying a private Windows runner.
+    needs: [public-web, windows-edge, webkit-browser, webkit-remote-browser]
     # Only an explicit trusted branch push checkpoint selects PC2; PRs never run on a private PC.
     # Normal shared-runner operation is unchanged. One physical job per run.
     runs-on: ${{ fromJSON(startsWith(github.event.head_commit.message, '[PC2-WEB-QA]') && '["self-hosted","Windows","furusato-excel","pc2"]' || '["self-hosted","Windows","furusato-excel"]') }}
