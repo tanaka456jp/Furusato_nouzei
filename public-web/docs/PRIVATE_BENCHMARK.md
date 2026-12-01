@@ -8,7 +8,7 @@ Node.js 22以上。所有者の管理下で、暗号化・アクセス制御・�
 node public-web/quality/private-records.cjs init "D:\PrivateBenchmark"
 ~~~
 
-既存鍵・記録は上書きしない。benchmark.keyを保持する。同じ原票を別名保存してもHMACで重複を拒否する。別のスキャン・再撮影はファイルが異なるため、同じ原票を重複させない管理を別途行う。同一原票を異なる端末で繰り返して独立件数を増やさない。
+既存鍵・記録は上書きしない。benchmark.keyを保持する。同じ原票を別名保存してもHMACで重複を拒否する。原票台帳で各原票に無作為UUID v4を一度だけ割り当て、再スキャン・再撮影・端末変更時は同じoriginalIdを使う。原票IDを別ドメインのHMACに変換し、ファイルHMACとは別に全形式・端末横断で重複を拒否する。氏名・税額・ファイル名をIDに使用しない。原票台帳は保護環境内のみ。IDを付け替えた同一原票を機械だけで認定できるものではないため、独立した台帳監査も必要。旧記録で原票IDの証拠がないものは記述統計のみ（v6の統計目標未達）。旧記録の自動補完や削除は行わない。
 
 原票ファイルと一件のdraft.jsonを同じ保護フォルダに置く。以下は架空の構造例（実際の測定SHAに置換）。sourceKindは合成ならsynthetic。別の人が独立に転記したsecondEntryを記入する。HOLDならresultは {"eligibleForManualTransfer":false} のみ。候補は本人による修正前の値を記録する。
 
@@ -18,6 +18,7 @@ node public-web/quality/private-records.cjs init "D:\PrivateBenchmark"
   "device":"windows-edge",
   "sourceKind":"synthetic",
   "buildSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "originalId":"00000000-0000-4000-8000-000000000001",
   "truth":{"year":2026,"salaryGross":7000000,"salaryIncomeReference":5200000,"deductionsReference":1670000,"socialInsurance":1000000},
   "secondEntry":{"year":2026,"salaryGross":7000000,"salaryIncomeReference":5200000,"deductionsReference":1670000,"socialInsurance":1000000},
   "result":{"eligibleForManualTransfer":true,"year":2026,"candidates":{"salaryGross":7000000,"salaryIncomeReference":5200000,"deductionsReference":1670000,"socialInsurance":1000000}}
@@ -42,3 +43,5 @@ node public-web/tests/test-private-records.cjs
 ~~~
 
 前者のtoolingSha・runIdを配布元Actionsと照合。後者は一時フォルダの架空データのみを生成し消去する。実原票・記録・鍵はZIPに含まない。toolingShaは測定補助ツールの版であり、draft.jsonのbuildShaには**実際に測定したOCRビルドのSHA**を入れる。両者を混同しない。目録は整合性検査であり署名ではない。展開フォルダに私的記録を置かない。実原票利用は別途承認された保護環境のみ。合成セルフテスト成功は実精度の証明ではない。
+
+原票IDは例示値を使い回さず、保護環境で `node -e "console.log(require('node:crypto').randomUUID())"` により発行して原票台帳に登録する。実測の先頭から同一キー・単一台帳で管理し、集計に原票ID・HMAC・個別値は含めない。旧v5集計とv6の独立性条件は区別する。旧記録の変換には所有者による原票台帳の独立照合が必要。合成テストは独立実原票数に加算しない。

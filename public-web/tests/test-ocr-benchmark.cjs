@@ -69,6 +69,7 @@ assert.throws(()=>summarize([{format:"photo",truth,
 function auditFor(i,device="windows-edge",sourceKind="real"){
  return {caseId:"00000000-0000-4000-8000-"+i.toString(16).padStart(12,"0"),
   sourceFingerprint:i.toString(16).padStart(64,"0"),
+  originalFingerprint:(i+1000000).toString(16).padStart(64,"0"),
   device,sourceKind,independentTruthVerified:true,buildSha:"a".repeat(40),
   secondEntry:{...truth}};
 }
@@ -122,7 +123,7 @@ assert.equal(summarize(large.filter(r=>r.format==="digital-pdf"))
 // target or treat skipped Android as a pass. All rows here are fictional.
 const twoDevices=large.filter(r=>r.audit.device!=="android-chrome");
 const limited=summarize(twoDevices);
-assert.equal(limited.schema,"furusato-private-ocr-aggregate/v5");
+assert.equal(limited.schema,"furusato-private-ocr-aggregate/v6");
 assert.deepEqual(limited.requiredDevices,["windows-edge","iphone-safari","android-chrome"]);
 assert.equal(limited.overall.statisticalTargetMet,false);
 assert.deepEqual(limited.limitedDeviceScope.requiredDevices,["windows-edge","iphone-safari"]);
@@ -151,6 +152,14 @@ assert.ok(wilsonLower(764,764)<.995);
 // but cannot establish an accuracy claim for an identified OCR build.
 assert.equal(limited.limitedDeviceScope.overall.evaluatedBuildSha,"a".repeat(40));
 assert.equal(limited.limitedDeviceScope.overall.buildMissingCount,0);
+assert.equal(limited.limitedDeviceScope.overall.originalIdentityMissingCount,0);
+const legacyOriginal=twoDevices.map((r,i)=>i===0?{...r,audit:{...r.audit,originalFingerprint:undefined}}:r);
+const legacyScore=summarize(legacyOriginal);
+assert.equal(legacyScore.limitedDeviceScope.overall.originalIdentityMissingCount,1);
+assert.equal(legacyScore.limitedDeviceScope.overall.statisticalTargetMet,false);
+assert.throws(()=>summarize([audited,{...audited,format:"photo",audit:{...auditFor(987,"iphone-safari"),originalFingerprint:audited.audit.originalFingerprint.toUpperCase()}}]),/BENCHMARK_DUPLICATE_ORIGINAL/);
+assert.throws(()=>summarize([{...audited,audit:{...audited.audit,originalFingerprint:"PRIVATE_SENTINEL"}}]),/BENCHMARK_AUDIT_INVALID/);
+assert.ok(!JSON.stringify(ideal).includes("originalFingerprint"));
 assert.equal(limited.limitedDeviceScope.overall.distinctBuildCount,1);
 const noBuild=twoDevices.map((r,i)=>i===0?{...r,audit:{...r.audit,buildSha:undefined}}:r);
 const unpinned=summarize(noBuild);

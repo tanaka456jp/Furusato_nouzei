@@ -28,7 +28,7 @@ function wilsonLower(success,total){
 function category(){
  return {slips:0,fieldCount:0,fieldCorrect:0,yearCorrect:0,
   wholeSlipCorrect:0,unsafeTransfer:0,held:0,auditedReal:0,
-  buildMissing:0,builds:new Set()};
+  buildMissing:0,builds:new Set(),originalMissing:0};
 }
 function summarize(records){
  if(!Array.isArray(records)||records.length===0||
@@ -39,7 +39,7 @@ function summarize(records){
   devices=Object.fromEntries(DEVICES.map(d=>[d,category()])),
   strata=Object.fromEntries(FORMATS.map(f=>[f,Object.fromEntries(
     DEVICES.map(d=>[d,category()]))])),
-  seenCases=new Set(),seenFingerprints=new Set();
+  seenCases=new Set(),seenFingerprints=new Set(),seenOriginals=new Set();
  for(const item of records){
   if(!item||!FORMATS.includes(item.format)||!item.truth||
      typeof item.truth!=="object"||Array.isArray(item.truth)||
@@ -67,6 +67,7 @@ function summarize(records){
     if(!audit||typeof audit!=="object"||Array.isArray(audit)||
       !CASE_ID.test(audit.caseId||"")||
       !/^[0-9a-f]{64}$/i.test(audit.sourceFingerprint||"")||
+      (audit.originalFingerprint!==undefined&&(typeof audit.originalFingerprint!=="string"||!(/^[0-9a-f]{64}$/i.test(audit.originalFingerprint))))||
       !DEVICES.includes(audit.device)||
       !["real","synthetic"].includes(audit.sourceKind)||
       typeof audit.independentTruthVerified!=="boolean"||
@@ -82,6 +83,14 @@ function summarize(records){
     if(seenFingerprints.has(fingerprint))
       throw Error("BENCHMARK_DUPLICATE_SOURCE");
     seenFingerprints.add(fingerprint);
+    // A local registry-assigned random original ID is HMACed separately
+    // from file bytes. This catches declared re-scans/rephotos across strata.
+    // Missing original identity is descriptive only, never gate evidence.
+    if(audit.originalFingerprint!==undefined){
+      const original=audit.originalFingerprint.toLowerCase();
+      if(seenOriginals.has(original))throw Error("BENCHMARK_DUPLICATE_ORIGINAL");
+      seenOriginals.add(original);
+    }
     if(audit.independentTruthVerified){
       const second=audit.secondEntry;
       if(!second||typeof second!=="object"||
@@ -105,6 +114,7 @@ function summarize(records){
    c.slips++;
    if(auditedReal)c.auditedReal++;
    if(audit?.buildSha)c.builds.add(audit.buildSha);else c.buildMissing++;
+   if(!audit?.originalFingerprint)c.originalMissing++;
    c.fieldCount+=FIELDS.length;
    c.fieldCorrect+=exact;
    if(yearMatch)c.yearCorrect++;
@@ -130,11 +140,12 @@ function summarize(records){
   targetRate:0.995,
   buildMissingCount:c.buildMissing,
   distinctBuildCount:c.builds.size,
+  originalIdentityMissingCount:c.originalMissing,
   evaluatedBuildSha:c.buildMissing===0&&c.builds.size===1?[...c.builds][0]:null,
   // These are descriptive numbers, not proof of independent truth
   // provenance, device coverage, or achieved commercial accuracy.
   statisticalTargetMet:c.slips>0&&c.auditedReal===c.slips&&
-   c.buildMissing===0&&c.builds.size===1&&
+   c.buildMissing===0&&c.builds.size===1&&c.originalMissing===0&&
    c.unsafeTransfer===0&&
    wilsonLower(c.fieldCorrect,c.fieldCount)>=.995&&
    wilsonLower(c.wholeSlipCorrect,c.slips)>=.995
@@ -162,7 +173,7 @@ function summarize(records){
    SCOPED_DEVICES.every(d=>byDevice[d].statisticalTargetMet)&&
    FORMATS.every(f=>SCOPED_DEVICES.every(d=>byFormatAndDevice[f][d].statisticalTargetMet));
  return {
-  schema:"furusato-private-ocr-aggregate/v5",
+  schema:"furusato-private-ocr-aggregate/v6",
   requiredDevices:REQUIRED_DEVICES.slice(),
   qualityScope:QUALITY_SCOPE,
   evaluatedMonetaryFields:FIELDS.slice(),

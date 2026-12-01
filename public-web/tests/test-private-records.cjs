@@ -15,7 +15,8 @@ try{
  bad(["init",root]);
  const truth={year:2026,salaryGross:7000000,salaryIncomeReference:5200000,deductionsReference:1670000,socialInsurance:1000000};
  const candidates={...truth};delete candidates.year;
- const draft={format:"digital-pdf",device:"windows-edge",sourceKind:"synthetic",buildSha:"a".repeat(40),truth,secondEntry:{...truth},result:{eligibleForManualTransfer:true,year:2026,candidates}};
+ const originalId="00000000-0000-4000-8000-000000000001";
+ const draft={format:"digital-pdf",device:"windows-edge",sourceKind:"synthetic",buildSha:"a".repeat(40),originalId,truth,secondEntry:{...truth},result:{eligibleForManualTransfer:true,year:2026,candidates}};
  const write=o=>fs.writeFileSync(path.join(root,"draft.json"),JSON.stringify(o));
  write(draft);
  fs.writeFileSync(path.join(root,"fixture.pdf"),"%PDF-SYNTHETIC TEST BYTES ONLY");
@@ -31,12 +32,19 @@ try{
  write(draft);
  bad(["add",root,"../outside.pdf","draft.json"]);
  assert.equal(fs.readFileSync(path.join(root,"records.json"),"utf8"),after);
- write({...draft,result:{eligibleForManualTransfer:false}});
+ // Different bytes, same original, even across devices/format: reject.
+ fs.writeFileSync(path.join(root,"rescan.png"),"SYNTHETIC DIFFERENT SCAN BYTES");
+ write({...draft,format:"photo",device:"iphone-safari",originalId:originalId.toUpperCase()});
+ bad(["add",root,"rescan.png","draft.json"]);
+ write({...draft,originalId:"not-a-random-uuid"});
+ bad(["add",root,"fixture2.pdf","draft.json"]);
+ assert.equal(fs.readFileSync(path.join(root,"records.json"),"utf8"),after);
+ write({...draft,originalId:"00000000-0000-4000-8000-000000000002",result:{eligibleForManualTransfer:false}});
  assert.equal(good(["add",root,"fixture2.pdf","draft.json"]).count,2);
  const result=good(["score",root]);
  assert.equal(result.overall.slipCount,2);assert.equal(result.overall.fullSlipCorrect,1);assert.equal(result.overall.holdCount,1);
  assert.equal(result.overall.statisticalTargetMet,false);
  assert.equal(result.accuracyCertified,false);
- for(const token of ["7000000","sourceFingerprint","caseId","SYNTHETIC_SENTINEL","fixture.pdf"])assert.ok(!JSON.stringify(result).includes(token));
+ for(const token of ["7000000","sourceFingerprint","originalFingerprint","originalId","caseId","SYNTHETIC_SENTINEL","fixture.pdf"])assert.ok(!JSON.stringify(result).includes(token));
  console.log("PRIVATE_RECORDS_SYNTHETIC_LOCAL_COLLECTION_PASS; no real data; release HOLD");
 }finally{fs.rmSync(root,{recursive:true,force:true});}

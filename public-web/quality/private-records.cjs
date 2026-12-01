@@ -43,7 +43,9 @@ function add(root,source,recordFile){
  const sourcePath=file(root,source,8*1024*1024);
  if(!/\.(pdf|png|jpe?g)$/i.test(sourcePath)||fs.statSync(sourcePath).size===0)fail();
  const draft=JSON.parse(read(root,recordFile,65536).toString("utf8"));
- exact(draft,["format","device","sourceKind","buildSha","truth","secondEntry","result"]);
+ exact(draft,["format","device","sourceKind","buildSha","originalId","truth","secondEntry","result"]);
+ // Registry-assigned UUID v4, reused for each derivative of the same original.
+ if(typeof draft.originalId!=="string"||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(draft.originalId)))fail();
  if(!["digital-pdf","scan-pdf","photo"].includes(draft.format)||
  !["windows-edge","iphone-safari","android-chrome","other"].includes(draft.device)||
  !["real","synthetic"].includes(draft.sourceKind)||
@@ -63,7 +65,8 @@ function add(root,source,recordFile){
   result={eligibleForManualTransfer:true,year:values.year,candidates:Object.fromEntries(FIELDS.map(k=>[k,values[k]]))};
  }
  const sourceFingerprint=crypto.createHmac("sha256",key).update(fs.readFileSync(sourcePath)).digest("hex");
- const row={format:draft.format,truth,result,audit:{caseId:crypto.randomUUID(),sourceFingerprint,device:draft.device,sourceKind:draft.sourceKind,independentTruthVerified:true,secondEntry,buildSha:draft.buildSha}};
+ const originalFingerprint=crypto.createHmac("sha256",key).update("furusato-original/v1\0").update(draft.originalId.toLowerCase()).digest("hex");
+ const row={format:draft.format,truth,result,audit:{caseId:crypto.randomUUID(),sourceFingerprint,originalFingerprint,device:draft.device,sourceKind:draft.sourceKind,independentTruthVerified:true,secondEntry,buildSha:draft.buildSha}};
  // Validate the entire dataset, including prior records and duplicate HMAC.
  const next=[...records,row],summary=summarize(next);
  const data=JSON.stringify({records:next});
