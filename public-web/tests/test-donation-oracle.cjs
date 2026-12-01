@@ -2722,3 +2722,54 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  console.log(JSON.stringify({schema:"web-medical-reachable-salary-rounding-sensitivity/v1",
   cases,floorCounterexamples,nationalDeductionFieldRoundingCertified:false,release:"HOLD"}));
 }
+
+
+// Separate hypothetical model with integer-yen input and exact conservation
+// of aggregate relief. Enumerate both adjacent choices independently and
+// reject pairs that change the total. Not a national legal rounding rule.
+{
+ const research=require("../src/income-levy-relief.js");
+ const state=(a,b,x=0,y=0)=>({cityAfterCredits100:a*100,prefectureAfterCredits100:b*100,cityOneStop100:x*100,prefectureOneStop100:y*100});
+ function oracle(s,gap){
+  const a=s.cityAfterCredits100/100,b=s.prefectureAfterCredits100/100;
+  const total=a+b,r=Math.max(0,total-gap);
+  const exact=total?[a*r/total,b*r/total]:[0,0];
+  const choices=exact.map(v=>[...new Set([Math.floor(v),Math.ceil(v)])]);
+  const values=[];
+  for(const c of choices[0])for(const p of choices[1]){
+   if(c+p!==r)continue;
+   values.push(100*(Math.max(0,Math.floor((a-c-s.cityOneStop100/100)/100))+
+    Math.max(0,Math.floor((b-p-s.prefectureOneStop100/100)/100))));
+  }
+  assert.ok(values.length>0);
+  return {minYen:Math.min(...values),maxYen:Math.max(...values),distinctAllocations:values.length};
+ }
+ let cases=0,invariant=0,ambiguous=0;
+ for(const year of [2025,2026])for(const filing of ["return","one-stop"])
+ for(const gap of [1,99,100,150,199,200,300])for(const a of [0,99,100,101,199,201])for(const b of [0,99,100,101,199,201]){
+  const before=state(a,b),after=state(Math.max(0,a-1),Math.max(0,b-2),filing==="one-stop"?1:0,filing==="one-stop"?2:0);
+  const input={year,incomeYen:450000+gap,familyCount:0,filing,before,after};
+  const out=research.conservedWholeYenEnvelope(input),ob=oracle(before,gap),oa=oracle(after,gap);
+  assert.equal(out.status,"COMPONENTS_ONLY");
+  const c=out.calculation;
+  assert.deepEqual(c.before,ob);assert.deepEqual(c.after,oa);
+  assert.deepEqual(c.residentSaving,{minYen:ob.minYen-oa.maxYen,maxYen:ob.maxYen-oa.minYen});
+  const broad=research.roundingEnvelope(input).calculation;
+  for(const k of ["before","after"]){
+   assert.ok(broad[k].minYen<=c[k].minYen&&c[k].maxYen<=broad[k].maxYen);
+  }
+  assert.equal(c.invariantUnderTestedRounding,ob.minYen===ob.maxYen&&oa.minYen===oa.maxYen);
+  assert.equal(c.aggregateReliefConserved,true);assert.equal(c.intermediateRoundingCertified,false);
+  assert.equal(out.donationLimitYen,null);assert.equal(out.release,"HOLD");
+  if(c.invariantUnderTestedRounding)invariant++;else ambiguous++;
+  cases++;
+ }
+ const before=state(199,101),input={year:2026,incomeYen:450150,familyCount:0,filing:"return",before,after:before};
+ const out=research.conservedWholeYenEnvelope(input);
+ assert.deepEqual(out.calculation.before,{minYen:0,maxYen:100,distinctAllocations:2});
+ assert.equal(research.conservedWholeYenEnvelope({...input,before:{...before,cityAfterCredits100:19901}}).status,"HOLD");
+ assert.equal(research.conservedWholeYenEnvelope({}).status,"HOLD");
+ assert.deepEqual([cases,invariant,ambiguous],[1008,938,70]);
+ console.log(JSON.stringify({schema:"web-relief-conserved-whole-yen-envelope/v1",cases,invariant,ambiguous,
+  hypotheticalRulesOnly:true,intermediateRoundingCertified:false,uiIntegrated:false,release:"HOLD"}));
+}

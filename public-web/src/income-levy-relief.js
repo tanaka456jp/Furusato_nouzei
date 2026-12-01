@@ -138,4 +138,37 @@ function roundingEnvelope(input){
   invariantUnderTestedRounding:before.minYen===before.maxYen&&after.minYen===after.maxYen,
   hypotheticalRulesOnly:true,intermediateRoundingCertified:false,upstreamCreditsCertified:false}};
 }
-module.exports=Object.freeze({calculate,compare,compareCredits,roundingEnvelope});
+// Narrower research-only envelope: integer-yen post-credit levies and
+// application-special credits, integer total relief conserved exactly.
+// Assign the city's adjacent whole-yen share and give the remainder to
+// the prefecture. Neither hypothetical choice is certified as lawful.
+function conservedWholeYenEnvelope(input){
+ const exact=compare(input);
+ if(exact.status!=="COMPONENTS_ONLY")return hold();
+ for(const state of [input.before,input.after]){
+  if(Object.values(state).some(v=>v%100!==0))return hold();
+ }
+ function bounds(state){
+  const c=calculate({year:input.year,incomeYen:input.incomeYen,familyCount:input.familyCount,
+   cityAfterCredits100:state.cityAfterCredits100,prefectureAfterCredits100:state.prefectureAfterCredits100,stage:STAGE}).calculation;
+  const total=BigInt(c.totalReliefYen.numerator),den=BigInt(c.totalReliefYen.denominator);
+  if(den!==1n)return null;
+  const n=BigInt(c.city.reliefYen.numerator),d=BigInt(c.city.reliefYen.denominator);
+  const floors=n/d,ceils=(n+d-1n)/d;
+  const bill=(pre,extra,relief)=>{
+   const rest=BigInt(pre)-BigInt(extra)-100n*relief;
+   return rest<=0n?0:Number(rest/10000n*100n);
+  };
+  const totals=[...new Set([floors,ceils])].map(city=>
+   bill(state.cityAfterCredits100,state.cityOneStop100,city)+
+   bill(state.prefectureAfterCredits100,state.prefectureOneStop100,total-city));
+  return {minYen:Math.min(...totals),maxYen:Math.max(...totals),distinctAllocations:totals.length};
+ }
+ const before=bounds(input.before),after=bounds(input.after);
+ if(!before||!after)return hold();
+ return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+  before,after,residentSaving:{minYen:before.minYen-after.maxYen,maxYen:before.maxYen-after.minYen},
+  invariantUnderTestedRounding:before.minYen===before.maxYen&&after.minYen===after.maxYen,
+  hypotheticalRulesOnly:true,aggregateReliefConserved:true,intermediateRoundingCertified:false,upstreamCreditsCertified:false}};
+}
+module.exports=Object.freeze({calculate,compare,compareCredits,roundingEnvelope,conservedWholeYenEnvelope});

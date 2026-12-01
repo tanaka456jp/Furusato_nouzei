@@ -114,3 +114,10 @@ PR Run [#46434554132](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 ## 2026-12-01 法令再確認・中間端数の未確定維持
 
 [e-Gov地方税法（2026-11-24時点）](https://laws.e-gov.go.jp/law/325AC0000000226/20261124_508AC0000000002?occasion_date=20261124&tab=compare) の検索取得条文で附則3条の3第2項の所得割調整措置は実際の道府県・市町村の所得割残額比で按分することを再確認。直接本文の再取得はキャッシュミスで未完了。[地方税法20条の4の2](https://laws.e-gov.go.jp/law/325AC0000000226/20260401_507AC0000000007) 第1・3項の課税標準千円未満／確定金額百円未満切捨ては中間按分処理の根拠ではない。[早島町](https://www.town.hayashima.lg.jp/soshiki/zeimu/gyomu/zeikin/kojinjuminzei/2096.html) の説明と整合。[国税庁No.1120](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm)・[所得税法73条](https://laws.e-gov.go.jp/law/340AC0000000033?occasion_date=20260306) の5%足切算式は所得税申告欄そのものの円未満処理を明示しない。安城市R7税額計算要領PDFは取得テキスト中に所得割調整措置の中間丸めの明示を確認できず、画像取得も失敗したため証拠採用しない。既存の試算用表示・研究専用経路・製品HOLD維持。税額式変更なし。
+
+
+## 2026-12-01 合計調整額を保存する仮想按分方式の検証
+
+[北区 所得割調整措置（2026-07-17更新）](https://www.city.kita.lg.jp/living/tax/1001899/1001911/1026301.html)・[射水市](https://www.city.imizu.toyama.jp/guide/svGuideDtl.aspx?servno=54771) は調整控除・寄附・住宅控除等の適用後の算出所得割額を使用。[山形市](https://www.city.yamagata-yamagata.lg.jp/kurashi/zeikin/1006468/1006471/1004294.html) は市・県別の100円未満切捨てを明示するが中間按分は未確定。[豊中市](https://www.city.toyonaka.osaka.jp/kurashi/sizei/kojin/gimusyatokeisan/syotokukoujyo.html) は住民税医療費控除の円未満切上げを明示、所得税申告欄を確定する根拠ではない。上記本文を再取得。
+
+従来の各按分独立floor/ceilの保守的範囲に加え、整数円の控除後所得割・申告特例控除を入力とし、合計調整額を保存する隣接整数按分だけを別の研究用関数で比較する。仮想例：市199円、県101円、非課税限度額からの超過150円、合計調整額150円。市99/県51の調整では最終税額合計100円、市100/県50では0円。合計調整額を保存しても最終100円未満切捨ての結果が変わる。法定端数方式・実際の課税例を示すものではない。独立Python Fractionで1008件（不変938・変動70）を確認し、既存の広い範囲内に収まることを検証するJS回帰を追加。製品UI・税額式は不変更、研究のみ。CI未確認。公開HOLD。
