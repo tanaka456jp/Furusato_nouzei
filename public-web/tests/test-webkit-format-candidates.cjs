@@ -117,6 +117,7 @@ async function main(){
    await page.locator("#slipFile").setInputFiles(path.join(fixtures,name));
    if(faint)await faintFile(page,name);
    const started=Date.now();
+   console.log(JSON.stringify({schema:"web-format-case-begin/v1",fixture:name,variant:faint?"faint-170":"original"}));
    await page.locator("#slipScan").click();
    await page.waitForFunction(()=>!document.getElementById("slipScan").disabled&&!document.getElementById("slipReview").hidden,null,{timeout:180000});
    const eligible=await page.locator("#slipTransfer").isEnabled();
@@ -141,13 +142,14 @@ async function main(){
    // Fixed stage codes only: never print OCR text or arbitrary UI content.
    const holdStage=status==="HOLD"?await page.locator("#slipReview").evaluate(el=>{
     const msg=el.querySelector("p")?.textContent||"";
-    for(const stage of ["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR","OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE"]){
+    for(const stage of ["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR",...["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]]){
      if(msg.includes("処理区分："+stage+"）"))return stage;
     }
     return msg.startsWith("OCRを完了できませんでした")?"READ_ERROR":"CANDIDATE_HOLD";
    }):null;
    const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,elapsedMs:Date.now()-started};
    (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
+   assert.ok(!/^OCR_WORKER_.*_TIMEOUT$/.test(holdStage||""),"Worker timeout is not successful negative recognition: "+name);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
   }

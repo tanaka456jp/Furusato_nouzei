@@ -750,6 +750,35 @@ async function main(){
    win.Tesseract.createWorker=originalWorker;
    win.HTMLCanvasElement.prototype.getContext=originalContext;
  }
+ // Accelerate only the production watchdog timers. A recognize promise
+ // that never resolves must fail closed, release the worker exactly once,
+ // and refuse another worker until a fresh page. A late reply is ignored.
+ const originalTimer=win.setTimeout.bind(win),savedFactory=win.Tesseract.createWorker;
+ let timedWorkers=0,timedStops=0,lateReply;
+ win.setTimeout=(fn,ms,...args)=>originalTimer(fn,ms===45000?5:ms,...args);
+ win.Tesseract.createWorker=async()=>{
+   timedWorkers++;
+   return {recognize:()=>new Promise(resolve=>{lateReply=resolve;}),terminate:async()=>{timedStops++;}};
+ };
+ try{
+   form.reset();field("year").value="2026";
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-watchdog.png")]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setTimeout(resolve,2));
+   assert.equal(scan.disabled,false);assert.equal(timedWorkers,1);assert.equal(timedStops,1);
+   assert.match(doc.getElementById("slipReview").textContent,/OCR_WORKER_RECOGNIZE_TIMEOUT/);
+   assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+   assert.equal(field("salaryGross").value,"");
+   lateReply({data:{text}});
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(transfer.disabled,true);
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setTimeout(resolve,2));
+   assert.equal(scan.disabled,false);assert.equal(timedWorkers,1);assert.equal(timedStops,1);
+   assert.equal(transfer.disabled,true);
+   assert.match(doc.getElementById("slipReview").textContent,/ページを再読み込み/);
+ }finally{win.setTimeout=originalTimer;win.Tesseract.createWorker=savedFactory;}
  assert.equal(networkAttempts,0);
  dom.window.close();
  console.log("PUBLIC_OCR_MANUAL_TRANSFER_DOM_PASS; synthetic; no network; not accuracy proof");

@@ -20,6 +20,25 @@
   // Keep a stable shutdown Promise so changing a source can interrupt the
   // in-flight recognize() without double-terminating the same worker.
   var activeOcrSession=null,activePdfSession=null;
+  // A hung worker may still own memory after a timeout. Do not create
+  // another OCR worker on that document; require a fresh page instead.
+  var ocrPoisonReason=null;
+  const OCR_OPERATION_MS=45000,OCR_TERMINATE_MS=15000;
+  function workerDeadline(operation,code,ms,onLateResult){
+    let timer,expired=false;
+    const pending=Promise.resolve().then(operation).then(value=>{
+      if(expired&&onLateResult)Promise.resolve().then(()=>onLateResult(value)).catch(()=>{});
+      return value;
+    });
+    const deadline=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{
+        expired=true;
+        if(!ocrPoisonReason)ocrPoisonReason=code;
+        reject(Error(code));
+      },ms);
+    });
+    return Promise.race([pending,deadline]).finally(()=>clearTimeout(timer));
+  }
   // A PDF loading task owns its worker. Cancel in-flight raster work first,
   // then destroy the loading task exactly once; do not unlock another scan
   // until that same teardown Promise finishes.
@@ -50,9 +69,13 @@
   // Fixed internal failure classes only. Do not preserve worker exception
   // text, which may contain source data or browser-specific information.
   async function createOcrWorker(lang,paths){
+    if(ocrPoisonReason)throw Error(ocrPoisonReason);
     try{
-      return await window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,paths);
-    }catch(_){throw Error("OCR_WORKER_INIT");}
+      return await workerDeadline(
+        ()=>window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,paths),
+        "OCR_WORKER_INIT_TIMEOUT",OCR_OPERATION_MS,
+        worker=>worker.terminate());
+    }catch(_){throw Error(ocrPoisonReason||"OCR_WORKER_INIT");}
   }
   function stopOcrSession(session){
     // terminate() may not settle outstanding recognition/parameter jobs.
@@ -60,9 +83,9 @@
     session.cancelled=true;
     if(session.interrupt)session.interrupt();
     if(!session.stopPromise){
-      session.stopPromise=Promise.resolve().then(function(){
-        return session.worker.terminate();
-      }).catch(()=>{throw Error("OCR_WORKER_TERMINATE");});
+      session.stopPromise=workerDeadline(()=>session.worker.terminate(),
+        "OCR_WORKER_TERMINATE_TIMEOUT",OCR_TERMINATE_MS)
+        .catch(()=>{throw Error(ocrPoisonReason||"OCR_WORKER_TERMINATE");});
       // Cancellation is fire-and-forget, but the normal scan's finally
       // still awaits this SAME Promise and can report a shutdown failure.
       session.stopPromise.catch(function(){});
@@ -71,16 +94,18 @@
   }
   function runOcrOperation(session,method,...args){
     if(session.cancelled)return Promise.reject(Error("OCR_SOURCE_CANCELLED"));
+    if(ocrPoisonReason)return Promise.reject(Error(ocrPoisonReason));
     // At most one operation is in flight. A late reply/rejection from
     // the interrupted worker is consumed, never used as a candidate.
-    return new Promise((resolve,reject)=>{
+    return workerDeadline(()=>new Promise((resolve,reject)=>{
       const interrupt=()=>reject(Error("OCR_SOURCE_CANCELLED"));
       session.interrupt=interrupt;
       Promise.resolve().then(()=>{
         if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
         return session.worker[method](...args);
       }).then(resolve,()=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?"OCR_WORKER_RECOGNIZE":"OCR_WORKER_PARAMETERS")));
-    }).finally(()=>{session.interrupt=null;});
+    }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
+      .finally(()=>{session.interrupt=null;});
   }
   function cancelActiveOcr(){
     if(activeOcrSession)stopOcrSession(activeOcrSession);
@@ -470,12 +495,14 @@
       // as soon as the current recognition returns control to JavaScript.
       if(typeof isStale==="function"&&isStale())
         throw Error("OCR_SOURCE_CANCELLED");
+      if(ocrPoisonReason)throw Error(ocrPoisonReason);
     }
     if(typeof window.Tesseract==="undefined"||
       typeof window.Tesseract.createWorker!=="function")
       throw Error("端末内OCRエンジンを読み込めません。");
     var original=image,enhanced=null,rectified=null,deskewed=null,faintBase=null,rawReview=null,worker=null,session=null;
     function guarded(result){
+      ensureCurrent();
       if((!deskewed&&!faintBase)||(!result.eligibleForManualTransfer&&!window.FurusatoPdfGCodes?.canConfirmSocialZero(result)))return result;
       if(window.FurusatoPerspective.deskewConsistent(rawReview,result))return result;
       return {schema:"furusato-slip-deskew-review/v1",status:"REQUIRES_SOURCE_REVIEW",year:null,candidates:{},
@@ -1147,9 +1174,10 @@
             RECTIFIED_IMAGE_QUALITY_HOLD:"補正後の画像品質が不足しています。原票を正面から撮影してください。"
           };
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
-          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE"];
+          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
-          blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
+          if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。応答が停止したため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
+          else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
         }
       }
     }finally{

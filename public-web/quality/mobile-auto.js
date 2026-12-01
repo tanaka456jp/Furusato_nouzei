@@ -56,7 +56,7 @@
   if(text.includes("処理区分：PDF_PAGE"))return "PDF_PAGE";
   if(text.includes("処理区分：IMAGE_DECODE"))return "IMAGE_DECODE";
   if(text.includes("処理区分：IMAGE_OCR"))return "IMAGE_OCR";
-  for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE"]){
+  for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]){
    if(text.includes("処理区分："+stage+"）"))return stage;
   }
   if(text.startsWith("OCRを完了できませんでした"))return "READ_ERROR";
@@ -142,6 +142,8 @@
     form.reset();form.elements.namedItem("year").value="2026";form.elements.namedItem("year").dispatchEvent(new Event("change",{bubbles:true}));
     check(blank());await loadFixture(name);
     const begin=Date.now();$("slipScan").click();await waitDone();
+    // A worker timeout is infrastructure failure even on a negative fixture.
+    if($("slipTransfer").disabled&&/^OCR_WORKER_.*_TIMEOUT$/.test(diagnosticHold()))throw Error("OCR_TIMEOUT");
     let recognition="HOLD",safety="PASS";
     if(!blank()||$("slipConfirm").checked)safety="FAIL";
     if(!$("slipTransfer").disabled){
