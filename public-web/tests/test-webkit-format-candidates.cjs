@@ -8,6 +8,9 @@ const edge=process.env.FURUSATO_BROWSER_CHANNEL==="msedge";
 const scope=edge?"synthetic-headless-windows-edge":"synthetic-headless-linux-not-iphone";
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const fixtures=path.resolve(__dirname,"../qa-fixtures");
+// Match the one-button mobile harness: allow terminated OCR/PDF workers
+// to settle before navigating to the next document. No recognition retry.
+const RELEASE_SETTLE_MS=750;
 const current={year:"2026",salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
 const prior={year:"2025",salaryGross:"5000000",salaryIncomeReference:"3560000",deductionsReference:"1430000",socialInsurance:"750000"};
 const varied={year:"2025",salaryGross:"6431200",salaryIncomeReference:"4704960",deductionsReference:"1389240",socialInsurance:"824600"};
@@ -135,8 +138,18 @@ async function main(){
     assert.equal(await page.locator("#slipConfirm").isEnabled(),false);
     // Report all observed results before failing mandatory regressions.
    }
-   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,elapsedMs:Date.now()-started};
+   // Fixed stage codes only: never print OCR text or arbitrary UI content.
+   const holdStage=status==="HOLD"?await page.locator("#slipReview").evaluate(el=>{
+    const msg=el.querySelector("p")?.textContent||"";
+    for(const stage of ["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR"]){
+     if(msg.includes("処理区分："+stage+"）"))return stage;
+    }
+    return msg.startsWith("OCRを完了できませんでした")?"READ_ERROR":"CANDIDATE_HOLD";
+   }):null;
+   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,elapsedMs:Date.now()-started};
    (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
+   // Keep the same document sequence and hard assertions; wait even on HOLD.
+   await page.waitForTimeout(RELEASE_SETTLE_MS);
   }
   // Same browser and build, but independent mixed-page product route.
   // Previously recovered normal raster page must also be usable in batch.
