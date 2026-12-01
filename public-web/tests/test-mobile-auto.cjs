@@ -56,4 +56,5 @@ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("furusato-synthetic-auto-checkpoint-v3")),null);
   await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>review.server.close(r));}
+  await require("./test-remote-mobile-qa.cjs").testRemote();
 })().catch(e=>{console.error(e);process.exitCode=1;});

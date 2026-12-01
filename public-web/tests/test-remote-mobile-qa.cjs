@@ -1,0 +1,64 @@
+"use strict";
+// Exercise the exact static bundle at a non-root path. No hosting account,
+// real data, public network requests or deployment.
+const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),http=require("node:http"),crypto=require("node:crypto");
+const {webkit}=require("../../gas/node_modules/playwright");
+const {build}=require("../scripts/build-remote-mobile-qa.cjs");
+const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
+async function testRemote(){
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),"furusato-remote-qa-")),site=path.join(parent,"site");
+ let server,browser;
+ try{
+  const built=build(site);
+  assert.equal(built.fixtures,32);assert.equal(built.buildSha,process.env.GITHUB_SHA);assert.equal(built.runId,process.env.GITHUB_RUN_ID);
+  const manifest=JSON.parse(fs.readFileSync(path.join(site,"QA_SITE_MANIFEST.json"),"utf8"));
+  const files=new Map(manifest.files.map(x=>[x.path,x]));
+  assert.equal(files.size,manifest.files.length);assert.equal(built.files,files.size+1);
+  assert.deepEqual([...files.keys()].filter(n=>n.endsWith(".html")).sort(),["404.html","index.html"]);
+  for(const [n,e] of files){
+   const bytes=fs.readFileSync(path.join(site,n));
+   assert.equal(bytes.length,e.size);assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),e.sha256);
+  }
+  const html=fs.readFileSync(path.join(site,"index.html"),"utf8");
+  assert.ok(html.includes('id="qaProduct" hidden inert aria-hidden="true"')&&html.includes('http-equiv="Content-Security-Policy"'));
+  assert.ok(!/<a\b[^>]*\bhref=/i.test(html));
+  const headers=Object.fromEntries(fs.readFileSync(path.join(site,"_headers"),"utf8").trim().split("\n").slice(1).map(line=>{const i=line.indexOf(":");return [line.slice(0,i).trim(),line.slice(i+1).trim()];}));
+  const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".wasm":"application/wasm",".gz":"application/gzip",".json":"application/json",".png":"image/png",".jpg":"image/jpeg",".pdf":"application/pdf"};
+  const prefix="/qa-check/";
+  server=http.createServer((req,res)=>{
+   for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
+   if(!["GET","HEAD"].includes(req.method)){res.writeHead(405);return res.end();}
+   const name=req.url===prefix?"index.html":req.url?.startsWith(prefix)?req.url.slice(prefix.length):"";
+   if(!files.has(name)){res.writeHead(404);return res.end();}
+   const bytes=fs.readFileSync(path.join(site,name));
+   res.writeHead(200,{"Content-Type":types[path.extname(name)]||"text/plain","Content-Length":bytes.length});res.end(req.method==="HEAD"?undefined:bytes);
+  });
+  await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
+  const origin="http://127.0.0.1:"+server.address().port,url=origin+prefix;
+  for(const n of ["about.html","privacy.html","terms.html","MOBILE_QA_MANIFEST.json","scripts/serve-review.cjs","__qa/qa-fixtures/01-electronic-not-slip.pdf"])assert.equal((await fetch(url+n)).status,404);
+  assert.equal((await fetch(url,{method:"POST"})).status,405);
+  browser=await webkit.launch({headless:true});
+  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const quiet=await nojs.newPage();await quiet.goto(url);assert.equal(await quiet.locator("#slipFile").isVisible(),false);assert.equal(await quiet.locator("#batchPdf").isVisible(),false);await nojs.close();
+  const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});let external=0;
+  await context.route("**/*",route=>{const u=route.request().url();if(u.startsWith(url)||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();external++;return route.abort();});
+  const page=await context.newPage();await page.goto(url);
+  assert.equal(await page.locator("#slipFile").isVisible(),false);assert.equal(await page.locator("#batchPdf").isVisible(),false);
+  await page.locator("#autoStart").click();
+  await page.locator("#autoSummary").waitFor({state:"visible",timeout:600000});
+  const result=JSON.parse(await page.locator("#autoSummary").textContent());
+  const summary=scoreAuto(result,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID);
+  assert.equal(summary.status,"REPORTED_AUTOMATED_SYNTHETIC_PASS",JSON.stringify(summary));
+  assert.equal(external,0);
+  const event=page.waitForEvent("download",{timeout:15000});await page.locator("#autoDownload").click();
+  const download=await event;assert.equal(download.suggestedFilename(),"mobile-auto-synthetic-result.json");
+  assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),"utf8")),result);
+  await context.close();
+  console.log(JSON.stringify({schema:"web-remote-synthetic-qa-subpath/v1",completed:30,batchPass:2,externalRequests:0,physicalDeviceVerified:false,httpsHostVerified:false,release:"HOLD"}));
+ }finally{
+  if(browser)await browser.close();
+  if(server)await new Promise(resolve=>server.close(resolve));
+  fs.rmSync(parent,{recursive:true,force:true});
+ }
+}
+module.exports={testRemote};
