@@ -33,27 +33,59 @@
   const deadline=Date.now()+180000;
   while($("slipScan").disabled||$("slipReview").hidden){if(Date.now()>deadline)throw Error("OCR_TIMEOUT");await pause(100);}
  }
- async function loadFixture(name){
+ async function loadFixture(name,input=file){
   const res=await fetch("/__qa/qa-fixtures/"+name,{cache:"no-store",redirect:"error"});
   check(res.ok);
   const type=name.endsWith(".pdf")?"application/pdf":name.endsWith(".jpg")?"image/jpeg":"image/png";
   check(res.headers.get("content-type")===type);
   const blob=await res.blob();check(blob.size>100&&blob.size<8*1024*1024);
   const f=new File([blob],name,{type}),dt=new DataTransfer();dt.items.add(f);
-  file.files=dt.files;file.dispatchEvent(new Event("change",{bubbles:true}));
-  check(file.files.length===1&&file.files[0].name===name&&file.files[0].size===blob.size);
+  input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));
+  check(input.files.length===1&&input.files[0].name===name&&input.files[0].size===blob.size);
  }
- function render(rows,identity,reason){
+ // Same real product batch handlers, never a mock calculator.
+ // Verify both electronic and image-only mixed PDFs.
+ async function batchCase(name){
+  const begin=Date.now(),input=$("batchPdf"),scan=$("batchScan");
+  $("batchClear").click();form.reset();
+  form.elements.namedItem("year").value="2026";
+  form.elements.namedItem("year").dispatchEvent(new Event("change",{bubbles:true}));
+  await loadFixture(name,input);scan.click();
+  const deadline=Date.now()+240000;
+  while(scan.disabled){if(Date.now()>deadline)throw Error("BATCH_TIMEOUT");await pause(100);}
+  const rows=() => Array.from($("batchRows").querySelectorAll("tr"));
+  const values=()=>rows().map(r=>r.querySelector(".batch-result").textContent);
+  const is=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const field=(i,k)=>rows()[i].querySelector('[data-field="'+k+'"]');
+  const change=(i,k,value)=>{
+   const el=field(i,k);
+   if(el.type==="checkbox")el.checked=value;else el.value=value;
+   el.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  check(rows().length===2&&is(values(),["—","—"]));
+  check(!field(0,"confirmed").disabled&&field(1,"confirmed").disabled);
+  check(field(0,"sourceYear").value===current[0]&&keys.every((k,i)=>field(0,k).value===current[i+1]));
+  change(0,"municipality","standard");
+  change(0,"confirmed",true);change(0,"noExclusions",true);
+  $("batchCalculate").click();
+  check(is(values(),["109,000円","—"])&&!$("batchDownload").disabled);
+  // An edit must immediately invalidate both the previous number and export.
+  const gross=field(0,"salaryGross");gross.value="7000001";gross.dispatchEvent(new Event("input",{bubbles:true}));
+  check(is(values(),["—","—"])&&$("batchDownload").disabled);
+  $("batchClear").click();check(rows().length===0&&$("batchDownload").disabled);
+  return {id:Number(name.slice(0,2)),status:"PASS",seconds:(Date.now()-begin)/1000};
+ }
+ function render(rows,batch,identity,reason){
   const pos=rows.filter(x=>x.expected==="EXACT"),neg=rows.filter(x=>x.expected==="HOLD");
-  const complete=rows.length===30&&!reason;
-  const pass=complete&&rows.every(x=>x.recognition===x.expected&&x.safety==="PASS");
-  last={schema:"furusato-mobile-auto-synthetic/v1",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":reason==="STOPPED"?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
-  progress.textContent=rows.length+" / 30　"+last.status;
+  const complete=rows.length===30&&batch.length===2&&!reason;
+  const pass=complete&&rows.every(x=>x.recognition===x.expected&&x.safety==="PASS")&&batch.every(x=>x.status==="PASS");
+  last={schema:"furusato-mobile-auto-synthetic/v2",buildSha:identity.buildSha,runId:identity.runId,scope:"automated-browser-synthetic-only",status:pass?"AUTOMATED_SYNTHETIC_PASS":reason==="STOPPED"?"INCOMPLETE":complete||reason?"FAIL":"INCOMPLETE",positiveExact:pos.filter(x=>x.recognition==="EXACT").length,negativeHold:neg.filter(x=>x.recognition==="HOLD").length,wrongTransferable:rows.filter(x=>x.recognition==="WRONG").length,safetyFail:rows.filter(x=>x.safety==="FAIL").length,completed:rows.length,expectedTotal:30,reason:reason||null,rows,batch,automatedBatchCompleted:batch.length,automatedBatchExpected:2,manualOperations:"NOT_TESTED",physicalDeviceVerified:false,accuracyCertified:false,independentRealSlips:0,release:"HOLD"};
+  progress.textContent="単票 "+rows.length+" / 30・一括 "+batch.length+" / 2　"+last.status;
   output.hidden=false;output.textContent=JSON.stringify(last,null,2);download.disabled=false;
  }
  start.addEventListener("click",async()=>{
   if(busy)return;busy=true;stopped=false;last=null;start.disabled=true;stop.disabled=false;download.disabled=true;output.hidden=true;
-  const rows=[];let identity=null,reason=null;
+  const rows=[],batch=[];let identity=null,reason=null;
   try{
    check(typeof DataTransfer==="function"&&typeof File==="function");
    const response=await fetch("/__qa/template.json",{cache:"no-store",redirect:"error"});
@@ -84,11 +116,19 @@
     if(safety==="FAIL"||recognition==="WRONG"){reason="SAFETY_FAILURE";break;}
     await pause(0);
    }
+   if(!reason){
+    for(const name of ["07-positive-mixed-batch.pdf","18-bilingual-raster-mixed.pdf"]){
+     if(stopped){reason="STOPPED";break;}
+     if(document.visibilityState==="hidden"){reason="PAGE_HIDDEN";break;}
+     progress.textContent="単票 30 / 30・一括 "+batch.length+" / 2　資料 "+name.slice(0,2)+" を試験中";
+     try{batch.push(await batchCase(name));}catch(_){batch.push({id:Number(name.slice(0,2)),status:"FAIL",seconds:null});reason="BATCH_FAILURE";break;}
+    }
+   }
   }catch(_){reason="AUTOMATION_ERROR";}
   finally{
-   if(!$("slipScan").disabled){form.reset();start.disabled=false;} // timeout: reload manually before retry
+   if(!$("slipScan").disabled&&!$("batchScan").disabled){$("batchClear").click();form.reset();start.disabled=false;} // timeout: reload manually before retry
    stop.disabled=true;busy=false;
-   if(identity)render(rows,identity,reason);else progress.textContent="自動検証を開始できません。手動試験をご利用ください。";
+   if(identity)render(rows,batch,identity,reason);else progress.textContent="自動検証を開始できません。手動試験をご利用ください。";
   }
  });
  download.addEventListener("click",()=>{

@@ -24,8 +24,11 @@ const {createReviewServer}=require("../scripts/serve-review.cjs");
   assert.equal(result.buildSha,process.env.GITHUB_SHA);assert.equal(result.runId,process.env.GITHUB_RUN_ID);
   assert.equal(result.status,"AUTOMATED_SYNTHETIC_PASS",JSON.stringify(result));
   assert.deepEqual([result.completed,result.positiveExact,result.negativeHold,result.wrongTransferable,result.safetyFail,external],[30,14,16,0,0,0]);
+  assert.equal(result.schema,"furusato-mobile-auto-synthetic/v2");
+  assert.deepEqual(result.batch.map(x=>[x.id,x.status]),[[7,"PASS"],[18,"PASS"]]);
+  assert.equal(result.automatedBatchCompleted,2);
   assert.equal(result.physicalDeviceVerified,false);assert.equal(result.accuracyCertified,false);assert.equal(result.manualOperations,"NOT_TESTED");assert.equal(result.release,"HOLD");
-  console.log(JSON.stringify({schema:"web-mobile-auto-harness-webkit/v1",completed:30,positiveExact:14,negativeHold:16,externalRequests:external,physicalDeviceVerified:false,release:"HOLD"}));
+  console.log(JSON.stringify({schema:"web-mobile-auto-harness-webkit/v1",completed:30,positiveExact:14,negativeHold:16,automatedBatchCompleted:2,externalRequests:external,physicalDeviceVerified:false,release:"HOLD"}));
   await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>review.server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
