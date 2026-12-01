@@ -1,5 +1,5 @@
 "use strict";
-const assert=require("node:assert/strict"),path=require("node:path");
+const assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs");
 const {webkit}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
@@ -78,6 +78,29 @@ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
    assert.equal(faultExternal,0);
    console.log("WEB_MOBILE_NEGATIVE_WORKER_FAILURE_NOT_HOLD_PASS");
   }finally{await faultContext.close();}
+  // Keep the real positive electronic page, but inject a reader exception
+  // on the negative page. The batch UI must fail closed; its HOLD alone
+  // cannot qualify the mixed-document acceptance as a pass.
+  const batchFaultContext=await browser.newContext({viewport:{width:390,height:844}});
+  let batchFaultExternal=0;
+  try{
+   await batchFaultContext.route("**/*",route=>{const u=route.request().url();if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();batchFaultExternal++;return route.abort();});
+   const fault=await batchFaultContext.newPage();
+   const prefix='(()=>{const reader=window.FurusatoBatchPdf;window.FurusatoBatchPdf=Object.freeze({...reader,readPage:async(...args)=>{if(args[2]===2)throw Error("SYNTHETIC_PRIVATE_BATCH_FAILURE");return reader.readPage(...args);}});})();\n';
+   await fault.route("**/batch.js",route=>route.fulfill({contentType:"application/javascript",body:prefix+fs.readFileSync(path.join(root,"batch.js"),"utf8")}));
+   await fault.goto(origin+"/mobile-auto.html");
+   await fault.evaluate(({sha,run,rows})=>sessionStorage.setItem("furusato-synthetic-auto-checkpoint-v3",JSON.stringify({buildSha:sha,runId:run,phase:"READY",rows,batch:[]})),{sha:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,rows:result.rows});
+   await fault.reload();
+   await fault.locator("#autoSummary").waitFor({state:"visible",timeout:30000});
+   const failed=JSON.parse(await fault.locator("#autoSummary").textContent());
+   assert.equal(failed.status,"FAIL");assert.equal(failed.reason,"SYNTHETIC_ASSERTION_FAILED");
+   assert.equal(failed.failedFixture,7);assert.equal(failed.completed,30);
+   assert.deepEqual(failed.batch,[{id:7,status:"FAIL",seconds:null}]);
+   assert.equal(scoreAuto(failed,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"FAIL");
+   assert.ok(!JSON.stringify(failed).includes("SYNTHETIC_PRIVATE_BATCH_FAILURE"));
+   assert.equal(batchFaultExternal,0);
+   console.log("WEB_MOBILE_NEGATIVE_BATCH_READER_FAILURE_NOT_HOLD_PASS");
+  }finally{await batchFaultContext.close();}
   await context.close();
  }finally{if(browser)await browser.close();await new Promise(r=>review.server.close(r));}
   // Remote static-host acceptance runs in its own fresh CI container.

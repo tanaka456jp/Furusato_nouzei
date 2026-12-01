@@ -110,6 +110,9 @@
    el.dispatchEvent(new Event("change",{bubbles:true}));
   };
   check(rows().length===2&&is(values(),["—","—"]));
+  // A thrown reader error is distinct from a genuine reviewed negative.
+  // Only inspect the fixed text emitted by batch.js, never log its contents.
+  check(rows().every(row=>!row.querySelector(".batch-reason")?.textContent.includes("読取不能：")));
   check(!field(0,"confirmed").disabled&&field(1,"confirmed").disabled);
   check(field(0,"sourceYear").value===current[0]&&keys.every((k,i)=>field(0,k).value===current[i+1]));
   change(0,"municipality","standard");

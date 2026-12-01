@@ -162,6 +162,7 @@ async function main(){
   await page.waitForFunction(()=>!document.getElementById("batchScan").disabled&&document.querySelectorAll("#batchRows tr").length===2,null,{timeout:240000});
   const rows=page.locator("#batchRows tr"),first=rows.first(),second=rows.nth(1);
   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["—","—"]);
+  assert.ok((await rows.locator(".batch-reason").allTextContents()).every(v=>!v.includes("読取不能：")),"Reader failure is not successful negative batch recognition");
   assert.equal(await second.locator('[data-field="confirmed"]').isEnabled(),false);
   const batchEligible=await first.locator('[data-field="confirmed"]').isEnabled();
   if(batchEligible){
