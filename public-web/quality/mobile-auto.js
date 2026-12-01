@@ -56,6 +56,9 @@
   if(text.includes("処理区分：PDF_PAGE"))return "PDF_PAGE";
   if(text.includes("処理区分：IMAGE_DECODE"))return "IMAGE_DECODE";
   if(text.includes("処理区分：IMAGE_OCR"))return "IMAGE_OCR";
+  for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE"]){
+   if(text.includes("処理区分："+stage+"）"))return stage;
+  }
   if(text.startsWith("OCRを完了できませんでした"))return "READ_ERROR";
   // Match fixed UI messages only; never log the actual message or OCR text.
   const detail=$("slipReview").querySelectorAll("p")[1]?.textContent||"";

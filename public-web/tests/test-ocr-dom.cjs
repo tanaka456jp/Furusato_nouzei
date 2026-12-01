@@ -567,6 +567,8 @@ async function main(){
      await new Promise(resolve=>setImmediate(resolve));
    assert.equal(scan.disabled,false);
    assert.equal(failedTerminateCount,1);
+   assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_TERMINATE/);
+   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_WORKER_TERMINATION_FAILURE/);
    assert.ok(createdCanvases.length>=2);
    for(const canvas of createdCanvases){
      assert.equal(canvas.width,0,"canvas retained after failed worker exit");
@@ -578,6 +580,28 @@ async function main(){
  }finally{
    doc.createElement=originalCreate;
    win.Tesseract.createWorker=originalWorkerFactory;
+ }
+ // An initialization or recognition failure must never display raw worker
+ // errors or permit transfer, even if a previous scan succeeded.
+ for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE"]){
+   form.reset();field("year").value="2026";
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-worker-stage.png")]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   let stops=0;
+   win.Tesseract.createWorker=async()=>{
+     if(stage==="OCR_WORKER_INIT")throw Error("SYNTHETIC_PRIVATE_WORKER_TEXT");
+     return {recognize:async()=>{throw Error("SYNTHETIC_PRIVATE_WORKER_TEXT");},terminate:async()=>{stops++;}};
+   };
+   try{
+     scan.click();
+     for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+     assert.equal(scan.disabled,false);
+     assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+     assert.equal(field("salaryGross").value,"");
+     assert.match(doc.getElementById("slipReview").textContent,new RegExp("処理区分："+stage));
+     assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_PRIVATE_WORKER_TEXT/);
+     assert.equal(stops,stage==="OCR_WORKER_INIT"?0:1);
+   }finally{win.Tesseract.createWorker=originalWorkerFactory;}
  }
  // A reread with no file AFTER a completed transfer must invalidate
  // the old source. It must not resurrect an estimate when exclusions are

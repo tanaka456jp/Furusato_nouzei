@@ -47,6 +47,13 @@
   function cancelActivePdf(){
     if(activePdfSession)stopPdfSession(activePdfSession);
   }
+  // Fixed internal failure classes only. Do not preserve worker exception
+  // text, which may contain source data or browser-specific information.
+  async function createOcrWorker(lang,paths){
+    try{
+      return await window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,paths);
+    }catch(_){throw Error("OCR_WORKER_INIT");}
+  }
   function stopOcrSession(session){
     // terminate() may not settle outstanding recognition/parameter jobs.
     // Unblock our own await, but the caller still awaits worker shutdown.
@@ -55,7 +62,7 @@
     if(!session.stopPromise){
       session.stopPromise=Promise.resolve().then(function(){
         return session.worker.terminate();
-      });
+      }).catch(()=>{throw Error("OCR_WORKER_TERMINATE");});
       // Cancellation is fire-and-forget, but the normal scan's finally
       // still awaits this SAME Promise and can report a shutdown failure.
       session.stopPromise.catch(function(){});
@@ -72,7 +79,7 @@
       Promise.resolve().then(()=>{
         if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
         return session.worker[method](...args);
-      }).then(resolve,reject);
+      }).then(resolve,()=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?"OCR_WORKER_RECOGNIZE":"OCR_WORKER_PARAMETERS")));
     }).finally(()=>{session.interrupt=null;});
   }
   function cancelActiveOcr(){
@@ -524,7 +531,7 @@
         langPath:new URL("./vendor/tesseract/lang",location.href).href,
         workerBlobURL:false,cacheMethod:"none"
       };
-      worker=await window.Tesseract.createWorker("jpn",window.Tesseract.OEM.LSTM_ONLY,paths);
+      worker=await createOcrWorker("jpn",paths);
       session={worker:worker,stopPromise:null,cancelled:false,interrupt:null};
       activeOcrSession=session;
       ensureCurrent();
@@ -641,7 +648,7 @@
           if(activeOcrSession===session)activeOcrSession=null;
           session=null;worker=null;
           ensureCurrent();
-          worker=await window.Tesseract.createWorker("eng",window.Tesseract.OEM.LSTM_ONLY,paths);
+          worker=await createOcrWorker("eng",paths);
           session={worker,stopPromise:null,cancelled:false,interrupt:null};
           activeOcrSession=session;
           ensureCurrent();
@@ -1140,7 +1147,9 @@
             RECTIFIED_IMAGE_QUALITY_HOLD:"補正後の画像品質が不足しています。原票を正面から撮影してください。"
           };
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
-          blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+stage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
+          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE"];
+          const safeStage=workerStages.includes(error?.message)?error.message:stage;
+          blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
         }
       }
     }finally{
