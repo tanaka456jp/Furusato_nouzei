@@ -65,6 +65,7 @@ jobs:
           node --check public-web/scripts/ocr-accuracy-metrics.cjs
           node --check public-web/tests/test-ocr-accuracy-metrics.cjs
           node --check public-web/quality/score-private.cjs
+          node --check public-web/quality/score-mobile-synthetic.cjs
           node --check public-web/quality/private-records.cjs
           node --check public-web/tests/test-private-records.cjs
           node --check public-web/tests/test-ocr-benchmark.cjs
@@ -138,6 +139,8 @@ jobs:
           compression-level: 0
       - name: Create and verify synthetic mobile package manifest
         run: |
+          node public-web/quality/score-mobile-synthetic.cjs --template "$GITHUB_SHA" "$GITHUB_RUN_ID" > public-web/MOBILE_QA_REPORT_TEMPLATE.json
+          node public-web/quality/score-mobile-synthetic.cjs --score "$GITHUB_SHA" "$GITHUB_RUN_ID" < public-web/MOBILE_QA_REPORT_TEMPLATE.json | grep -F '"status": "INCOMPLETE"'
           node public-web/scripts/verify-mobile-package.cjs --create "$GITHUB_SHA" "$GITHUB_RUN_ID"
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           if GITHUB_SHA=invalid node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
@@ -151,6 +154,8 @@ jobs:
             public-web/dist/
             public-web/scripts/serve-review.cjs
             public-web/scripts/verify-mobile-package.cjs
+            public-web/quality/score-mobile-synthetic.cjs
+            public-web/MOBILE_QA_REPORT_TEMPLATE.json
             public-web/MOBILE_QA_MANIFEST.json
             public-web/docs/MOBILE_QA.md
             public-web/docs/RELEASE_ACCEPTANCE.md

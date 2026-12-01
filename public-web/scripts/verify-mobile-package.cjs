@@ -42,7 +42,7 @@ const fixtures=[
  "37-faint-14-bilingual-conflicting-year.png"
 ];
 const docs=["docs/MOBILE_QA.md","docs/OCR_QUALITY_ACCEPTANCE.md","docs/RELEASE_ACCEPTANCE.md"];
-const scripts=["scripts/serve-review.cjs","scripts/verify-mobile-package.cjs"];
+const scripts=["scripts/serve-review.cjs","scripts/verify-mobile-package.cjs","quality/score-mobile-synthetic.cjs","MOBILE_QA_REPORT_TEMPLATE.json"];
 function regular(rel){
  const target=path.join(root,rel);
  assert.ok(fs.lstatSync(target).isFile());
@@ -71,6 +71,13 @@ function snapshot(){
   return {path:rel,size:bytes.length,sha256:crypto.createHash("sha256").update(bytes).digest("hex")};
  });
 }
+// The distributed template must be the all-NOT_TESTED template for this
+// package. Do not edit it in place; copy it to a separate local report.
+function validateTemplate(m){
+ const blank=require("../quality/score-mobile-synthetic.cjs").template(m.buildSha,m.runId);
+ const supplied=JSON.parse(fs.readFileSync(regular("MOBILE_QA_REPORT_TEMPLATE.json"),"utf8"));
+ assert.deepEqual(supplied,blank);
+}
 function validate(m,files){
  assert.ok(m&&Object.keys(m).sort().join(",")==="buildSha,files,release,runId,schema,syntheticOnly");
  assert.equal(m.schema,"furusato-mobile-synthetic-package/v1");assert.equal(m.release,"HOLD");assert.equal(m.syntheticOnly,true);
@@ -92,6 +99,7 @@ try{
   const m={schema:"furusato-mobile-synthetic-package/v1",buildSha:args[1],runId:args[2],syntheticOnly:true,release:"HOLD",files};
   validate(m,files);
   for(const bad of [{...m,files:files.slice(1)},{...m,files:files.map((x,i)=>i?x:{...x,sha256:"0".repeat(64)})},{...m,release:"PASS"},{...m,syntheticOnly:false}])assert.throws(()=>validate(bad,files));
+  validateTemplate(m);
   const expected={GITHUB_SHA:m.buildSha,GITHUB_RUN_ID:m.runId};
   validateProvenance(m,expected);
   for(const bad of [{},{...expected,GITHUB_SHA:""},{...expected,GITHUB_RUN_ID:""},{...expected,GITHUB_SHA:"INVALID"},{...expected,GITHUB_RUN_ID:"invalid"},{...expected,GITHUB_SHA:m.buildSha==="0".repeat(40)?"1".repeat(40):"0".repeat(40)},{...expected,GITHUB_RUN_ID:m.runId==="0"?"1":"0"}])
@@ -100,6 +108,7 @@ try{
  }else if(args.length===1&&["--verify","--verify-ci"].includes(args[0])){
   const m=JSON.parse(fs.readFileSync(regular(manifestName),"utf8"));
   validate(m,files);
+  validateTemplate(m);
   if(args[0]==="--verify-ci")validateProvenance(m,process.env);
   console.log(JSON.stringify({status:"MOBILE_SYNTHETIC_PACKAGE_INTEGRITY_PASS",buildSha:m.buildSha,runId:m.runId,files:files.length,fixtures:fixtures.length,release:"HOLD"}));
  }else throw Error("PACKAGE_ARGUMENTS_INVALID");
