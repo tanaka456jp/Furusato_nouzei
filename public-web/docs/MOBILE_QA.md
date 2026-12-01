@@ -144,3 +144,7 @@ Node 22で展開先から `$m = Get-Content -Raw MOBILE_QA_MANIFEST.json | Conve
 [Run #46551160909](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46551160909) のWebKit job 142315263952のログ本文でチェックポイント30+2、正常14/14、異常16/16 HOLD、一括2/2、外部要求0を確認。PR HEAD 456fe4d0dbdb、実際のPRマージ検証SHA 78ed4baf0a3540331f6c4e884232a043f49d92ce。artifact 15441188154 の96ファイルSHA256・全NOT_TESTEDテンプレート・製品distに検証コードが含まれないことを独立照合。物理iPhone未実施、PC1のこのSHAはSKIPPED。定期タスクは既存修正を確認（新規コミットなし）。
 
 新パッケージではWindows PCで `START_MOBILE_QA.cmd` をダブルクリックし、同一の信頼済みLANのプライベートIPv4を番号で明示選択、YESと入力するとパッケージ整合性を検証して専用URLを表示する。Node.js 22以上が必要。ネットワーク選択を自動推定しない。ファイアウォール・ルーター設定は変更しない。Safariで表示URLを開き、開始ボタンを押す。作業後PCのウィンドウでCtrl+C。新起動スクリプトは合成専用、実原票禁止、公開HOLD。今回追加した2ファイルもmanifestの対象（98ファイル予定）。実機ランチャー起動と新CIは未確認。
+
+### 2026-12-01 ランチャー同梱版受入と改行コード修正
+
+[Run #46559622932](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46559622932) HEAD 02fa6147f7df7ab92753fcf70fead4254b9a67db の全4ジョブSUCCESS。Linux WebKit自動単票30/30、一括2/2、外部要求0。PC1 job 142344186513 は通常10/10・薄印字4/4、異常16/16 HOLD、誤転記0、画面受入PASS。artifact 15444897781 の98ファイル・37資料、SHA/run IDを独立展開・検証済み。起動CLIの取消しをNode22のLinux隔離環境で確認（Windows cmdの対話・物理iPhoneは未確認）。別のGAS回帰 Run #46559629093 job 142343456018 はWindowsのdetached checkoutで START_MOBILE_QA.cmd のローカル変更判定により停止。ルートの既存 .gitattributes は *.cmd text eol=crlf、GitオブジェクトにCRLFを直接登録したことが原因。隔離Git環境で core.autocrlf=true と同じ属性を用いて元のCRLF blobによる変更判定・checkout拒否を再現。LF blobへ正規化した後、Windows向けCRLF checkout・clean status・ブランチ切替を確認した。起動処理は変更せず、GAS/Excel/属性設定・安全ガードは変更しない。修正後のCIは未確認。公開HOLD。
