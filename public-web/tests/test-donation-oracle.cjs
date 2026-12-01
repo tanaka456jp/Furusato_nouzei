@@ -2677,3 +2677,48 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.equal(cases,560);assert.ok(invariant>0&&ambiguous>0);
  console.log(JSON.stringify({schema:"web-relief-hypothetical-rounding-envelope/v1",cases,invariant,ambiguous,intermediateRoundingCertified:false,uiIntegrated:false,release:"HOLD"}));
 }
+
+// Reachable annual gross-salary cases: the prior residue audit used
+// component-level incomes. Independently derive actual low-band incomes
+// from the 2025/2026 statutory minimum salary deduction and quantify
+// the counterfactual deduction-floor error at a taxable-base boundary.
+// Sources: Income Tax Act Art.73, General Tax Act Art.118,
+// https://www.city.koshi.lg.jp/kiji00323023/index.html (resident only).
+// Never certify a national return-field rounding rule from local guidance.
+{
+ let cases=0,floorCounterexamples=0;
+ for(const [year,baseGross,salaryDeduction,basic] of [
+  [2025,1800000,650000,950000],
+  [2026,2100000,740000,1040000]
+ ])for(let residue=0;residue<20;residue++){
+  const gross=baseGross+residue,income=gross-salaryDeduction;
+  assert.equal(engine.salaryIncome(gross,year),income);
+  const net=Math.floor(income/20)+10000;
+  const exact20=BigInt(net)*20n-BigInt(income);
+  const ceil=Number((exact20+19n)/20n),floor=Number(exact20/20n);
+  assert.equal(ceil,10000);
+  assert.equal(floor,residue===0?10000:9999);
+  for(const target of [99999,100000,100001]){
+   const social=income-basic-ceil-target;
+   assert.ok(social>=0);
+   const exactBase=ded=>Number((BigInt(income-social-ded)*20n-exact20)/20000n)*1000;
+   const floorBase=ded=>Math.floor((income-social-ded-floor)/1000)*1000;
+   const out=familyTax.medicalFilingCalculation({year,salaryIncome:income,socialInsurance:social,
+    municipality:"standard",spouse:null,relatives:[],
+    conditions:"salary-basic-social-family-only-reviewed",medicalNetPaidYen:net});
+   assert.equal(out.status,"ESTIMATE",out.reason);
+   assert.equal(out.calculation.nationalTaxableYen,exactBase(basic));
+   assert.equal(out.calculation.residentTaxableYen,exactBase(430000));
+   assert.equal(out.donationLimitYen,null);
+   const different=floorBase(basic)!==exactBase(basic);
+   assert.equal(different,residue!==0&&target===99999);
+   assert.equal(floorBase(basic)-exactBase(basic),different?1000:0);
+   assert.equal(floorBase(430000)-exactBase(430000),different?1000:0);
+   if(different)floorCounterexamples++;
+   cases++;
+  }
+ }
+ assert.deepEqual([cases,floorCounterexamples],[120,38]);
+ console.log(JSON.stringify({schema:"web-medical-reachable-salary-rounding-sensitivity/v1",
+  cases,floorCounterexamples,nationalDeductionFieldRoundingCertified:false,release:"HOLD"}));
+}
