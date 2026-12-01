@@ -59,13 +59,28 @@ async function testRemote(){
   const quiet=await nojs.newPage();await quiet.goto(url);assert.equal(await quiet.locator("#slipFile").isVisible(),false);assert.equal(await quiet.locator("#batchPdf").isVisible(),false);await nojs.close();
   const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});let external=0;
   await context.route("**/*",route=>{const u=route.request().url();if(u.startsWith(url)||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();external++;return route.abort();});
-  const page=await context.newPage();await page.goto(url);
+  const page=await context.newPage();
+  let navigations=0;
+  page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});
+  // As in the local harness, expose fixed synthetic case/stage codes only.
+  // Never print arbitrary page console or OCR text.
+  page.on("console",msg=>{
+   if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))
+    console.log("REMOTE_"+msg.text());
+  });
+  await page.goto(url);
   assert.equal(await page.locator("#slipFile").isVisible(),false);assert.equal(await page.locator("#batchPdf").isVisible(),false);
   await page.locator("#autoStart").click();
   await page.locator("#autoSummary").waitFor({state:"visible",timeout:600000});
   const result=JSON.parse(await page.locator("#autoSummary").textContent());
   const summary=scoreAuto(result,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID);
+  // Report the exact fixed normal case IDs even when the assertion fails.
+  // The independent scorer remains authoritative and rejects normal HOLD.
+  const normalHoldIds=result.rows.filter(x=>x.expected==="EXACT"&&x.recognition==="HOLD").map(x=>x.id);
+  console.log(JSON.stringify({schema:"web-remote-synthetic-qa-diagnostic/v1",normalHoldIds,positiveExact:summary.positiveExact,negativeHold:summary.negativeHold,batchPass:summary.batchPass,externalRequests:external,navigations,release:"HOLD"}));
   assert.equal(summary.status,"REPORTED_AUTOMATED_SYNTHETIC_PASS",JSON.stringify(summary));
+  assert.deepEqual(normalHoldIds,[]);
+  assert.ok(navigations>=32,"Every remote fixed case must use a fresh document");
   assert.equal(external,0);
   const event=page.waitForEvent("download",{timeout:15000});await page.locator("#autoDownload").click();
   const download=await event;assert.equal(download.suggestedFilename(),"mobile-auto-synthetic-result.json");
