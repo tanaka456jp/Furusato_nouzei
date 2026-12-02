@@ -142,7 +142,7 @@ async function main(){
    // Fixed stage codes only: never print OCR text or arbitrary UI content.
    const holdStage=status==="HOLD"?await page.locator("#slipReview").evaluate(el=>{
     const msg=el.querySelector("p")?.textContent||"";
-    for(const stage of ["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR",...["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]]){
+    for(const stage of ["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR",...["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]]){
      if(msg.includes("処理区分："+stage+"）"))return stage;
     }
     return msg.startsWith("OCRを完了できませんでした")?"READ_ERROR":"CANDIDATE_HOLD";

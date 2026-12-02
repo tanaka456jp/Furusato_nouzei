@@ -68,11 +68,27 @@
   }
   // Fixed internal failure classes only. Do not preserve worker exception
   // text, which may contain source data or browser-specific information.
+  function recognitionFailureCode(error){
+    // v7 rejects with either Error or string. Match only the exact
+    // documented internal errors, never retain or forward arbitrary text.
+    const message=typeof error==="string"?error:error?.message;
+    if(message==="Error attempting to read image."||
+       message==="Error: Error attempting to read image.")
+      return "OCR_WORKER_RECOGNIZE_IMAGE_READ";
+    if(typeof message==="string"&&/^(?:Error: )?File could not be read! Code=[0-9]{1,3}$/.test(message))
+      return "OCR_WORKER_RECOGNIZE_FILE_READ";
+    if(error?.name==="RuntimeError")return "OCR_WORKER_RECOGNIZE_RUNTIME";
+    return "OCR_WORKER_RECOGNIZE";
+  }
   async function createOcrWorker(lang,paths){
     if(ocrPoisonReason)throw Error(ocrPoisonReason);
     try{
       return await workerDeadline(
-        ()=>window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,paths),
+        // Tesseract v7 rejects the job promise AND throws a second raw
+        // exception in its message listener unless errorHandler is present.
+        // Our awaited promise is the only error path; never log raw data.
+        ()=>window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,
+          {...paths,errorHandler:()=>{}}),
         "OCR_WORKER_INIT_TIMEOUT",OCR_OPERATION_MS,
         worker=>worker.terminate());
     }catch(_){throw Error(ocrPoisonReason||"OCR_WORKER_INIT");}
@@ -103,7 +119,7 @@
       Promise.resolve().then(()=>{
         if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
         return session.worker[method](...args);
-      }).then(resolve,()=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?"OCR_WORKER_RECOGNIZE":"OCR_WORKER_PARAMETERS")));
+      }).then(resolve,error=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):"OCR_WORKER_PARAMETERS")));
     }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
       .finally(()=>{session.interrupt=null;});
   }
@@ -1174,7 +1190,7 @@
             RECTIFIED_IMAGE_QUALITY_HOLD:"補正後の画像品質が不足しています。原票を正面から撮影してください。"
           };
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
-          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
+          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。応答が停止したため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");

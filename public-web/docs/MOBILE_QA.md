@@ -203,3 +203,8 @@ Run #46654224045: ローカルjob 142667300900 は正常14/14後、負例12でFA
 ## 2026-12-01 分離後の全ホスト受入
 
 [Run #46655814851](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46655814851) HEAD 8b1f50288769 / merge SHA 2256362487a2c687d43083c16d6b782ba5b99446 はホスト5ジョブSUCCESS、物理Windows SKIP（PR）。WebKit3ジョブの個別ログで通常10/10・薄印字4/4・異常16/16、一括2/2、ローカルの単票・一括故障注入PASS、独立配信32ナビゲーション、外部通信0、oom_kill 0を確認。最新配信用artifact 15491664166 のZIP実体SHA256 64197ea3b082844f09bff2d2c4b116f04b3af902fca2d7f9972146b78bbba433、manifest SHA256 70a97ef1a6277b98218d2ccbe0c2a3b87b66543fe374e3a8dcab10a46c1ab499、86ファイルのサイズ・ハッシュ、固定32資料、HTML2件、7ヘッダーを独立照合。配信済み旧ビルド維持。信頼済みpushの物理ジョブの新結果はPR専用取得APIでは未確認。重複実機ジョブの起動を避ける。長期安定性・物理端末最終受入・実原票精度未確定。公開HOLD。
+
+
+## 2026-12-02 WebKit認識拒否の再発・v7例外経路の分離
+
+Run #46728779603 HEAD 04be100a641e / merge 6b4e496655a28c26947d0b4f2cb30f4b32eaf6ab。静的（原票重複検査含む）・hosted Edge・独立local mobile成功、remote job 142934900933 は正常16で OCR_WORKER_RECOGNIZE、format job 142934901075 は前年JPEG29で同コード・695ms。oom_kill 0、操作期限超過ではない。根本原因未確定。[Tesseract v7.0.0 createWorker.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/createWorker.js) はrejectメッセージ時のjob promise拒否に加えerrorHandler未指定時の重複throwを行う。[loadImage.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/worker/browser/loadImage.js) のFileReader失敗と [setImage.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/worker-script/utils/setImage.js) の画像読込拒否を区別する固定コードを追加。原文・スタック・画像は出力しない。errorHandlerは重複throwのみ抑え、job promise拒否、HOLD、期限、終了処理を維持。既知5種の合成故障試験を追加。認識条件・合格基準・税額式・配信済みサイトは不変更。新CI未確認。公開HOLD。

@@ -750,6 +750,40 @@ async function main(){
    win.Tesseract.createWorker=originalWorker;
    win.HTMLCanvasElement.prototype.getContext=originalContext;
  }
+ // v7 can reject with a string or Error and throw a duplicate error
+ // through its default handler. Verify that only fixed diagnostics reach
+ // the user, including exact matching (not private text with a prefix).
+ {
+   const factory=win.Tesseract.createWorker;
+   const failures=[
+    ["Error: Error attempting to read image.","OCR_WORKER_RECOGNIZE_IMAGE_READ"],
+    [Error("Error attempting to read image."),"OCR_WORKER_RECOGNIZE_IMAGE_READ"],
+    [Error("File could not be read! Code=4"),"OCR_WORKER_RECOGNIZE_FILE_READ"],
+    [Object.assign(Error("PRIVATE_RUNTIME_SENTINEL"),{name:"RuntimeError"}),"OCR_WORKER_RECOGNIZE_RUNTIME"],
+    ["Error attempting to read image. PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE"]
+   ];
+   for(const [failure,code] of failures){
+     let stops=0;
+     win.Tesseract.createWorker=async(_lang,_oem,options)=>{
+       assert.equal(typeof options.errorHandler,"function");
+       options.errorHandler("PRIVATE_DUPLICATE_SENTINEL");
+       return {recognize:async()=>{throw failure;},terminate:async()=>{stops++;}};
+     };
+     try{
+       form.reset();field("year").value="2026";
+       Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-reject-code.png")]});
+       file.dispatchEvent(new win.Event("change",{bubbles:true}));
+       scan.click();
+       for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+       assert.equal(scan.disabled,false);assert.equal(stops,1);
+       assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+       assert.equal(field("salaryGross").value,"");
+       const message=doc.getElementById("slipReview").textContent;
+       assert.ok(message.includes("処理区分："+code+"）"));
+       assert.doesNotMatch(message,/PRIVATE_|Error attempting|File could not/);
+     }finally{win.Tesseract.createWorker=factory;}
+   }
+ }
  // Accelerate only the production watchdog timers. A recognize promise
  // that never resolves must fail closed, release the worker exactly once,
  // and refuse another worker until a fresh page. A late reply is ignored.
