@@ -139,6 +139,27 @@
       return bytes;
     }catch(_){throw Error("OCR_WORKER_RECOGNIZE_ENCODE");}
   }
+  // English amount crops are already composited on white. Use uncompressed
+  // P6 PNM (Leptonica input) to isolate WebKit PNG codec/Blob handling from
+  // recognition. Preserve RGB pixels, geometry and both independent reads.
+  // Never use this for whole pages; cap allocations before getImageData.
+  function encodeAmountCrop(canvas){
+    try{
+      const w=canvas.width,h=canvas.height;
+      if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<=0||h<=0||w*h>10000000)
+        throw Error("INVALID");
+      const pixels=canvas.getContext("2d").getImageData(0,0,w,h).data;
+      if(pixels.length!==w*h*4)throw Error("INVALID");
+      const header="P6\n"+w+" "+h+"\n255\n";
+      const out=new Uint8Array(header.length+w*h*3);
+      for(let i=0;i<header.length;i++)out[i]=header.charCodeAt(i);
+      for(let i=0,j=header.length;i<pixels.length;i+=4){
+        const a=pixels[i+3];
+        for(let k=0;k<3;k++)out[j++]=Math.round((pixels[i+k]*a+255*(255-a))/255);
+      }
+      return out;
+    }catch(_){throw Error("OCR_WORKER_RECOGNIZE_ENCODE");}
+  }
   function runOcrOperation(session,method,...args){
     if(session.cancelled)return Promise.reject(Error("OCR_SOURCE_CANCELLED"));
     if(ocrPoisonReason)return Promise.reject(Error(ocrPoisonReason));
@@ -150,7 +171,7 @@
       Promise.resolve().then(async()=>{
         if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
         if(method==="recognize"){
-          args[0]=await encodeRecognitionCanvas(args[0]);
+          args[0]=session.amountCropEncoding===true?encodeAmountCrop(args[0]):await encodeRecognitionCanvas(args[0]);
           // The encoder may resolve after cancellation or timeout.
           // Never submit a late job to a terminated/poisoned worker.
           if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
@@ -750,7 +771,7 @@
           session=null;worker=null;
           ensureCurrent();
           worker=await createOcrWorker("eng",paths);
-          session={worker,stopPromise:null,cancelled:false,interrupt:null};
+          session={worker,stopPromise:null,cancelled:false,interrupt:null,amountCropEncoding:true};
           activeOcrSession=session;
           ensureCurrent();
           await runOcrOperation(session,"setParameters",{tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789,.-"});
