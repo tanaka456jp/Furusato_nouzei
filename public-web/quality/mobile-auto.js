@@ -152,6 +152,9 @@
      if(/^OCR_WORKER_.*_TIMEOUT$/.test(stage))throw Error("OCR_TIMEOUT");
      if(/^OCR_WORKER_/.test(stage)||["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR","READ_ERROR","BILINGUAL_RECHECK_FAILED"].includes(stage)){
       console.info("MOBILE_QA_READ_FAILURE "+id+" "+stage);
+      const phase=$("slipReview").dataset.ocrFailurePhase;
+      if(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"].includes(phase))
+       console.info("MOBILE_QA_READ_PHASE "+id+" "+phase);
       throw Error("SYNTHETIC_ASSERTION_FAILED");
      }
     }

@@ -213,3 +213,8 @@ Run #46728779603 HEAD 04be100a641e / merge 6b4e496655a28c26947d0b4f2cb30f4b32eaf
 ## 2026-12-02 認識段階の診断・障害ワーカー再利用防止
 
 Run #46803572092 HEAD 1066007a80ea / merge 0d71dc24e630af5f138d9379fff8e56169ef2213。static、hosted Edge、独立local・remote mobile成功（remote 14正例・16負例・2一括、外部通信0）。形式別job 143196706089は正常09 PNG、1381ms、OCR_WORKER_RECOGNIZE、oom_kill 0。既知画像読込・runtime分類外で原因未確定。認識呼出しを固定9段階で識別し、失敗時のセッションに固定エラーのみを保持。補助grid等のcatch後にもensureCurrentで認識失敗を再送出し、同じ異常workerを再利用しない。正常・補正読取の故障注入、終了1回、転記禁止、明示的な新読取で診断消去と再確認をテスト追加。任意例外、画像、OCR文字列の記録なし。診断は単票DOM内と固定合成形式別CIログのみ。認識アルゴリズム、税額式、配信済み版、合格基準不変更。新CI未確認。公開HOLD。
+
+
+## 2026-12-02 段階診断後の全ホスト合格・終了拒否の安全停止
+
+Run #46851742137 HEAD a2128f355194 / merge 16d7f9934bd53b83e3936cd2c78612c614712307。個別5 hosted jobs SUCCESS、物理Windows SKIP。形式別通常10/10、薄印字4/4、異常16/16、混在PDF PASS。独立local/remote各14正例・16負例・2一括、故障注入単票・一括PASS、外部通信0、oom_kill 0。原画像・補正認識故障のDOM回帰PASS。根本原因・長期安定性未確定。配信用artifact 15589451939 ZIP実体SHA256 d2e30093fbf8fd2a13b7cac7958d8b3a1e41fd6f07021091aaadce63414180c5、manifest SHA256 ac89ff46406e8b08d8013f4ec90c95bc2a7860a43e13312bc90f6c1df42ea50e、86ファイル全件サイズ・ハッシュ、固定32資料、HTML2件、build/run、Vercel設定7ヘッダー、robots拒否を独立検査。HTTPS実ホスト全資産照合ではない。配信済み旧版不変更。terminate拒否でも安全な終了の確認不能として同一ページ再起動禁止。既存終了拒否・canvas解放回帰を独立DOMに移し、別ファイル選択後もworker起動1回、終了1回、転記禁止を確認する試験を追加。自動ハーネスにも固定9段階ログを追加、原文非出力。認識条件・税額式・基準変更なし。新CI未確認、公開HOLD。

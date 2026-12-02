@@ -20,7 +20,7 @@ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
   const page=await context.newPage();
   let navigations=0;
   page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});
-  page.on("console",msg=>{if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|READ_FAILURE [0-9]+ [A-Z_]+|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))console.log(msg.text());});
+  page.on("console",msg=>{if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|READ_FAILURE [0-9]+ [A-Z_]+|READ_PHASE [0-9]+ (?:RAW_VETO|ORIGINAL|ENHANCED|SEPARATE_CROP|FIELD_CROP|BILINGUAL_CROP|GRID_DIGIT|GRID_HEADER|GRID_LABEL)|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))console.log(msg.text());});
   await page.goto(origin+"/mobile-auto.html");
   await page.locator("#autoStart").click();
   await page.locator("#autoSummary").waitFor({state:"visible",timeout:600000});

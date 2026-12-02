@@ -101,7 +101,12 @@
     if(!session.stopPromise){
       session.stopPromise=workerDeadline(()=>session.worker.terminate(),
         "OCR_WORKER_TERMINATE_TIMEOUT",OCR_TERMINATE_MS)
-        .catch(()=>{throw Error(ocrPoisonReason||"OCR_WORKER_TERMINATE");});
+        .catch(()=>{
+          // Rejected shutdown, just like timeout, does not establish that
+          // the worker is gone. Prevent a second worker on this document.
+          if(!ocrPoisonReason)ocrPoisonReason="OCR_WORKER_TERMINATE";
+          throw Error(ocrPoisonReason);
+        });
       // Cancellation is fire-and-forget, but the normal scan's finally
       // still awaits this SAME Promise and can report a shutdown failure.
       session.stopPromise.catch(function(){});
@@ -199,6 +204,7 @@
     reviewManualRevision=-1;
     acceptCheck.checked=false;acceptCheck.disabled=true;
     acceptButton.disabled=true;
+    delete report.dataset.ocrFailurePhase;
     report.replaceChildren();report.hidden=true;
     delete form.dataset.ocrYear;
     delete form.dataset.ocrOriginalGross;
@@ -1211,7 +1217,7 @@
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
           const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
-          if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。応答が停止したため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
+          if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。安全に処理を継続できないため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
           if(recognitionPhases.includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
         }

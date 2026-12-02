@@ -90,7 +90,7 @@ async function testRemote(){
   // As in the local harness, expose fixed synthetic case/stage codes only.
   // Never print arbitrary page console or OCR text.
   page.on("console",msg=>{
-   if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|READ_FAILURE [0-9]+ [A-Z_]+|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))
+   if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|READ_FAILURE [0-9]+ [A-Z_]+|READ_PHASE [0-9]+ (?:RAW_VETO|ORIGINAL|ENHANCED|SEPARATE_CROP|FIELD_CROP|BILINGUAL_CROP|GRID_DIGIT|GRID_HEADER|GRID_LABEL)|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))
     console.log("REMOTE_"+msg.text());
   });
   await page.goto(url);

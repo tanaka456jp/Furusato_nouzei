@@ -30,7 +30,7 @@ function syntheticRasterFile(name,type="image/png",size=1024){
  }};
 }
 
-async function main(){
+async function main(mode="normal"){
  const dom=new JSDOM(html,{url:"https://offline-review.invalid/index.html",
   runScripts:"outside-only"});
  const win=dom.window,doc=win.document;
@@ -96,6 +96,67 @@ async function main(){
  win.eval(script("ocr-perspective.js"));
  win.eval(script("ocr.js"));
  function field(name){return form.elements.namedItem(name);}
+ // A poisoned document is intentionally not reused for the other tests.
+ if(mode==="termination"){
+ // A failed worker.terminate() must not prevent the OCR source canvas or
+ // the high-contrast intermediate canvas from being released.
+ form.reset();
+ field("year").value="2026";
+ Object.defineProperty(file,"files",{configurable:true,value:[
+   syntheticRasterFile("synthetic-worker-exit-error.png","image/png",1024)
+ ]});
+ file.dispatchEvent(new win.Event("change",{bubbles:true}));
+ const originalCreate=doc.createElement.bind(doc);
+ const createdCanvases=[];
+ const originalWorkerFactory=win.Tesseract.createWorker;
+ let failedTerminateCount=0,workerStarts=0;
+ doc.createElement=function(tag,options){
+   const element=originalCreate(tag,options);
+   if(tag==="canvas")createdCanvases.push(element);
+   return element;
+ };
+ win.Tesseract.createWorker=async()=>{
+   workerStarts++;
+   return {recognize:async()=>({data:{text,confidence:98}}),
+    terminate:async()=>{failedTerminateCount++;throw Error("SYNTHETIC_WORKER_TERMINATION_FAILURE");}};
+ };
+ try{
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)
+     await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);
+   assert.equal(failedTerminateCount,1);
+   assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_TERMINATE/);
+   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_WORKER_TERMINATION_FAILURE/);
+   assert.ok(createdCanvases.length>=2);
+   for(const canvas of createdCanvases){
+     assert.equal(canvas.width,0,"canvas retained after failed worker exit");
+     assert.equal(canvas.height,0,"canvas retained after failed worker exit");
+   }
+   assert.equal(transfer.disabled,true);
+   assert.equal(check.disabled,true);
+   assert.equal(form.dataset.ocrReviewPending,"true");
+   assert.equal(workerStarts,1);
+   // A new source and explicit retry must not start a new worker until
+   // document reload, even when terminate rejected without a timeout.
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-after-failed-exit.png")]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);assert.equal(workerStarts,1);
+   assert.equal(failedTerminateCount,1);assert.equal(transfer.disabled,true);
+   assert.equal(check.disabled,true);
+   assert.match(doc.getElementById("slipReview").textContent,/ページを再読み込み/);
+ }finally{
+   doc.createElement=originalCreate;
+   win.Tesseract.createWorker=originalWorkerFactory;
+ }
+
+  assert.equal(networkAttempts,0);
+  dom.window.close();
+  console.log("PUBLIC_OCR_TERMINATE_REJECTION_LOCKOUT_PASS; synthetic only; RELEASE_HOLD");
+  return;
+ }
  field("year").value="2026";
  field("salaryGross").value="7000000";
  field("socialInsurance").value="1000000";
@@ -540,47 +601,6 @@ async function main(){
  assert.equal(check.disabled,true);
  assert.equal(form.dataset.ocrReviewPending,"true");
  assert.equal(calc().className,"result hold");
- // A failed worker.terminate() must not prevent the OCR source canvas or
- // the high-contrast intermediate canvas from being released.
- form.reset();
- field("year").value="2026";
- Object.defineProperty(file,"files",{configurable:true,value:[
-   syntheticRasterFile("synthetic-worker-exit-error.png","image/png",1024)
- ]});
- file.dispatchEvent(new win.Event("change",{bubbles:true}));
- const originalCreate=doc.createElement.bind(doc);
- const createdCanvases=[];
- const originalWorkerFactory=win.Tesseract.createWorker;
- let failedTerminateCount=0;
- doc.createElement=function(tag,options){
-   const element=originalCreate(tag,options);
-   if(tag==="canvas")createdCanvases.push(element);
-   return element;
- };
- win.Tesseract.createWorker=async()=>({
-   recognize:async()=>({data:{text,confidence:98}}),
-   terminate:async()=>{failedTerminateCount++;throw Error("SYNTHETIC_WORKER_TERMINATION_FAILURE");}
- });
- try{
-   scan.click();
-   for(let i=0;i<100&&scan.disabled;i++)
-     await new Promise(resolve=>setImmediate(resolve));
-   assert.equal(scan.disabled,false);
-   assert.equal(failedTerminateCount,1);
-   assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_TERMINATE/);
-   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_WORKER_TERMINATION_FAILURE/);
-   assert.ok(createdCanvases.length>=2);
-   for(const canvas of createdCanvases){
-     assert.equal(canvas.width,0,"canvas retained after failed worker exit");
-     assert.equal(canvas.height,0,"canvas retained after failed worker exit");
-   }
-   assert.equal(transfer.disabled,true);
-   assert.equal(check.disabled,true);
-   assert.equal(form.dataset.ocrReviewPending,"true");
- }finally{
-   doc.createElement=originalCreate;
-   win.Tesseract.createWorker=originalWorkerFactory;
- }
  // An initialization or recognition failure must never display raw worker
  // errors or permit transfer, even if a previous scan succeeded.
  for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE"]){
@@ -847,4 +867,4 @@ async function main(){
  dom.window.close();
  console.log("PUBLIC_OCR_MANUAL_TRANSFER_DOM_PASS; synthetic; no network; not accuracy proof");
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+main().then(()=>main("termination")).catch(error=>{console.error(error);process.exitCode=1;});
