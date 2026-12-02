@@ -208,3 +208,8 @@ Run #46654224045: ローカルjob 142667300900 は正常14/14後、負例12でFA
 ## 2026-12-02 WebKit認識拒否の再発・v7例外経路の分離
 
 Run #46728779603 HEAD 04be100a641e / merge 6b4e496655a28c26947d0b4f2cb30f4b32eaf6ab。静的（原票重複検査含む）・hosted Edge・独立local mobile成功、remote job 142934900933 は正常16で OCR_WORKER_RECOGNIZE、format job 142934901075 は前年JPEG29で同コード・695ms。oom_kill 0、操作期限超過ではない。根本原因未確定。[Tesseract v7.0.0 createWorker.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/createWorker.js) はrejectメッセージ時のjob promise拒否に加えerrorHandler未指定時の重複throwを行う。[loadImage.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/worker/browser/loadImage.js) のFileReader失敗と [setImage.js](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/worker-script/utils/setImage.js) の画像読込拒否を区別する固定コードを追加。原文・スタック・画像は出力しない。errorHandlerは重複throwのみ抑え、job promise拒否、HOLD、期限、終了処理を維持。既知5種の合成故障試験を追加。認識条件・合格基準・税額式・配信済みサイトは不変更。新CI未確認。公開HOLD。
+
+
+## 2026-12-02 認識段階の診断・障害ワーカー再利用防止
+
+Run #46803572092 HEAD 1066007a80ea / merge 0d71dc24e630af5f138d9379fff8e56169ef2213。static、hosted Edge、独立local・remote mobile成功（remote 14正例・16負例・2一括、外部通信0）。形式別job 143196706089は正常09 PNG、1381ms、OCR_WORKER_RECOGNIZE、oom_kill 0。既知画像読込・runtime分類外で原因未確定。認識呼出しを固定9段階で識別し、失敗時のセッションに固定エラーのみを保持。補助grid等のcatch後にもensureCurrentで認識失敗を再送出し、同じ異常workerを再利用しない。正常・補正読取の故障注入、終了1回、転記禁止、明示的な新読取で診断消去と再確認をテスト追加。任意例外、画像、OCR文字列の記録なし。診断は単票DOM内と固定合成形式別CIログのみ。認識アルゴリズム、税額式、配信済み版、合格基準不変更。新CI未確認。公開HOLD。

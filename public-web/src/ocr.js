@@ -123,6 +123,23 @@
     }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
       .finally(()=>{session.interrupt=null;});
   }
+  // Fixed operation labels only. A failed recognize must not leave a
+  // worker eligible for follow-up crop recovery. No source data is stored.
+  const recognitionPhases=Object.freeze(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"]);
+  async function recognizeAt(session,phase,...args){
+    if(!recognitionPhases.includes(phase))throw Error("OCR_PHASE_INVALID");
+    try{return await runOcrOperation(session,"recognize",...args);}
+    catch(error){
+      if(error?.message!=="OCR_SOURCE_CANCELLED"){
+        const failure=Error(error?.message==="OCR_WORKER_RECOGNIZE_TIMEOUT"?"OCR_WORKER_RECOGNIZE_TIMEOUT":
+          ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
+        failure.ocrPhase=phase;
+        session.recognitionFailure=failure;
+        throw failure;
+      }
+      throw error;
+    }
+  }
   function cancelActiveOcr(){
     if(activeOcrSession)stopOcrSession(activeOcrSession);
   }
@@ -138,6 +155,7 @@
   var MAX_PDF_IMAGE_PIXELS=16*1024*1024;
   var ACCEPTED={"image/jpeg":true,"image/png":true,"image/webp":true,"application/pdf":true};
   function show(message){
+    delete report.dataset.ocrFailurePhase;
     report.replaceChildren();
     var line=document.createElement("p");
     line.textContent=message;
@@ -511,6 +529,7 @@
       // as soon as the current recognition returns control to JavaScript.
       if(typeof isStale==="function"&&isStale())
         throw Error("OCR_SOURCE_CANCELLED");
+      if(session?.recognitionFailure)throw session.recognitionFailure;
       if(ocrPoisonReason)throw Error(ocrPoisonReason);
     }
     if(typeof window.Tesseract==="undefined"||
@@ -579,11 +598,11 @@
       activeOcrSession=session;
       ensureCurrent();
       if(deskewed||faintBase){
-        const untouched=await runOcrOperation(session,"recognize",image);
+        const untouched=await recognizeAt(session,"RAW_VETO",image);
         ensureCurrent();
         rawReview=window.FurusatoSlipReview.reviewText(untouched?.data?.text,true);
       }
-      var a=await runOcrOperation(session,"recognize",original,{}, {text:true,blocks:true});
+      var a=await recognizeAt(session,"ORIGINAL",original,{}, {text:true,blocks:true});
       ensureCurrent();
       // Request enhanced geometry only if the first read has a strictly
       // bounded, complete table plan. No added OCR pass for unrelated pages.
@@ -595,8 +614,8 @@
       const bilingualA=allowGridRecovery&&!rectified&&!deskewed&&regions?.planBilingual?.(
         a?.data?.blocks,original.width,original.height,window.FurusatoSlipReview.reviewText(a?.data?.text));
       var b=firstPlan?.status==="READY"||bilingualA?.status==="READY"
-        ?await runOcrOperation(session,"recognize",enhanced,{}, {text:true,blocks:true})
-        :await runOcrOperation(session,"recognize",enhanced);
+        ?await recognizeAt(session,"ENHANCED",enhanced,{}, {text:true,blocks:true})
+        :await recognizeAt(session,"ENHANCED",enhanced);
       ensureCurrent();
       // Whole-page OCR confidence includes irrelevant names/addresses.
       // Compare the required tax fields and tax year only, with no
@@ -621,7 +640,7 @@
             if(!ctx)throw Error("FIELD_REGION_CANVAS_UNAVAILABLE");
             ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
             ctx.drawImage(original,region.left,region.top,region.width,region.height,0,0,crop.width,crop.height);
-            const rec=await runOcrOperation(session,"recognize",crop);
+            const rec=await recognizeAt(session,"SEPARATE_CROP",crop);
             ensureCurrent();
             values.push({key:region.key,text:rec?.data?.text,confidence:rec?.data?.confidence});
           }finally{crop.width=0;crop.height=0;}
@@ -663,7 +682,7 @@
               ctx.drawImage(original,
                 region.left,region.top,region.width,region.height,
                 border,border,w,h);
-              var rec=await runOcrOperation(session,"recognize",crop);
+              var rec=await recognizeAt(session,"FIELD_CROP",crop);
               ensureCurrent();
               values.push({key:region.key,text:rec?.data?.text,
                 confidence:rec?.data?.confidence});
@@ -708,7 +727,7 @@
                 const ctx=crop.getContext("2d");if(!ctx)throw Error("FIELD_REGION_CANVAS_UNAVAILABLE");
                 ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
                 ctx.drawImage(source,region.left,region.top,region.width,region.height,pad,pad,w,h);
-                const rec=await runOcrOperation(session,"recognize",crop);
+                const rec=await recognizeAt(session,"BILINGUAL_CROP",crop);
                 ensureCurrent();
                 values.push({key:region.key,text:rec?.data?.text,confidence:rec?.data?.confidence});
               }finally{crop.width=0;crop.height=0;}
@@ -751,7 +770,7 @@
                     if(!ctx)throw Error("FIELD_REGION_CANVAS_UNAVAILABLE");
                     ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
                     ctx.drawImage(source,region.left,region.top,region.width,region.height,border,border,width,height);
-                    const rec=await runOcrOperation(session,"recognize",crop);
+                    const rec=await recognizeAt(session,"GRID_DIGIT",crop);
                     ensureCurrent();
                     values.push({key:region.key,text:rec?.data?.text});
                   }finally{crop.width=0;crop.height=0;}
@@ -782,7 +801,7 @@
                     if(!ctx)throw Error("HEADER_REGION_CANVAS_UNAVAILABLE");
                     ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
                     ctx.drawImage(original,region.left,region.top,region.width,region.height,border,border,width,height);
-                    const rec=await runOcrOperation(session,"recognize",crop);
+                    const rec=await recognizeAt(session,"GRID_HEADER",crop);
                     ensureCurrent();
                     reads.push({key:region.key,text:rec?.data?.text});
                   }finally{crop.width=0;crop.height=0;}
@@ -807,7 +826,7 @@
                       if(!ctx)throw Error("LABEL_REGION_CANVAS_UNAVAILABLE");
                       ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
                       ctx.drawImage(original,region.left,region.top,region.width,region.height,border,border,width,height);
-                      const rec=await runOcrOperation(session,"recognize",crop);
+                      const rec=await recognizeAt(session,"GRID_LABEL",crop);
                       ensureCurrent();
                       labels.push({key:region.key,text:rec?.data?.text});
                     }finally{crop.width=0;crop.height=0;}
@@ -1194,6 +1213,7 @@
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。応答が停止したため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
+          if(recognitionPhases.includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
         }
       }
     }finally{

@@ -162,7 +162,11 @@ async function main(){
     ];
     return rules.find(([message])=>detail.includes(message))?.[1]||"OTHER_CANDIDATE_HOLD";
    }):null;
-   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,elapsedMs:Date.now()-started};
+   const holdPhase=status==="HOLD"?await page.locator("#slipReview").evaluate(el=>{
+    const allowed=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
+    return allowed.includes(el.dataset.ocrFailurePhase)?el.dataset.ocrFailurePhase:null;
+   }):null;
+   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
    (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
    assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);
    // Keep the same document sequence and hard assertions; wait even on HOLD.

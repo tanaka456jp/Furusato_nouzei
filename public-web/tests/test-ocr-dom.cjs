@@ -784,6 +784,36 @@ async function main(){
      }finally{win.Tesseract.createWorker=factory;}
    }
  }
+ // A normal or enhanced read rejection must fail closed, with a fixed
+ // phase code. A subsequent explicit scan clears the old diagnostic.
+ {
+   const factory=win.Tesseract.createWorker;
+   for(const [rejectAt,phase] of [[1,"ORIGINAL"],[2,"ENHANCED"]]){
+     let reads=0,stops=0;
+     win.Tesseract.createWorker=async()=>({
+       recognize:async()=>{if(++reads===rejectAt)throw Error("PRIVATE_PHASE_SENTINEL");return {data:{text}};},
+       terminate:async()=>{stops++;}
+     });
+     try{
+       form.reset();field("year").value="2026";
+       Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-phase.png")]});
+       file.dispatchEvent(new win.Event("change",{bubbles:true}));
+       scan.click();
+       for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+       assert.equal(scan.disabled,false);assert.equal(reads,rejectAt);assert.equal(stops,1);
+       assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+       assert.equal(field("salaryGross").value,"");
+       const report=doc.getElementById("slipReview");
+       assert.equal(report.dataset.ocrFailurePhase,phase);
+       assert.doesNotMatch(report.textContent,/PRIVATE_PHASE_SENTINEL/);
+       win.Tesseract.createWorker=factory;
+       scan.click();
+       for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+       assert.equal(scan.disabled,false);assert.equal(report.dataset.ocrFailurePhase,undefined);
+       assert.equal(transfer.disabled,false);assert.equal(check.checked,false);
+     }finally{win.Tesseract.createWorker=factory;}
+   }
+ }
  // Accelerate only the production watchdog timers. A recognize promise
  // that never resolves must fail closed, release the worker exactly once,
  // and refuse another worker until a fresh page. A late reply is ignored.
