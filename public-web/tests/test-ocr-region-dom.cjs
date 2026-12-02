@@ -368,6 +368,47 @@ async function main(){
  assert.equal(form.elements.namedItem("acknowledgedExclusions").checked,false);
  assert.equal(dom.getElementById("result").hidden,true);
  win.FurusatoOcrRegions.planGridCanvas=originalPlan;
+ // Isolate bilingual dispatch: Japanese whole pages stay PNG,
+ // English crops use bounded P6; a failed crop cannot be reused.
+ const regionApi=win.FurusatoOcrRegions;
+ const plan={status:"READY",fields:lines.map(([key],i)=>({key,left:80+i*120,top:120,width:100,height:28}))};
+ regionApi.planSeparate=()=>({status:"HOLD"});
+ regionApi.planBilingual=()=>plan;
+ regionApi.agreeBilingual=()=>true;
+ let failEnglish=false,englishReads=0,japaneseReads=0,stops=[],languages=[],assessCalls=0;
+ regionApi.assessBilingual=(_a,_b,first,second)=>{
+  assessCalls++;
+  assert.equal(first.length,4);assert.equal(second.length,4);
+  return {eligibleForManualTransfer:false};
+ };
+ win.Tesseract.createWorker=async lang=>{
+  languages.push(lang);
+  return {setParameters:async()=>{},terminate:async()=>{stops.push(lang);},
+   recognize:async bytes=>{
+    if(lang==="jpn"){
+     japaneseReads++;assert.equal(bytes[0],137);
+     return {data:{text:"令和8年分 給与所得の源泉徴収票",blocks:[]}};
+    }
+    const read=englishReads++;
+    const w=read%8<4?140:240,h=read%8<4?68:96;
+    const header=Buffer.from("P6\n"+w+" "+h+"\n255\n");
+    assert.deepEqual(Buffer.from(bytes.slice(0,header.length)),header);
+    assert.equal(bytes.length,header.length+w*h*3);
+    assert.equal(bytes[header.length],255);
+    if(failEnglish)throw Error("PRIVATE_CROP_SENTINEL");
+    return {data:{text:"123",confidence:95}};
+   }};
+ };
+ file("bilingual-pnm.png");await run();
+ assert.deepEqual(languages,["jpn","eng"]);assert.deepEqual(stops,["jpn","eng"]);
+ assert.equal(japaneseReads,2);assert.equal(englishReads,8);assert.equal(assessCalls,1);
+ assert.equal(transfer.disabled,true);
+ failEnglish=true;file("bilingual-pnm-reject.png");await run();
+ assert.equal(englishReads,9);assert.equal(assessCalls,1);
+ assert.deepEqual(stops,["jpn","eng","jpn","eng"]);
+ assert.equal(transfer.disabled,true);
+ assert.equal(dom.getElementById("slipReview").dataset.ocrFailurePhase,"BILINGUAL_CROP");
+ assert.equal(dom.getElementById("slipReview").textContent.includes("PRIVATE_CROP_SENTINEL"),false);
  assert.equal(external,0);
  doc.window.close();
  console.log("PUBLIC_OCR_FIELD_REREAD_DOM_VETO_PASS; synthetic only; RELEASE_HOLD");
