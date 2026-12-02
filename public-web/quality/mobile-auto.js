@@ -112,6 +112,13 @@
   check(rows().length===2&&is(values(),["—","—"]));
   // A thrown reader error is distinct from a genuine reviewed negative.
   // Only inspect the fixed text emitted by batch.js, never log its contents.
+  for(const [index,row] of rows().entries()){
+   if(row.querySelector(".batch-reason")?.textContent.includes("読取不能：")){
+    const stage=row.dataset.readFailureStage,phase=row.dataset.readFailurePhase;
+    const stages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"],phases=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
+    console.info("MOBILE_QA_BATCH_READ_FAILURE "+Number(name.slice(0,2))+" "+(index+1)+" "+(stages.includes(stage)?stage:"BATCH_PAGE_READ")+" "+(phases.includes(phase)?phase:"NONE"));
+   }
+  }
   check(rows().every(row=>!row.querySelector(".batch-reason")?.textContent.includes("読取不能：")));
   check(!field(0,"confirmed").disabled&&field(1,"confirmed").disabled);
   check(field(0,"sourceYear").value===current[0]&&keys.every((k,i)=>field(0,k).value===current[i+1]));

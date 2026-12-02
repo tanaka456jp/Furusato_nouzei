@@ -29,6 +29,14 @@
   "deductionsReference","socialInsurance"];
  const yen=v=>Number.isSafeInteger(v)?
     v.toLocaleString("ja-JP")+"円":"—";
+ // Fixed codes only: never retain exception text, source values or paths.
+ const readStages=Object.freeze(["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"]);
+ const readPhases=Object.freeze(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"]);
+ function readFailure(error){
+  const code=error?.message,phase=error?.ocrPhase;
+  return {stage:readStages.includes(code)?code:"BATCH_PAGE_READ",
+   phase:readPhases.includes(phase)?phase:null};
+ }
  function say(text){status.textContent=text;}
  function updateButtons(){
   scan.disabled=running;
@@ -62,6 +70,10 @@
   table.hidden=rows.length===0;
   rows.forEach((r,i)=>{
    const tr=document.createElement("tr");
+   if(r.readFailure){
+    tr.dataset.readFailureStage=r.readFailure.stage;
+    if(r.readFailure.phase)tr.dataset.readFailurePhase=r.readFailure.phase;
+   }
    cell(tr,String(r.page));
    const label=cell(tr,"");
    const name=formControl("input",{
@@ -355,10 +367,13 @@
     try{
      const review=await reader.readPage(doc,opened.session,page,stale);
      if(stale())break;
+     // A failed auxiliary read must not qualify as a genuine negative.
+     if(Array.isArray(review?.reasons)&&review.reasons.includes("BILINGUAL_RECHECK_FAILED"))throw Error("BILINGUAL_RECHECK_FAILED");
      row=core.fromPage(page,review,plannedYear);
-    }catch(_){
+    }catch(error){
      if(stale())break;
      row=core.holdRow(page,"読取不能：手入力・原票確認が必要");
+     row.readFailure=readFailure(error);
      row.year=plannedYear;
     }
     rows.push(row);

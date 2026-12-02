@@ -181,7 +181,14 @@ async function main(){
   await page.waitForFunction(()=>!document.getElementById("batchScan").disabled&&document.querySelectorAll("#batchRows tr").length===2,null,{timeout:240000});
   const rows=page.locator("#batchRows tr"),first=rows.first(),second=rows.nth(1);
   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["—","—"]);
-  assert.ok((await rows.locator(".batch-reason").allTextContents()).every(v=>!v.includes("読取不能：")),"Reader failure is not successful negative batch recognition");
+  const readFailures=await rows.evaluateAll(elements=>elements.flatMap((row,i)=>{
+   const stage=row.dataset.readFailureStage,phase=row.dataset.readFailurePhase;
+   const stages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"],phases=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
+   return row.querySelector(".batch-reason")?.textContent.includes("読取不能：")
+    ?[{page:i+1,stage:stages.includes(stage)?stage:"BATCH_PAGE_READ",phase:phases.includes(phase)?phase:null}]:[];
+  }));
+  console.log(JSON.stringify({schema:"web-mixed-raster-read-failures/v1",fixture:18,readFailures}));
+  assert.deepEqual(readFailures,[],"Reader failure is not successful negative batch recognition");
   assert.equal(await second.locator('[data-field="confirmed"]').isEnabled(),false);
   const batchEligible=await first.locator('[data-field="confirmed"]').isEnabled();
   if(batchEligible){

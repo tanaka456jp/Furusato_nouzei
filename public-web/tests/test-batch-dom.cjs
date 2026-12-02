@@ -22,6 +22,7 @@ const candidatesA={salaryGross:5000000,salaryIncomeReference:3560000,
  deductionsReference:1430000,socialInsurance:750000};
 const candidatesB={salaryGross:7000000,salaryIncomeReference:5200000,
  deductionsReference:1670000,socialInsurance:1000000};
+let injectedReadError=null,injectedReviewFailure=false;
 const reviews=[
  {year:2025,eligibleForManualTransfer:true,
   candidates:candidatesA,recipientName:"架空一郎"},
@@ -32,7 +33,11 @@ win.FurusatoBatchPdf={
  maxBytes:8*1024*1024,
  beginBatch:()=>true,endBatch:()=>{},
  open:async()=>({session:{},document:{numPages:2}}),
- readPage:async(_doc,_session,page)=>reviews[page-1],
+ readPage:async(_doc,_session,page)=>{
+  if(page===2&&injectedReadError)throw injectedReadError;
+  if(page===2&&injectedReviewFailure)return {eligibleForManualTransfer:false,reasons:["BILINGUAL_RECHECK_FAILED"]};
+  return reviews[page-1];
+ },
  close:async()=>{},cancel:()=>{}
 };
 win.eval(script("batch.js"));
@@ -289,6 +294,31 @@ function type(idx,key,value){
  assert.equal(d.querySelector("#batchRows tr .batch-result").textContent,"—");
  assert.equal(d.querySelector('[data-confirm-social-zero="0"]'),null);
  }
+ // Page-specific reader errors retain no raw text and cannot become a
+ // legitimate negative. Other pages stay available for manual confirmation.
+ for(const [error,reviewFailure,expected,phase] of [
+  [Object.assign(Error("OCR_WORKER_RECOGNIZE"),{ocrPhase:"ORIGINAL"}),false,"OCR_WORKER_RECOGNIZE","ORIGINAL"],
+  [Object.assign(Error("PRIVATE_BATCH_SENTINEL"),{ocrPhase:"PRIVATE_PHASE_SENTINEL"}),false,"BATCH_PAGE_READ",undefined],
+  [null,true,"BILINGUAL_RECHECK_FAILED",undefined]
+ ]){
+  injectedReadError=error;injectedReviewFailure=reviewFailure;
+  d.getElementById("batchScan").click();
+  for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
+  const rows=[...d.querySelectorAll("#batchRows tr")];
+  assert.equal(rows.length,2);assert.equal(rows[0].dataset.readFailureStage,undefined);
+  assert.equal(rows[1].dataset.readFailureStage,expected);
+  assert.equal(rows[1].dataset.readFailurePhase,phase);
+  assert.match(rows[1].querySelector(".batch-reason").textContent,/読取不能：/);
+  assert.equal(choose(1,"confirmed").disabled,true);
+  assert.equal(rows[1].querySelector(".batch-result").textContent,"—");
+  assert.doesNotMatch(rows[1].outerHTML,/PRIVATE_BATCH_SENTINEL|PRIVATE_PHASE_SENTINEL/);
+ }
+ injectedReadError=null;injectedReviewFailure=false;
+ d.getElementById("batchScan").click();
+ for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(d.querySelector("#batchRows tr:nth-child(2)").dataset.readFailureStage,undefined);
+ assert.equal(choose(1,"confirmed").disabled,false);
+ console.log("PUBLIC_WEB_BATCH_FIXED_FAILURE_DIAGNOSTICS_PASS; synthetic only; HOLD");
  // History restoration must not re-expose rows, labels or derived values.
  const historyEvent=(type,persisted)=>{const ev=new win.Event(type);Object.defineProperty(ev,"persisted",{value:persisted});win.dispatchEvent(ev);};
  change(0,"label","SYNTHETIC_HISTORY_LABEL");
