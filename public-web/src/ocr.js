@@ -72,6 +72,7 @@
     // v7 rejects with either Error or string. Match only the exact
     // documented internal errors, never retain or forward arbitrary text.
     const message=typeof error==="string"?error:error?.message;
+    if(message==="OCR_WORKER_RECOGNIZE_ENCODE")return message;
     if(message==="Error attempting to read image."||
        message==="Error: Error attempting to read image.")
       return "OCR_WORKER_RECOGNIZE_IMAGE_READ";
@@ -113,6 +114,31 @@
     }
     return session.stopPromise;
   }
+  // v7's Canvas loader uses toBlob + an async FileReader callback.
+  // Feed the same lossless PNG bytes explicitly to avoid its implicit
+  // serialization path. Bound and validate the payload before dispatch.
+  // The existing operation deadline covers encoding and recognition.
+  async function encodeRecognitionCanvas(canvas){
+    try{
+      const width=canvas.width,height=canvas.height,maxBytes=64*1024*1024;
+      if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||
+         width<=0||height<=0||width*height>10000000||typeof canvas.toBlob!=="function")
+        throw Error("INVALID");
+      const blob=await new Promise((resolve,reject)=>{
+        try{canvas.toBlob(value=>resolve(value),"image/png");}
+        catch(_){reject(Error("INVALID"));}
+      });
+      if(!blob||blob.type!=="image/png"||!Number.isSafeInteger(blob.size)||
+         blob.size<33||blob.size>maxBytes||typeof blob.arrayBuffer!=="function")
+        throw Error("INVALID");
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      if(bytes.length!==blob.size||![137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((v,i)=>bytes[i]===v))
+        throw Error("INVALID");
+      const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+      if(view.getUint32(16)!==width||view.getUint32(20)!==height)throw Error("INVALID");
+      return bytes;
+    }catch(_){throw Error("OCR_WORKER_RECOGNIZE_ENCODE");}
+  }
   function runOcrOperation(session,method,...args){
     if(session.cancelled)return Promise.reject(Error("OCR_SOURCE_CANCELLED"));
     if(ocrPoisonReason)return Promise.reject(Error(ocrPoisonReason));
@@ -121,8 +147,15 @@
     return workerDeadline(()=>new Promise((resolve,reject)=>{
       const interrupt=()=>reject(Error("OCR_SOURCE_CANCELLED"));
       session.interrupt=interrupt;
-      Promise.resolve().then(()=>{
+      Promise.resolve().then(async()=>{
         if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
+        if(method==="recognize"){
+          args[0]=await encodeRecognitionCanvas(args[0]);
+          // The encoder may resolve after cancellation or timeout.
+          // Never submit a late job to a terminated/poisoned worker.
+          if(session.cancelled)throw Error("OCR_SOURCE_CANCELLED");
+          if(ocrPoisonReason)throw Error(ocrPoisonReason);
+        }
         return session.worker[method](...args);
       }).then(resolve,error=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):"OCR_WORKER_PARAMETERS")));
     }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
@@ -137,7 +170,7 @@
     catch(error){
       if(error?.message!=="OCR_SOURCE_CANCELLED"){
         const failure=Error(error?.message==="OCR_WORKER_RECOGNIZE_TIMEOUT"?"OCR_WORKER_RECOGNIZE_TIMEOUT":
-          ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
+          ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
         failure.ocrPhase=phase;
         session.recognitionFailure=failure;
         throw failure;
@@ -1215,7 +1248,7 @@
             RECTIFIED_IMAGE_QUALITY_HOLD:"補正後の画像品質が不足しています。原票を正面から撮影してください。"
           };
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
-          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
+          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。安全に処理を継続できないため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");

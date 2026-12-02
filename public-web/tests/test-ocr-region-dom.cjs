@@ -38,6 +38,15 @@ win.HTMLCanvasElement.prototype.getContext=function(){
    return {data:new Uint8ClampedArray((w||this.canvas?.width||1200)*(h||this.canvas?.height||800)*4)};
   },putImageData(){}};
 };
+// Fake PNG header only; the recognition engine itself is mocked.
+ win.HTMLCanvasElement.prototype.toBlob=function(callback,mime){
+   assert.equal(mime,"image/png");
+   const bytes=new win.Uint8Array(33);
+   bytes.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);
+   const view=new win.DataView(bytes.buffer);
+   view.setUint32(16,this.width);view.setUint32(20,this.height);
+   callback({type:"image/png",size:bytes.length,arrayBuffer:async()=>bytes.buffer});
+ };
 const lines=[
  ["salaryGross","支払金額","7,000,000円"],
  ["salaryIncomeReference","給与所得控除後の金額","5,200,000円"],
@@ -89,6 +98,8 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
   assert.equal(params.tessedit_char_whitelist,gridHeaderMode&&gridParameters>=2?"":"0123456789,.-");
   gridParameters++;
  },recognize:async(_image,options,output)=>{
+  assert.ok(_image instanceof win.Uint8Array);
+  assert.equal(_image[0],137);
   calls++;
   if((deskewMock||faintMock)&&!rawRead){rawRead=true;return {data:{text:rawOverride??full,confidence:95}};}
   if(gridMode){

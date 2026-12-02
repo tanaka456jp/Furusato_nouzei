@@ -223,3 +223,8 @@ Run #46851742137 HEAD a2128f355194 / merge 16d7f9934bd53b83e3936cd2c78612c614712
 ## 2026-12-02 終了拒否試験のスコープ回帰修復
 
 Run #46855917124 HEAD 15606a6d1297 / merge 51e83cbcc6b99e5730218ba8253532f4214c2031。static job 143372295166 は test-ocr-dom.cjs:624 の originalWorkerFactory 未定義で失敗、hosted Edge成功、後続WebKit・物理Windows SKIP。他3ワークフロー成功。終了拒否試験を別DOMに移した際に通常の起動・認識失敗試験が旧ローカル変数を参照した回帰。各故障試験で現factoryを捕捉しfinallyで復元、通常factoryとの同一性assertを追加。製品コード・認識条件・税額式・試験基準は不変。新CI未確認、公開HOLD。
+
+
+## 2026-12-02 通常認識段階の障害・明示的PNG転送
+
+Run #46856641204 HEAD 753c1393265d / merge a8792076100552b9d9349232cef118e125308d11。static DOM・終了拒否lockout PASS、hosted Edge・format・remote成功、local mobile job 143375867042 は17 raster PDF ORIGINALでOCR_WORKER_RECOGNIZE（正例6完了、外部送信の証拠なし、oom_kill 0）。[Tesseract v7 loadImage](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/worker/browser/loadImage.js) のCanvas経路はtoBlob内async FileReader、Uint8Array経路は直接byte変換。[createWorker](https://raw.githubusercontent.com/naptha/tesseract.js/v7.0.0/src/createWorker.js) はloadImage後recognize jobを送信する。今回、同じlossless PNGを明示的に生成・サイズ/MIME/signature/寸法検証しUint8Arrayで渡す。10M画素、64MiB上限、操作期限内、cancel/timeout後の遅延送信禁止。PNG変換失敗専用固定コード、4種異常と遅延cancelのDOM回帰、既存region mockも更新。原因がこの経路にあるという確証はない。旧配信不変、認識パス/合格基準/税額式は維持、新CI未確認、公開HOLD。

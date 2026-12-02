@@ -61,6 +61,15 @@ async function main(mode="normal"){
     putImageData(){}
    };
  };
+// Fake PNG header only; the recognition engine itself is mocked.
+ win.HTMLCanvasElement.prototype.toBlob=function(callback,mime){
+   assert.equal(mime,"image/png");
+   const bytes=new win.Uint8Array(33);
+   bytes.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);
+   const view=new win.DataView(bytes.buffer);
+   view.setUint32(16,this.width);view.setUint32(20,this.height);
+   callback({type:"image/png",size:bytes.length,arrayBuffer:async()=>bytes.buffer});
+ };
  win.Tesseract={
    OEM:{LSTM_ONLY:1},
    createWorker:async(lang,oem,opts)=>{
@@ -71,7 +80,9 @@ async function main(mode="normal"){
      assert.ok(opts.workerPath.includes("/vendor/tesseract/worker.min.js"));
      assert.ok(opts.langPath.includes("/vendor/tesseract/lang"));
      return {
-       recognize:async()=>{
+       recognize:async(bytes)=>{
+         assert.ok(bytes instanceof win.Uint8Array);
+         assert.equal(bytes[0],137);
          recognized++;
          // The synthetic page-wide confidence is intentionally low:
          // irrelevant identity/address text must not veto correct tax fields.
@@ -836,6 +847,57 @@ async function main(mode="normal"){
        assert.equal(scan.disabled,false);assert.equal(report.dataset.ocrFailurePhase,undefined);
        assert.equal(transfer.disabled,false);assert.equal(check.checked,false);
      }finally{win.Tesseract.createWorker=factory;}
+   }
+ }
+ // Invalid canvas encoding must stop before recognition. Test null,
+ // wrong MIME, corrupt signature and mismatched PNG dimensions.
+ {
+   const originalEncode=win.HTMLCanvasElement.prototype.toBlob;
+   const originalFactory=win.Tesseract.createWorker;
+   let calls=0,stops=0;
+   win.Tesseract.createWorker=async()=>({
+    recognize:async()=>{calls++;return {data:{text}};},
+    terminate:async()=>{stops++;}
+   });
+   try{
+    const encoders=[
+     cb=>cb(null),
+     cb=>cb({type:"image/jpeg",size:33,arrayBuffer:async()=>new win.ArrayBuffer(33)}),
+     cb=>cb({type:"image/png",size:33,arrayBuffer:async()=>new win.ArrayBuffer(33)}),
+     cb=>{const data=new win.Uint8Array(33);data.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);cb({type:"image/png",size:33,arrayBuffer:async()=>data.buffer});}
+    ];
+    for(const encode of encoders){
+     win.HTMLCanvasElement.prototype.toBlob=encode;
+     form.reset();field("year").value="2026";
+     Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-encode-failure.png")]});
+     file.dispatchEvent(new win.Event("change",{bubbles:true}));scan.click();
+     for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+     assert.equal(scan.disabled,false);
+     assert.equal(calls,0);assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+     assert.match(doc.getElementById("slipReview").textContent,/OCR_WORKER_RECOGNIZE_ENCODE/);
+     assert.equal(doc.getElementById("slipReview").dataset.ocrFailurePhase,"ORIGINAL");
+    }
+    assert.equal(stops,4);
+    // Cancel while the PNG callback is pending; the late bytes must not
+    // enter the already stopped worker.
+    let deliver;
+    win.HTMLCanvasElement.prototype.toBlob=function(cb,mime){originalEncode.call(this,blob=>{deliver=()=>cb(blob);},mime);};
+    form.reset();field("year").value="2026";
+    Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-encode-cancel.png")]});
+    file.dispatchEvent(new win.Event("change",{bubbles:true}));scan.click();
+    for(let i=0;i<100&&!deliver;i++)await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(typeof deliver,"function");
+    // Snapshot the valid header before the cancellation releases canvas.
+    const pending=deliver;
+    Object.defineProperty(file,"files",{configurable:true,value:[]});
+    file.dispatchEvent(new win.Event("change",{bubbles:true}));
+    for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(scan.disabled,false);assert.equal(stops,5);
+    pending();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(calls,0);assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+   }finally{
+    win.HTMLCanvasElement.prototype.toBlob=originalEncode;
+    win.Tesseract.createWorker=originalFactory;
    }
  }
  // Accelerate only the production watchdog timers. A recognize promise
