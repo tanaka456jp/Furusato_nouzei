@@ -218,3 +218,8 @@ Run #46803572092 HEAD 1066007a80ea / merge 0d71dc24e630af5f138d9379fff8e56169ef2
 ## 2026-12-02 段階診断後の全ホスト合格・終了拒否の安全停止
 
 Run #46851742137 HEAD a2128f355194 / merge 16d7f9934bd53b83e3936cd2c78612c614712307。個別5 hosted jobs SUCCESS、物理Windows SKIP。形式別通常10/10、薄印字4/4、異常16/16、混在PDF PASS。独立local/remote各14正例・16負例・2一括、故障注入単票・一括PASS、外部通信0、oom_kill 0。原画像・補正認識故障のDOM回帰PASS。根本原因・長期安定性未確定。配信用artifact 15589451939 ZIP実体SHA256 d2e30093fbf8fd2a13b7cac7958d8b3a1e41fd6f07021091aaadce63414180c5、manifest SHA256 ac89ff46406e8b08d8013f4ec90c95bc2a7860a43e13312bc90f6c1df42ea50e、86ファイル全件サイズ・ハッシュ、固定32資料、HTML2件、build/run、Vercel設定7ヘッダー、robots拒否を独立検査。HTTPS実ホスト全資産照合ではない。配信済み旧版不変更。terminate拒否でも安全な終了の確認不能として同一ページ再起動禁止。既存終了拒否・canvas解放回帰を独立DOMに移し、別ファイル選択後もworker起動1回、終了1回、転記禁止を確認する試験を追加。自動ハーネスにも固定9段階ログを追加、原文非出力。認識条件・税額式・基準変更なし。新CI未確認、公開HOLD。
+
+
+## 2026-12-02 終了拒否試験のスコープ回帰修復
+
+Run #46855917124 HEAD 15606a6d1297 / merge 51e83cbcc6b99e5730218ba8253532f4214c2031。static job 143372295166 は test-ocr-dom.cjs:624 の originalWorkerFactory 未定義で失敗、hosted Edge成功、後続WebKit・物理Windows SKIP。他3ワークフロー成功。終了拒否試験を別DOMに移した際に通常の起動・認識失敗試験が旧ローカル変数を参照した回帰。各故障試験で現factoryを捕捉しfinallyで復元、通常factoryとの同一性assertを追加。製品コード・認識条件・税額式・試験基準は不変。新CI未確認、公開HOLD。

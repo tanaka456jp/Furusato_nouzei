@@ -95,6 +95,7 @@ async function main(mode="normal"){
  win.eval(script("ocr-image-header.js"));
  win.eval(script("ocr-perspective.js"));
  win.eval(script("ocr.js"));
+ const baselineWorkerFactory=win.Tesseract.createWorker;
  function field(name){return form.elements.namedItem(name);}
  // A poisoned document is intentionally not reused for the other tests.
  if(mode==="termination"){
@@ -604,6 +605,8 @@ async function main(mode="normal"){
  // An initialization or recognition failure must never display raw worker
  // errors or permit transfer, even if a previous scan succeeded.
  for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE"]){
+   // Each independent fault fixture restores its own original factory.
+   const stageFactory=win.Tesseract.createWorker;
    form.reset();field("year").value="2026";
    Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-worker-stage.png")]});
    file.dispatchEvent(new win.Event("change",{bubbles:true}));
@@ -621,8 +624,9 @@ async function main(mode="normal"){
      assert.match(doc.getElementById("slipReview").textContent,new RegExp("処理区分："+stage));
      assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_PRIVATE_WORKER_TEXT/);
      assert.equal(stops,stage==="OCR_WORKER_INIT"?0:1);
-   }finally{win.Tesseract.createWorker=originalWorkerFactory;}
+   }finally{win.Tesseract.createWorker=stageFactory;}
  }
+ assert.equal(win.Tesseract.createWorker,baselineWorkerFactory,"normal fault tests must restore the original factory");
  // A reread with no file AFTER a completed transfer must invalidate
  // the old source. It must not resurrect an estimate when exclusions are
  // checked again. A reset intentionally restores normal manual input.
