@@ -44,6 +44,15 @@ const faintCases=[
  ["13-bilingual-duplicate-label.png",null,false,true],
  ["14-bilingual-conflicting-year.png",null,false,true]
 ];
+// Exercise the previously failing PDF between normal raster/JPEG sources
+// after the full format suite. Each is a fresh scan, not a retry, and
+// every single result must satisfy the normal exact/negative HOLD gates.
+// This is a fixed synthetic stress cohort, not independent real-slip evidence.
+const stressCases=Array.from({length:3},()=>[
+ ["17-bilingual-raster.pdf",current,true,false,true],
+ ["20-raster-period.pdf",null,false,false,true],
+ ["29-jpeg-prior-year.jpg",prior,true,false,true]
+]).flat();
 async function faintFile(page,name){
  const packaged={"08-positive-image.png":"30-faint-08-positive-image.png","09-positive-lines.png":"31-faint-09-positive-lines.png","10-bilingual-varied.png":"32-faint-10-bilingual-varied.png","19-bilingual-previous-year.png":"33-faint-19-bilingual-previous-year.png","11-bilingual-printed-period.png":"34-faint-11-bilingual-printed-period.png","12-bilingual-printed-minus.png":"35-faint-12-bilingual-printed-minus.png","13-bilingual-duplicate-label.png":"36-faint-13-bilingual-duplicate-label.png","14-bilingual-conflicting-year.png":"37-faint-14-bilingual-conflicting-year.png"}[name];
  assert.ok(packaged);
@@ -96,7 +105,7 @@ async function main(){
  const review=createReviewServer({root:path.resolve(__dirname,"../dist"),port:0});
  await review.listen();
  const origin="http://127.0.0.1:"+review.server.address().port;
- const results=[],faintResults=[];
+ const results=[],faintResults=[],stressResults=[];
  let browser,external=0;
  try{
   browser=edge?await chromium.launch({channel:"msedge",headless:true}):await webkit.launch({headless:true});
@@ -110,14 +119,14 @@ async function main(){
   const field=n=>page.locator('#calculator [name="'+n+'"]');
   const keys=Object.keys(current).filter(k=>k!=="year");
   const blank=async()=>{for(const k of keys)assert.equal(await field(k).inputValue(),"","Unexpected transfer: "+k);};
-  for(const [name,truth,required,faint] of [...cases,...faintCases]){
+  for(const [name,truth,required,faint,stress] of [...cases,...faintCases,...stressCases]){
    await page.goto(origin+"/index.html",{waitUntil:"load"});
    await field("year").selectOption("2026");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.locator("#slipFile").setInputFiles(path.join(fixtures,name));
    if(faint)await faintFile(page,name);
    const started=Date.now();
-   console.log(JSON.stringify({schema:"web-format-case-begin/v1",fixture:name,variant:faint?"faint-170":"original"}));
+   console.log(JSON.stringify({schema:"web-format-case-begin/v1",fixture:name,variant:stress?"stress":faint?"faint-170":"original"}));
    await page.locator("#slipScan").click();
    await page.waitForFunction(()=>!document.getElementById("slipScan").disabled&&!document.getElementById("slipReview").hidden,null,{timeout:180000});
    const eligible=await page.locator("#slipTransfer").isEnabled();
@@ -166,12 +175,18 @@ async function main(){
     const allowed=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
     return allowed.includes(el.dataset.ocrFailurePhase)?el.dataset.ocrFailurePhase:null;
    }):null;
-   const record={fixture:name,variant:faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
-   (faint?faintResults:results).push(record);console.log(JSON.stringify(record));
+   const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
+   (stress?stressResults:faint?faintResults:results).push(record);console.log(JSON.stringify(record));
    assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);
+   if(stress)assert.equal(status,truth?"EXACT_CANDIDATE":"HOLD","Repeated format regression: "+name);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
   }
+  assert.equal(stressResults.length,9);
+  assert.equal(stressResults.filter(x=>x.expected==="positive"&&x.status==="EXACT_CANDIDATE").length,6);
+  assert.equal(stressResults.filter(x=>x.expected==="negative"&&x.status==="HOLD"&&x.holdStage==="CANDIDATE_HOLD").length,3);
+  assert.equal(external,0);
+  console.log(JSON.stringify({schema:"web-repeated-bilingual-format/v1",scope,buildSha:process.env.GITHUB_SHA,positiveExact:6,negativeHold:3,readerFailures:0,externalRequests:external,release:"HOLD"}));
   // Same browser and build, but independent mixed-page product route.
   // Previously recovered normal raster page must also be usable in batch.
   await page.goto(origin+"/index.html",{waitUntil:"load"});
