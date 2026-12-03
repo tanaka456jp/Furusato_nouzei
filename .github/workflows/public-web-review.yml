@@ -405,14 +405,14 @@ jobs:
           echo 'Research only; original 1.56.1 gates remain. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
-  webkit-legacy-fresh-browser-research:
-    name: Legacy WebKit paired continuous and fresh browser comparison (SYNTHETIC RESEARCH ONLY)
+  webkit-intermediate-runtime-research:
+    name: Linux intermediate WebKit 1.60.0 format comparison (SYNTHETIC RESEARCH ONLY)
     needs: public-web
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
       options: --user 1001 --shm-size=1g
-    timeout-minutes: 35
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -422,28 +422,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install matching pinned test dependency
-        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+      - name: Install matching Playwright only in disposable CI checkout
+        run: npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.60.0
       - name: Download same-run synthetic QA package
         uses: actions/download-artifact@v4
         with:
           name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
           path: public-web
-      - name: Verify exact package and legacy browser runtime
+      - name: Verify exact package and intermediate runtime
         run: |
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
-          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.60.0"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Verify paired comparison orchestration without browser
-        run: node public-web/tests/legacy-webkit-paired-research.cjs --self-test
-      - name: Compare continuous and fresh browser on the same runner (no retry)
+          node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.60.0",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
+      - name: Compare identical synthetic format matrix
         env:
           FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
-        run: node public-web/tests/legacy-webkit-paired-research.cjs
+        run: node public-web/tests/test-webkit-format-candidates.cjs
       - name: Record research boundary
         if: always()
         run: |
-          echo 'Legacy same-runner paired experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Intermediate runtime research only; original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-mobile-browser:

@@ -153,8 +153,18 @@ async function main(){
    if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory-before/v1",scope,generation,fixture:name,variant:stress?"stress":faint?"faint-170":"original",memory:memoryBefore,release:"HOLD"}));
    const started=Date.now();
    console.log(JSON.stringify({schema:"web-format-case-begin/v1",fixture:name,variant:stress?"stress":faint?"faint-170":"original"}));
-   await page.locator("#slipScan").click();
-   await page.waitForFunction(()=>!document.getElementById("slipScan").disabled&&!document.getElementById("slipReview").hidden,null,{timeout:180000});
+   let crashObserved=false;
+   const onCrash=()=>{crashObserved=true;};
+   if(memoryResearch)page.on("crash",onCrash);
+   try{
+    await page.locator("#slipScan").click();
+    await page.waitForFunction(()=>!document.getElementById("slipScan").disabled&&!document.getElementById("slipReview").hidden,null,{timeout:180000});
+   }catch(error){
+    if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-interruption/v1",scope,generation,fixture:name,variant:stress?"stress":faint?"faint-170":"original",diagnostic:crashObserved?"PAGE_CRASH":!browser.isConnected()?"BROWSER_DISCONNECTED":page.isClosed()?"PAGE_CLOSED":error?.name==="TimeoutError"?"WAIT_TIMEOUT":"OTHER_WAIT_FAILURE",memory:caseMemory(),release:"HOLD"}));
+    throw error;
+   }finally{
+    if(memoryResearch)page.off("crash",onCrash);
+   }
    const eligible=await page.locator("#slipTransfer").isEnabled();
    await blank();
    assert.equal(await page.locator("#result").isVisible(),false);
