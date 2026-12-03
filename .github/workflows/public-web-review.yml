@@ -404,13 +404,13 @@ jobs:
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-legacy-fresh-browser-research:
-    name: Legacy WebKit fresh browser per fixture comparison (SYNTHETIC RESEARCH ONLY)
+    name: Legacy WebKit paired continuous and fresh browser comparison (SYNTHETIC RESEARCH ONLY)
     needs: public-web
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
       options: --user 1001 --shm-size=1g
-    timeout-minutes: 30
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -432,16 +432,14 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Compare legacy runtime with fresh browser per fixture
-        env:
-          FURUSATO_WEBKIT_FRESH_BROWSER: '1'
-        run: |
-          echo 'Fresh browser per fixture; standard JIT configuration; research only.'
-          node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Verify paired comparison orchestration without browser
+        run: node public-web/tests/legacy-webkit-paired-research.cjs --self-test
+      - name: Compare continuous and fresh browser on the same runner (no retry)
+        run: node public-web/tests/legacy-webkit-paired-research.cjs
       - name: Record research boundary
         if: always()
         run: |
-          echo 'Legacy fresh browser experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Legacy same-runner paired experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-mobile-browser:

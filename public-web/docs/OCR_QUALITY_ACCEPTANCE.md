@@ -352,3 +352,10 @@ push Run [#46290643315](https://github.com/tanaka456jp/Furusato_nouzei/actions/r
 HEAD 09a1443e6c81802b49921f621b3af4a3b7a37c6b のpush Run #47112602375 は9 SUCCESS / 1 FAILURE（OMG JIT比較）。PC1 job 144278487086 は PC1-Furusato-Excel / PC159N でSUCCESS。artifact 15727366837 の result.json は同SHA・PASS、57 PNG収録。通常正常10/10、薄印字正常4/4、反復正常6/6、負例12+4+3件HOLD、誤転記候補0・外部通信0（ログ）。混在PDFも合格。実原票・物理iPhoneの証拠ではない。PR #47112611925 は通常旧WebKitのWASMメモリ障害・モバイルのruntime障害。新WebKitの比較6ジョブはpush/PRとも全合格（引継ぎ累積35/35の一部）。OMG JIT比較はpush失敗/PR成功、設定有効性未確定のため研究枠を置換し、製品へ採用しない。
 
 旧WebKit 1.56.1 の既存39固定単票試験を同順序・同SHA・同条件で原票ごとに browser.close() / 新規launchし、混在PDFを別ブラウザで実施する研究モードを追加。通常方式は1起動のまま。研究方式は40起動と切断を確認、外部通信・誤転記・読取失敗・正常HOLD等の既存assertを変更しない。別プロセスのOSレベルPID確認は未実施。JITは通常設定。研究CI結果未確認。既存の物理PC1・通常WebKit・新WebKit試験、税額式、正式公開HOLDは変更しない。実原票不使用。
+
+
+### 2026-12-04 再生成初回比較全合格・同一Runnerでの対比較
+
+HEAD 683bffe98f880f6d09c358324b8d78c7b5dc98b5: push #47174602156 全10 SUCCESS、PR #47174617888 全実行9 SUCCESS / PC1 SKIP。再生成 job 144498406105 / 144498192639 は各39件・40起動、通常正常10、薄印字正常4、反復正常6、負例19 HOLD、混在PDF合格、外部通信0、oom_kill 0。通常 job 144498406023 / 144498192620 も全合格。39件 elapsedMs 合計は push 通常206744 / 再生成141660、PR 通常165092 / 再生成141015（起動・終了・遷移の一部を含まない、別Runnerで速度因果は未確定）。PC1 job 144501952539 / artifact 15761799796 result.json は同SHA・PASS・外部通信0・57 PNG、Edge 158.0.4370.45 / OS 10.0.26300。新WebKit 6/6追加合格（引継ぎ35/35から41/41）。合成のみ。正式公開HOLD。
+
+研究枠を同一Runner上の対比較へ拡張。pushは通常→再生成、PRは再生成→通常。各方式は既存39件と混在PDFを一度だけ実行し、失敗時も別方式を一度実行、どちらか不合格なら研究ジョブFAIL。各方式のプロセス開始・終了込みwallMs、cgroup current/peak/oom_killを前後で記録（未取得はnull、peakは累積であり方式単独最大値ではない）。各方式12分上限、ジョブ35分。通常・再生成の製品経路・assertは変更しない。順序・Runner差を減らす研究で、実iPhone・独立原票精度・原因確定ではない。新CI未確認。
