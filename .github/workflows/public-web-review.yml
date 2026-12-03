@@ -343,17 +343,7 @@ jobs:
           FURUSATO_BROWSER_CHANNEL: webkit
         run: node public-web/tests/test-ocr-browser-smoke.cjs
       - name: Compare real synthetic OCR candidates across formats (not iPhone)
-        id: normal_format_matrix
         run: node public-web/tests/test-webkit-format-candidates.cjs
-      - name: Research comparison with WebKit fast WASM memory disabled (NOT acceptance)
-        if: ${{ !cancelled() && (steps.normal_format_matrix.outcome == 'success' || steps.normal_format_matrix.outcome == 'failure') }}
-        env:
-          JSC_useWasmFastMemory: 'false'
-        run: |
-          echo 'RESEARCH ONLY: requested JSC_useWasmFastMemory=false; effective runtime setting not independently verified.'
-          node public-web/tests/test-webkit-format-candidates.cjs
-        # The original matrix failure remains a job failure. This separate
-        # cohort is not a retry, product fix, or physical Safari evidence.
       - name: Record final local container memory events
         if: always()
         run: |
@@ -362,6 +352,44 @@ jobs:
         run: |
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
+  webkit-runtime-research:
+    name: Linux newer WebKit runtime comparison (SYNTHETIC RESEARCH ONLY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install matching Playwright only in disposable CI checkout
+        run: npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.64.1
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify package and browser runtime
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.64.1"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.64.1",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
+      - name: Compare identical synthetic format matrix
+        run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Record research boundary
+        if: always()
+        run: |
+          echo 'Research only; original 1.56.1 gates remain. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-mobile-browser:
     name: Linux WebKit isolated local mobile harness (SYNTHETIC ONLY)
