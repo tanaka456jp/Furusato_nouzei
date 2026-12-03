@@ -8,6 +8,7 @@ const os=require("node:os");
 const {chromium}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const {summarizeAmountCrop}=require("./synthetic-amount-crop-metrics.cjs");
+const {installSyntheticOcrTrace}=require("./synthetic-ocr-trace.cjs");
 async function main(){
  const out=process.env.FURUSATO_SCREENSHOT_DIR;
  assert.ok(out,"Explicit screenshot output directory required");
@@ -258,42 +259,7 @@ async function main(){
   // Instrument ONLY this isolated synthetic-fixture browser. Delegate to
   // the real worker without modifying results or recognition parameters.
   // No diagnostic hook in production code; never use this on user slips.
-  await page.evaluate(()=>{
-    window.__syntheticOcrTrace=[];
-    const create=Tesseract.createWorker;
-    Tesseract.createWorker=async function(...args){
-      const worker=await create.apply(this,args);
-      const recognize=worker.recognize.bind(worker);
-      const set=worker.setParameters?.bind(worker);
-      if(set)worker.setParameters=async function(parameters,...rest){
-        window.__syntheticOcrTrace.push({kind:"parameters",parameters:{...parameters}});
-        return set(parameters,...rest);
-      };
-      worker.recognize=async function(image,...rest){
-        const pending=recognize(image,...rest);
-        // Test-only gate around a REAL English recognition. Do not alter
-        // OCR results or the production worker; let cancellation occur
-        // while a recognition promise is outstanding.
-        if(args[0]==="eng"&&window.__pauseSyntheticEnglish){
-          window.__pauseSyntheticEnglish=false;
-          window.__syntheticEnglishStarted=true;
-          pending.catch(()=>{});
-          await new Promise(resolve=>{window.__releaseSyntheticEnglish=resolve;});
-        }
-        const result=await pending;
-        const data=result?.data;
-        const lines=[];
-        for(const block of data?.blocks||[])
-          for(const para of block.paragraphs||[])
-            for(const line of para.lines||[])
-              if(lines.length<100)lines.push({text:String(line.text||"").slice(0,240),bbox:line.bbox});
-        window.__syntheticOcrTrace.push({kind:"recognize",width:image?.width||null,height:image?.height||null,
-          text:String(data?.text||"").slice(0,3000),confidence:data?.confidence??null,lines});
-        return result;
-      };
-      return worker;
-    };
-  });
+  await page.evaluate(installSyntheticOcrTrace);
   const expected={salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
   for(const name of ["08-positive-image.png","09-positive-lines.png"]){
     await page.locator('#calculator button[type="reset"]').click();
