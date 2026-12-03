@@ -78,7 +78,24 @@
       return "OCR_WORKER_RECOGNIZE_IMAGE_READ";
     if(typeof message==="string"&&/^(?:Error: )?File could not be read! Code=[0-9]{1,3}$/.test(message))
       return "OCR_WORKER_RECOGNIZE_FILE_READ";
+    // v7 worker-script rejects err.toString(), not the Error instance.
+    // Classify known engine failures, never retain the string or pointer.
+    // Browser-specific suffixes remain private; codes do not prove cause.
+    if(typeof message==="string"){
+      if(/^(?:RuntimeError: |RangeError: |Error: )?(?:memory access out of bounds|out of bounds memory access|out of memory|Cannot enlarge memory arrays|Aborted\\(OOM\\))/i.test(message))
+        return "OCR_WORKER_RECOGNIZE_WASM_MEMORY";
+      if(/^(?:RuntimeError: )?(?:unreachable(?: instruction)?|null function or function signature mismatch|indirect call to null)/i.test(message))
+        return "OCR_WORKER_RECOGNIZE_WASM_TRAP";
+      if(/^[0-9]{1,10}$/.test(message))return "OCR_WORKER_RECOGNIZE_WASM_EXCEPTION";
+      if(/^RuntimeError:/.test(message))return "OCR_WORKER_RECOGNIZE_RUNTIME";
+      if(/^TypeError:/.test(message))return "OCR_WORKER_RECOGNIZE_JS_TYPE";
+      if(/^RangeError:/.test(message))return "OCR_WORKER_RECOGNIZE_JS_RANGE";
+    }
+    if(typeof error==="number"&&Number.isSafeInteger(error)&&error>=0&&error<=4294967295)
+      return "OCR_WORKER_RECOGNIZE_WASM_EXCEPTION";
     if(error?.name==="RuntimeError")return "OCR_WORKER_RECOGNIZE_RUNTIME";
+    if(error?.name==="TypeError")return "OCR_WORKER_RECOGNIZE_JS_TYPE";
+    if(error?.name==="RangeError")return "OCR_WORKER_RECOGNIZE_JS_RANGE";
     return "OCR_WORKER_RECOGNIZE";
   }
   async function createOcrWorker(lang,paths){
@@ -224,7 +241,7 @@
     catch(error){
       if(error?.message!=="OCR_SOURCE_CANCELLED"){
         const failure=Error(error?.message==="OCR_WORKER_RECOGNIZE_TIMEOUT"?"OCR_WORKER_RECOGNIZE_TIMEOUT":
-          ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
+          ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
         failure.ocrPhase=phase;
         session.recognitionFailure=failure;
         throw failure;
@@ -1317,7 +1334,7 @@
             RECTIFIED_IMAGE_QUALITY_HOLD:"補正後の画像品質が不足しています。原票を正面から撮影してください。"
           };
           const hint=Object.prototype.hasOwnProperty.call(hints,error?.message)?hints[error.message]:null;
-          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
+          const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。安全に処理を継続できないため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");

@@ -826,6 +826,13 @@ async function main(mode="normal"){
     [Error("Error attempting to read image."),"OCR_WORKER_RECOGNIZE_IMAGE_READ"],
     [Error("File could not be read! Code=4"),"OCR_WORKER_RECOGNIZE_FILE_READ"],
     [Object.assign(Error("PRIVATE_RUNTIME_SENTINEL"),{name:"RuntimeError"}),"OCR_WORKER_RECOGNIZE_RUNTIME"],
+    ["RuntimeError: PRIVATE_RUNTIME_SENTINEL","OCR_WORKER_RECOGNIZE_RUNTIME"],
+    ["RuntimeError: memory access out of bounds PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY"],
+    ["RuntimeError: unreachable PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_TRAP"],
+    ["123456","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION"],
+    [123456,"OCR_WORKER_RECOGNIZE_WASM_EXCEPTION"],
+    ["TypeError: PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_JS_TYPE"],
+    ["RangeError: PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_JS_RANGE"],
     ["Error attempting to read image. PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE"]
    ];
    for(const [failure,code] of failures){
