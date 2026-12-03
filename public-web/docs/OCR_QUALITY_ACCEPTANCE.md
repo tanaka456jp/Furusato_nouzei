@@ -345,3 +345,10 @@ push Run [#46290643315](https://github.com/tanaka456jp/Furusato_nouzei/actions/r
 信頼済みpush [Run #46424036313](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/46424036313)、SHA `d7401d4e5a0bca75d379019142d58b3f9a98685f`、全4ジョブSUCCESS。PC1 job 141867188335 と WebKit job 141867188341 のログで各通常正常10/10・薄印字正常4/4完全一致・異常16/16 HOLD・外部通信0・誤転記候補0、混在画像PDFの正常候補一致と異常行HOLDを確認。artifact 15382995185 の result.json SHA一致、PASS、Edge 158.0.4370.45、OS 10.0.26300、外部通信0。16-format-review、25-jpeg-product-hold、18-raster-batch-rows、19-forecast-confirmed-360、medical-manual-details-360 を目視確認（薄印字派生8件の専用スクリーンショットは未取得）。同じ固定合成資料の反復であり独立実原票精度ではない。
 
 両ブラウザの既成功14正常件を必須回帰に変更。補正前読取の金額・年分・重複・不正区切り・異種帳票の矛盾が補正後一致を拒否するDOM回帰を追加。新CI未確認。現行の所有者指定はWindows Edgeと物理iPhone Safariの6層、AndroidはNOT_TESTEDであり上記11/25の9層必須という記載は全端末評価の歴史的条件。限定公開可否の最終承認は別途必要。PC2・物理iPhone・独立実原票・専門家確認は未完了、RELEASE HOLD。
+
+
+### 2026-12-04 PC1合格と旧WebKitブラウザ再生成研究
+
+HEAD 09a1443e6c81802b49921f621b3af4a3b7a37c6b のpush Run #47112602375 は9 SUCCESS / 1 FAILURE（OMG JIT比較）。PC1 job 144278487086 は PC1-Furusato-Excel / PC159N でSUCCESS。artifact 15727366837 の result.json は同SHA・PASS、57 PNG収録。通常正常10/10、薄印字正常4/4、反復正常6/6、負例12+4+3件HOLD、誤転記候補0・外部通信0（ログ）。混在PDFも合格。実原票・物理iPhoneの証拠ではない。PR #47112611925 は通常旧WebKitのWASMメモリ障害・モバイルのruntime障害。新WebKitの比較6ジョブはpush/PRとも全合格（引継ぎ累積35/35の一部）。OMG JIT比較はpush失敗/PR成功、設定有効性未確定のため研究枠を置換し、製品へ採用しない。
+
+旧WebKit 1.56.1 の既存39固定単票試験を同順序・同SHA・同条件で原票ごとに browser.close() / 新規launchし、混在PDFを別ブラウザで実施する研究モードを追加。通常方式は1起動のまま。研究方式は40起動と切断を確認、外部通信・誤転記・読取失敗・正常HOLD等の既存assertを変更しない。別プロセスのOSレベルPID確認は未実施。JITは通常設定。研究CI結果未確認。既存の物理PC1・通常WebKit・新WebKit試験、税額式、正式公開HOLDは変更しない。実原票不使用。

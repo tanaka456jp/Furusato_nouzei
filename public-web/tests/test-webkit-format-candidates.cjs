@@ -5,7 +5,9 @@ const assert=require("node:assert/strict");
 const path=require("node:path");
 const {webkit,chromium}=require("../../gas/node_modules/playwright");
 const edge=process.env.FURUSATO_BROWSER_CHANNEL==="msedge";
-const scope=edge?"synthetic-headless-windows-edge":"synthetic-headless-linux-not-iphone";
+const fresh=process.env.FURUSATO_WEBKIT_FRESH_BROWSER==="1";
+assert.ok(!fresh||!edge,"Fresh browser comparison is Linux WebKit research only");
+const scope=edge?"synthetic-headless-windows-edge":fresh?"synthetic-headless-linux-fresh-browser-research-not-iphone":"synthetic-headless-linux-not-iphone";
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const fixtures=path.resolve(__dirname,"../qa-fixtures");
 // Match the one-button mobile harness: allow terminated OCR/PDF workers
@@ -108,18 +110,31 @@ async function main(){
  const results=[],faintResults=[],stressResults=[];
  let browser,external=0;
  try{
-  browser=edge?await chromium.launch({channel:"msedge",headless:true}):await webkit.launch({headless:true});
-  const context=await browser.newContext({viewport:{width:390,height:900}});
-  await context.route("**/*",route=>{
-   const u=route.request().url();
-   if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();
-   external++;return route.abort();
-  });
-  const page=await context.newPage();
+  let context,page,generation=0;
+  const startBrowser=async()=>{
+   assert.equal(browser,undefined,"Previous browser must be closed");
+   browser=edge?await chromium.launch({channel:"msedge",headless:true}):await webkit.launch({headless:true});
+   generation++;
+   context=await browser.newContext({viewport:{width:390,height:900}});
+   await context.route("**/*",route=>{
+    const u=route.request().url();
+    if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();
+    external++;return route.abort();
+   });
+   page=await context.newPage();
+  };
+  const stopBrowser=async()=>{
+   await browser.close();
+   assert.equal(browser.isConnected(),false);
+   browser=undefined;context=undefined;page=undefined;
+  };
+  if(!fresh)await startBrowser();
   const field=n=>page.locator('#calculator [name="'+n+'"]');
   const keys=Object.keys(current).filter(k=>k!=="year");
   const blank=async()=>{for(const k of keys)assert.equal(await field(k).inputValue(),"","Unexpected transfer: "+k);};
   for(const [name,truth,required,faint,stress] of [...cases,...faintCases,...stressCases]){
+   if(fresh)await startBrowser();
+   if(fresh)console.log(JSON.stringify({schema:"web-fresh-browser-generation/v1",generation,fixture:name,release:"HOLD"}));
    await page.goto(origin+"/index.html",{waitUntil:"load"});
    await field("year").selectOption("2026");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -181,13 +196,15 @@ async function main(){
    if(stress)assert.equal(status,truth?"EXACT_CANDIDATE":"HOLD","Repeated format regression: "+name);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
+   if(fresh)await stopBrowser();
   }
   assert.equal(stressResults.length,9);
   assert.equal(stressResults.filter(x=>x.expected==="positive"&&x.status==="EXACT_CANDIDATE").length,6);
   assert.equal(stressResults.filter(x=>x.expected==="negative"&&x.status==="HOLD"&&x.holdStage==="CANDIDATE_HOLD").length,3);
   assert.equal(external,0);
   console.log(JSON.stringify({schema:"web-repeated-bilingual-format/v1",scope,buildSha:process.env.GITHUB_SHA,positiveExact:6,negativeHold:3,readerFailures:0,externalRequests:external,release:"HOLD"}));
-  // Same browser and build, but independent mixed-page product route.
+  // Same build; fresh research opens a separate browser for the mixed-page route.
+  if(fresh)await startBrowser();
   // Previously recovered normal raster page must also be usable in batch.
   await page.goto(origin+"/index.html",{waitUntil:"load"});
   await page.setViewportSize({width:390,height:900});
@@ -232,7 +249,11 @@ async function main(){
   console.log(JSON.stringify({schema:edge?"web-windows-edge-faint-print/v2":"web-linux-webkit-faint-print/v2",scope,buildSha:process.env.GITHUB_SHA,triageReview:8,positiveExact:faintPositive.filter(x=>x.status==="EXACT_CANDIDATE").length,positiveHold:faintPositive.filter(x=>x.status==="HOLD").length,negativeHold:faintNegative.length,wrongTransferable:0,externalRequests:external,release:"HOLD"}));
   // All four recovered on PC1 Edge and Linux WebKit, same trusted SHA.
   assert.deepEqual(faintPositive.filter(x=>x.status!=="EXACT_CANDIDATE").map(x=>x.fixture),[],"Previously recovered faint fixtures regressed: "+scope);
-  await context.close();
+  assert.equal(generation,fresh?40:1,"Unexpected browser launch count");
+  if(fresh){
+   await stopBrowser();
+   console.log(JSON.stringify({schema:"web-fresh-browser-comparison/v1",scope,buildSha:process.env.GITHUB_SHA,generation,completedCases:results.length+faintResults.length+stressResults.length,externalRequests:external,release:"HOLD"}));
+  }else await context.close();
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>review.server.close(resolve));

@@ -403,8 +403,8 @@ jobs:
           echo 'Research only; original 1.56.1 gates remain. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
-  webkit-legacy-tier-research:
-    name: Legacy WebKit WASM optimizing-tier comparison (SYNTHETIC RESEARCH ONLY)
+  webkit-legacy-fresh-browser-research:
+    name: Legacy WebKit fresh browser per fixture comparison (SYNTHETIC RESEARCH ONLY)
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -432,16 +432,16 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Compare legacy runtime with requested OMG tier disabled
+      - name: Compare legacy runtime with fresh browser per fixture
         env:
-          JSC_useOMGJIT: 'false'
+          FURUSATO_WEBKIT_FRESH_BROWSER: '1'
         run: |
-          echo 'Requested JSC_useOMGJIT=false; effective option not independently verified; research only.'
+          echo 'Fresh browser per fixture; standard JIT configuration; research only.'
           node public-web/tests/test-webkit-format-candidates.cjs
       - name: Record research boundary
         if: always()
         run: |
-          echo 'Legacy WASM tier experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Legacy fresh browser experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-mobile-browser:
