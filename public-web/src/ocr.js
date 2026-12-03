@@ -668,7 +668,11 @@
       ensureCurrent();
       var paths={
         workerPath:new URL("./vendor/tesseract/worker.min.js",location.href).href,
-        corePath:new URL("./vendor/tesseract/core",location.href).href,
+        // Pin the baseline LSTM core for this stability experiment.
+        // v7 directory mode probes SIMD/relaxed SIMD for every worker.
+        // An explicit JS file bypasses those probes and optimized kernels.
+        // Same models, OEM, and review gates; no fallback/retry on failure.
+        corePath:new URL("./vendor/tesseract/core/tesseract-core-lstm.wasm.js",location.href).href,
         langPath:new URL("./vendor/tesseract/lang",location.href).href,
         workerBlobURL:false,cacheMethod:"none"
       };
