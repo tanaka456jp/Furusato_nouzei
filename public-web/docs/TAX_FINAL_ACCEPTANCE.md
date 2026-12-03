@@ -29,7 +29,7 @@ Run #46145706360 / static job #140981183236 / SHA be2817796a6fc440ae0831fafe5322
 
 ## 最終受入に必要な未完了事項
 
-- 全テスト成功を最新コミットで確認。PC1 headless Edgeの合成実機証拠は該当SHA限定。PC2・物理iPhoneは未受入。Android物理試験は指示によりNOT_TESTED。
+- 全テスト成功を最新コミットで確認。PC1 headless Edgeの合成実機証拠は該当SHA限定。2026-12-03所有者承認によりPC2は必須範囲外（NOT_TESTED、合格扱いしない）。物理iPhoneは未受入。Android物理試験は指示によりNOT_TESTED。
 - 所得割調整措置は中間端数の根拠確定まで安全停止とする。限定対応範囲での公開可否は所有者が別途判断する。
 - 一次資料・対応範囲・適用年・税額の専門家最終確認を記録する。実原票は承認済みローカル環境のみ。GitHub/Actions/Artifactsへ送らない。
 - OCR精度99.5%以上（独立原票、所得年と4金額の完全一致、HOLDを成功としない、誤転記候補ゼロ）を未実証。
@@ -131,3 +131,8 @@ PR Run [#46434554132](https://github.com/tanaka456jp/Furusato_nouzei/actions/run
 ## 2026-12-02 最新受入確認
 
 Run #46660752729（HEAD 78c4764bd977 / merge e5bab5345354cd1bb272cda1a1ef46d9a0c4f2cd）ホスト5 SUCCESS、物理Windows SKIP。job 142689309251 のログで合計保存端数1008件（不変938、変動70）、住宅統合20・製品HOLD60・無効40・通常20、医療費120・反例38を確認。法定中間丸めと所得税申告欄の端数は未確定。公開HOLD。
+
+
+## 2026-12-03 物理Windows受入範囲の変更
+
+所有者がPC②にはRunnerがないと明示し、PC①のみの物理Windows受入方針を承認。PC②はOPTIONAL_NOT_TESTED、PC①の合成headless Edge受入証拠は55ad6e0e / push #47076888277 attempt2に限定。ホストWindows Edge、旧・新WebKit、最新版物理iPhone、税務端数根拠、独立実原票6層、専門家承認、HOLDは維持。税額式変更なし。
