@@ -343,7 +343,17 @@ jobs:
           FURUSATO_BROWSER_CHANNEL: webkit
         run: node public-web/tests/test-ocr-browser-smoke.cjs
       - name: Compare real synthetic OCR candidates across formats (not iPhone)
+        id: normal_format_matrix
         run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Research comparison with WebKit fast WASM memory disabled (NOT acceptance)
+        if: ${{ !cancelled() && (steps.normal_format_matrix.outcome == 'success' || steps.normal_format_matrix.outcome == 'failure') }}
+        env:
+          JSC_useWasmFastMemory: 'false'
+        run: |
+          echo 'RESEARCH ONLY: requested JSC_useWasmFastMemory=false; effective runtime setting not independently verified.'
+          node public-web/tests/test-webkit-format-candidates.cjs
+        # The original matrix failure remains a job failure. This separate
+        # cohort is not a retry, product fix, or physical Safari evidence.
       - name: Record final local container memory events
         if: always()
         run: |
