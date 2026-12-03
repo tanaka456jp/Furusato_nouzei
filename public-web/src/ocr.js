@@ -85,11 +85,30 @@
     if(ocrPoisonReason)throw Error(ocrPoisonReason);
     try{
       return await workerDeadline(
-        // Tesseract v7 rejects the job promise AND throws a second raw
-        // exception in its message listener unless errorHandler is present.
-        // Our awaited promise is the only error path; never log raw data.
-        ()=>window.Tesseract.createWorker(lang,window.Tesseract.OEM.LSTM_ONLY,
-          {...paths,errorHandler:()=>{}}),
+        // Tesseract v7 may report loadLanguage/initialize rejection via
+        // errorHandler without settling createWorker's outer promise.
+        // Fail closed immediately, poison this document, and dispose any
+        // late handle. Once initialized, operation promises remain the
+        // authoritative error path (duplicate callback is suppressed).
+        ()=>new Promise((resolve,reject)=>{
+          let initialized=false,initFailed=false;
+          const errorHandler=()=>{
+            if(initialized||initFailed)return;
+            initFailed=true;
+            if(!ocrPoisonReason)ocrPoisonReason="OCR_WORKER_INIT";
+            reject(Error(ocrPoisonReason));
+          };
+          Promise.resolve().then(()=>window.Tesseract.createWorker(
+            lang,window.Tesseract.OEM.LSTM_ONLY,{...paths,errorHandler}))
+            .then(worker=>{
+              initialized=true;
+              if(initFailed){
+                Promise.resolve().then(()=>worker.terminate()).catch(()=>{});
+                return;
+              }
+              resolve(worker);
+            },error=>{initialized=true;reject(error);});
+        }),
         "OCR_WORKER_INIT_TIMEOUT",OCR_OPERATION_MS,
         worker=>worker.terminate());
     }catch(_){throw Error(ocrPoisonReason||"OCR_WORKER_INIT");}
