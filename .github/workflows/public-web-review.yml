@@ -344,6 +344,8 @@ jobs:
           FURUSATO_BROWSER_CHANNEL: webkit
         run: node public-web/tests/test-ocr-browser-smoke.cjs
       - name: Compare real synthetic OCR candidates across formats (not iPhone)
+        env:
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-webkit-format-candidates.cjs
       - name: Record final local container memory events
         if: always()
@@ -435,6 +437,8 @@ jobs:
       - name: Verify paired comparison orchestration without browser
         run: node public-web/tests/legacy-webkit-paired-research.cjs --self-test
       - name: Compare continuous and fresh browser on the same runner (no retry)
+        env:
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/legacy-webkit-paired-research.cjs
       - name: Record research boundary
         if: always()

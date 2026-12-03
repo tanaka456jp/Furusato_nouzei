@@ -13,6 +13,15 @@ const fixtures=path.resolve(__dirname,"../qa-fixtures");
 // Match the one-button mobile harness: allow terminated OCR/PDF workers
 // to settle before navigating to the next document. No recognition retry.
 const RELEASE_SETTLE_MS=750;
+// Optional Linux synthetic telemetry; no private inputs or OCR text.
+const memoryResearch=!edge&&process.env.FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH==="1";
+function caseMemory(){
+ const read=file=>{try{return require("node:fs").readFileSync("/sys/fs/cgroup/"+file,"utf8").trim()}catch{return null}};
+ const n=v=>v!==null&&/^\d+$/.test(v)?Number(v):null;
+ const events=read("memory.events");
+ const oom=events?.match(/^oom_kill (\d+)$/m);
+ return {currentBytes:n(read("memory.current")),cumulativePeakBytes:n(read("memory.peak")),oomKill:oom?Number(oom[1]):null};
+}
 const current={year:"2026",salaryGross:"7000000",salaryIncomeReference:"5200000",deductionsReference:"1670000",socialInsurance:"1000000"};
 const prior={year:"2025",salaryGross:"5000000",salaryIncomeReference:"3560000",deductionsReference:"1430000",socialInsurance:"750000"};
 const varied={year:"2025",salaryGross:"6431200",salaryIncomeReference:"4704960",deductionsReference:"1389240",socialInsurance:"824600"};
@@ -140,6 +149,8 @@ async function main(){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.locator("#slipFile").setInputFiles(path.join(fixtures,name));
    if(faint)await faintFile(page,name);
+   const memoryBefore=memoryResearch?caseMemory():null;
+   if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory-before/v1",scope,generation,fixture:name,variant:stress?"stress":faint?"faint-170":"original",memory:memoryBefore,release:"HOLD"}));
    const started=Date.now();
    console.log(JSON.stringify({schema:"web-format-case-begin/v1",fixture:name,variant:stress?"stress":faint?"faint-170":"original"}));
    await page.locator("#slipScan").click();
@@ -192,11 +203,13 @@ async function main(){
    }):null;
    const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
    (stress?stressResults:faint?faintResults:results).push(record);console.log(JSON.stringify(record));
+   if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory/v1",scope,generation,fixture:name,variant:record.variant,before:memoryBefore,after:caseMemory(),status,holdStage,holdPhase,release:"HOLD"}));
    assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);
    if(stress)assert.equal(status,truth?"EXACT_CANDIDATE":"HOLD","Repeated format regression: "+name);
    // Keep the same document sequence and hard assertions; wait even on HOLD.
    await page.waitForTimeout(RELEASE_SETTLE_MS);
    if(fresh)await stopBrowser();
+   if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-settled-memory/v1",scope,generation,fixture:name,variant:record.variant,memory:caseMemory(),release:"HOLD"}));
   }
   assert.equal(stressResults.length,9);
   assert.equal(stressResults.filter(x=>x.expected==="positive"&&x.status==="EXACT_CANDIDATE").length,6);
