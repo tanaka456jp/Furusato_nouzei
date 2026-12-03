@@ -6,9 +6,9 @@ on:
       - 'gas/Engine.gs'
       - '.github/workflows/public-web-review.yml'
   # Trusted branch push only; never execute physical PC jobs for PRs.
-  # Acceptance checkpoint 2026-12-03: baseline LSTM, single-worker language switch, fixed diagnostics.
-  # PR 47037747878: all five hosted jobs PASS; prior intermittent failures remain unresolved.
-  # Trusted push tests the current synthetic package on physical Windows Edge; product HOLD.
+  # Acceptance checkpoint 2026-12-03: PC1 synthetic physical PASS, request PC2 reproduction.
+  # PR 47088875478: all eight hosted jobs PASS; prior intermittent WebKit failures remain unresolved.
+  # Trusted PC2 checkpoint uses existing pc2 label and identity guard; no product change; HOLD.
   push:
     branches: ['feature/public-web-ads-20261109']
     paths: ['.github/workflows/public-web-review.yml']
