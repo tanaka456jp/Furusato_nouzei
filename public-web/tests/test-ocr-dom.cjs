@@ -77,6 +77,7 @@ async function main(mode="normal"){
      assert.equal(oem,1);
      assert.equal(opts.workerBlobURL,false);
      assert.equal(opts.cacheMethod,"none");
+     assert.equal(opts.corePath,"https://offline-review.invalid/vendor/tesseract/core/tesseract-core-lstm.wasm.js");
      assert.ok(opts.workerPath.includes("/vendor/tesseract/worker.min.js"));
      assert.ok(opts.langPath.includes("/vendor/tesseract/lang"));
      return {
