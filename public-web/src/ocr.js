@@ -211,8 +211,8 @@
           if(ocrPoisonReason)throw Error(ocrPoisonReason);
         }
         return session.worker[method](...args);
-      }).then(resolve,error=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):"OCR_WORKER_PARAMETERS")));
-    }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
+      }).then(resolve,error=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):method==="reinitialize"?"OCR_WORKER_INIT":"OCR_WORKER_PARAMETERS")));
+    }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":method==="reinitialize"?"OCR_WORKER_INIT_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
       .finally(()=>{session.interrupt=null;});
   }
   // Fixed operation labels only. A failed recognize must not leave a
@@ -801,16 +801,22 @@
           return guarded(compared);
         }
         try{
-          // Terminate the Japanese worker before loading the English
-          // model; never keep two WASM engines active. Stale sources veto.
-          await stopOcrSession(session);
-          if(activeOcrSession===session)activeOcrSession=null;
-          session=null;worker=null;
+          // Change the language in the same WASM worker, never spawn a
+          // second engine for one page. v7 reinitialize loads missing
+          // traineddata then initializes only the requested language.
+          // Keep the original session, cancellation and teardown ownership.
           ensureCurrent();
-          worker=await createOcrWorker("eng",paths);
-          session={worker,stopPromise:null,cancelled:false,interrupt:null,amountCropEncoding:true};
-          activeOcrSession=session;
+          try{
+            await runOcrOperation(session,"reinitialize","eng",window.Tesseract.OEM.LSTM_ONLY);
+          }catch(error){
+            if(error?.message==="OCR_SOURCE_CANCELLED")throw error;
+            const failure=Error(error?.message==="OCR_WORKER_INIT_TIMEOUT"?"OCR_WORKER_INIT_TIMEOUT":"OCR_WORKER_INIT");
+            failure.ocrPhase="ENG_INIT_START";
+            session.recognitionFailure=failure;
+            throw failure;
+          }
           ensureCurrent();
+          session.amountCropEncoding=true;
           await runOcrOperation(session,"setParameters",{tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789,.-"});
           const reads=[];
           for(const pass of [0,1]){

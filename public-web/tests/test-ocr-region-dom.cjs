@@ -375,7 +375,7 @@ async function main(){
  regionApi.planSeparate=()=>({status:"HOLD"});
  regionApi.planBilingual=()=>plan;
  regionApi.agreeBilingual=()=>true;
- let failEnglish=false,englishReads=0,japaneseReads=0,stops=[],languages=[],assessCalls=0;
+ let failEnglish=false,failSwitch=false,englishReads=0,japaneseReads=0,stops=[],languages=[],switches=[],assessCalls=0;
  regionApi.assessBilingual=(_a,_b,first,second)=>{
   assessCalls++;
   assert.equal(first.length,4);assert.equal(second.length,4);
@@ -383,9 +383,15 @@ async function main(){
  };
  win.Tesseract.createWorker=async lang=>{
   languages.push(lang);
+  let current=lang;
   return {setParameters:async()=>{},terminate:async()=>{stops.push(lang);},
+   reinitialize:async(next,oem)=>{
+    switches.push(next);assert.equal(next,"eng");assert.equal(oem,win.Tesseract.OEM.LSTM_ONLY);
+    if(failSwitch)throw Error("PRIVATE_SWITCH_SENTINEL");
+    current=next;
+   },
    recognize:async bytes=>{
-    if(lang==="jpn"){
+    if(current==="jpn"){
      japaneseReads++;assert.equal(bytes[0],137);
      return {data:{text:"令和8年分 給与所得の源泉徴収票",blocks:[]}};
     }
@@ -400,15 +406,25 @@ async function main(){
    }};
  };
  file("bilingual-pnm.png");await run();
- assert.deepEqual(languages,["jpn","eng"]);assert.deepEqual(stops,["jpn","eng"]);
+ assert.deepEqual(languages,["jpn"]);assert.deepEqual(switches,["eng"]);assert.deepEqual(stops,["jpn"]);
  assert.equal(japaneseReads,2);assert.equal(englishReads,8);assert.equal(assessCalls,1);
  assert.equal(transfer.disabled,true);
  failEnglish=true;file("bilingual-pnm-reject.png");await run();
  assert.equal(englishReads,9);assert.equal(assessCalls,1);
- assert.deepEqual(stops,["jpn","eng","jpn","eng"]);
+ assert.deepEqual(languages,["jpn","jpn"]);assert.deepEqual(switches,["eng","eng"]);assert.deepEqual(stops,["jpn","jpn"]);
  assert.equal(transfer.disabled,true);
  assert.equal(dom.getElementById("slipReview").dataset.ocrFailurePhase,"BILINGUAL_CROP");
  assert.equal(dom.getElementById("slipReview").textContent.includes("PRIVATE_CROP_SENTINEL"),false);
+ failEnglish=false;failSwitch=true;
+ file("bilingual-switch-reject.png");await run();
+ assert.equal(englishReads,9);assert.equal(japaneseReads,6);assert.equal(assessCalls,1);
+ assert.deepEqual(languages,["jpn","jpn","jpn"]);
+ assert.deepEqual(switches,["eng","eng","eng"]);assert.deepEqual(stops,["jpn","jpn","jpn"]);
+ assert.equal(transfer.disabled,true);assert.equal(dom.getElementById("slipConfirm").disabled,true);
+ assert.equal(form.elements.namedItem("salaryGross").value,"");
+ assert.equal(dom.getElementById("slipReview").dataset.ocrFailurePhase,"ENG_INIT_START");
+ assert.match(dom.getElementById("slipReview").textContent,/OCR_WORKER_INIT/);
+ assert.equal(dom.getElementById("slipReview").textContent.includes("PRIVATE_SWITCH_SENTINEL"),false);
  assert.equal(external,0);
  doc.window.close();
  console.log("PUBLIC_OCR_FIELD_REREAD_DOM_VETO_PASS; synthetic only; RELEASE_HOLD");
