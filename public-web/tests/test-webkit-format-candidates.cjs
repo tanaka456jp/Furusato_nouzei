@@ -172,7 +172,7 @@ async function main(){
     return rules.find(([message])=>detail.includes(message))?.[1]||"OTHER_CANDIDATE_HOLD";
    }):null;
    const holdPhase=status==="HOLD"?await page.locator("#slipReview").evaluate(el=>{
-    const allowed=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
+    const allowed=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"];
     return allowed.includes(el.dataset.ocrFailurePhase)?el.dataset.ocrFailurePhase:null;
    }):null;
    const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
@@ -198,7 +198,7 @@ async function main(){
   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["—","—"]);
   const readFailures=await rows.evaluateAll(elements=>elements.flatMap((row,i)=>{
    const stage=row.dataset.readFailureStage,phase=row.dataset.readFailurePhase;
-   const stages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"],phases=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"];
+   const stages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"],phases=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"];
    return row.querySelector(".batch-reason")?.textContent.includes("読取不能：")
     ?[{page:i+1,stage:stages.includes(stage)?stage:"BATCH_PAGE_READ",phase:phases.includes(phase)?phase:null}]:[];
   }));

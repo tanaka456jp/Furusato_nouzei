@@ -83,6 +83,16 @@
   }
   async function createOcrWorker(lang,paths){
     if(ocrPoisonReason)throw Error(ocrPoisonReason);
+    const prefix=lang==="eng"?"ENG":"JPN";
+    let initPhase=prefix+"_INIT_START";
+    // Fixed progress labels from v7 only. Never store worker messages,
+    // model contents, source text, or arbitrary status strings.
+    const logger=event=>{
+      const status=event?.status;
+      if(status==="loading tesseract core"||status==="initializing tesseract")initPhase=prefix+"_INIT_CORE";
+      else if(status==="loading language traineddata")initPhase=prefix+"_INIT_MODEL";
+      else if(status==="initializing api")initPhase=prefix+"_INIT_API";
+    };
     try{
       return await workerDeadline(
         // Tesseract v7 may report loadLanguage/initialize rejection via
@@ -99,7 +109,7 @@
             reject(Error(ocrPoisonReason));
           };
           Promise.resolve().then(()=>window.Tesseract.createWorker(
-            lang,window.Tesseract.OEM.LSTM_ONLY,{...paths,errorHandler}))
+            lang,window.Tesseract.OEM.LSTM_ONLY,{...paths,errorHandler,logger}))
             .then(worker=>{
               initialized=true;
               if(initFailed){
@@ -111,7 +121,11 @@
         }),
         "OCR_WORKER_INIT_TIMEOUT",OCR_OPERATION_MS,
         worker=>worker.terminate());
-    }catch(_){throw Error(ocrPoisonReason||"OCR_WORKER_INIT");}
+    }catch(_){
+      const failure=Error(ocrPoisonReason||"OCR_WORKER_INIT");
+      failure.ocrPhase=initPhase;
+      throw failure;
+    }
   }
   function stopOcrSession(session){
     // terminate() may not settle outstanding recognition/parameter jobs.
@@ -820,7 +834,12 @@
           const result=regions.assessBilingual(bilingualA,bilingualB,reads[0],reads[1]);
           if(result.eligibleForManualTransfer)return guarded(result);
           compared.reasons=[...compared.reasons,"BILINGUAL_AMOUNT_UNVERIFIED"];
-        }catch(_){ensureCurrent();compared.reasons=[...compared.reasons,"BILINGUAL_RECHECK_FAILED"];/* model or crop failure remains HOLD */}
+        }catch(error){
+          // Keep initialization provenance instead of replacing the error
+          // with an unqualified poison reason or a content-level HOLD.
+          if(/^OCR_WORKER_INIT(?:_TIMEOUT)?$/.test(error?.message)&&error?.ocrPhase)throw error;
+          ensureCurrent();compared.reasons=[...compared.reasons,"BILINGUAL_RECHECK_FAILED"];
+        }
         return guarded(compared);
       }
       // Geometry is diagnostic unless all exact heading/label/amount
@@ -1296,7 +1315,7 @@
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。安全に処理を継続できないため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
-          if(recognitionPhases.includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
+          if(recognitionPhases.includes(error?.ocrPhase)||["JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"].includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
         }
       }
     }finally{

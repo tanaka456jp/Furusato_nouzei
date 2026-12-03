@@ -114,6 +114,8 @@ async function main(mode="normal"){
    let starts=0,stops=0,reads=0,resolveLate;
    win.Tesseract.createWorker=async(_lang,_oem,opts)=>{
      starts++;
+     opts.logger({status:"loading language traineddata",progress:0});
+     opts.logger({status:"PRIVATE_PROGRESS_SENTINEL"});
      opts.errorHandler("PRIVATE_INIT_CALLBACK_SENTINEL");
      return new Promise(resolve=>{resolveLate=resolve;});
    };
@@ -125,7 +127,8 @@ async function main(mode="normal"){
    assert.equal(scan.disabled,false,"init callback must settle before watchdog");
    assert.equal(starts,1);assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
    assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_INIT[）]/);
-   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/PRIVATE_INIT_CALLBACK_SENTINEL/);
+   assert.equal(doc.getElementById("slipReview").dataset.ocrFailurePhase,"JPN_INIT_MODEL");
+   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/PRIVATE_(?:INIT_CALLBACK|PROGRESS)_SENTINEL/);
    resolveLate({recognize:async()=>{reads++;return {data:{text}};},terminate:async()=>{stops++;}});
    await new Promise(resolve=>setImmediate(resolve));
    assert.equal(stops,1);assert.equal(reads,0);
