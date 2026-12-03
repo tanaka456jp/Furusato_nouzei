@@ -403,6 +403,47 @@ jobs:
           echo 'Research only; original 1.56.1 gates remain. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
+  webkit-legacy-tier-research:
+    name: Legacy WebKit WASM optimizing-tier comparison (SYNTHETIC RESEARCH ONLY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install matching pinned test dependency
+        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact package and legacy browser runtime
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+      - name: Compare legacy runtime with requested OMG tier disabled
+        env:
+          JSC_useOMGJIT: 'false'
+        run: |
+          echo 'Requested JSC_useOMGJIT=false; effective option not independently verified; research only.'
+          node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Record research boundary
+        if: always()
+        run: |
+          echo 'Legacy WASM tier experiment only. Original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+
   webkit-mobile-browser:
     name: Linux WebKit isolated local mobile harness (SYNTHETIC ONLY)
     needs: public-web
