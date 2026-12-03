@@ -354,13 +354,17 @@ jobs:
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
   webkit-runtime-research:
-    name: Linux newer WebKit runtime comparison (SYNTHETIC RESEARCH ONLY)
+    name: Linux newer WebKit runtime comparison (${{ matrix.suite }}, SYNTHETIC RESEARCH ONLY)
     needs: public-web
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --user 1001 --shm-size=1g
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [format, mobile, remote]
     permissions:
       contents: read
     steps:
@@ -384,7 +388,14 @@ jobs:
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
           node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.64.1",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
       - name: Compare identical synthetic format matrix
+        if: matrix.suite == 'format'
         run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Compare identical one-button mobile harness
+        if: matrix.suite == 'mobile'
+        run: node public-web/tests/test-mobile-auto.cjs
+      - name: Compare identical static-hosting remote harness
+        if: matrix.suite == 'remote'
+        run: node public-web/tests/test-remote-mobile-qa.cjs
       - name: Record research boundary
         if: always()
         run: |
