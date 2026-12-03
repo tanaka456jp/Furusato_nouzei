@@ -109,6 +109,33 @@ async function main(mode="normal"){
  const baselineWorkerFactory=win.Tesseract.createWorker;
  function field(name){return form.elements.namedItem(name);}
  // A poisoned document is intentionally not reused for the other tests.
+ if(mode==="init-callback"){
+   let starts=0,stops=0,reads=0,resolveLate;
+   win.Tesseract.createWorker=async(_lang,_oem,opts)=>{
+     starts++;
+     opts.errorHandler("PRIVATE_INIT_CALLBACK_SENTINEL");
+     return new Promise(resolve=>{resolveLate=resolve;});
+   };
+   field("year").value="2026";
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-init-callback.png")]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false,"init callback must settle before watchdog");
+   assert.equal(starts,1);assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
+   assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_INIT[）]/);
+   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/PRIVATE_INIT_CALLBACK_SENTINEL/);
+   resolveLate({recognize:async()=>{reads++;return {data:{text}};},terminate:async()=>{stops++;}});
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(stops,1);assert.equal(reads,0);
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);assert.equal(starts,1);assert.equal(stops,1);
+   assert.equal(transfer.disabled,true);assert.equal(networkAttempts,0);
+   dom.window.close();
+   console.log("PUBLIC_OCR_INIT_CALLBACK_LOCKOUT_PASS; synthetic only; RELEASE_HOLD");
+   return;
+ }
  if(mode==="termination"){
  // A failed worker.terminate() must not prevent the OCR source canvas or
  // the high-contrast intermediate canvas from being released.
@@ -801,8 +828,7 @@ async function main(mode="normal"){
      let stops=0;
      win.Tesseract.createWorker=async(_lang,_oem,options)=>{
        assert.equal(typeof options.errorHandler,"function");
-       options.errorHandler("PRIVATE_DUPLICATE_SENTINEL");
-       return {recognize:async()=>{throw failure;},terminate:async()=>{stops++;}};
+       return {recognize:async()=>{options.errorHandler("PRIVATE_DUPLICATE_SENTINEL");throw failure;},terminate:async()=>{stops++;}};
      };
      try{
        form.reset();field("year").value="2026";
@@ -933,4 +959,4 @@ async function main(mode="normal"){
  dom.window.close();
  console.log("PUBLIC_OCR_MANUAL_TRANSFER_DOM_PASS; synthetic; no network; not accuracy proof");
 }
-main().then(()=>main("termination")).catch(error=>{console.error(error);process.exitCode=1;});
+main().then(()=>main("termination")).then(()=>main("init-callback")).catch(error=>{console.error(error);process.exitCode=1;});
