@@ -57,7 +57,7 @@ CIで生成するファイルは一般公開サイトではなくレビュー用
 
 - `public-web/src/ocr.js`: JPEG/PNG/単純な静止WebP/1ページPDF（8MBまで）、Canvasによる画像の輝度・コントラスト補正、Tesseractの日本語OCR2回、端末内PDF文字抽出＋必要時画像化。元原票のネットワーク送信は行わず、二度のOCR一致と信頼度条件、明示した原票確認チェックを通過した候補だけを手入力欄へ反映する。
 - `public-web/src/ocr-review.js`: 源泉徴収票のタイトル・年分・4金額の厳密抽出、一致検査。読取候補は常に`REQUIRES_SOURCE_REVIEW`、計算結果は既存の `FurusatoEngine` のHOLD条件に従う。生の認識テキストは返さず保存しない。
-- `npm install --prefix public-web --ignore-scripts --no-audit --no-fund --no-package-lock`後にビルド。Tesseract.js 7.0.0、jpn学習データ1.0.0、pdfjs-dist 6.3.289をコピーし、worker/core/言語データを同一サイト内で配信。外部CDNなし。CSP `connect-src 'self'` は同一サイト内の静的学習データのダウンロード専用であり、原票送信用APIは実装しない。
+- `npm install --prefix public-web --ignore-scripts --no-audit --no-fund --no-package-lock`後にビルド。Tesseract.js 6.0.1・core 6.1.2（断続障害の比較検証用、正式採用未決定）、jpn学習データ1.0.0、pdfjs-dist 6.3.289をコピーし、worker/core/言語データを同一サイト内で配信。外部CDNなし。CSP `connect-src 'self'` は同一サイト内の静的学習データのダウンロード専用であり、原票送信用APIは実装しない。
 - `node public-web/tests/test-ocr-review.cjs` は合成テキストだけで項目の誤読・重複・欠損・年分不一致・信頼度不足をHOLDとすることを試験。実画像でのOCR精度、iPhone Safari、PDFレイアウト、撮影時の遠近歪み・HEICには未受入で正式公開HOLD。
 - **HousingERPのGoogle Document AIを転載・利用していない。** TaxTheoryAudioAppのSwift/Apple Vision APIもWebからは直接実行していない。両プロジェクトの帳票安全規則と画像補正の思想を採用し、ソースや利用者の実データは共有していない。
 

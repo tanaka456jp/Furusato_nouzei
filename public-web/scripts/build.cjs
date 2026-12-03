@@ -50,7 +50,9 @@ const requireVersion=function(pkg,version){
  const actual=JSON.parse(fs.readFileSync(path.join(readNpm(pkg),"package.json"),"utf8")).version;
  if(actual!==version)throw Error("OCR_DEPENDENCY_VERSION_NOT_PINNED:"+pkg);
 };
-requireVersion("tesseract.js","7.0.0");
+// Experimental v6 pair, kept exact for comparison with the v7 checkpoint.
+requireVersion("tesseract.js","6.0.1");
+requireVersion("tesseract.js-core","6.1.2");
 requireVersion("@tesseract.js-data/jpn","1.0.0");
 requireVersion("@tesseract.js-data/eng","1.0.0");
 requireVersion("pdfjs-dist","6.3.289");
@@ -70,7 +72,8 @@ const coreSrc=path.join(readNpm("tesseract.js-core"));
 const cores=fs.readdirSync(coreSrc).filter(function(x){
  return /^tesseract-core[\w-]*\.wasm(?:\.js)?$/.test(x);
 });
-if(cores.filter(x=>x.endsWith(".wasm.js")).length<2||
+if(!cores.includes("tesseract-core-lstm.wasm.js")||!cores.includes("tesseract-core-lstm.wasm")||
+   cores.filter(x=>x.endsWith(".wasm.js")).length<2||
    cores.filter(x=>x.endsWith(".wasm")).length<2)
  throw Error("OCR_WASM_CORE_INCOMPLETE");
 for(const name of cores)copy(path.join(coreSrc,name),
@@ -84,8 +87,8 @@ copy(path.join(readNpm("pdfjs-dist"),"build","pdf.mjs"),
 copy(path.join(readNpm("pdfjs-dist"),"build","pdf.worker.mjs"),
  path.join(vendor,"pdf.worker.mjs"));
 const notices=[
-  {name:"tesseract.js",version:"7.0.0",license:"Apache-2.0",folder:"tesseract-js"},
-  {name:"tesseract.js-core",version:"7.0.0",license:"Apache-2.0",folder:"tesseract-core"},
+  {name:"tesseract.js",version:"6.0.1",license:"Apache-2.0",folder:"tesseract-js"},
+  {name:"tesseract.js-core",version:"6.1.2",license:"Apache-2.0",folder:"tesseract-core"},
   {name:"@tesseract.js-data/jpn",version:"1.0.0",license:"MIT",folder:"tesseract-jpn"},
   {name:"@tesseract.js-data/eng",version:"1.0.0",license:"MIT",folder:"tesseract-eng"},
   {name:"pdfjs-dist",version:"6.3.289",license:"Apache-2.0",folder:"pdfjs"}
@@ -123,6 +126,7 @@ fs.writeFileSync(path.join(dest,"robots.txt"),
 const hash=crypto.createHash("sha256").update(engine).digest("hex");
 console.log(JSON.stringify({
  status:"STATIC_REVIEW_BUILD_PASS",engineVersion:"v"+ver[1],
+ ocrLibraryVersion:"6.0.1",ocrCoreVersion:"6.1.2",
  sourceEngine:"gas/Engine.gs",sourceSha256:hash,
  deployment:"NOT_RUN",ads:"NOT_ENABLED",ocr:"LOCAL_ONLY_REVIEW",
  privacy:"NO_SOURCE_DOCUMENT_UPLOAD_OR_STORAGE; SELF_HOSTED_LIBRARY_FETCHES_ONLY",searchIndex:"DISABLED",
