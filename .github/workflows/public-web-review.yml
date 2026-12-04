@@ -524,9 +524,9 @@ jobs:
           echo 'Boundary runtime research only; original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
-  webkit-legacy-ipint-research:
-    name: Linux legacy WebKit IPInt comparison (SYNTHETIC RESEARCH ONLY)
-    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]')
+  webkit-legacy-wasm-research:
+    name: Linux legacy WebKit WASM comparison (SYNTHETIC RESEARCH ONLY)
+    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -554,10 +554,17 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Compare fixed format cases with and without IPInt
+      - name: Compare one changed WASM setting on the fixed format cases
+        env:
+          RESERVE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') }}
         run: |
           node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
-          node public-web/tests/legacy-webkit-wasm-research.cjs --without-ipint
+          if test "$RESERVE_RESEARCH" = "true"; then
+            node public-web/tests/legacy-webkit-wasm-research.cjs --verify-reserve
+            node public-web/tests/legacy-webkit-wasm-research.cjs --memory-reserve
+          else
+            node public-web/tests/legacy-webkit-wasm-research.cjs --without-ipint
+          fi
 
   webkit-mobile-browser:
     name: Linux WebKit isolated local mobile harness (SYNTHETIC ONLY)

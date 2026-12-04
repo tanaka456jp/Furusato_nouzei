@@ -673,7 +673,9 @@ async function main(){
   assert.deepEqual(external,[]);
   fs.writeFileSync(path.join(out,"result.json"),JSON.stringify({
    status:"PASS",scope:"synthetic headless Edge, not interactive desktop or mobile device",
-   sha:process.env.GITHUB_SHA||null,requestedRunnerRole:process.env.FURUSATO_PHYSICAL_TARGET==="PC2"?"PC2":"SHARED",os:os.release(),browser:browser.version(),checks,repeatReads,batch20:{elapsedMs:batchElapsedMs,cancelled,holdRows:20,recovered:true},positiveImageResults,formatResults,rasterBatchEligible,englishCancelRecovery:true,externalRequests:external.length
+   sha:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,
+   requestedRunnerRole:["PC1","PC2"].includes(process.env.FURUSATO_PHYSICAL_TARGET)?process.env.FURUSATO_PHYSICAL_TARGET:"SHARED",
+   os:os.release(),browser:browser.version(),checks,repeatReads,batch20:{elapsedMs:batchElapsedMs,cancelled,holdRows:20,recovered:true},positiveImageResults,formatResults,rasterBatchEligible,englishCancelRecovery:true,externalRequests:external.length
   },null,2));
   console.log("WINDOWS_EDGE_SYNTHETIC_SCREENSHOT_ACCEPTANCE_PASS");
   await context.close();
