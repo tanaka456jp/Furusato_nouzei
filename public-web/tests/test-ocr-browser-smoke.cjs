@@ -402,7 +402,10 @@ async function main(){
   await page.locator("#batchCalculate").click();
   assert.equal(await page.locator("#batchRows .batch-result").first().textContent(),"—",
    "bulk estimate must not calculate without manual source verification");
-  await page.locator('#batchRows select[data-field="municipality"]').first().selectOption("standard");
+  const municipality=page.locator('#batchRows select[data-field="municipality"]').first();
+  await municipality.focus();
+  await municipality.selectOption("standard");
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.field),"municipality");
   const editedSalary=page.locator('#batchRows input[data-field="salaryGross"]').first();
   const salaryValue=await editedSalary.inputValue();
   await editedSalary.fill(String(Number(salaryValue)+1000));

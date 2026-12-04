@@ -11,7 +11,12 @@ on:
   # No PC2 routing; retain existing trusted physical prerequisites and PC1 identity check; HOLD.
   push:
     branches: ['feature/public-web-ads-20261109']
-    paths: ['.github/workflows/public-web-review.yml']
+    paths:
+      - '.github/workflows/public-web-review.yml'
+      - 'public-web/src/**'
+      - 'public-web/scripts/build.cjs'
+      - 'public-web/package.json'
+      - 'public-web/licenses/**'
   workflow_dispatch:
 permissions:
   contents: read

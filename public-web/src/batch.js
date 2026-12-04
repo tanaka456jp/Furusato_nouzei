@@ -499,8 +499,10 @@
   }else if(["confirmed","noExclusions","forecastReviewed","familyReviewed","insuranceReviewed","otherReviewed","highReviewed","mortgageReviewed"].includes(key)){
    row[key]=ev.target.checked===true;
   }else return;
+  const wasFocused=document.activeElement===ev.target;
   invalidateEditedRow(row);
   render();
+  if(wasFocused)body.children[idx].querySelector('[data-field="'+key+'"]')?.focus({preventScroll:true});
  });
  if(targetYear)targetYear.addEventListener("change",()=>{
   if(running){generation++;reader.cancel();}

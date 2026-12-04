@@ -86,7 +86,9 @@ function type(idx,key,value){
  assert.equal(choose(0,"deductionsReference").value,"1430000");
  assert.equal(choose(0,"municipality").value,"");
  d.querySelector('[data-confirm-basic="0"]').click();assert.equal(choose(0,"confirmed").checked,false);
+ choose(0,"municipality").focus();
  change(0,"municipality","standard");
+ assert.equal(d.activeElement,choose(0,"municipality"),"Selecting a municipality must preserve keyboard focus");
  const confirmAfterEdit=d.querySelector('[data-confirm-basic="0"]');
  const editedSalary=choose(0,"salaryGross");
  editedSalary.focus();
