@@ -394,3 +394,10 @@ HEAD b962ec3067fc62dd3ee919fe25ebdb2609c1b742: push #47255450227 全12 SUCCESS�
 HEAD f69ac678a23354ec8a745019bc1ad06cbd2cba37: push #47260901292 / PR #47260909597 各旧版1ジョブFAIL、PC1 SKIP（前回合格）。旧remote push job 144800516066 固定29 BILINGUAL_CROP / OCR_WORKER_RECOGNIZE_RUNTIME、正常9/30完了、誤転記候補0、外部通信0、障害通知1083576320 bytes、oom_kill 0。旧format PR job 144800568025 固定26 ORIGINAL / WASM_MEMORY、開始1032220672 / 結果1138315264 bytes、oom_kill 0。新しい共通診断の11ケース回帰はpush/PR両PASS、旧モバイル両PASS。混在障害の実発火は今回なし。中間版6追加PASS（累積14/14）、新版6追加PASS（累積71/71）。固定合成で実原票精度ではない。
 
 Playwright公式release notes https://playwright.dev/docs/release-notes の1.58もWebKit26.0表記。1.58.2-nobleのformat/mobile研究ジョブを追加し、1.56.1と同じ表記の異なるビルドで差を検証する。1.60.0・1.64.1の比較と旧版ゲートは維持。実行時のbrowser.versionとplaywright-core/browsers.jsonのWebKitリビジョンを記録。1.58.2取得・実行・リビジョン確認はCI未実施。リビジョン以外にもPlaywright、OSライブラリなどの差があり単一原因を証明しない。製品コード・依存・公開設定は変更せず、実原票不使用、RELEASE HOLD。
+
+
+### 2026-12-04 1.58.2初回合格・PC1再合格・リモート比較追加
+
+HEAD 7053ce4b29f961c7a2ccce8c9afb58756c95c86e: push #47263745480 全14 SUCCESS、PR #47263751156 実行11 SUCCESS/2 FAIL。旧format job 144809801310 固定20 raster ORIGINAL/WASM_MEMORY、旧remote job 144809801335 固定32 RAW_VETO/WASM_MEMORY、通知1071435776 bytes、正常12/30完了、誤転記0・oom_kill 0。1.58.2はWebKit 26.0 revision 2248を全4ジョブで確認、format各39件＋混在PDF・mobile各30件＋混在2件PASS（累積4/4）。1.60.0累積20/20、1.64.1累積77/77。PC1 job 144812153598 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15810696102 CRC検査PASS、result.json SHA一致・PASS、57 PNG、Edge 158.0.4370.45、OS 10.0.26300、20ページHOLD・取消復旧・混在合格、外部通信0。固定合成のみ。
+
+1.58.2にremoteを追加し、全3経路を比較。旧3経路・中間版・新版にも同一のplaywright-core/browsers.jsonリビジョン取得を追加（追加ブラウザ起動なし）。旧版ゲート、研究試験、PC1依存、製品・税額式・公開設定は変更しない。CI実行時の実測は未確認。研究合格件数は独立実原票精度や物理iPhone受入ではない。RELEASE HOLD。

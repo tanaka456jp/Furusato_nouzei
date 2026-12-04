@@ -334,6 +334,7 @@ jobs:
         run: |
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
       - name: Record local container resource boundary
         run: |
@@ -389,6 +390,7 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.64.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.64.1",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
       - name: Compare identical synthetic format matrix
         if: matrix.suite == 'format'
@@ -438,6 +440,7 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.60.0"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.60.0",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
       - name: Compare identical synthetic format matrix
         if: matrix.suite == 'format'
@@ -471,7 +474,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [format, mobile]
+        suite: [format, mobile, remote]
     permissions:
       contents: read
     steps:
@@ -505,6 +508,11 @@ jobs:
         env:
           FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-mobile-auto.cjs
+      - name: Compare identical static-hosting remote harness
+        if: matrix.suite == 'remote'
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-remote-mobile-qa.cjs
       - name: Record research boundary
         if: always()
         run: |
@@ -546,6 +554,7 @@ jobs:
         run: |
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
       - name: Record local container resource boundary
         run: |
@@ -601,6 +610,7 @@ jobs:
         run: |
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
       - name: Record isolated container resource boundary
         run: |
