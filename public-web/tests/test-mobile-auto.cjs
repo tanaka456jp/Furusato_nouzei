@@ -3,25 +3,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
 const {webkit}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
-// Fixed synthetic checkpoint telemetry only; never log arbitrary page messages.
-function mobileMemoryEvent(text){
- const match=/^MOBILE_QA_(BEGIN|CHECKPOINT|READ_FAILURE|READ_PHASE) ([0-9]{1,2})(?: ([A-Z_]+|[0-9]{1,2}))?$/.exec(text);
- if(!match)return null;
- const [,event,id,value]=match;
- if(event==="BEGIN"&&value!==undefined)return null;
- if(event==="CHECKPOINT"&&(!value||!/^\d{1,2}$/.test(value)))return null;
- const codes=new Set(["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"]);
- const phases=new Set(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"]);
- if(event==="READ_FAILURE"&&!codes.has(value))return null;
- if(event==="READ_PHASE"&&!phases.has(value))return null;
- return {event,id:Number(id),value:event==="CHECKPOINT"?Number(value):value??null};
-}
-function mobileMemory(){
- const read=file=>{try{return fs.readFileSync("/sys/fs/cgroup/"+file,"utf8").trim()}catch{return null}};
- const n=v=>v!==null&&/^\d+$/.test(v)?Number(v):null;
- const oom=read("memory.events")?.match(/^oom_kill (\d+)$/m);
- return {currentBytes:n(read("memory.current")),cumulativePeakBytes:n(read("memory.peak")),oomKill:oom?Number(oom[1]):null};
-}
+const {mobileMemoryEvent,mobileMemory}=require("./mobile-memory-diagnostic.cjs");
 (async()=>{
  const root=path.resolve(__dirname,"../dist");
  const ordinary=createReviewServer({root,port:0});await ordinary.listen();

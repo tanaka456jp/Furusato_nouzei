@@ -451,6 +451,8 @@ jobs:
         run: node public-web/tests/test-mobile-auto.cjs
       - name: Compare identical static-hosting remote harness
         if: matrix.suite == 'remote'
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-remote-mobile-qa.cjs
       - name: Record research boundary
         if: always()
@@ -498,6 +500,8 @@ jobs:
         run: |
           df -h /dev/shm
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Verify fixed mobile diagnostic event classification
+        run: node public-web/tests/test-mobile-memory-diagnostic.cjs
       - name: Verify one-button mobile synthetic harness (not iPhone)
         env:
           FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
@@ -554,6 +558,8 @@ jobs:
             if test -r "$f"; then cat "$f"; fi
           done
       - name: Verify static hosting and complete one-button remote harness (not iPhone)
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-remote-mobile-qa.cjs
       - name: Record final isolated container memory events
         if: always()

@@ -380,3 +380,10 @@ HEAD b56ebb312e91397e915d544f6c60aad44821d95a push #47225078386 / PR #4722508925
 HEAD 59234f185dff549ed983acf5a1503d35055e794b push #47228116963 は旧モバイル job 144688716342 の固定23で OCR_WORKER_RECOGNIZE_WASM_MEMORY (21/30完了、正常14、負例7、誤転記候補0、安全失敗0、oom_kill 0) のみFAIL、PC1は既存依存でSKIP。PR #47228125778 全実行9 SUCCESS。中間Playwright 1.60.0 / WebKit 26.4 は push 144688716479 / PR 144688772886 とも形式39件＋混在PDF合格（正常20、負例19 HOLD、外部通信0、oom_kill 0）。旧通常形式も両PASS。中間版の累積2/2、1.64.1の比較6追加PASS、引継ぎ累積59/59。固定合成試験のため実原票精度ではない。
 
 中間版を format/mobile/remote の別ジョブに拡張。旧版モバイルと中間版モバイルには既存の固定BEGIN/CHECKPOINT/READ_FAILURE/READ_PHASEイベントに限るcgroupメモリ診断を追加、未知コード/任意文字列は追加診断に含めない。既存consoleログ、全assert、実行順、失敗判定は変更しない。PAGE_CRASH固定ログも追加。実際のイベント発火時刻はブラウザからの通知受領時点であり厳密なワーカー処理境界ではない。コンテナ全体値・累積peakであり個別ワーカー値ではない。イベント分類8模擬ケースと構文検査PASS、新CI未確認。旧版ゲート、物理PC1依存、新版比較、製品依存、税額式、公開HOLD維持。
+
+
+### 2026-12-04 中間版全形式合格・PC1合格・混在PDF診断拡張
+
+HEAD b962ec3067fc62dd3ee919fe25ebdb2609c1b742: push #47255450227 全12 SUCCESS、PR #47255458023 旧モバイル job 144782249525 固定8 ORIGINAL/WASM_MEMORY (障害通知827838464 bytes、oom_kill 0)、旧remote job 144782249503 固定18 page1 ORIGINAL/WASM_MEMORY、30単票完了・batch 1/2、外部通信0。中間版26.4の6追加ジョブPASS、累積8/8、新版6追加PASS、累積65/65。PC1 job 144783822273 SUCCESS、runner PC1-Furusato-Excel / PC159N、artifact 15806800470 CRC検査PASS、result.json 同SHA・PASS、57 PNG、Edge 158.0.4370.45、OS 10.0.26300、20ページHOLDと取消・復旧合格。固定合成のみ。
+
+共通の固定イベント診断ヘルパーへ移し、混在PDF 7/18のpage1/2の許可済み障害コードとphaseのみ追加記録。旧・中間remoteに診断を拡張。未知コード、任意文、範囲外pageを拒否。従来assert・合否・経路変更なし。11分類ケースを独立CI回帰に追加。4 JS構文、11模擬分類PASS。実ブラウザ未確認。正式公開HOLD。
