@@ -387,3 +387,10 @@ HEAD 59234f185dff549ed983acf5a1503d35055e794b push #47228116963 は旧モバイ�
 HEAD b962ec3067fc62dd3ee919fe25ebdb2609c1b742: push #47255450227 全12 SUCCESS、PR #47255458023 旧モバイル job 144782249525 固定8 ORIGINAL/WASM_MEMORY (障害通知827838464 bytes、oom_kill 0)、旧remote job 144782249503 固定18 page1 ORIGINAL/WASM_MEMORY、30単票完了・batch 1/2、外部通信0。中間版26.4の6追加ジョブPASS、累積8/8、新版6追加PASS、累積65/65。PC1 job 144783822273 SUCCESS、runner PC1-Furusato-Excel / PC159N、artifact 15806800470 CRC検査PASS、result.json 同SHA・PASS、57 PNG、Edge 158.0.4370.45、OS 10.0.26300、20ページHOLDと取消・復旧合格。固定合成のみ。
 
 共通の固定イベント診断ヘルパーへ移し、混在PDF 7/18のpage1/2の許可済み障害コードとphaseのみ追加記録。旧・中間remoteに診断を拡張。未知コード、任意文、範囲外pageを拒否。従来assert・合否・経路変更なし。11分類ケースを独立CI回帰に追加。4 JS構文、11模擬分類PASS。実ブラウザ未確認。正式公開HOLD。
+
+
+### 2026-12-04 混在診断回帰合格・同じ26.0表記のリビジョン比較
+
+HEAD f69ac678a23354ec8a745019bc1ad06cbd2cba37: push #47260901292 / PR #47260909597 各旧版1ジョブFAIL、PC1 SKIP（前回合格）。旧remote push job 144800516066 固定29 BILINGUAL_CROP / OCR_WORKER_RECOGNIZE_RUNTIME、正常9/30完了、誤転記候補0、外部通信0、障害通知1083576320 bytes、oom_kill 0。旧format PR job 144800568025 固定26 ORIGINAL / WASM_MEMORY、開始1032220672 / 結果1138315264 bytes、oom_kill 0。新しい共通診断の11ケース回帰はpush/PR両PASS、旧モバイル両PASS。混在障害の実発火は今回なし。中間版6追加PASS（累積14/14）、新版6追加PASS（累積71/71）。固定合成で実原票精度ではない。
+
+Playwright公式release notes https://playwright.dev/docs/release-notes の1.58もWebKit26.0表記。1.58.2-nobleのformat/mobile研究ジョブを追加し、1.56.1と同じ表記の異なるビルドで差を検証する。1.60.0・1.64.1の比較と旧版ゲートは維持。実行時のbrowser.versionとplaywright-core/browsers.jsonのWebKitリビジョンを記録。1.58.2取得・実行・リビジョン確認はCI未実施。リビジョン以外にもPlaywright、OSライブラリなどの差があり単一原因を証明しない。製品コード・依存・公開設定は変更せず、実原票不使用、RELEASE HOLD。

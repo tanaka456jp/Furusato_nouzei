@@ -460,6 +460,57 @@ jobs:
           echo 'Intermediate runtime research only; original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
+  webkit-same-version-runtime-research:
+    name: Linux WebKit 26.0 revision boundary 1.58.2 ${{ matrix.suite }} comparison (SYNTHETIC RESEARCH ONLY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [format, mobile]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install matching Playwright only in disposable CI checkout
+        run: npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact package and same-version runtime
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.58.2"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.58.2",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
+      - name: Compare identical synthetic format matrix
+        if: matrix.suite == 'format'
+        env:
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Compare identical one-button mobile harness
+        if: matrix.suite == 'mobile'
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-mobile-auto.cjs
+      - name: Record research boundary
+        if: always()
+        run: |
+          echo 'Same-version runtime research only; original gates unchanged. No physical iPhone evidence. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+
   webkit-mobile-browser:
     name: Linux WebKit isolated local mobile harness (SYNTHETIC ONLY)
     needs: public-web
