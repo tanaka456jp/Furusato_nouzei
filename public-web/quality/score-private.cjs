@@ -195,7 +195,50 @@ function summarize(records){
   release:"HOLD_INDEPENDENT_TRUTH_AND_DEVICE_AUDIT_REQUIRED"
  };
 }
-module.exports={summarize,wilsonLower,FIELDS,FORMATS};
+// Owner-side planning from the same validated records, not imported aggregate
+// claims. Future counts assume every additional slip is independently exact.
+function planCoverage(records,buildSha){
+ if(typeof buildSha!=="string"||!/^[0-9a-f]{40}$/.test(buildSha)||
+    !Array.isArray(records)||records.length>MAX_RECORDS)throw Error("COVERAGE_INPUT_INVALID");
+ const summary=records.length?summarize(records):null;
+ const remainingCapacity=MAX_RECORDS-records.length;
+ const minAdditional=(correct,total,perSlip)=>{
+  const ok=x=>total+perSlip*x>0&&wilsonLower(correct+perSlip*x,total+perSlip*x)>=.995;
+  if(ok(0))return 0;
+  if(!ok(remainingCapacity))return null;
+  let lo=0,hi=remainingCapacity;
+  while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(ok(mid))hi=mid;else lo=mid;}
+  return hi;
+ };
+ const rows=[];
+ for(const format of FORMATS)for(const device of SCOPED_DEVICES){
+  const c=summary?.byFormatAndDevice[format][device]??{
+   slipCount:0,fullSlipCorrect:0,fieldCount:0,fieldCorrect:0,holdCount:0,
+   independentlyCheckedRealCount:0,originalIdentityMissingCount:0,buildMissingCount:0,distinctBuildCount:0};
+  const n=c.slipCount,blockers=[];
+  if(summary?.overall.unsafeTransferCount)blockers.push("UNSAFE_TRANSFER_REVIEW_REQUIRED");
+  if(c.independentlyCheckedRealCount!==n)blockers.push("INDEPENDENT_REAL_EVIDENCE_MISSING");
+  if(c.originalIdentityMissingCount)blockers.push("ORIGINAL_IDENTITY_MISSING");
+  if(n&&(c.buildMissingCount||c.distinctBuildCount!==1||c.evaluatedBuildSha!==buildSha))
+   blockers.push("BUILD_MISMATCH_OR_MISSING");
+  const full=minAdditional(c.fullSlipCorrect,n,1);
+  const field=minAdditional(c.fieldCorrect,c.fieldCount,4);
+  if(full===null||field===null)blockers.push("RECORD_CAPACITY_INSUFFICIENT");
+  rows.push({format,device,recordCount:n,fullSlipCorrect:c.fullSlipCorrect,holdCount:c.holdCount,
+   additionalExactIfAllFutureExact:blockers.length?null:Math.max(full,field),blockers});
+ }
+ const candidateTotal=rows.some(x=>x.additionalExactIfAllFutureExact===null)?null:
+  rows.reduce((s,x)=>s+x.additionalExactIfAllFutureExact,0);
+ const capacityBlocked=rows.some(x=>x.blockers.includes("RECORD_CAPACITY_INSUFFICIENT"))||
+  candidateTotal!==null&&candidateTotal>remainingCapacity;
+ return {schema:"furusato-private-coverage-plan/v1",evaluatedBuildSha:buildSha,
+  requiredDevices:SCOPED_DEVICES.slice(),targetRate:.995,rows,remainingCapacity,
+  excludedRecordCount:summary?.limitedDeviceScope.excludedRecordCount??0,
+  additionalExactTotal:capacityBlocked?null:candidateTotal,capacityBlocked,
+  androidStatus:summary?.limitedDeviceScope.androidStatus??"NOT_TESTED",
+  accuracyCertified:false,release:"HOLD"};
+}
+module.exports={summarize,wilsonLower,FIELDS,FORMATS,planCoverage};
 if(require.main===module){
  const maxBytes=64*1024*1024;
  let chunks=[],bytes=0,over=false;

@@ -2,7 +2,7 @@
 // Owner-only offline collection aid; never run on real slips in CI.
 // No network access, no OCR, no source copy, no individual values on stdout.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const {summarize,FIELDS}=require("./score-private.cjs");
+const {summarize,FIELDS,planCoverage}=require("./score-private.cjs");
 const checkout=fs.realpathSync(path.resolve(__dirname,"../.."));
 const MAX=64*1024*1024;
 const fail=()=>{throw Error("PRIVATE_RECORD_INVALID");};
@@ -83,6 +83,9 @@ function main(args){
  const root=rootOf(dir);
  if(cmd==="score"&&args.length===2){
   const {records}=load(root);return summarize(records);
+ }
+ if(cmd==="plan"&&args.length===3){
+  const {records}=load(root);return planCoverage(records,source);
  }
  const lock=path.join(root,"benchmark.lock");
  const fd=fs.openSync(lock,"wx",0o600);

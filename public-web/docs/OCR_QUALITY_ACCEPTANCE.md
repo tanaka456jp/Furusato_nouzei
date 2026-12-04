@@ -408,3 +408,10 @@ HEAD 7053ce4b29f961c7a2ccce8c9afb58756c95c86e: push #47263745480 全14 SUCCESS�
 HEAD f938ee0ffa9472b3a5b727b5137c9c01eeffcba9: push #47269734630 全15 SUCCESS、PR #47269742745 実行13 SUCCESS/1 FAIL、旧版3経路は両PASS。1.58.2 PR format job 144829735804 の23件目 08-positive-image.png faint-170 は RAW_VETO / OCR_WORKER_RECOGNIZE_RUNTIME、開始1268051968 / 結果1310011392 bytes、oom_kill 0。正常HOLD/読取障害を不合格維持。1.58.2 今回5/6 PASS、累積9/10、1.60.0累積26/26、1.64.1累積83/83。実測 manifest revision: 1.56.1=2215 / WebKit26.0、1.58.2=2248 / 26.0、1.60.0=2287 / 26.4、1.64.1=2370 / 27.2。PC1 job 144831252594 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15812623552を取得してCRC検査PASS、result.json SHA一致・PASS、57 PNG、Edge158.0.4370.45、OS10.0.26300、mixed-batch / batch20 holdRows20 / recovered true / externalRequests0。result.json requestedRunnerRoleはSHARED表記のため実機識別はrunnerログによる。個別PNG目視は今回未実施。
 
 1.58.2の不安定性を確認したため研究枠のみ1.59.1-nobleへ置換（全3経路、同一合成パッケージ、内部revision記録を維持）。ジョブ数を増やさず改善境界を調査する。1.59.1リリースは公式一覧で確認、コンテナ取得・実ブラウザはCI未確認。1.58.2証拠はこの記録と既存CIに保持。旧1.56.1、1.60.0、1.64.1、PC1依存、全assert、製品コード・依存・税額式・公開条件を変更しない。バージョン差は単一原因の証明ではない。固定合成のみ、実原票不使用、RELEASE HOLD。
+
+
+### 2026-12-04 PC1合格・1.59.1比較初回合格・実原票不足件数計画
+
+HEAD 1cda0d34512e3abe7249aa2ab65b54302b455e8b: push #47282870970 全15 SUCCESS、PR #47282878410 実行14 SUCCESS、旧3経路両PASS。1.59.1/WebKit26.4 rev2272 全6 PASS、1.60.0累積32/32、1.64.1累積89/89。PC1 job 144876254979 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15819975685取得、CRC PASS、result.json SHA一致・PASS、57 PNG、Edge158.0.4370.45、OS10.0.26300、取消復旧・外部通信0。個別PNG目視未実施。合成試験のみ。
+
+ローカル記録庫の直接集計による planCoverage/plan CLIを追加。外部集計JSONは受け取らず、既存summarizeの独立性・重複・ビルド判定を再使用。既存ツールキット収録ファイル内の変更のみ。追加完全一致件数の計画・6区分合計容量・混在ビルド・正常HOLD・区分外誤転記・空記録を検証。合格基準は変更せず、統計計画は認定ではない。実原票不使用。新CI未確認。RELEASE HOLD。
