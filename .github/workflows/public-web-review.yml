@@ -526,7 +526,7 @@ jobs:
 
   webkit-legacy-wasm-research:
     name: Linux legacy WebKit WASM comparison (SYNTHETIC RESEARCH ONLY)
-    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]'))
+    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -554,12 +554,16 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Compare one changed WASM setting on the fixed format cases
+      - name: Compare one changed OCR runtime condition on the fixed format cases
         env:
           RESERVE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') }}
+          TRANSFER_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') }}
         run: |
           node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
-          if test "$RESERVE_RESEARCH" = "true"; then
+          if test "$TRANSFER_RESEARCH" = "true"; then
+            node public-web/tests/legacy-webkit-wasm-research.cjs --verify-transfer
+            node public-web/tests/legacy-webkit-wasm-research.cjs --transfer-buffer
+          elif test "$RESERVE_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --verify-reserve
             node public-web/tests/legacy-webkit-wasm-research.cjs --memory-reserve
           else

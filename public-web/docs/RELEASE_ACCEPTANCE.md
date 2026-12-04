@@ -208,3 +208,11 @@ HEAD d70227020bb1dc71af3420578e61988edac676d5: push #47103848450 failed local mo
 - 2026-12-04に公開Web用 `package.json` の依存を隔離フォルダで解決し、`npm audit --omit=dev` で登録済みの脆弱性0件を確認した。配信先のCSP、実レスポンス、ログ、停止・復旧の受入は正式ホストで行う。
 - 信頼済みWEB開発ブランチの静的ソース・ビルド・依存定義・ライセンス変更をpush検証対象に含めた。PC①は既存の必須ホスト検査に合格した同一push SHAだけを受け付ける。
 - 候補 `6ea55a130922395e37a6979c43897760ecec8b3a` の[push #47325024723](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47325024723) から、[完全オフラインZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47325024723/artifacts/15836677152)、[モバイル用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47325024723/artifacts/15837178422)、[HTTPS合成試験用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47325024723/artifacts/15837328326) の実体を取得した。GitHub記録のZIP SHA-256とCRC、製品49ファイルとモバイル目録の `dist/` 全ファイルのハッシュ一致、モバイル96ファイルとHTTPS83ファイルの目録・SHA・run IDを照合した。製品ZIPはCIの候補成果物であり、正式配布の承認状態はHOLD。
+
+### 2026-12-05 再開時の受入証拠
+
+対象 `34263582a4549dbc88af0a72e8dc9e39034acde0`。[push #47329074310](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310) は全16ジョブ合格。[PR #47329080612](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329080612) は旧WebKitの形式・ローカルモバイルの2ジョブがFAIL。Excel、GAS回帰、GAS安全性CIは合格。必須CIの全件一致は未達。
+
+[PC① job #145030446376](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/job/145030446376) は PC1-Furusato-Excel で成功。取得した[実機証拠ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15842369457) のSHA-256は `7c5a9092dedf25e5a8cf324e8604b206050c1884004a2f2757a9089c495398e1`。70ファイルのCRCと結果JSONのSHA・run ID・PC1・PASS、57画面、通常8資料の完全一致、異常反復10回、20行のHOLD、3回の取消、復旧、外部要求0を照合。6画面を目視し、当年109,000円・前年参考57,000円・異常HOLD・混在一括・20ページ後の復旧を確認。端末と出力は固定合成のheadless Edge検証。
+
+[完全オフラインZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15838042081)・[モバイル用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15838601463)・[HTTPS合成試験用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15837702403) のZIP SHA-256とCRCを確認した。製品49ファイルはモバイル目録内の `dist/` と全SHA-256が一致。モバイル96ファイル・HTTPS用83ファイルの目録とビルドSHA・run IDも一致。正式公開はHOLD。

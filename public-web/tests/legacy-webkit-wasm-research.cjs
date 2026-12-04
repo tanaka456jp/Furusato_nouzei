@@ -7,6 +7,7 @@ const {spawnSync} = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const {performance} = require("node:perf_hooks");
+const {Script} = require("node:vm");
 
 const optionNames = ["useBBQJIT", "useOMGJIT", "useWasmIPInt", "useWasmLLInt"];
 
@@ -25,7 +26,7 @@ function effectiveOptions(stderr) {
 
 function verifiedMode(mode, options) {
   const jits = options.useBBQJIT === true && options.useOMGJIT === true;
-  if (mode === "default" || mode === "memory-reserve") return jits && options.useWasmIPInt === true;
+  if (["default","memory-reserve","transfer-buffer"].includes(mode)) return jits && options.useWasmIPInt === true;
   if (mode === "without-ipint") return jits && options.useWasmIPInt === false;
   return options.useBBQJIT === false && options.useOMGJIT === false &&
     (options.useWasmIPInt === true || options.useWasmLLInt === true);
@@ -79,12 +80,39 @@ function reserveVariant() {
   return {file,source,variant:source.replace(embedded[0][0],changed)};
 }
 
+function sendRecognitionPacket(worker, packet) {
+  if (packet.action !== "recognize") {
+    worker.postMessage(packet);
+    return;
+  }
+  // loadImage already made this array for the packet. Require its complete
+  // backing buffer, so no pre-existing source view is detached.
+  const image = packet.payload.image;
+  if (!(image instanceof Uint8Array) || image.byteOffset !== 0 ||
+      image.byteLength === 0 || image.byteLength !== image.buffer.byteLength)
+    throw Error("UNEXPECTED_RECOGNITION_PACKET");
+  const buffer = image.buffer;
+  worker.postMessage(packet,[buffer]);
+  if (buffer.byteLength !== 0) throw Error("RECOGNITION_BUFFER_NOT_TRANSFERRED");
+}
+
+function transferVariant() {
+  const file = path.join(__dirname,"../dist/vendor/tesseract/tesseract.min.js");
+  const source = fs.readFileSync(file,"utf8");
+  const call = "r.postMessage(n);";
+  assert.equal(source.split(call).length,2,"Expected the pinned Tesseract browser send call");
+  const variant = source.replace(call,`(${sendRecognitionPacket.toString()})(r,n);`);
+  new Script(variant);
+  return {file,source,variant};
+}
+
 function compare(event, env, alternate) {
   assert.ok(event === "push" || event === "pull_request");
   assert.equal(process.platform, "linux");
   const target = path.join(__dirname, alternate==="interpreter" ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs");
   const order = event === "push" ? ["default", alternate] : [alternate, "default"];
-  const reserve = alternate==="memory-reserve" ? reserveVariant() : null;
+  const asset = alternate==="memory-reserve" ? reserveVariant() :
+    alternate==="transfer-buffer" ? transferVariant() : null;
   let passed = true;
   for (const mode of order) {
     const start = performance.now();
@@ -99,13 +127,14 @@ function compare(event, env, alternate) {
     }
     if (mode === "without-ipint") childEnv.JSC_useWasmIPInt = "false";
     let child;
-    if (mode==="memory-reserve") fs.writeFileSync(reserve.file,reserve.variant);
+    const replaceAsset = mode === alternate && asset !== null;
+    if (replaceAsset) fs.writeFileSync(asset.file,asset.variant);
     try {
       child = spawnSync(process.execPath, [target], {
         env:childEnv, encoding:"utf8", timeout:720000, maxBuffer:16*1024*1024, killSignal:"SIGKILL"
       });
     } finally {
-      if (mode==="memory-reserve") fs.writeFileSync(reserve.file,reserve.source);
+      if (replaceAsset) fs.writeFileSync(asset.file,asset.source);
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
@@ -118,6 +147,7 @@ function compare(event, env, alternate) {
     passed = passed && optionVerified && suitePassed;
     console.log(JSON.stringify({schema:"web-legacy-wasm-trial/v1",mode,options,optionVerified,
       initialMemoryMiB:mode==="memory-reserve"?64:16,
+      imageTransport:mode==="transfer-buffer"?"transfer":"clone",
       status:suitePassed?"PASS":"FAIL",exitCode:child.status,
       processError:child.error?.code ?? null,signal:child.signal,wallMs:Math.round(performance.now()-start),
       buildSha:env.GITHUB_SHA,release:"HOLD"}));
@@ -143,15 +173,30 @@ if (process.argv[2] === "--self-test") {
   const memoryOnly=Buffer.from("0061736d01000000050701018002808002","hex");
   assert.equal(withMemoryReserve(memoryOnly).toString("hex"),"0061736d01000000050701018008808002");
   assert.throws(()=>withMemoryReserve(memoryOnly.subarray(0,-1)));
+  let received;
+  const worker={postMessage:(packet,transfer)=>{received=structuredClone(packet,{transfer});}};
+  const originalImage=Uint8Array.of(138,9,0,255);
+  const payload={image:new Uint8Array(originalImage)};
+  sendRecognitionPacket(worker,{action:"recognize",payload});
+  assert.equal(payload.image.byteLength,0);
+  assert.deepEqual(received.payload.image,originalImage);
+  sendRecognitionPacket(worker,{action:"initialize",payload:{model:"jpn"}});
+  assert.deepEqual(received,{action:"initialize",payload:{model:"jpn"}});
+  assert.throws(()=>sendRecognitionPacket(worker,{action:"recognize",payload:{image:originalImage.subarray(1)}}),
+    /UNEXPECTED_RECOGNITION_PACKET/);
   console.log("LEGACY_WEBKIT_WASM_EFFECTIVE_OPTIONS_SELF_TEST_PASS");
 } else if (process.argv[2] === "--verify-reserve") {
   const {source,variant} = reserveVariant();
   assert.equal(source.length,variant.length);
   assert.notEqual(source,variant);
   console.log("LEGACY_WEBKIT_WASM_PINNED_MEMORY_RESERVE_BYTES_PASS");
+} else if (process.argv[2] === "--verify-transfer") {
+  const {source,variant} = transferVariant();
+  assert.notEqual(source,variant);
+  console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||mode==="--without-ipint"||mode==="--memory-reserve");
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
   process.exitCode = compare(process.env.GITHUB_EVENT_NAME, process.env, mode?.slice(2)??"interpreter");
 }
