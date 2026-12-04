@@ -104,5 +104,37 @@ try{
  const planned=good(["plan",root,sha]);assert.equal(planned.additionalExactTotal,null);
  assert.equal(planned.release,"HOLD");assert.equal(leaks(planned),false);
  assert.ok(planned.rows.some(x=>x.blockers.includes("INDEPENDENT_REAL_EVIDENCE_MISSING")));
+ // Synthetic fixture bytes only, even where the metadata exercises the
+ // real-record branch. Never retain these as independent real evidence.
+ const pinned=fs.mkdtempSync(path.join(os.tmpdir(),"furusato-pin-synthetic-"));
+ try{
+  good(["init",pinned]);
+  const sourcePath=path.join(pinned,"fixture.pdf"),draftPath=path.join(pinned,"draft.json");
+  fs.writeFileSync(sourcePath,"%PDF-SYNTHETIC PIN TEST");
+  const writePinned=o=>fs.writeFileSync(draftPath,JSON.stringify(o));
+  const realBranch={...draft,sourceKind:"real"};
+  writePinned(realBranch);
+  bad(["add",pinned,"fixture.pdf","draft.json"]);
+  bad(["pin",pinned,"invalid"]);
+  bad(["pin",pinned,sha],{...env,CI:"true"});
+  assert.equal(good(["pin",pinned,sha]).status,"PRIVATE_MEASUREMENT_BUILD_PINNED");
+  const pinBefore=fs.readFileSync(path.join(pinned,"measurement-build.json"),"utf8");
+  bad(["pin",pinned,sha]);bad(["pin",pinned,"b".repeat(40)]);
+  bad(["plan",pinned,"b".repeat(40)]);
+  assert.equal(good(["plan",pinned,sha]).additionalExactTotal,4590);
+  writePinned({...realBranch,buildSha:"b".repeat(40)});
+  bad(["add",pinned,"fixture.pdf","draft.json"]);
+  writePinned(draft);bad(["add",pinned,"fixture.pdf","draft.json"]);
+  writePinned(realBranch);
+  assert.equal(good(["add",pinned,"fixture.pdf","draft.json"]).count,1);
+  assert.equal(good(["plan",pinned,sha]).additionalExactTotal,4589);
+  assert.equal(good(["score",pinned]).accuracyCertified,false);
+  assert.equal(fs.readFileSync(path.join(pinned,"measurement-build.json"),"utf8"),pinBefore);
+  assert.equal(leaks(good(["plan",pinned,sha])),false);
+  fs.writeFileSync(path.join(pinned,"measurement-build.json"),'{"schema":"invalid"}');
+  bad(["score",pinned]);bad(["plan",pinned,sha]);bad(["add",pinned,"fixture.pdf","draft.json"]);
+ }finally{fs.rmSync(pinned,{recursive:true,force:true});}
+ bad(["pin",root,sha]); // existing synthetic store cannot become a real store
+ console.log("PRIVATE_MEASUREMENT_BUILD_PIN_SYNTHETIC_PASS");
  console.log("PRIVATE_RECORDS_SYNTHETIC_LOCAL_COLLECTION_PASS; no real data; release HOLD");
 }finally{fs.rmSync(root,{recursive:true,force:true});}

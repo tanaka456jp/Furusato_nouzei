@@ -38,6 +38,29 @@ function load(root){
  if(!Array.isArray(data.records))fail();
  return {key,records:data.records};
 }
+// A store-local immutable measurement target. This is an owner-declared
+// pin, not an attestation that a browser actually ran that build.
+function validSha(sha){return typeof sha==="string"&&/^[0-9a-f]{40}$/.test(sha);}
+function readPin(root){
+ const name="measurement-build.json",raw=path.join(root,name);
+ // lstat distinguishes a missing pin from a dangling symlink.
+ try{fs.lstatSync(raw)}catch(e){if(e.code==="ENOENT")return null;throw e;}
+ const pin=JSON.parse(read(root,name,4096).toString("utf8"));
+ exact(pin,["schema","buildSha","release"]);
+ if(pin.schema!=="furusato-private-measurement-build/v1"||!validSha(pin.buildSha)||pin.release!=="HOLD")fail();
+ return pin;
+}
+function validatePinnedRecords(records,buildSha){
+ if(records.length)summarize(records);
+ if(records.some(row=>row.audit?.sourceKind!=="real"||row.audit?.buildSha!==buildSha))fail();
+}
+function pinBuild(root,buildSha){
+ if(!validSha(buildSha)||readPin(root)!==null)fail();
+ const {records}=load(root);validatePinnedRecords(records,buildSha);
+ const pin={schema:"furusato-private-measurement-build/v1",buildSha,release:"HOLD"};
+ fs.writeFileSync(path.join(root,"measurement-build.json"),JSON.stringify(pin),{flag:"wx",mode:0o600});
+ return {status:"PRIVATE_MEASUREMENT_BUILD_PINNED",...pin};
+}
 function add(root,source,recordFile){
  const {key,records}=load(root);
  const sourcePath=file(root,source,8*1024*1024);
@@ -50,6 +73,9 @@ function add(root,source,recordFile){
  !["windows-edge","iphone-safari","android-chrome","other"].includes(draft.device)||
  !["real","synthetic"].includes(draft.sourceKind)||
  typeof draft.buildSha!=="string"||!(/^[0-9a-f]{40}$/.test(draft.buildSha)))fail();
+ const pin=readPin(root);
+ if(pin){validatePinnedRecords(records,pin.buildSha);if(draft.sourceKind!=="real"||draft.buildSha!==pin.buildSha)fail();}
+ else if(draft.sourceKind==="real")fail();
  if((draft.format==="photo")===/\.pdf$/i.test(sourcePath))fail();
  const truth=amounts(draft.truth),secondEntry=amounts(draft.secondEntry);
  if(JSON.stringify(truth)!==JSON.stringify(secondEntry))fail();
@@ -82,20 +108,25 @@ function main(args){
  const [cmd,dir,source,draft]=args;
  const root=rootOf(dir);
  if(cmd==="score"&&args.length===2){
-  const {records}=load(root);return summarize(records);
+  const {records}=load(root),pin=readPin(root);
+  if(pin)validatePinnedRecords(records,pin.buildSha);
+  return summarize(records);
  }
  if(cmd==="plan"&&args.length===3){
-  const {records}=load(root);return planCoverage(records,source);
+  const {records}=load(root),pin=readPin(root);
+  if(pin){if(source!==pin.buildSha)fail();validatePinnedRecords(records,pin.buildSha);}
+  return planCoverage(records,source);
  }
  const lock=path.join(root,"benchmark.lock");
  const fd=fs.openSync(lock,"wx",0o600);
  try{
   if(cmd==="init"&&args.length===2){
-   if(["benchmark.key","records.json","records.pending.json"].some(n=>fs.existsSync(path.join(root,n))))fail();
+   if(["benchmark.key","records.json","records.pending.json","measurement-build.json"].some(n=>fs.existsSync(path.join(root,n))))fail();
    fs.writeFileSync(path.join(root,"benchmark.key"),crypto.randomBytes(32),{flag:"wx",mode:0o600});
    fs.writeFileSync(path.join(root,"records.json"),'{"records":[]}',{flag:"wx",mode:0o600});
    return {status:"PRIVATE_STORE_INITIALIZED",release:"HOLD"};
   }
+  if(cmd==="pin"&&args.length===3)return pinBuild(root,source);
   if(cmd==="add"&&args.length===4)return add(root,source,draft);
   fail();
  }finally{fs.closeSync(fd);fs.unlinkSync(lock);}

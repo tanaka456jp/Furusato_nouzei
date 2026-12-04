@@ -415,3 +415,10 @@ HEAD f938ee0ffa9472b3a5b727b5137c9c01eeffcba9: push #47269734630 全15 SUCCESS�
 HEAD 1cda0d34512e3abe7249aa2ab65b54302b455e8b: push #47282870970 全15 SUCCESS、PR #47282878410 実行14 SUCCESS、旧3経路両PASS。1.59.1/WebKit26.4 rev2272 全6 PASS、1.60.0累積32/32、1.64.1累積89/89。PC1 job 144876254979 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15819975685取得、CRC PASS、result.json SHA一致・PASS、57 PNG、Edge158.0.4370.45、OS10.0.26300、取消復旧・外部通信0。個別PNG目視未実施。合成試験のみ。
 
 ローカル記録庫の直接集計による planCoverage/plan CLIを追加。外部集計JSONは受け取らず、既存summarizeの独立性・重複・ビルド判定を再使用。既存ツールキット収録ファイル内の変更のみ。追加完全一致件数の計画・6区分合計容量・混在ビルド・正常HOLD・区分外誤転記・空記録を検証。合格基準は変更せず、統計計画は認定ではない。実原票不使用。新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-04 不足件数ツールキット受入・測定ビルド固定
+
+HEAD 74275bc8d3698c6a0edd5158b43cf677a05117ad: toolkit push #47297757156 job 144921411904 SUCCESS、artifact 15822678076 ZIP SHA256 a1a307531608e957f45f537607914ef4ba618d88b8e6834f2b705616298c19a7 一致、CRC/全5ファイルhash/manifest SHA・Run一致。展開先Node.js verify及び合成セルフテストもPASS。PR #47297767215 実行13 SUCCESS/1 FAIL、旧format job 144922465078 固定20 stress PAGE_CRASH、通知420622336 bytes、累積peak1480646656、oom_kill 0。1.59.1累積9/9、1.60.0累積35/35、1.64.1累積92/92。PC1未実行（前ビルド全15 PASS）。
+
+測定開始前の所有者ローカルpinを追加。未固定のreal追加・別SHA・合成混在・再固定を拒否。固定ファイル破損時fail closed。既存の合成専用記録庫は維持。実測SHAは自己申告であり真正性を証明しない。実原票は未使用。製品コード・税額・公開基準変更なし。追加回帰を既存ツールキット試験に組込、構文検査PASS、実Node CLI新CI未確認。RELEASE HOLD。
