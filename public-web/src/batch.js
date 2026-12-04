@@ -60,6 +60,24 @@
   }
   return el;
  }
+ function refreshCandidateNotes(tr,row,index){
+  const insurance=tr.querySelector('[data-field="socialInsurance"]').parentNode;
+  const zeroButton=insurance.querySelector("[data-confirm-social-zero]");
+  if(core.canConfirmSocialZero(row)){
+   if(!zeroButton){
+    insurance.appendChild(formControl("p",{class:"batch-basic-note",text:"原票が本当に空欄（控除対象額なし）の場合だけ押してください。"}));
+    insurance.appendChild(formControl("button",{type:"button",class:"secondary batch-confirm-basic","data-confirm-social-zero":String(index),text:"原票空欄を確認し0円設定"}));
+   }
+  }else if(zeroButton){
+   insurance.querySelector("p.batch-basic-note")?.remove();
+   zeroButton.remove();
+  }
+  const deduction=tr.querySelector('[data-field="deductionsReference"]').parentNode;
+  if(row.deductionsOverrideActive&&!deduction.querySelector(".batch-override-tag")){
+   deduction.classList.add("batch-deduction-manual");
+   deduction.appendChild(formControl("span",{class:"batch-override-tag",text:"⚠ 手入力上書き中・自動追随なし"}));
+  }
+ }
  function render(){
   const openFamilyRows=new Set([...body.children].map((tr,i)=>tr.querySelector(".batch-family-editor:not(.batch-insurance-editor):not(.batch-other-editor) details")?.open?i:-1));
   const openInsuranceRows=new Set([...body.children].map((tr,i)=>tr.querySelector(".batch-insurance-editor details")?.open?i:-1));
@@ -113,19 +131,9 @@
      });
      control.value=Number.isSafeInteger(v?.[field])?String(v[field]):"";
      td.appendChild(control);
-     if(field==="socialInsurance"&&core.canConfirmSocialZero(r)){
-      td.appendChild(formControl("p",{class:"batch-basic-note",text:"原票が本当に空欄（控除対象額なし）の場合だけ押してください。"}));
-      td.appendChild(formControl("button",{type:"button",class:"secondary batch-confirm-basic","data-confirm-social-zero":String(i),text:"原票空欄を確認し0円設定"}));
-     }
      if(field==="socialInsurance"&&r.socialZeroManuallyConfirmed===true)td.appendChild(formControl("span",{class:"batch-basic-note",text:"原票年：空欄を手動確認して0円"}));
-     if(field==="deductionsReference"&&r.deductionsOverrideActive){
-      td.classList.add("batch-deduction-manual");
-      const warn=document.createElement("span");
-      warn.className="batch-override-tag";
-      warn.textContent="⚠ 手入力上書き中・自動追随なし";
-      td.appendChild(warn);
-     }
    }
+   refreshCandidateNotes(tr,r,i);
    const isEstimate=core.canOutputEstimate(r);
    const applied=cell(tr,"","batch-deduction-applied");
    // Keep the physical cell order identical to the column headings.
@@ -405,8 +413,12 @@
    const reason=tr.querySelector(".batch-reason");
    amounts.forEach(el=>{el.textContent="—";refreshMobileEmpty(el);});
    if(reason)reason.textContent="HOLD："+row.reason;
-   for(const checkbox of tr.querySelectorAll('input[type="checkbox"][data-field]'))
-    checkbox.checked=row[checkbox.dataset.field]===true;
+   for(const checkbox of tr.querySelectorAll('input[type="checkbox"][data-field]')){
+    const field=checkbox.dataset.field;
+    checkbox.checked=row[field]===true;
+    if(field==="confirmed"||field==="noExclusions"||field==="forecastReviewed")
+     checkbox.disabled=!row.sourceValid||(field==="forecastReviewed"&&row.sourceYear===row.year);
+   }
    const basic=tr.querySelector("[data-confirm-basic]");if(basic){const complete=row.confirmed&&row.noExclusions&&(row.sourceYear===row.year||row.forecastReviewed);basic.disabled=!row.sourceValid||complete;basic.textContent=complete?"基本確認済み":"原票・見込額・適用条件をまとめて確認";}
    const trialStatus=tr.querySelector(".batch-trial-status");if(trialStatus)trialStatus.textContent="HOLD";
   }
@@ -469,9 +481,17 @@
     invalidateEditedRow(row);}
    return;
   }
-  if(key==="label"||key==="trialInput"||(core.PREMIUM_FIELDS.includes(key)||core.OTHER_FIELDS.includes(key)||core.MEDICAL_FIELDS.includes(key)||core.HIGH_FIELDS.includes(key)||core.MORTGAGE_FIELDS.includes(key))||monetary.includes(key)){
+  const amountField=monetary.includes(key);
+  if(key==="label"||key==="trialInput"||amountField){
    core.edit(row,key,ev.target.value);
-  }else if(key==="sourceYear"||key==="year"||key==="municipality"){
+   // Keep the next input or confirmation button mounted when this input
+   // loses focus. Only synchronize the changed field and its row state.
+   ev.target.value=String(amountField?row.candidates?.[key]??"":row[key]);
+   invalidateEditedRow(row);
+   if(amountField)refreshCandidateNotes(body.children[idx],row,idx);
+   return;
+  }
+  if(key==="sourceYear"||key==="year"||key==="municipality"){
    core.edit(row,key,ev.target.value);
   }else if(key==="filing"&&["one-stop","return"].includes(ev.target.value)){
    row.filing=ev.target.value;

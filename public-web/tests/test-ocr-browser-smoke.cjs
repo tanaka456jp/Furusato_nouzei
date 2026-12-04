@@ -403,8 +403,15 @@ async function main(){
   assert.equal(await page.locator("#batchRows .batch-result").first().textContent(),"—",
    "bulk estimate must not calculate without manual source verification");
   await page.locator('#batchRows select[data-field="municipality"]').first().selectOption("standard");
-  await page.locator('#batchRows input[data-field="confirmed"]').first().check();
-  await page.locator('#batchRows input[data-field="noExclusions"]').first().check();
+  const editedSalary=page.locator('#batchRows input[data-field="salaryGross"]').first();
+  const salaryValue=await editedSalary.inputValue();
+  await editedSalary.fill(String(Number(salaryValue)+1000));
+  await editedSalary.press("Tab");
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.field),"salaryIncomeReference");
+  await editedSalary.fill(salaryValue);
+  await page.locator('#batchRows [data-confirm-basic="0"]').click();
+  assert.equal(await page.locator('#batchRows input[data-field="confirmed"]').first().isChecked(),true);
+  assert.equal(await page.locator('#batchRows input[data-field="noExclusions"]').first().isChecked(),true);
   await page.locator("#batchCalculate").click();
   const results=await page.locator("#batchRows .batch-result").allTextContents();
   assert.deepEqual(results,["109,000円","—"],

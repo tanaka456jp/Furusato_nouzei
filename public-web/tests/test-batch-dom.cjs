@@ -87,7 +87,15 @@ function type(idx,key,value){
  assert.equal(choose(0,"municipality").value,"");
  d.querySelector('[data-confirm-basic="0"]').click();assert.equal(choose(0,"confirmed").checked,false);
  change(0,"municipality","standard");
- d.querySelector('[data-confirm-basic="0"]').click();
+ const confirmAfterEdit=d.querySelector('[data-confirm-basic="0"]');
+ const editedSalary=choose(0,"salaryGross");
+ editedSalary.focus();
+ type(0,"salaryGross","5100000");
+ type(0,"salaryGross","5000000");
+ ev("change",editedSalary);
+ assert.equal(choose(0,"salaryGross"),editedSalary,"Finishing an amount edit must keep its row controls mounted");
+ assert.equal(d.querySelector('[data-confirm-basic="0"]'),confirmAfterEdit);
+ confirmAfterEdit.click();
  assert.equal(choose(0,"confirmed").checked,true);assert.equal(choose(0,"noExclusions").checked,true);assert.equal(choose(0,"forecastReviewed").checked,true);
  assert.equal(choose(0,"familyReviewed").checked,false);assert.equal(choose(1,"confirmed").checked,false);
  change(0,"socialInsurance","750000");assert.equal(choose(0,"confirmed").checked,false);
