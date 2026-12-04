@@ -373,3 +373,10 @@ HEAD 315b2b5e0b1bb5abda13dc0044ef15a76da4ed43: push #47222192930 は旧WebKit通
 HEAD b56ebb312e91397e915d544f6c60aad44821d95a push #47225078386 / PR #47225089259 両FAIL。通常形式 push job 144678242375: 21-raster-minus.pdf ORIGINAL / OCR_WORKER_RECOGNIZE_WASM_MEMORY、開始1038823424 / 結果1195245568 bytes。PR job 144678365714: 27-jpeg-duplicate.jpg 開始1057636352 bytes 後に page.waitForFunction Target page, context or browser has been closed、結果なし。対比較 push job 144678242343 通常PASS 178177ms、再生成32回目 20-raster-period.pdf stress ORIGINAL / WASM_MEMORY FAIL、開始662982656 / 結果923234304 bytes。PR job 144678365628 再生成PASS 249034ms、通常3件目09-positive-lines.png INIT/JPN_INIT_API FAIL、開始857505792 / 結果963715072 bytes。全oom_kill 0。再生成は障害回避の必要十分条件ではない。失敗時の時間を成功時の速度と比較しない。新WebKit 6追加PASS、引継ぎ累積53/53（合成）、PC1は既存依存によりSKIP。
 
 対比較研究枠を中間 Playwright 1.60.0 (Ubuntu Noble) の同一39件＋混在PDF形式試験へ置換し、旧1.56.1と新1.64.1の既存ジョブを維持。対比較コード・記録は残す。中間版の利用可否/実ブラウザ版はCIで確認、依存や製品を更新しない。公式release https://github.com/microsoft/playwright/releases/tag/v1.60.0 と https://playwright.dev/docs/docker のバージョン一致方針に従う。原票読取クリック/待機の中断時は固定分類 PAGE_CRASH / BROWSER_DISCONNECTED / PAGE_CLOSED / WAIT_TIMEOUT / OTHER_WAIT_FAILURE とメモリを記録して元例外を再送出、既存assertは不変。診断イベント順序の実機検証は未完了。研究のみ、RELEASE HOLD、実原票不使用、新CI未確認。
+
+
+### 2026-12-04 中間WebKit形式初回合格・モバイル比較拡張
+
+HEAD 59234f185dff549ed983acf5a1503d35055e794b push #47228116963 は旧モバイル job 144688716342 の固定23で OCR_WORKER_RECOGNIZE_WASM_MEMORY (21/30完了、正常14、負例7、誤転記候補0、安全失敗0、oom_kill 0) のみFAIL、PC1は既存依存でSKIP。PR #47228125778 全実行9 SUCCESS。中間Playwright 1.60.0 / WebKit 26.4 は push 144688716479 / PR 144688772886 とも形式39件＋混在PDF合格（正常20、負例19 HOLD、外部通信0、oom_kill 0）。旧通常形式も両PASS。中間版の累積2/2、1.64.1の比較6追加PASS、引継ぎ累積59/59。固定合成試験のため実原票精度ではない。
+
+中間版を format/mobile/remote の別ジョブに拡張。旧版モバイルと中間版モバイルには既存の固定BEGIN/CHECKPOINT/READ_FAILURE/READ_PHASEイベントに限るcgroupメモリ診断を追加、未知コード/任意文字列は追加診断に含めない。既存consoleログ、全assert、実行順、失敗判定は変更しない。PAGE_CRASH固定ログも追加。実際のイベント発火時刻はブラウザからの通知受領時点であり厳密なワーカー処理境界ではない。コンテナ全体値・累積peakであり個別ワーカー値ではない。イベント分類8模擬ケースと構文検査PASS、新CI未確認。旧版ゲート、物理PC1依存、新版比較、製品依存、税額式、公開HOLD維持。

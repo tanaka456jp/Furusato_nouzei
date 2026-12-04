@@ -3,6 +3,25 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
 const {webkit}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
+// Fixed synthetic checkpoint telemetry only; never log arbitrary page messages.
+function mobileMemoryEvent(text){
+ const match=/^MOBILE_QA_(BEGIN|CHECKPOINT|READ_FAILURE|READ_PHASE) ([0-9]{1,2})(?: ([A-Z_]+|[0-9]{1,2}))?$/.exec(text);
+ if(!match)return null;
+ const [,event,id,value]=match;
+ if(event==="BEGIN"&&value!==undefined)return null;
+ if(event==="CHECKPOINT"&&(!value||!/^\d{1,2}$/.test(value)))return null;
+ const codes=new Set(["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"]);
+ const phases=new Set(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"]);
+ if(event==="READ_FAILURE"&&!codes.has(value))return null;
+ if(event==="READ_PHASE"&&!phases.has(value))return null;
+ return {event,id:Number(id),value:event==="CHECKPOINT"?Number(value):value??null};
+}
+function mobileMemory(){
+ const read=file=>{try{return fs.readFileSync("/sys/fs/cgroup/"+file,"utf8").trim()}catch{return null}};
+ const n=v=>v!==null&&/^\d+$/.test(v)?Number(v):null;
+ const oom=read("memory.events")?.match(/^oom_kill (\d+)$/m);
+ return {currentBytes:n(read("memory.current")),cumulativePeakBytes:n(read("memory.peak")),oomKill:oom?Number(oom[1]):null};
+}
 (async()=>{
  const root=path.resolve(__dirname,"../dist");
  const ordinary=createReviewServer({root,port:0});await ordinary.listen();
@@ -18,6 +37,15 @@ const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
   browser=await webkit.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844}});
   await context.route("**/*",route=>{const u=route.request().url();if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();external++;return route.abort();});
   const page=await context.newPage();
+  const memoryResearch=process.platform==="linux"&&process.env.FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH==="1";
+  if(memoryResearch){
+   const runtime=browser.version();
+   page.on("console",msg=>{
+    const event=mobileMemoryEvent(msg.text());
+    if(event)console.log(JSON.stringify({schema:"web-mobile-case-memory/v1",buildSha:process.env.GITHUB_SHA,runtime,...event,memory:mobileMemory(),release:"HOLD"}));
+   });
+   page.on("crash",()=>console.log(JSON.stringify({schema:"web-mobile-case-interruption/v1",runtime,diagnostic:"PAGE_CRASH",memory:mobileMemory(),release:"HOLD"})));
+  }
   let navigations=0;
   page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});
   page.on("console",msg=>{if(/^MOBILE_QA_(?:CHECKPOINT [0-9]+ [0-9]+|BEGIN [0-9]+|NORMAL_HOLD [0-9]+ [A-Z_]+|READ_FAILURE [0-9]+ [A-Z_]+|READ_PHASE [0-9]+ (?:RAW_VETO|ORIGINAL|ENHANCED|SEPARATE_CROP|FIELD_CROP|BILINGUAL_CROP|GRID_DIGIT|GRID_HEADER|GRID_LABEL|JPN_INIT_START|JPN_INIT_CORE|JPN_INIT_MODEL|JPN_INIT_API|ENG_INIT_START|ENG_INIT_CORE|ENG_INIT_MODEL|ENG_INIT_API)|BATCH_READ_FAILURE (?:7|18) [12] (?:OCR_WORKER_INIT|OCR_WORKER_RECOGNIZE|OCR_WORKER_RECOGNIZE_IMAGE_READ|OCR_WORKER_RECOGNIZE_FILE_READ|OCR_WORKER_RECOGNIZE_RUNTIME|OCR_WORKER_RECOGNIZE_WASM_MEMORY|OCR_WORKER_RECOGNIZE_WASM_TRAP|OCR_WORKER_RECOGNIZE_WASM_EXCEPTION|OCR_WORKER_RECOGNIZE_JS_TYPE|OCR_WORKER_RECOGNIZE_JS_RANGE|OCR_WORKER_RECOGNIZE_ENCODE|OCR_WORKER_PARAMETERS|OCR_WORKER_TERMINATE|OCR_WORKER_INIT_TIMEOUT|OCR_WORKER_RECOGNIZE_TIMEOUT|OCR_WORKER_PARAMETERS_TIMEOUT|OCR_WORKER_TERMINATE_TIMEOUT|BILINGUAL_RECHECK_FAILED|BATCH_PAGE_READ) (?:RAW_VETO|ORIGINAL|ENHANCED|SEPARATE_CROP|FIELD_CROP|BILINGUAL_CROP|GRID_DIGIT|GRID_HEADER|GRID_LABEL|JPN_INIT_START|JPN_INIT_CORE|JPN_INIT_MODEL|JPN_INIT_API|ENG_INIT_START|ENG_INIT_CORE|ENG_INIT_MODEL|ENG_INIT_API|NONE)|FAILURE [0-9]+ [A-Z_]+)$/.test(msg.text()))console.log(msg.text());});

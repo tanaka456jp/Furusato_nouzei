@@ -406,13 +406,17 @@ jobs:
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-intermediate-runtime-research:
-    name: Linux intermediate WebKit 1.60.0 format comparison (SYNTHETIC RESEARCH ONLY)
+    name: Linux intermediate WebKit 1.60.0 ${{ matrix.suite }} comparison (SYNTHETIC RESEARCH ONLY)
     needs: public-web
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
       options: --user 1001 --shm-size=1g
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [format, mobile, remote]
     permissions:
       contents: read
     steps:
@@ -436,9 +440,18 @@ jobs:
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
           node -e 'const p=require("./gas/node_modules/playwright");(async()=>{const b=await p.webkit.launch({headless:true});try{console.log(JSON.stringify({schema:"web-runtime-research/v1",playwright:"1.60.0",browser:b.version(),release:"HOLD"}))}finally{await b.close()}})().catch(()=>{process.exitCode=1})'
       - name: Compare identical synthetic format matrix
+        if: matrix.suite == 'format'
         env:
           FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Compare identical one-button mobile harness
+        if: matrix.suite == 'mobile'
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-mobile-auto.cjs
+      - name: Compare identical static-hosting remote harness
+        if: matrix.suite == 'remote'
+        run: node public-web/tests/test-remote-mobile-qa.cjs
       - name: Record research boundary
         if: always()
         run: |
@@ -486,6 +499,8 @@ jobs:
           df -h /dev/shm
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
       - name: Verify one-button mobile synthetic harness (not iPhone)
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-mobile-auto.cjs
       - name: Record final local container memory events
         if: always()
