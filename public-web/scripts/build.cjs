@@ -24,7 +24,7 @@ if(!html.includes('name="robots" content="noindex,nofollow,noarchive"')||
    !app.includes("FurusatoEngine.calculate")||
    /(?:\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie|google\.script\.run)/.test(app))
  throw Error("PUBLIC_REVIEW_PRIVACY_CONTRACT_FAILED");
-const files=["index.html","style.css","app.js","about.html","privacy.html","terms.html",
+const files=["index.html","404.html","style.css","app.js","about.html","privacy.html","terms.html",
  "ocr.js","ocr-review.js","ocr-quality.js","ocr-layout.js","ocr-perspective.js","ocr-regions.js","ocr-image-header.js","pdf-compat.js","pdf-gcodes.js",
  "batch-name.js","batch-core.js","batch.js","resident-levy.js","family-deductions.js","family-tax.js","family-source.js","insurance-deductions.js","other-deductions.js","medical-deductions.js","salary-adjustment.js"];
 for(const name of files){
@@ -78,10 +78,19 @@ if(!cores.includes("tesseract-core-lstm.wasm.js")||!cores.includes("tesseract-co
  throw Error("OCR_WASM_CORE_INCOMPLETE");
 for(const name of cores)copy(path.join(coreSrc,name),
  path.join(vendor,"tesseract","core",name));
-copy(path.join(readNpm("@tesseract.js-data/jpn"),"4.0.0_best_int","jpn.traineddata.gz"),
- path.join(vendor,"tesseract","lang","jpn.traineddata.gz"));
-copy(path.join(readNpm("@tesseract.js-data/eng"),"4.0.0_best_int","eng.traineddata.gz"),
- path.join(vendor,"tesseract","lang","eng.traineddata.gz"));
+// These npm packages declare MIT metadata, but the actual traineddata
+// bytes are the Apache-2.0 assets published in naptha/tessdata.
+const models={
+ jpn:"2b63ebfbf1484de4a08ce53b29ef98a1c17658a93cbd38acb665d7d316d0be88",
+ eng:"45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+};
+for(const [lang,sha256] of Object.entries(models)){
+ const filename=lang+".traineddata.gz";
+ const source=path.join(readNpm("@tesseract.js-data/"+lang),"4.0.0_best_int",filename);
+ if(crypto.createHash("sha256").update(fs.readFileSync(source)).digest("hex")!==sha256)
+  throw Error("OCR_MODEL_PROVENANCE_UNVERIFIED:"+lang);
+ copy(source,path.join(vendor,"tesseract","lang",filename));
+}
 copy(path.join(readNpm("pdfjs-dist"),"build","pdf.mjs"),
  path.join(vendor,"pdf.mjs"));
 copy(path.join(readNpm("pdfjs-dist"),"build","pdf.worker.mjs"),
@@ -89,8 +98,6 @@ copy(path.join(readNpm("pdfjs-dist"),"build","pdf.worker.mjs"),
 const notices=[
   {name:"tesseract.js",version:"6.0.1",license:"Apache-2.0",folder:"tesseract-js"},
   {name:"tesseract.js-core",version:"6.1.2",license:"Apache-2.0",folder:"tesseract-core"},
-  {name:"@tesseract.js-data/jpn",version:"1.0.0",license:"MIT",folder:"tesseract-jpn"},
-  {name:"@tesseract.js-data/eng",version:"1.0.0",license:"MIT",folder:"tesseract-eng"},
   {name:"pdfjs-dist",version:"6.3.289",license:"Apache-2.0",folder:"pdfjs"}
 ];
 const legal=path.join(dest,"licenses");
@@ -106,11 +113,18 @@ for(const p of notices){
     fs.copyFileSync(source,path.join(legal,p.folder+"-"+filename));
  }
 }
-fs.writeFileSync(path.join(legal,"THIRD_PARTY_NOTICES.txt"),
- "OCR components and licenses (review build)\\n"+
- notices.map(p=>p.name+" "+p.version+" "+p.license).join("\\n")+
- "\\nSource: https://github.com/naptha/tesseract.js and https://github.com/mozilla/pdf.js\\n",
- "utf8");
+copy(path.join(root,"licenses","tessdata-LICENSE"),path.join(legal,"tessdata-LICENSE.txt"));
+fs.writeFileSync(path.join(legal,"THIRD_PARTY_NOTICES.txt"),[
+ "OCR and PDF components (review build)",
+ "",
+ ...notices.map(p=>p.name+" "+p.version+" "+p.license),
+ "Sources: https://github.com/naptha/tesseract.js and https://github.com/mozilla/pdf.js",
+ "",
+ "jpn.traineddata.gz and eng.traineddata.gz, 4.0.0_best_int, Apache-2.0",
+ "Source: https://github.com/naptha/tessdata/tree/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_best_int",
+ "License text: tessdata-LICENSE.txt",
+ ""
+].join("\n"),"utf8");
 fs.writeFileSync(path.join(dest,"engine.js"),engine,"utf8");
 const headers=`/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

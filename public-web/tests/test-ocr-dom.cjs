@@ -860,8 +860,18 @@ async function main(mode="normal"){
  // phase code. A subsequent explicit scan clears the old diagnostic.
  {
    const factory=win.Tesseract.createWorker;
+   const getContext=win.HTMLCanvasElement.prototype.getContext;
    for(const [rejectAt,phase] of [[1,"ORIGINAL"],[2,"ENHANCED"]]){
-     let reads=0,stops=0;
+     let reads=0,stops=0,enhancements=0;
+     win.HTMLCanvasElement.prototype.getContext=function(...args){
+       const context=getContext.apply(this,args);
+       const putImageData=context.putImageData;
+       context.putImageData=function(...pixels){
+         enhancements++;
+         return putImageData.apply(this,pixels);
+       };
+       return context;
+     };
      win.Tesseract.createWorker=async()=>({
        recognize:async()=>{if(++reads===rejectAt)throw Error("PRIVATE_PHASE_SENTINEL");return {data:{text}};},
        terminate:async()=>{stops++;}
@@ -873,6 +883,7 @@ async function main(mode="normal"){
        scan.click();
        for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
        assert.equal(scan.disabled,false);assert.equal(reads,rejectAt);assert.equal(stops,1);
+       assert.equal(enhancements,rejectAt-1,"Skip the full-size enhancement if the original OCR failed");
        assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
        assert.equal(field("salaryGross").value,"");
        const report=doc.getElementById("slipReview");
@@ -883,7 +894,10 @@ async function main(mode="normal"){
        for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
        assert.equal(scan.disabled,false);assert.equal(report.dataset.ocrFailurePhase,undefined);
        assert.equal(transfer.disabled,false);assert.equal(check.checked,false);
-     }finally{win.Tesseract.createWorker=factory;}
+     }finally{
+       win.Tesseract.createWorker=factory;
+       win.HTMLCanvasElement.prototype.getContext=getContext;
+     }
    }
  }
  // Invalid canvas encoding must stop before recognition. Test null,

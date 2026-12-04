@@ -695,7 +695,6 @@
         faintBase=contrastVariant(original,true);
         original=faintBase;
       }
-      enhanced=contrastVariant(original);
       ensureCurrent();
       var paths={
         workerPath:new URL("./vendor/tesseract/worker.min.js",location.href).href,
@@ -727,6 +726,10 @@
       // PDF. A partial digital text layer cannot take this route.
       const bilingualA=allowGridRecovery&&!rectified&&!deskewed&&regions?.planBilingual?.(
         a?.data?.blocks,original.width,original.height,window.FurusatoSlipReview.reviewText(a?.data?.text));
+      // The second full-size canvas is only needed after the original read.
+      // Avoid holding its backing store during worker startup or a first-pass
+      // failure, and avoid creating it after a cancelled scan.
+      enhanced=contrastVariant(original);
       var b=firstPlan?.status==="READY"||bilingualA?.status==="READY"
         ?await recognizeAt(session,"ENHANCED",enhanced,{}, {text:true,blocks:true})
         :await recognizeAt(session,"ENHANCED",enhanced);

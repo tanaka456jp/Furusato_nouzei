@@ -185,3 +185,23 @@ Owner confirmed PC2 has no Runner and explicitly approved PC1 as the sole mandat
 ### 2026-12-03 legacy WebKit optimizing-tier research (HOLD)
 
 HEAD d70227020bb1dc71af3420578e61988edac676d5: push #47103848450 failed local mobile fixture 37 RAW_VETO WASM_MEMORY after 14 exact and 15 negative HOLD; PR #47103860132 failed format fixture 21 original JPN_INIT_API. Both cgroup oom_kill 0; all new runtime research cells pass, static and Windows hosted pass, physical PC1 skipped. No proof of underlying cause. WebKit source https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h defines useOMGJIT separately from useBBQJIT. Add isolated legacy 1.56.1 format comparison requesting only JSC_useOMGJIT=false, same synthetic artifact and unchanged strict test. Effective option not independently confirmed. No product or dependency change, no retry inside OCR, no original gate or physical prerequisite change. This is an additional research job, not a substitute for normal acceptance. Owner-approved PC1 only; PC2 optional NOT_TESTED. No real slips or deployment. RELEASE HOLD.
+
+## 2026-12-04 正式公開判定
+
+**RELEASE=HOLD**。対象は[Draft PR #6](https://github.com/tanaka456jp/Furusato_nouzei/pull/6)。正式公開承認の対象となる確定ビルドは未成立。
+
+| 判定項目 | 結果 | 証拠・残作業 |
+|---|---|---|
+| Windows Edgeの合成受入 | 先行ビルドPASS | [PC①のpush CI #47282870970](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47282870970/job/144876254979) は全15ジョブ成功。SHA `1cda0d34512e3abe7249aa2ab65b54302b455e8b`、PC1-Furusato-Excel / PC159N、Edge 158.0.4370.45。artifact 15819975685のZIP SHA-256 `427eee5394154eaf64880fa841a9b05536dd608b4779fdf14c2bd53aa3d89bec`、CRC、70ファイル、result.json、57画面との整合を確認。固定16の109,000円、前年原票の57,000円と対象年表示、異常JPEGのHOLD、混在一括、20ページHOLDと取消後の復旧を目視照合した。外部要求0。別のモバイル用artifactも94ファイルと37合成資料のSHA・run IDを検証した。候補SHAで再検証が必要。 |
+| 旧WebKitを含む必須CI | HOLD | [基準PR CI #47305186743](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47305186743/job/144947270424) で固定16が読取失敗。[OCR受入記録](OCR_QUALITY_ACCEPTANCE.md)に上流差と対照試験を記録。 |
+| iPhone Safari | HOLD | [合成試験サイト](https://furusato-synthetic-mobile-qa.vercel.app/) は既存ビルド `53feddb7cd04a93d404f04702cd59f9e9b4e601d` / #46587919196。既存の自動30単票・2一括の利用者提出結果を維持。配信中の同一マニフェストに対しHTTPS 83資産、7ヘッダーと禁止7経路の404を照合した。旧CIのZIPは期限切れで、今回の照合は配信マニフェストを起点とする。最終候補の物理端末と手動操作は未受入。AndroidはNOT_TESTED、PC②はOPTIONAL_NOT_TESTED。 |
+| 税額の根拠と回帰 | HOLD | 2025・2026年の独立合成回帰を再実行。所得割調整措置の中間按分、医療費控除の申告欄の円未満処理、専門家確認が残る。[税務受入証拠](TAX_FINAL_ACCEPTANCE.md) |
+| 独立実原票のOCR | HOLD | 本判定の測定件数は0。Windows Edge・iPhone Safari × 電子PDF・スキャンPDF・写真の各区分で、完全一致のWilson 95%下限99.5%以上、誤転記候補0件。全件一致の場合に各765件、合計4,590件。承認済みローカル保護環境で収集と独立照合が必要。[測定手順](PRIVATE_BENCHMARK.md) |
+| 個人情報・セキュリティ | HOLD | 固定合成の端末内・外部要求なしの証拠あり。正式ホストのログ、配信ヘッダー、保存と出力、停止後の配信を確認する。 |
+| 配布・運営 | HOLD | [操作マニュアル](USER_GUIDE.md)、[公開・更新・停止・復旧手順](RELEASE_RUNBOOK.md)を整備。正式運営者、連絡先、適用日付き規約とプライバシーポリシー、正式ホスト、停止・復旧訓練、承認済み配布物、独立受入、公開承認が残る。 |
+
+### 配布・表示の修正記録
+
+- Pagesの静的配布候補に専用404ページを追加。存在しないURLで試算画面を表示しない構成とし、配信応答のHTTPステータスは正式ホストの試験対象とする。[Cloudflare Pagesの配信仕様](https://developers.cloudflare.com/pages/configuration/serving-pages/)
+- 日本語と英語の固定学習データが上流の圧縮ファイルとバイト一致することを確認し、ビルドでSHA-256を照合する。モデルのApache-2.0ライセンス本文と改行を整えた通知を製品、モバイル合成QA、リモート合成QAの成果物に含める。[上流の固定モデル](https://github.com/naptha/tessdata/tree/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_best_int)
+- 一括試算のHOLD表示を見直し、計算した寄附上限額が空欄になることと、手動保存のCSVにはHOLD行でも氏名・原票候補・入力額が残ることを明示した。CSV列や出力データは変更していない。

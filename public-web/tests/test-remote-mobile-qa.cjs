@@ -17,6 +17,7 @@ async function testRemote(){
   const files=new Map(manifest.files.map(x=>[x.path,x]));
   assert.equal(files.size,manifest.files.length);assert.equal(built.files,files.size+1);
   assert.deepEqual([...files.keys()].filter(n=>n.endsWith(".html")).sort(),["404.html","index.html"]);
+  assert.ok(files.has("licenses/tessdata-LICENSE.txt"),"The packaged language models require their upstream license");
   for(const [n,e] of files){
    const bytes=fs.readFileSync(path.join(site,n));
    assert.equal(bytes.length,e.size);assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),e.sha256);

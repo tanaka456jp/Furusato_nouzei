@@ -33,6 +33,7 @@
 ```powershell
 git switch feature/public-web-ads-20261109
 npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+npm install --prefix public-web --ignore-scripts --no-audit --no-fund --no-package-lock
 node public-web/scripts/build.cjs
 node public-web/tests/test-public-web.cjs
 ```
@@ -64,6 +65,9 @@ CIで生成するファイルは一般公開サイトではなくレビュー用
 ## 公開・税制更新の受入管理
 
 [公開受入・税制更新チェックリスト](docs/RELEASE_ACCEPTANCE.md) を参照。利用条件は検証版のみで、運営者・連絡先は未確定。試験用LANは合成原票専用。[物理端末試験手順](docs/MOBILE_QA.md)。
+
+- [利用者向け操作マニュアル](docs/USER_GUIDE.md)
+- [公開・更新・停止・復旧手順](docs/RELEASE_RUNBOOK.md)
 
 
 ### 次年度の税制更新（未対応・公開禁止）

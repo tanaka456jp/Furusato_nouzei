@@ -16,8 +16,16 @@ for(const name of ["index.html","style.css","app.js","about.html","privacy.html"
  "engine.js","robots.txt","_headers", "ocr.js","batch.js","batch-name.js","batch-core.js","ocr-review.js","ocr-quality.js","ocr-layout.js","ocr-regions.js","ocr-image-header.js","pdf-compat.js","pdf-gcodes.js",
  "vendor/tesseract/tesseract.min.js","vendor/tesseract/worker.min.js",
  "vendor/tesseract/lang/jpn.traineddata.gz","vendor/tesseract/lang/eng.traineddata.gz","vendor/pdf.mjs","vendor/pdf.worker.mjs",
- "licenses/THIRD_PARTY_NOTICES.txt"])
+ "licenses/THIRD_PARTY_NOTICES.txt","licenses/tessdata-LICENSE.txt","404.html"])
  assert.ok(fs.statSync(path.join(out,name)).size>10,name);
+const missingPage=fs.readFileSync(path.join(out,"404.html"),"utf8");
+assert.match(missingPage,/name="robots" content="noindex,nofollow,noarchive"/);
+assert.doesNotMatch(missingPage,/<(?:script|form|input)\b/i);
+const notices=fs.readFileSync(path.join(out,"licenses/THIRD_PARTY_NOTICES.txt"),"utf8");
+assert.match(notices,/^jpn\.traineddata\.gz and eng\.traineddata\.gz, 4\.0\.0_best_int, Apache-2\.0$/m);
+assert.doesNotMatch(notices,/\\n/);
+assert.equal(fs.readFileSync(path.join(out,"licenses/tessdata-LICENSE.txt"),"utf8"),
+ fs.readFileSync(path.join(root,"licenses/tessdata-LICENSE"),"utf8"));
 for(const page of ["index.html","about.html","privacy.html","terms.html"]){
  const source=fs.readFileSync(path.join(out,page),"utf8");
  assert.match(source,/name="robots" content="noindex,nofollow,noarchive"/);

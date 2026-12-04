@@ -496,7 +496,7 @@
   computed=true;render();
   const allowed=rows.filter(core.canOutputEstimate).length,noTax=rows.filter(core.canOutputNoTax).length;
   say("対象 "+rows.length+"件：概算 "+allowed+"件、控除余地なし "+noTax+"件、HOLD "+(rows.length-allowed-noTax)+
-    "件。前年資料は見込額としての確認が必要です。HOLDの金額は空欄です。");
+    "件。前年資料は見込額としての確認が必要です。HOLD行の寄附上限額は空欄です。");
  });
  // Browser autofill or programmatic edits may bypass input/change events.
  function reconcileLiveInputs(){
