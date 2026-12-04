@@ -422,3 +422,10 @@ HEAD 1cda0d34512e3abe7249aa2ab65b54302b455e8b: push #47282870970 全15 SUCCESS�
 HEAD 74275bc8d3698c6a0edd5158b43cf677a05117ad: toolkit push #47297757156 job 144921411904 SUCCESS、artifact 15822678076 ZIP SHA256 a1a307531608e957f45f537607914ef4ba618d88b8e6834f2b705616298c19a7 一致、CRC/全5ファイルhash/manifest SHA・Run一致。展開先Node.js verify及び合成セルフテストもPASS。PR #47297767215 実行13 SUCCESS/1 FAIL、旧format job 144922465078 固定20 stress PAGE_CRASH、通知420622336 bytes、累積peak1480646656、oom_kill 0。1.59.1累積9/9、1.60.0累積35/35、1.64.1累積92/92。PC1未実行（前ビルド全15 PASS）。
 
 測定開始前の所有者ローカルpinを追加。未固定のreal追加・別SHA・合成混在・再固定を拒否。固定ファイル破損時fail closed。既存の合成専用記録庫は維持。実測SHAは自己申告であり真正性を証明しない。実原票は未使用。製品コード・税額・公開基準変更なし。追加回帰を既存ツールキット試験に組込、構文検査PASS、実Node CLI新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-04 ビルド固定ツールキット受入・固定紛失時の追加拒否
+
+HEAD 80b5afe1a168fb1fdb5353b773c3135575fdf4c0: toolkit push #47299355072 job 144926704477 SUCCESS、artifact 15823946273 ZIP SHA256 120a84b2a5e4bbe32a13ba1bc74238807e1870d8ec402fb080f2728ed83b4d2f 一致、CRC/全5ファイルhash/manifest SHA・Run一致、展開先Node.js22.16.0 verify/coverage/pin/collection PASS。PR #47299363559 実行12 SUCCESS/2 FAIL、旧mobile job 144927674419 固定30 ENG_INIT_START/OCR_WORKER_INIT、正常10/30、1020416000 bytes、旧remote job 144927674696 固定37 JPN_INIT_API/OCR_WORKER_INIT、正常14+負例15/30、1103400960 bytes、両誤転記0・oom_kill 0。1.59.1累積12/12、1.60.0累積38/38、1.64.1累積95/95。PC1未実行（既存物理PASSは1cda0d34512e）。
+
+固定ファイル欠落・既存real記録ありの場合は合成追加を含む全追加を拒否。回帰試験は新規原票IDと異なる合成ファイルを使用し、重複拒否による偽の合格を避ける。別SHAの復旧拒否、同じSHAへの所有者管理下の復旧、記録不変を検証対象とする。空庫や意図的な改変の検出ではない。実原票使用なし。製品コード・税額式・ゲート変更なし。新CI未確認。RELEASE HOLD。

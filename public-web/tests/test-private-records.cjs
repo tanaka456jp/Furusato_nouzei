@@ -131,6 +131,21 @@ try{
   assert.equal(good(["score",pinned]).accuracyCertified,false);
   assert.equal(fs.readFileSync(path.join(pinned,"measurement-build.json"),"utf8"),pinBefore);
   assert.equal(leaks(good(["plan",pinned,sha])),false);
+  // Missing pin must not permit synthetic appends to existing real store.
+  const recordsBefore=fs.readFileSync(path.join(pinned,"records.json"),"utf8");
+  fs.unlinkSync(path.join(pinned,"measurement-build.json"));
+  fs.writeFileSync(sourcePath,"%PDF-SYNTHETIC SECOND PIN TEST");
+  const secondId="00000000-0000-4000-8000-000000000003";
+  writePinned({...draft,originalId:secondId});
+  bad(["add",pinned,"fixture.pdf","draft.json"]);
+  writePinned({...realBranch,originalId:secondId});
+  bad(["add",pinned,"fixture.pdf","draft.json"]);
+  bad(["pin",pinned,"b".repeat(40)]);
+  assert.equal(fs.readFileSync(path.join(pinned,"records.json"),"utf8"),recordsBefore);
+  // Recovery is owner-controlled and only at the matching recorded build.
+  assert.equal(good(["pin",pinned,sha]).status,"PRIVATE_MEASUREMENT_BUILD_PINNED");
+  assert.equal(fs.readFileSync(path.join(pinned,"measurement-build.json"),"utf8"),pinBefore);
+  assert.equal(good(["add",pinned,"fixture.pdf","draft.json"]).count,2);
   fs.writeFileSync(path.join(pinned,"measurement-build.json"),'{"schema":"invalid"}');
   bad(["score",pinned]);bad(["plan",pinned,sha]);bad(["add",pinned,"fixture.pdf","draft.json"]);
  }finally{fs.rmSync(pinned,{recursive:true,force:true});}

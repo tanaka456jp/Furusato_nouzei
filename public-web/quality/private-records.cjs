@@ -75,7 +75,7 @@ function add(root,source,recordFile){
  typeof draft.buildSha!=="string"||!(/^[0-9a-f]{40}$/.test(draft.buildSha)))fail();
  const pin=readPin(root);
  if(pin){validatePinnedRecords(records,pin.buildSha);if(draft.sourceKind!=="real"||draft.buildSha!==pin.buildSha)fail();}
- else if(draft.sourceKind==="real")fail();
+ else if(draft.sourceKind==="real"||records.some(row=>row.audit?.sourceKind==="real"))fail();
  if((draft.format==="photo")===/\.pdf$/i.test(sourcePath))fail();
  const truth=amounts(draft.truth),secondEntry=amounts(draft.secondEntry);
  if(JSON.stringify(truth)!==JSON.stringify(secondEntry))fail();
