@@ -447,3 +447,9 @@ Playwright WebKitの上流pinは [1.56.1](https://github.com/microsoft/playwrigh
 製品側の候補対策として、元画像のOCR完了後にだけ全サイズのコントラスト補正キャンバスを確保する。初期化・原画像の読取り失敗や中断では不要な補正を行わない。補正の画素変換、照合の回数・順序、しきい値、候補確認、失敗時のHOLDは維持する。固定障害注入で従来はORIGINAL失敗前に補正が一度実行されることを再現し、修正後に補正0回、ENHANCED失敗の場合は従来と同じ1回、両方で転記不可とワーカー終了を確認した。この対策で旧WebKit WASMの断続障害が解決したとは判定していない。RELEASE HOLD。
 
 PC159N上のローカルheadless Edgeで、基準 `8847ebd` と候補 `64d6fc3` に含まれるOCR実装を、同一の37固定合成資料セットを使う既存形式試験で比較した。双方とも通常・薄印字・反復の計39試行（正常20完全一致、異常19安全停止）および混在PDFが合格し、誤転記候補・外部要求・読取失敗は0。形式39試行の中央値は11.229秒から11.208秒、合計は444.885秒から445.869秒。各ソースを1回ずつ実行した観測であり、性能改善の認定やセル別の独立実原票精度とはしない。新しい補正処理のブラウザー別の受入は候補SHAのCIで確認する。
+
+### 2026-12-04 IPIntとコンパイル階層の交差を切り分け
+
+補正画像の割当てを遅らせた後も、[候補6ea55a1のPRモバイル](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47325035907/job/145014922907) で固定30の開始後にPAGE_CRASH（正常10完了、oom_kill 0）、[候補ec97652のPR形式](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47326057860/job/145018270801) で09のORIGINALのWASMメモリ失敗（781ms、通知967,712,768 bytes、oom_kill 0）を再現した。いずれも必須旧WebKitのFAIL。
+
+[旧JSCのオプション](https://github.com/WebKit/WebKit/blob/db897909f7c31d9b38793374c66427b6a4cb3dd3/Source/JavaScriptCore/runtime/OptionsList.h) ではIPIntをBBQ/OMGから別に制御できる。[上流の実行階層遷移修正](https://github.com/WebKit/WebKit/commit/899a38cf9a50) などを踏まえ、BBQとOMGをいずれも有効に保ち、IPIntの有無だけを変えて同じ1.56.1コンテナとパッケージで形式39件・混在PDFを各1回実行する。両条件のJSC有効値、既存の合否、処理時間、cgroupを照合。両条件合格は差を裏づける対照が不足し、無効化側も失敗ならIPInt利用だけでは説明できない。対象のpushに明示したときだけ走る研究ジョブとして追加し、既存の必須ジョブとPC①の実行前提は変更しない。製品ブラウザーの設定を変える機能ではない。
