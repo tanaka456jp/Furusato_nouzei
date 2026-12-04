@@ -2379,6 +2379,11 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   for(const net of [0,Math.max(0,t-1),t,t+1,t+2000000,t+2000001,100000000000]){
    const out=medicalDeductions.calculateNet({year,salaryIncome:income,netEligibleYen:net});
    const exact=exactDed(income,net),expected=Number((exact+19n)/20n);
+   // For integer-yen expenses, truncating the 5% threshold produces
+   // the same whole-yen deduction as rounding up the exact difference.
+   // This arithmetic check does not certify the national return field.
+   const lowerThresholdDeduction=Math.min(2000000,Math.max(0,net-t));
+   assert.equal(lowerThresholdDeduction,expected);
    assert.equal(out.status,"COMPONENTS_ONLY");assert.equal(out.donationLimitYen,null);
    assert.equal(out.calculation.nationalDeductionYen,expected);
    assert.equal(out.calculation.residentDeductionYen,expected);
@@ -2740,6 +2745,10 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
    assert.ok(social>=0);
    const exactBase=ded=>Number((BigInt(income-social-ded)*20n-exact20)/20000n)*1000;
    const floorBase=ded=>Math.floor((income-social-ded-floor)/1000)*1000;
+   const truncatedThreshold=Math.floor(income/20);
+   const lowerThresholdBase=ded=>Math.floor((income-social-ded-(net-truncatedThreshold))/1000)*1000;
+   assert.equal(lowerThresholdBase(basic),exactBase(basic));
+   assert.equal(lowerThresholdBase(430000),exactBase(430000));
    const out=familyTax.medicalFilingCalculation({year,salaryIncome:income,socialInsurance:social,
     municipality:"standard",spouse:null,relatives:[],
     conditions:"salary-basic-social-family-only-reviewed",medicalNetPaidYen:net});

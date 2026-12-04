@@ -216,3 +216,11 @@ HEAD d70227020bb1dc71af3420578e61988edac676d5: push #47103848450 failed local mo
 [PC① job #145030446376](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/job/145030446376) は PC1-Furusato-Excel で成功。取得した[実機証拠ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15842369457) のSHA-256は `7c5a9092dedf25e5a8cf324e8604b206050c1884004a2f2757a9089c495398e1`。70ファイルのCRCと結果JSONのSHA・run ID・PC1・PASS、57画面、通常8資料の完全一致、異常反復10回、20行のHOLD、3回の取消、復旧、外部要求0を照合。6画面を目視し、当年109,000円・前年参考57,000円・異常HOLD・混在一括・20ページ後の復旧を確認。端末と出力は固定合成のheadless Edge検証。
 
 [完全オフラインZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15838042081)・[モバイル用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15838601463)・[HTTPS合成試験用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/artifacts/15837702403) のZIP SHA-256とCRCを確認した。製品49ファイルはモバイル目録内の `dist/` と全SHA-256が一致。モバイル96ファイル・HTTPS用83ファイルの目録とビルドSHA・run IDも一致。正式公開はHOLD。
+
+### 2026-12-05 画像転送研究コミットの受入とローカルHTTPSの復旧訓練
+
+対象 `3ddce9ac966c17e0176e2912de23a20bb8f27e37`。[push #47375139543](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543) は必須旧WebKitのリモート合成試験でFAIL、物理PC①は既存の依存条件によりSKIP。[PR #47375150053](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375150053) は必須旧WebKitのローカルモバイルでFAIL。Excel回帰、GAS回帰、GAS安全性は同HEADで成功。
+
+[オフラインZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15860553095)、[モバイル用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15862265515)、[HTTPS合成用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15860373382) を取得し、GitHub記録のZIP SHA-256、CRC、モバイル96ファイル・HTTPS合成83ファイルの目録・ビルドSHA・run IDを照合した。製品49ファイルは同runのモバイル目録の `dist/` と一致し、PC①が成功した `34263582a4549dbc88af0a72e8dc9e39034acde0` のオフラインZIPとも全ファイルのSHA-256が一致。最新版のPC①結果はSKIPとして記録する。
+
+ループバックHTTPSで `6ea55a130922395e37a6979c43897760ecec8b3a` の成果物から今回の成果物への更新、5経路の503停止、旧成果物への復旧を実行。既存レビューサーバーを使用し、更新前・更新後・復旧後の各44配信ファイルのバイトと7ヘッダー、合成専用・内部用の7経路の404を確認した。TLSはこの試験用の証明書をクライアントで検証。正式ホストのHTTPS、CDN、停止・復旧、物理iPhone、保護環境での独立原票精度、税務端数の確定は未受入。RELEASE HOLD。

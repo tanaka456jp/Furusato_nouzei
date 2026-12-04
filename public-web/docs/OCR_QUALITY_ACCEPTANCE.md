@@ -463,3 +463,12 @@ PC159N上のローカルheadless Edgeで、基準 `8847ebd` と候補 `64d6fc3` 
 HEAD `34263582a4549dbc88af0a72e8dc9e39034acde0` の [16 MiB / 64 MiB比較](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329074310/job/145028567977) では、両条件とも形式39件と混在PDFに合格。全体177.734秒と176.388秒、39件の中央値3.439秒と3.409秒。同じ試行内で障害が再現しなかったため、増量による障害回避と性能差は未確定。同HEADの [PR形式job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329080612/job/145028713671) は固定20のORIGINALでWASMメモリ失敗、[PRモバイルjob](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47329080612/job/145028713794) は固定29のORIGINALでruntime失敗。両方ともcgroupの `oom_kill=0`。固定20のランタイム失敗は正しい異常停止に数えず、固定29の正常未読もFAIL。
 
 Tesseract.js 6.0.1のブラウザー実装は、`loadImage` が画像用の新しいUint8Arrayを作り、`send` がそのパケットを通常の `Worker.postMessage` で送る。この構造化クローンによるコピーが断続障害に影響する可能性を調べる。比較側は認識リクエスト用にコピー済みのバッファだけを移譲し、送信直後に切り離されたことを検査する。認識処理に届くバイト、モデル、画像補正、JSC設定、読取判定と合成資料は同一。初期化・言語切替・設定パケットは従来通り。Node.jsセルフテストで元の画像バイトを保持しながら送信側のコピーだけが切り離され、受信側は全バイト一致することを確認。GitHub研究ジョブの展開先だけに適用する。製品への採用判断には旧WebKitの再現差と精度・速度の比較が必要。RELEASE HOLD。[Tesseract loadImage](https://github.com/naptha/tesseract.js/blob/v6.0.1/src/worker/browser/loadImage.js)、[Tesseract send](https://github.com/naptha/tesseract.js/blob/v6.0.1/src/worker/browser/send.js)
+
+### 2026-12-05 画像転送比較の対象HEADでの旧WebKit必須試験
+
+HEAD `3ddce9ac966c17e0176e2912de23a20bb8f27e37`。製品49ファイルは前回PC①合格版と同一のSHA-256。配布物に研究パッチは含まれない。
+
+- [pushの必須リモート試験](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/job/145189517347) は、固定20のORIGINALでWASMメモリ分類の読取FAIL。正常14件完全一致、期待した異常停止4件、誤転記候補0、障害通知時1,074,876,416 bytes、累積ピーク1,172,979,712 bytes、OOM kill 0。未実施12単票と一括2試行は未達。PC①は必須リモート試験の不合格によりSKIP。
+- [PRの必須ローカルモバイル試験](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375150053/job/145189245405) はマージSHA `7e72309ff25b5fb5a2bdf59db356cb9f60d719ea`。固定21の日本語モデルAPI初期化段階で `OCR_WORKER_INIT`。正常14件完全一致、期待した異常停止5件、誤転記候補0、通知時1,047,355,392 bytes、累積ピーク1,103,618,048 bytes、OOM kill 0。初期化エラーは異常資料の正しいHOLDとして数えない。
+
+[画像転送の対照試験](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/job/145189517657) は、構造化クローン・バッファ移譲ともに形式39件（正常20件完全一致、異常19件HOLD）と混在PDFに合格。両条件とも誤転記候補0、外部要求0、OOM kill 0。有効JSC設定を照合した。処理全体は175.467秒と174.274秒、形式試行の中央値は3.358秒と3.353秒。結果判定前のcgroup標本の最大は1,347,850,240 bytesと1,358,458,880 bytes。通常の必須試験では上記の2経路で断続障害が残り、比較の両条件では障害が再現しなかったため、移譲による安定性改善は確認できず製品採用は見送る。RELEASE HOLD。
