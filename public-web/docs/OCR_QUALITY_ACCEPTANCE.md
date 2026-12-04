@@ -401,3 +401,10 @@ Playwright公式release notes https://playwright.dev/docs/release-notes の1.58�
 HEAD 7053ce4b29f961c7a2ccce8c9afb58756c95c86e: push #47263745480 全14 SUCCESS、PR #47263751156 実行11 SUCCESS/2 FAIL。旧format job 144809801310 固定20 raster ORIGINAL/WASM_MEMORY、旧remote job 144809801335 固定32 RAW_VETO/WASM_MEMORY、通知1071435776 bytes、正常12/30完了、誤転記0・oom_kill 0。1.58.2はWebKit 26.0 revision 2248を全4ジョブで確認、format各39件＋混在PDF・mobile各30件＋混在2件PASS（累積4/4）。1.60.0累積20/20、1.64.1累積77/77。PC1 job 144812153598 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15810696102 CRC検査PASS、result.json SHA一致・PASS、57 PNG、Edge 158.0.4370.45、OS 10.0.26300、20ページHOLD・取消復旧・混在合格、外部通信0。固定合成のみ。
 
 1.58.2にremoteを追加し、全3経路を比較。旧3経路・中間版・新版にも同一のplaywright-core/browsers.jsonリビジョン取得を追加（追加ブラウザ起動なし）。旧版ゲート、研究試験、PC1依存、製品・税額式・公開設定は変更しない。CI実行時の実測は未確認。研究合格件数は独立実原票精度や物理iPhone受入ではない。RELEASE HOLD。
+
+
+### 2026-12-04 1.58.2で障害確認・改善境界1.59.1比較
+
+HEAD f938ee0ffa9472b3a5b727b5137c9c01eeffcba9: push #47269734630 全15 SUCCESS、PR #47269742745 実行13 SUCCESS/1 FAIL、旧版3経路は両PASS。1.58.2 PR format job 144829735804 の23件目 08-positive-image.png faint-170 は RAW_VETO / OCR_WORKER_RECOGNIZE_RUNTIME、開始1268051968 / 結果1310011392 bytes、oom_kill 0。正常HOLD/読取障害を不合格維持。1.58.2 今回5/6 PASS、累積9/10、1.60.0累積26/26、1.64.1累積83/83。実測 manifest revision: 1.56.1=2215 / WebKit26.0、1.58.2=2248 / 26.0、1.60.0=2287 / 26.4、1.64.1=2370 / 27.2。PC1 job 144831252594 SUCCESS、PC1-Furusato-Excel/PC159N、artifact 15812623552を取得してCRC検査PASS、result.json SHA一致・PASS、57 PNG、Edge158.0.4370.45、OS10.0.26300、mixed-batch / batch20 holdRows20 / recovered true / externalRequests0。result.json requestedRunnerRoleはSHARED表記のため実機識別はrunnerログによる。個別PNG目視は今回未実施。
+
+1.58.2の不安定性を確認したため研究枠のみ1.59.1-nobleへ置換（全3経路、同一合成パッケージ、内部revision記録を維持）。ジョブ数を増やさず改善境界を調査する。1.59.1リリースは公式一覧で確認、コンテナ取得・実ブラウザはCI未確認。1.58.2証拠はこの記録と既存CIに保持。旧1.56.1、1.60.0、1.64.1、PC1依存、全assert、製品コード・依存・税額式・公開条件を変更しない。バージョン差は単一原因の証明ではない。固定合成のみ、実原票不使用、RELEASE HOLD。
