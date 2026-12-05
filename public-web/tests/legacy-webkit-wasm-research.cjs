@@ -9,13 +9,13 @@ const path = require("node:path");
 const {performance} = require("node:perf_hooks");
 const {Script} = require("node:vm");
 
-const optionNames = ["useBBQJIT", "useOMGJIT", "useWasmIPInt", "useWasmLLInt"];
+const optionNames = ["useBBQJIT", "useOMGJIT", "useWasmIPInt", "useWasmLLInt", "useWasmFastMemory"];
 
 function effectiveOptions(stderr) {
   const options = Object.fromEntries(optionNames.map(name => [name, new Set()]));
   for (const line of stderr.split(/\r?\n/)) {
     if (!line.includes("pw:browser") || !line.includes("][err]")) continue;
-    const option = /\b(useBBQJIT|useOMGJIT|useWasmIPInt|useWasmLLInt)=(true|false)(?=\s|$)/.exec(line);
+    const option = /\b(useBBQJIT|useOMGJIT|useWasmIPInt|useWasmLLInt|useWasmFastMemory)=(true|false)(?=\s|$)/.exec(line);
     if (option) options[option[1]].add(option[2] === "true");
   }
   return Object.fromEntries(optionNames.map(name => {
@@ -28,6 +28,8 @@ function verifiedMode(mode, options) {
   const jits = options.useBBQJIT === true && options.useOMGJIT === true;
   if (["default","memory-reserve","transfer-buffer"].includes(mode)) return jits && options.useWasmIPInt === true;
   if (mode === "without-ipint") return jits && options.useWasmIPInt === false;
+  if (mode === "fast-memory-control" || mode === "without-fast-memory")
+    return jits && options.useWasmIPInt === true && options.useWasmFastMemory === (mode === "fast-memory-control");
   return options.useBBQJIT === false && options.useOMGJIT === false &&
     (options.useWasmIPInt === true || options.useWasmLLInt === true);
 }
@@ -126,6 +128,7 @@ function compare(event, env, alternate) {
       childEnv.JSC_useOMGJIT = "false";
     }
     if (mode === "without-ipint") childEnv.JSC_useWasmIPInt = "false";
+    if (mode === "without-fast-memory") childEnv.JSC_useWasmFastMemory = "false";
     let child;
     const replaceAsset = mode === alternate && asset !== null;
     if (replaceAsset) fs.writeFileSync(asset.file,asset.variant);
@@ -138,7 +141,7 @@ function compare(event, env, alternate) {
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
-    const optionVerified = verifiedMode(mode, options);
+    const optionVerified = verifiedMode(mode === "default" && alternate === "without-fast-memory" ? "fast-memory-control" : mode, options);
     process.stdout.write(child.stdout ?? "");
     // Keep the pinned test's failure output. Suppress unrelated browser debug
     // lines (process paths, arguments, and the rest of the option dump).
@@ -163,9 +166,18 @@ if (process.argv[2] === "--self-test") {
     "useWasmLLInt=true"
   ];
   assert.deepEqual(effectiveOptions(rows.join("\n")),
-    {useBBQJIT:false,useOMGJIT:false,useWasmIPInt:true,useWasmLLInt:null});
+    {useBBQJIT:false,useOMGJIT:false,useWasmIPInt:true,useWasmLLInt:null,useWasmFastMemory:null});
   assert.equal(effectiveOptions([...rows,rows[0].replace("=false","=true")].join("\n")).useBBQJIT,null);
   assert.equal(effectiveOptions("").useOMGJIT,null);
+  const fastLine="pw:browser [pid=123][err] useWasmFastMemory=false (default: true)";
+  assert.equal(effectiveOptions(fastLine).useWasmFastMemory,false);
+  assert.equal(effectiveOptions(fastLine+"\n"+fastLine.replace("=false","=true")).useWasmFastMemory,null);
+  const base={useBBQJIT:true,useOMGJIT:true,useWasmIPInt:true};
+  assert.equal(verifiedMode("fast-memory-control",{...base,useWasmFastMemory:true}),true);
+  assert.equal(verifiedMode("fast-memory-control",{...base,useWasmFastMemory:null}),false);
+  assert.equal(verifiedMode("without-fast-memory",{...base,useWasmFastMemory:false}),true);
+  assert.equal(verifiedMode("without-fast-memory",{...base,useWasmFastMemory:true}),false);
+  assert.equal(verifiedMode("without-fast-memory",{...base,useWasmFastMemory:false,useBBQJIT:false}),false);
   assert.equal(verifiedMode("default",{useBBQJIT:true,useOMGJIT:true,useWasmIPInt:true}),true);
   assert.equal(verifiedMode("without-ipint",{useBBQJIT:true,useOMGJIT:true,useWasmIPInt:false}),true);
   assert.equal(verifiedMode("without-ipint",{useBBQJIT:true,useOMGJIT:false,useWasmIPInt:false}),false);
@@ -196,7 +208,7 @@ if (process.argv[2] === "--self-test") {
   console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer"].includes(mode));
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
   process.exitCode = compare(process.env.GITHUB_EVENT_NAME, process.env, mode?.slice(2)??"interpreter");
 }

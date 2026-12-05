@@ -477,3 +477,10 @@ HEAD `3ddce9ac966c17e0176e2912de23a20bb8f27e37`。製品49ファイルは前回P
 ### 2026-12-05 同一HEADの再実行結果
 
 HEAD `27691389726ab618ed917db15a90ad8a5fc42c20` の [再実行job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47377750916/job/145585541436) は固定22-raster-duplicate.pdfのJPN_INIT_API / OCR_WORKER_INITでFAIL（928ms、通知時1,161,596,928 bytes、累積ピーク1,413,836,800 bytes、OOM kill 0）。初回の固定21 ORIGINAL / WASM_MEMORYとは異なる段階。13成功・1失敗・2スキップ。誤った異常資料の拒否成功として扱わない。同一Runの再々実行はしない。旧WebKit安定性未解決、RELEASE HOLD。
+
+
+### 2026-12-05 医療費修正後のCIとWASMメモリ方式比較
+
+HEAD `bf2d1aa47787bb64abbf1223dbcdc57100eac92c`: push #47492614381 は12成功・2失敗・2スキップ、PR #47492617916 は13成功・1失敗・2スキップ。push remote固定17 ORIGINAL WASM_MEMORY（1,062,871,040 bytes）、local mobile固定16 ORIGINAL WASM_MEMORY（898,854,912 bytes）、PR local mobile固定13 JPN_INIT_API OCR_WORKER_INIT（988,901,376 bytes）。全てOOM kill 0。旧形式両PASS、新3版の各3経路計18/18 PASS、PC1 SKIP。静的job 145588559266で医療費1120件・寄附試算1440件・グループ114件PASS。端数根拠の追加調査はしない。
+
+上流の [OptionsList.h](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h) は useWasmFastMemory をシグナルハンドラによる境界検査方式として定義する。旧固定リビジョンでの有効性は未確認。次の限定push研究では既定値trueの実効確認を必須とし、false指定側でも実効値を確認する。同一固定形式39件と混在PDF、JITとIPInt設定、モデル、認識しきい値は維持する。設定不明・矛盾は比較FAIL。製品・旧版必須ゲートに変更なし。固定合成のみ。新CI未確認。RELEASE HOLD。
