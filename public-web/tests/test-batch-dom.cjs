@@ -68,6 +68,7 @@ function type(idx,key,value){
  for(let n=0;n<12&&d.querySelectorAll("#batchRows tr").length<2;n++)
   await new Promise(resolve=>setImmediate(resolve));
  assert.equal(d.querySelectorAll("#batchRows tr").length,2);
+ assert.match(d.getElementById("batchStatus").textContent,/確認候補2ページ、原票確認待ち0ページ、読取不能0ページ/);
  const headers=[...d.querySelectorAll("#batchTable th")];
  for(const tr of d.querySelectorAll("#batchRows tr")){
   assert.equal(tr.children.length,headers.length);
@@ -308,6 +309,8 @@ function type(idx,key,value){
  // legitimate negative. Other pages stay available for manual confirmation.
  for(const [error,reviewFailure,expected,phase] of [
   [Object.assign(Error("OCR_WORKER_RECOGNIZE"),{ocrPhase:"ORIGINAL"}),false,"OCR_WORKER_RECOGNIZE","ORIGINAL"],
+  [Object.assign(Error("OCR_WORKER_RECOGNIZE_WASM_MEMORY"),{ocrPhase:"ORIGINAL"}),false,"OCR_WORKER_RECOGNIZE_WASM_MEMORY","ORIGINAL"],
+  [Object.assign(Error("OCR_WORKER_INIT"),{ocrPhase:"JPN_INIT_API"}),false,"OCR_WORKER_INIT","JPN_INIT_API"],
   [Object.assign(Error("PRIVATE_BATCH_SENTINEL"),{ocrPhase:"PRIVATE_PHASE_SENTINEL"}),false,"BATCH_PAGE_READ",undefined],
   [null,true,"BILINGUAL_RECHECK_FAILED",undefined]
  ]){
@@ -319,6 +322,14 @@ function type(idx,key,value){
   assert.equal(rows[1].dataset.readFailureStage,expected);
   assert.equal(rows[1].dataset.readFailurePhase,phase);
   assert.match(rows[1].querySelector(".batch-reason").textContent,/読取不能：/);
+  const completion=d.getElementById("batchStatus").textContent;
+  assert.match(completion,/原票確認待ち[01]ページ、読取不能1ページ/);
+  assert.doesNotMatch(completion,/PRIVATE_BATCH_SENTINEL|PRIVATE_PHASE_SENTINEL/);
+  if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_INIT"].includes(expected)){
+   assert.match(completion,/端末内OCRに障害/);assert.match(completion,/ページを再読み込み/);
+   assert.match(rows[1].querySelector(".batch-reason").textContent,/端末内OCR障害/);
+  }else assert.doesNotMatch(completion,/ページを再読み込み/);
+  assert.equal(d.getElementById("batchCalculate").disabled,false);
   assert.equal(choose(1,"confirmed").disabled,true);
   assert.equal(rows[1].querySelector(".batch-result").textContent,"—");
   assert.doesNotMatch(rows[1].outerHTML,/PRIVATE_BATCH_SENTINEL|PRIVATE_PHASE_SENTINEL/);
@@ -327,6 +338,8 @@ function type(idx,key,value){
  d.getElementById("batchScan").click();
  for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
  assert.equal(d.querySelector("#batchRows tr:nth-child(2)").dataset.readFailureStage,undefined);
+ assert.match(d.getElementById("batchStatus").textContent,/読取不能0ページ/);
+ assert.doesNotMatch(d.getElementById("batchStatus").textContent,/端末内OCRに障害/);
  assert.equal(choose(1,"confirmed").disabled,false);
  console.log("PUBLIC_WEB_BATCH_FIXED_FAILURE_DIAGNOSTICS_PASS; synthetic only; HOLD");
  // History restoration must not re-expose rows, labels or derived values.

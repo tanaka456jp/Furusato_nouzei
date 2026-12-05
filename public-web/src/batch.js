@@ -37,7 +37,19 @@
   return {stage:readStages.includes(code)?code:"BATCH_PAGE_READ",
    phase:readPhases.includes(phase)?phase:null};
  }
+ const engineFailureStages=new Set(["OCR_WORKER_INIT","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_TERMINATE","OCR_WORKER_TERMINATE_TIMEOUT","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT"]);
  function say(text){status.textContent=text;}
+ function readCompletion(total){
+  const failed=rows.filter(row=>row.readFailure),held=rows.filter(row=>!row.readFailure&&!row.sourceValid).length;
+  const candidates=total-failed.length-held;
+  let message=total+"ページの処理が終了しました（確認候補"+candidates+"ページ、原票確認待ち"+held+"ページ、読取不能"+failed.length+"ページ）。";
+  if(failed.length){
+   message+="読取不能のページは未確認のまま計算できません。";
+   if(failed.some(row=>engineFailureStages.has(row.readFailure.stage)))message+="端末内OCRに障害が発生しました。確認候補のページは先に確認・試算できます。障害ページは電子PDF・手入力をご利用いただくか、必要な結果を保存後、ページを再読み込みして原票を選び直してください。";
+   else message+="読取不能のページは原票を確認し、電子PDF・手入力をご利用ください。";
+  }
+  return message+"受給者氏名、参照原票年分、対象年見込額と追加控除を個別に確認してください。";
+ }
  function updateButtons(){
   scan.disabled=running;
   calculate.disabled=running||!rows.length;
@@ -380,15 +392,16 @@
      row=core.fromPage(page,review,plannedYear);
     }catch(error){
      if(stale())break;
-     row=core.holdRow(page,"読取不能：手入力・原票確認が必要");
-     row.readFailure=readFailure(error);
+     const failure=readFailure(error);
+     row=core.holdRow(page,engineFailureStages.has(failure.stage)?"読取不能：端末内OCR障害・原票確認が必要":"読取不能：手入力・原票確認が必要");
+     row.readFailure=failure;
      row.year=plannedYear;
     }
     rows.push(row);
     render();
    }
    if(!stale())
-    say(doc.numPages+"ページを処理しました。受給者氏名、参照原票年分、対象年見込額と追加控除を個別に確認してください。");
+    say(readCompletion(doc.numPages));
   }catch(_){
    if(!stale())say("PDFを解析できません。1～20ページ、8MB以下、各ページ1人分か確認してください。数値は表示しません。");
   }finally{
