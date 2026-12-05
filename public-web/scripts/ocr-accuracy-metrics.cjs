@@ -1,10 +1,9 @@
 "use strict";
 /**
  * Aggregate-only recognition accuracy evaluator.
- * No source images are read. Never print field values, paths, filenames or IDs.
- * A local truth dataset must NEVER be checked into GitHub.
+ * Legacy descriptive statistics for synthetic module tests only.
+ * Real-slip measurements must use quality/private-records.cjs, not this module CLI.
  */
-const fs=require("node:fs"),path=require("node:path");
 const FIELDS=["salaryGross","salaryIncomeReference",
  "deductionsReference","socialInsurance"];
 const KINDS=["digital_pdf","mfp_scan","mobile_photo","other"];
@@ -79,29 +78,10 @@ function summarize(rows){
  };
 }
 function cli(){
- const root=path.resolve(__dirname,"..",".private","ocr-benchmark");
- const arg=process.argv[2];
- if(typeof arg!=="string"||!arg.endsWith(".json")){
-  process.stderr.write("Use one PRIVATE .json truth fixture stored under public-web/.private/ocr-benchmark.\n");
-  process.exitCode=2;return;
- }
- const file=path.resolve(arg);
- if(!file.startsWith(root+path.sep)){
-  process.stderr.write("Benchmark source must stay inside private local directory.\n");
-  process.exitCode=2;return;
- }
- try{
-  const stat=fs.lstatSync(file);
-  if(!stat.isFile()||stat.isSymbolicLink()||stat.size>8*1024*1024)
-    throw Error("UNSAFE_SOURCE");
-  const source=JSON.parse(fs.readFileSync(file,"utf8"));
-  const result=summarize(source);
-  process.stdout.write(JSON.stringify(result,null,2)+"\n");
- }catch(_){
-  // Never print source path or any user-derived content on failure.
-  process.stderr.write("Private benchmark validation failed.\n");
-  process.exitCode=1;
- }
+ // Retire the unpinned, repository-local JSON route. Never open argv paths,
+ // even outside CI. The pure module remains for existing synthetic tests.
+ process.stderr.write("Legacy benchmark CLI disabled. Use public-web/quality/private-records.cjs in an approved protected environment.\n");
+ process.exitCode=2;
 }
 if(require.main===module)cli();
 module.exports={summarize,wilsonLower};

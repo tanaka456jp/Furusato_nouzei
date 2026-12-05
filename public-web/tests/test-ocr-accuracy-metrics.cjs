@@ -57,4 +57,16 @@ for(const privateAmount of ["7000000","7100000","5200000","1670000"]){
  assert.equal(json.includes(privateAmount),false,"aggregate must not print raw amounts");
 }
 assert.equal(Object.keys(out.byKind).length,4);
+// The old CLI must refuse all inputs without reading or echoing a path.
+const {spawnSync}=require("node:child_process"),path=require("node:path");
+const legacy=path.resolve(__dirname,"../scripts/ocr-accuracy-metrics.cjs");
+for(const env of [{...process.env,CI:"",GITHUB_ACTIONS:""},{...process.env,CI:"true",GITHUB_ACTIONS:"true"}]){
+ for(const args of [[],["SYNTHETIC_PRIVATE_PATH_SENTINEL.json"]]){
+  const child=spawnSync(process.execPath,[legacy,...args],{env,encoding:"utf8",timeout:10000});
+  assert.equal(child.status,2);assert.equal(child.stdout,"");
+  assert.equal(child.stderr,"Legacy benchmark CLI disabled. Use public-web/quality/private-records.cjs in an approved protected environment.\n");
+  assert.doesNotMatch(child.stderr,/SYNTHETIC_PRIVATE_PATH_SENTINEL/);
+ }
+}
+console.log("PUBLIC_OCR_LEGACY_BENCHMARK_CLI_DISABLED_PASS; synthetic only; release HOLD");
 console.log("PUBLIC_OCR_AGGREGATE_ACCURACY_METRICS_SYNTHETIC_PASS; release HOLD");

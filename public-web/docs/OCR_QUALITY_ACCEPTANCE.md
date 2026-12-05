@@ -94,15 +94,9 @@ OCR結果の `eligibleForManualTransfer` は真偽値でなければ評価に含
 - `test-ocr-regions.cjs` と `test-ocr-region-dom.cjs` は**架空の源泉徴収票と合成矩形**で、欄位置限定、明らかな誤額のHOLD、OCR信頼度、原票確認前転記禁止を検証。 `test-ocr-browser-smoke.cjs` では実Chromiumで `blocks` フォーマットの取得が可能かを確認。実物のOCR正答率は証明しません。
 - `scripts/ocr-accuracy-metrics.cjs` で実原票の正解値と**本人の端末内で得た候補結果**を照合するための匿名集計機能を追加。正解値・ファイル名・全文は標準出力に一切含まず、`digital_pdf`、`mfp_scan`、`mobile_photo`、`other`ごとのサンプル数、4項目完全一致率、帳票単位完全一致率、誤った候補の転記許可数、HOLD数、95% Wilson区間の下限だけを表示します。これは**試験基盤**であり、現時点の計測は架空データのみです。
 
-#### 実原票のローカル計測手順（公開データへの送信禁止）
+#### 旧集計形式（合成単体テスト専用・実原票利用禁止）
 
-本人の端末だけに `public-web/.private/ocr-benchmark/` を作成し、手動で正解を照合した記録を `sample.json` として保存します。利用目的・保存期間と端末の保護を確認し、テスト後は安全に廃棄します。実原票画像やOCR全文をGitHub・Actions・Artifacts・相談チャットへ転送しないでください。
-
-```powershell
-node public-web/scripts/ocr-accuracy-metrics.cjs public-web/.private/ocr-benchmark/sample.json
-```
-
-入力JSONは、公開しても害がない**架空の構造例**として次の形式です。
+2026-12-05: 旧CLIを廃止。リポジトリ内に実原票・正解値JSONを置かない。実原票の測定は別途承認のうえ、[PRIVATE_BENCHMARK.md](PRIVATE_BENCHMARK.md) のリポジトリ外保護記録庫・ビルド固定・独立照合の手順だけを使用する。以下は既存の合成単体テスト用モジュール入力の架空構造例であり、実原票受入の入力形式ではない。
 
 ```json
 [
@@ -505,3 +499,8 @@ HEAD `9a705451feb100bbe492698dbdfcc4162e5d8d9b` の [研究job](https://github.c
 HEAD `8fb0aa20e6ea6025f9463f02fb485c584dd469c1` のpush #47508382591 とPR #47508388831 の静的jobでINIT_CALLBACK_LOCKOUT・INIT_REJECTION_LOCKOUTともPASS。PR実行14/14合格（物理・研究SKIP）、push12成功・2失敗・2スキップ。push形式11のWASM_MEMORY、remote固定9 ORIGINAL WASM_MEMORY（978,874,368 bytes、OOM kill 0）で失敗。新3版9経路はpush/PRとも全PASS。PC1は既存依存でSKIP。端数追加調査なし。
 
 停止後の再選択時にもimageToCanvasとrasterizePdfが画像メモリを割り当ててからtwoPassの停止条件に達していたため、両画像化関数の入口で固定停止コードを検査する。PDF文字層の処理はその前段で従来通り。単票・一括共通の画像化を停止し、初期化故障のDOM回帰で再選択時のheader/bitmap呼出回数、画像PDFの文字層確認後viewport呼出0・cleanup1を確認する。WASM等の端末内実行障害は画質不良と区別し、再読み込み・電子PDF・手入力を案内する。初回WASM障害の根治ではない。候補の安全判定・公開ゲートは不変。新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-05 実原票測定準備：旧集計CLIの廃止
+
+現行の保護記録庫・単一ビルド固定・独立原票重複排除とは別に、旧 `scripts/ocr-accuracy-metrics.cjs` がリポジトリ内JSONを直接読めるCLIを残していた。実原票を誤って置く経路を廃止し、全引数で入力を開かず固定案内とexit 2にする。既存の架空データ向け純粋集計関数とその回帰は維持。CLI拒否をCI有無双方で試験する。実原票未使用、製品dist変更なし。新CI未確認。RELEASE HOLD。
