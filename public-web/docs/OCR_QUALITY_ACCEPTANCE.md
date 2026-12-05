@@ -498,3 +498,10 @@ HEAD `af6042a08651df27be825c7c9256799633522835` の [push研究job](https://gith
 HEAD `9a705451feb100bbe492698dbdfcc4162e5d8d9b` の [研究job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47497907625/job/145605626054) はFast Memory=falseの先行試行で単票30件・一括2件を含む全試験PASS（225.727秒）、標準trueは固定28 ORIGINAL runtimeでFAIL（148.371秒、正常14・負例11完了）。両方のJSC有効値を確認。前回形式比較と合わせfalse 2/2、true 0/2。ただし異なる試験系での少数対照であり、原因確定・実機認定・製品への設定適用は不可。push #47497907625 は11成功・3失敗・物理SKIP、PR #47497911107 は13成功・1失敗・2スキップ。push形式固定20 INIT、remote PAGE_CRASH、PR remote固定24 JPN_INIT_API INIT（OOM kill 0）。新3版の計18経路PASS。税務端数の追加調査なし。
 
 製品側の具体的欠陥：createWorkerのerrorHandler経路はページを安全停止するが、factory Promise自体のrejectではworker handleを取得できず終了を確認できないにもかかわらず同一ページ再起動が可能だった。catchで固定INITコードを保持し、再読み込みまで新規workerを禁止する。既存のtimeout・callback・終了失敗と同じ保護。既存認識失敗は終了確認後の再試行を維持し、DOM試験を独立文書に分離して初期化reject、固定phase、秘密文字列非表示、再試行でworker起動1回、転記不可を検証する。これは漏洩し得るworkerの重複起動防止であって最初のWebKit障害の根治ではない。通常ゲート・製品公開条件維持、新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-05 初期化停止回帰の合格と停止後の画像割当防止
+
+HEAD `8fb0aa20e6ea6025f9463f02fb485c584dd469c1` のpush #47508382591 とPR #47508388831 の静的jobでINIT_CALLBACK_LOCKOUT・INIT_REJECTION_LOCKOUTともPASS。PR実行14/14合格（物理・研究SKIP）、push12成功・2失敗・2スキップ。push形式11のWASM_MEMORY、remote固定9 ORIGINAL WASM_MEMORY（978,874,368 bytes、OOM kill 0）で失敗。新3版9経路はpush/PRとも全PASS。PC1は既存依存でSKIP。端数追加調査なし。
+
+停止後の再選択時にもimageToCanvasとrasterizePdfが画像メモリを割り当ててからtwoPassの停止条件に達していたため、両画像化関数の入口で固定停止コードを検査する。PDF文字層の処理はその前段で従来通り。単票・一括共通の画像化を停止し、初期化故障のDOM回帰で再選択時のheader/bitmap呼出回数、画像PDFの文字層確認後viewport呼出0・cleanup1を確認する。WASM等の端末内実行障害は画質不良と区別し、再読み込み・電子PDF・手入力を案内する。初回WASM障害の根治ではない。候補の安全判定・公開ゲートは不変。新CI未確認。RELEASE HOLD。

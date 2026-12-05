@@ -112,7 +112,12 @@ async function main(mode="normal"){
  // A poisoned document is intentionally not reused for the other tests.
  if(mode==="init-callback"||mode==="init-rejection"){
    const rejected=mode==="init-rejection";
-   let starts=0,stops=0,reads=0,resolveLate;
+   let starts=0,stops=0,reads=0,resolveLate,decodes=0,headers=0;
+   const originalDecode=win.createImageBitmap;
+   win.createImageBitmap=async(...args)=>{decodes++;return originalDecode(...args);};
+   const source=syntheticRasterFile("synthetic-init-callback.png");
+   const originalSlice=source.slice;
+   source.slice=(...args)=>{headers++;return originalSlice(...args);};
    win.Tesseract.createWorker=async(_lang,_oem,opts)=>{
      starts++;
      opts.logger({status:"loading language traineddata",progress:0});
@@ -122,7 +127,7 @@ async function main(mode="normal"){
      return new Promise(resolve=>{resolveLate=resolve;});
    };
    field("year").value="2026";
-   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-init-callback.png")]});
+   Object.defineProperty(file,"files",{configurable:true,value:[source]});
    file.dispatchEvent(new win.Event("change",{bubbles:true}));
    scan.click();
    for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
@@ -137,10 +142,23 @@ async function main(mode="normal"){
      await new Promise(resolve=>setImmediate(resolve));
    }
    assert.equal(stops,rejected?0:1);assert.equal(reads,0);
+   assert.equal(headers,1);assert.equal(decodes,1);
    scan.click();
    for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
    assert.equal(scan.disabled,false);assert.equal(starts,1);assert.equal(stops,rejected?0:1);
    assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);assert.equal(networkAttempts,0);
+   assert.equal(headers,1,"poisoned retry must not read image bytes");
+   assert.equal(decodes,1,"poisoned retry must not decode pixels");
+   // The shared batch reader must still inspect the PDF text layer, but
+   // refuse an image-only raster fallback before allocating any canvas.
+   let textChecks=0,viewportCalls=0,cleanups=0;
+   win.FurusatoPdfLayout={boundedTextLayer:items=>{textChecks++;assert.equal(items.length,0);return {status:"EMPTY",items:[],text:""};}};
+   const pdfPage={streamTextContent:()=>({getReader:()=>({read:async()=>({done:true}),releaseLock(){}})}),
+     getViewport(){viewportCalls++;throw Error("UNEXPECTED_RASTER_ALLOCATION");},cleanup(){cleanups++;}};
+   const pdf={getPage:async()=>pdfPage};
+   await assert.rejects(win.FurusatoBatchPdf.readPage(pdf,{},1,()=>false),/OCR_WORKER_INIT/);
+   assert.equal(textChecks,1);assert.equal(viewportCalls,0);assert.equal(cleanups,1);
+   assert.equal(starts,1);assert.equal(networkAttempts,0);
    dom.window.close();
    console.log(rejected?"PUBLIC_OCR_INIT_REJECTION_LOCKOUT_PASS; synthetic only; RELEASE_HOLD":"PUBLIC_OCR_INIT_CALLBACK_LOCKOUT_PASS; synthetic only; RELEASE_HOLD");
    return;
@@ -857,6 +875,10 @@ async function main(mode="normal"){
        assert.equal(field("salaryGross").value,"");
        const message=doc.getElementById("slipReview").textContent;
        assert.ok(message.includes("処理区分："+code+"）"));
+       if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(code)){
+         assert.match(message,/ページを再読み込み/);
+         assert.doesNotMatch(message,/撮影し直す/);
+       }
        assert.doesNotMatch(message,/PRIVATE_|Error attempting|File could not/);
      }finally{win.Tesseract.createWorker=factory;}
    }

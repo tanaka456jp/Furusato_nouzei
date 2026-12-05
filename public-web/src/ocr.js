@@ -473,6 +473,9 @@
     }
   }
   async function imageToCanvas(file){
+    // A poisoned OCR session cannot safely recognize pixels. Avoid even
+    // opening the source header or allocating a bitmap on an explicit retry.
+    if(ocrPoisonReason)throw Error(ocrPoisonReason);
     // Inspect only bounded header bytes BEFORE decoding compressed pixels.
     if(!window.FurusatoImageHeader||
        typeof window.FurusatoImageHeader.inspect!=="function"||
@@ -602,6 +605,9 @@
     }
   }
   async function rasterizePdf(page,session,emptyTextLayer=false){
+    // Preserve digital PDF text extraction; only its raster fallback needs
+    // the OCR worker. Applies to both single and batch PDF pages.
+    if(ocrPoisonReason)throw Error(ocrPoisonReason);
     var viewport=page.getViewport({scale:1});
     var scale=Math.min(3,2600/Math.max(viewport.width,viewport.height));
     // Choose the bounded raster scale BEFORE recognition, never select
@@ -1344,6 +1350,7 @@
           const workerStages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"];
           const safeStage=workerStages.includes(error?.message)?error.message:stage;
           if(ocrPoisonReason)blocked("OCRを完了できませんでした（処理区分："+ocrPoisonReason+"）。安全に処理を継続できないため、このページでのOCRを停止しました。ページを再読み込みしてから原票を選び直すか、手入力してください。入力原票は送信されません。");
+          else if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(safeStage))blocked("OCRを完了できませんでした（処理区分："+safeStage+"）。端末内のOCR処理で障害が発生しました。ページを再読み込みして原票を選び直すか、電子PDF・手入力をご利用ください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
           if(recognitionPhases.includes(error?.ocrPhase)||["JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"].includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
         }
