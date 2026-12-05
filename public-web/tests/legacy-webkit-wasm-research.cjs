@@ -108,17 +108,23 @@ function transferVariant() {
   return {file,source,variant};
 }
 
-function compare(event, env, alternate) {
+function researchPlan(event, alternate, reverseMobile=false) {
   assert.ok(event === "push" || event === "pull_request");
+  assert.ok(!reverseMobile || alternate === "without-fast-memory");
+  return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
+    order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
+}
+
+function compare(event, env, alternate, reverseMobile=false) {
   assert.equal(process.platform, "linux");
-  const target = path.join(__dirname, alternate==="interpreter" ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs");
-  const order = event === "push" ? ["default", alternate] : [alternate, "default"];
+  const {suite,order}=researchPlan(event,alternate,reverseMobile);
+  const target=path.join(__dirname,suite);
   const asset = alternate==="memory-reserve" ? reserveVariant() :
     alternate==="transfer-buffer" ? transferVariant() : null;
   let passed = true;
   for (const mode of order) {
     const start = performance.now();
-    console.log(JSON.stringify({schema:"web-legacy-wasm-begin/v1",mode,buildSha:env.GITHUB_SHA,release:"HOLD"}));
+    console.log(JSON.stringify({schema:"web-legacy-wasm-begin/v1",mode,suite,order,buildSha:env.GITHUB_SHA,release:"HOLD"}));
     const childEnv = {...env, DEBUG:"pw:browser", DEBUG_COLORS:"0", JSC_dumpOptions:"2",
       FURUSATO_BROWSER_CHANNEL:"webkit", FURUSATO_WEBKIT_FRESH_BROWSER:"0",
       FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH:"1", FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH:"1"};
@@ -148,7 +154,7 @@ function compare(event, env, alternate) {
     process.stderr.write(stderr.split(/\r?\n/).filter(line => !line.includes("pw:browser")).join("\n"));
     const suitePassed = child.status === 0 && !child.error && !child.signal;
     passed = passed && optionVerified && suitePassed;
-    console.log(JSON.stringify({schema:"web-legacy-wasm-trial/v1",mode,options,optionVerified,
+    console.log(JSON.stringify({schema:"web-legacy-wasm-trial/v1",mode,suite,order,options,optionVerified,
       initialMemoryMiB:mode==="memory-reserve"?64:16,
       imageTransport:mode==="transfer-buffer"?"transfer":"clone",
       status:suitePassed?"PASS":"FAIL",exitCode:child.status,
@@ -169,6 +175,10 @@ if (process.argv[2] === "--self-test") {
     {useBBQJIT:false,useOMGJIT:false,useWasmIPInt:true,useWasmLLInt:null,useWasmFastMemory:null});
   assert.equal(effectiveOptions([...rows,rows[0].replace("=false","=true")].join("\n")).useBBQJIT,null);
   assert.equal(effectiveOptions("").useOMGJIT,null);
+  assert.deepEqual(researchPlan("push","without-fast-memory",true),{suite:"test-mobile-auto.cjs",order:["without-fast-memory","default"]});
+  assert.deepEqual(researchPlan("push","without-fast-memory"),{suite:"test-webkit-format-candidates.cjs",order:["default","without-fast-memory"]});
+  assert.deepEqual(researchPlan("pull_request","without-fast-memory"),{suite:"test-webkit-format-candidates.cjs",order:["without-fast-memory","default"]});
+  assert.throws(()=>researchPlan("push","memory-reserve",true));
   const fastLine="pw:browser [pid=123][err] useWasmFastMemory=false (default: true)";
   assert.equal(effectiveOptions(fastLine).useWasmFastMemory,false);
   assert.equal(effectiveOptions(fastLine+"\n"+fastLine.replace("=false","=true")).useWasmFastMemory,null);
@@ -208,7 +218,8 @@ if (process.argv[2] === "--self-test") {
   console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory"].includes(mode));
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
-  process.exitCode = compare(process.env.GITHUB_EVENT_NAME, process.env, mode?.slice(2)??"interpreter");
+  const reverseMobile=mode==="--without-fast-memory-mobile-reverse";
+  process.exitCode = compare(process.env.GITHUB_EVENT_NAME,process.env,reverseMobile?"without-fast-memory":mode?.slice(2)??"interpreter",reverseMobile);
 }

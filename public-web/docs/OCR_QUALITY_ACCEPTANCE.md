@@ -484,3 +484,10 @@ HEAD `27691389726ab618ed917db15a90ad8a5fc42c20` の [再実行job](https://githu
 HEAD `bf2d1aa47787bb64abbf1223dbcdc57100eac92c`: push #47492614381 は12成功・2失敗・2スキップ、PR #47492617916 は13成功・1失敗・2スキップ。push remote固定17 ORIGINAL WASM_MEMORY（1,062,871,040 bytes）、local mobile固定16 ORIGINAL WASM_MEMORY（898,854,912 bytes）、PR local mobile固定13 JPN_INIT_API OCR_WORKER_INIT（988,901,376 bytes）。全てOOM kill 0。旧形式両PASS、新3版の各3経路計18/18 PASS、PC1 SKIP。静的job 145588559266で医療費1120件・寄附試算1440件・グループ114件PASS。端数根拠の追加調査はしない。
 
 上流の [OptionsList.h](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h) は useWasmFastMemory をシグナルハンドラによる境界検査方式として定義する。旧固定リビジョンでの有効性は未確認。次の限定push研究では既定値trueの実効確認を必須とし、false指定側でも実効値を確認する。同一固定形式39件と混在PDF、JITとIPInt設定、モデル、認識しきい値は維持する。設定不明・矛盾は比較FAIL。製品・旧版必須ゲートに変更なし。固定合成のみ。新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-05 Fast Memory比較の初回差とモバイル対照
+
+HEAD `af6042a08651df27be825c7c9256799633522835` の [push研究job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47496392524/job/145600824629) はJSCの有効値を両条件で確認。既定のFast Memory=trueは固定29でWASM_MEMORYのためFAIL（176.287秒）、falseは既存形式39件と混在PDFにPASS（228.583秒）。BBQ/OMG/IPIntはいずれもtrue。単一対照で順序効果・確率変動を排除できず、根治や製品採用を認定しない。push必須mobile job 145600824663 は固定15 ORIGINAL WASM_MEMORY、通知885,612,544 bytes、OOM kill 0、正常4件完了。旧形式・remoteは成功、PC1 SKIP。PR #47496396126 は実行14ジョブ全PASS、Excel/GAS各CIも成功。push/PRの新3版9経路は各全PASS。
+
+次の限定push研究は固定モバイル全30単票・2一括・中断故障注入を同一パッケージで、Fast Memory=falseを先に、既定trueを後に比較する。設定有効性と全既存合否、処理時間を記録し、順序・試験対象を明記する。従来形式対照とは異なる試験なので厳密な同一試験の逆順反復ではない。設定変更はLinux研究環境だけで実機Safariを変更できることを意味しない。通常旧版ゲート、製品、配信を変更しない。新CI未確認。RELEASE HOLD。
