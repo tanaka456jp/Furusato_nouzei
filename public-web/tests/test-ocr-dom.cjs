@@ -110,12 +110,14 @@ async function main(mode="normal"){
  const baselineWorkerFactory=win.Tesseract.createWorker;
  function field(name){return form.elements.namedItem(name);}
  // A poisoned document is intentionally not reused for the other tests.
- if(mode==="init-callback"){
+ if(mode==="init-callback"||mode==="init-rejection"){
+   const rejected=mode==="init-rejection";
    let starts=0,stops=0,reads=0,resolveLate;
    win.Tesseract.createWorker=async(_lang,_oem,opts)=>{
      starts++;
      opts.logger({status:"loading language traineddata",progress:0});
      opts.logger({status:"PRIVATE_PROGRESS_SENTINEL"});
+     if(rejected){opts.logger({status:"initializing api"});throw Error("PRIVATE_INIT_REJECTION_SENTINEL");}
      opts.errorHandler("PRIVATE_INIT_CALLBACK_SENTINEL");
      return new Promise(resolve=>{resolveLate=resolve;});
    };
@@ -127,17 +129,20 @@ async function main(mode="normal"){
    assert.equal(scan.disabled,false,"init callback must settle before watchdog");
    assert.equal(starts,1);assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
    assert.match(doc.getElementById("slipReview").textContent,/処理区分：OCR_WORKER_INIT[）]/);
-   assert.equal(doc.getElementById("slipReview").dataset.ocrFailurePhase,"JPN_INIT_MODEL");
-   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/PRIVATE_(?:INIT_CALLBACK|PROGRESS)_SENTINEL/);
-   resolveLate({recognize:async()=>{reads++;return {data:{text}};},terminate:async()=>{stops++;}});
-   await new Promise(resolve=>setImmediate(resolve));
-   assert.equal(stops,1);assert.equal(reads,0);
+   assert.equal(doc.getElementById("slipReview").dataset.ocrFailurePhase,rejected?"JPN_INIT_API":"JPN_INIT_MODEL");
+   assert.doesNotMatch(doc.getElementById("slipReview").textContent,/PRIVATE_(?:INIT_CALLBACK|INIT_REJECTION|PROGRESS)_SENTINEL/);
+   assert.match(doc.getElementById("slipReview").textContent,/ページを再読み込み/);
+   if(!rejected){
+     resolveLate({recognize:async()=>{reads++;return {data:{text}};},terminate:async()=>{stops++;}});
+     await new Promise(resolve=>setImmediate(resolve));
+   }
+   assert.equal(stops,rejected?0:1);assert.equal(reads,0);
    scan.click();
    for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
-   assert.equal(scan.disabled,false);assert.equal(starts,1);assert.equal(stops,1);
-   assert.equal(transfer.disabled,true);assert.equal(networkAttempts,0);
+   assert.equal(scan.disabled,false);assert.equal(starts,1);assert.equal(stops,rejected?0:1);
+   assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);assert.equal(networkAttempts,0);
    dom.window.close();
-   console.log("PUBLIC_OCR_INIT_CALLBACK_LOCKOUT_PASS; synthetic only; RELEASE_HOLD");
+   console.log(rejected?"PUBLIC_OCR_INIT_REJECTION_LOCKOUT_PASS; synthetic only; RELEASE_HOLD":"PUBLIC_OCR_INIT_CALLBACK_LOCKOUT_PASS; synthetic only; RELEASE_HOLD");
    return;
  }
  if(mode==="termination"){
@@ -644,9 +649,10 @@ async function main(mode="normal"){
  assert.equal(check.disabled,true);
  assert.equal(form.dataset.ocrReviewPending,"true");
  assert.equal(calc().className,"result hold");
- // An initialization or recognition failure must never display raw worker
- // errors or permit transfer, even if a previous scan succeeded.
- for(const stage of ["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE"]){
+ // Recognition failure must never display raw worker errors or permit
+ // transfer, even if a previous scan succeeded. Init rejection is tested
+ // in a separate document because its worker teardown cannot be verified.
+ for(const stage of ["OCR_WORKER_RECOGNIZE"]){
    // Each independent fault fixture restores its own original factory.
    const stageFactory=win.Tesseract.createWorker;
    form.reset();field("year").value="2026";
@@ -654,7 +660,6 @@ async function main(mode="normal"){
    file.dispatchEvent(new win.Event("change",{bubbles:true}));
    let stops=0;
    win.Tesseract.createWorker=async()=>{
-     if(stage==="OCR_WORKER_INIT")throw Error("SYNTHETIC_PRIVATE_WORKER_TEXT");
      return {recognize:async()=>{throw Error("SYNTHETIC_PRIVATE_WORKER_TEXT");},terminate:async()=>{stops++;}};
    };
    try{
@@ -665,7 +670,7 @@ async function main(mode="normal"){
      assert.equal(field("salaryGross").value,"");
      assert.match(doc.getElementById("slipReview").textContent,new RegExp("処理区分："+stage));
      assert.doesNotMatch(doc.getElementById("slipReview").textContent,/SYNTHETIC_PRIVATE_WORKER_TEXT/);
-     assert.equal(stops,stage==="OCR_WORKER_INIT"?0:1);
+     assert.equal(stops,1);
    }finally{win.Tesseract.createWorker=stageFactory;}
  }
  assert.equal(win.Tesseract.createWorker,baselineWorkerFactory,"normal fault tests must restore the original factory");
@@ -984,4 +989,4 @@ async function main(mode="normal"){
  dom.window.close();
  console.log("PUBLIC_OCR_MANUAL_TRANSFER_DOM_PASS; synthetic; no network; not accuracy proof");
 }
-main().then(()=>main("termination")).then(()=>main("init-callback")).catch(error=>{console.error(error);process.exitCode=1;});
+main().then(()=>main("termination")).then(()=>main("init-callback")).then(()=>main("init-rejection")).catch(error=>{console.error(error);process.exitCode=1;});

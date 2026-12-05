@@ -491,3 +491,10 @@ HEAD `bf2d1aa47787bb64abbf1223dbcdc57100eac92c`: push #47492614381 は12成功�
 HEAD `af6042a08651df27be825c7c9256799633522835` の [push研究job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47496392524/job/145600824629) はJSCの有効値を両条件で確認。既定のFast Memory=trueは固定29でWASM_MEMORYのためFAIL（176.287秒）、falseは既存形式39件と混在PDFにPASS（228.583秒）。BBQ/OMG/IPIntはいずれもtrue。単一対照で順序効果・確率変動を排除できず、根治や製品採用を認定しない。push必須mobile job 145600824663 は固定15 ORIGINAL WASM_MEMORY、通知885,612,544 bytes、OOM kill 0、正常4件完了。旧形式・remoteは成功、PC1 SKIP。PR #47496396126 は実行14ジョブ全PASS、Excel/GAS各CIも成功。push/PRの新3版9経路は各全PASS。
 
 次の限定push研究は固定モバイル全30単票・2一括・中断故障注入を同一パッケージで、Fast Memory=falseを先に、既定trueを後に比較する。設定有効性と全既存合否、処理時間を記録し、順序・試験対象を明記する。従来形式対照とは異なる試験なので厳密な同一試験の逆順反復ではない。設定変更はLinux研究環境だけで実機Safariを変更できることを意味しない。通常旧版ゲート、製品、配信を変更しない。新CI未確認。RELEASE HOLD。
+
+
+### 2026-12-05 Fast Memoryモバイル対照と初期化拒否時の安全停止
+
+HEAD `9a705451feb100bbe492698dbdfcc4162e5d8d9b` の [研究job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47497907625/job/145605626054) はFast Memory=falseの先行試行で単票30件・一括2件を含む全試験PASS（225.727秒）、標準trueは固定28 ORIGINAL runtimeでFAIL（148.371秒、正常14・負例11完了）。両方のJSC有効値を確認。前回形式比較と合わせfalse 2/2、true 0/2。ただし異なる試験系での少数対照であり、原因確定・実機認定・製品への設定適用は不可。push #47497907625 は11成功・3失敗・物理SKIP、PR #47497911107 は13成功・1失敗・2スキップ。push形式固定20 INIT、remote PAGE_CRASH、PR remote固定24 JPN_INIT_API INIT（OOM kill 0）。新3版の計18経路PASS。税務端数の追加調査なし。
+
+製品側の具体的欠陥：createWorkerのerrorHandler経路はページを安全停止するが、factory Promise自体のrejectではworker handleを取得できず終了を確認できないにもかかわらず同一ページ再起動が可能だった。catchで固定INITコードを保持し、再読み込みまで新規workerを禁止する。既存のtimeout・callback・終了失敗と同じ保護。既存認識失敗は終了確認後の再試行を維持し、DOM試験を独立文書に分離して初期化reject、固定phase、秘密文字列非表示、再試行でworker起動1回、転記不可を検証する。これは漏洩し得るworkerの重複起動防止であって最初のWebKit障害の根治ではない。通常ゲート・製品公開条件維持、新CI未確認。RELEASE HOLD。

@@ -139,7 +139,11 @@
         "OCR_WORKER_INIT_TIMEOUT",OCR_OPERATION_MS,
         worker=>worker.terminate());
     }catch(_){
-      const failure=Error(ocrPoisonReason||"OCR_WORKER_INIT");
+      // A rejected factory promise may follow worker creation without
+      // returning its handle. Shutdown cannot be established, just as
+      // with an init error callback. Never start another worker here.
+      if(!ocrPoisonReason)ocrPoisonReason="OCR_WORKER_INIT";
+      const failure=Error(ocrPoisonReason);
       failure.ocrPhase=initPhase;
       throw failure;
     }
