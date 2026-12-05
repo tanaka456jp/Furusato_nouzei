@@ -34,10 +34,9 @@
    paid+=group.paidYen;received+=group.reimbursedYen;
    applied+=Math.min(group.paidYen,group.reimbursedYen);
   }
-  // Fractional-yen 5% thresholds remain HOLD pending an exact rounding audit.
-  if(!self&&input.salaryIncome<2000000&&input.salaryIncome%20!==0)
-   return hold("医療費控除の5%足切額の1円未満端数は個別確認してください");
-  const threshold=self?12000:Math.min(100000,input.salaryIncome/20);
+  // Owner-approved estimate policy: truncate the 5% threshold to whole yen.
+  // Equivalent to rounding the positive deduction up for integer expenses.
+  const threshold=self?12000:Math.min(100000,Math.floor(input.salaryIncome/20));
   const cap=self?88000:2000000;
   const net=paid-applied;
   const deduction=Math.min(cap,Math.max(0,net-threshold));
@@ -62,7 +61,7 @@
   // positive deduction is rounded UP; display the equivalent whole-yen
   // threshold. For integer other deductions, flooring the exact taxable
   // income to 1,000 yen gives the same result as rounding the deduction up.
-  // The grouped research path retains its independent fractional HOLD.
+  // The grouped path uses the same whole-yen threshold policy.
   const threshold20=Math.min(2000000,input.salaryIncome);
   const threshold=Math.floor(threshold20/20);
   const positive20=Math.max(0,input.netEligibleYen*20-threshold20);

@@ -472,3 +472,8 @@ HEAD `3ddce9ac966c17e0176e2912de23a20bb8f27e37`。製品49ファイルは前回P
 - [PRの必須ローカルモバイル試験](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375150053/job/145189245405) はマージSHA `7e72309ff25b5fb5a2bdf59db356cb9f60d719ea`。固定21の日本語モデルAPI初期化段階で `OCR_WORKER_INIT`。正常14件完全一致、期待した異常停止5件、誤転記候補0、通知時1,047,355,392 bytes、累積ピーク1,103,618,048 bytes、OOM kill 0。初期化エラーは異常資料の正しいHOLDとして数えない。
 
 [画像転送の対照試験](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/job/145189517657) は、構造化クローン・バッファ移譲ともに形式39件（正常20件完全一致、異常19件HOLD）と混在PDFに合格。両条件とも誤転記候補0、外部要求0、OOM kill 0。有効JSC設定を照合した。処理全体は175.467秒と174.274秒、形式試行の中央値は3.358秒と3.353秒。結果判定前のcgroup標本の最大は1,347,850,240 bytesと1,358,458,880 bytes。通常の必須試験では上記の2経路で断続障害が残り、比較の両条件では障害が再現しなかったため、移譲による安定性改善は確認できず製品採用は見送る。RELEASE HOLD。
+
+
+### 2026-12-05 同一HEADの再実行結果
+
+HEAD `27691389726ab618ed917db15a90ad8a5fc42c20` の [再実行job](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47377750916/job/145585541436) は固定22-raster-duplicate.pdfのJPN_INIT_API / OCR_WORKER_INITでFAIL（928ms、通知時1,161,596,928 bytes、累積ピーク1,413,836,800 bytes、OOM kill 0）。初回の固定21 ORIGINAL / WASM_MEMORYとは異なる段階。13成功・1失敗・2スキップ。誤った異常資料の拒否成功として扱わない。同一Runの再々実行はしない。旧WebKit安定性未解決、RELEASE HOLD。

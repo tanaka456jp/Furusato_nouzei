@@ -224,3 +224,8 @@ HEAD d70227020bb1dc71af3420578e61988edac676d5: push #47103848450 failed local mo
 [オフラインZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15860553095)、[モバイル用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15862265515)、[HTTPS合成用ZIP](https://github.com/tanaka456jp/Furusato_nouzei/actions/runs/47375139543/artifacts/15860373382) を取得し、GitHub記録のZIP SHA-256、CRC、モバイル96ファイル・HTTPS合成83ファイルの目録・ビルドSHA・run IDを照合した。製品49ファイルは同runのモバイル目録の `dist/` と一致し、PC①が成功した `34263582a4549dbc88af0a72e8dc9e39034acde0` のオフラインZIPとも全ファイルのSHA-256が一致。最新版のPC①結果はSKIPとして記録する。
 
 ループバックHTTPSで `6ea55a130922395e37a6979c43897760ecec8b3a` の成果物から今回の成果物への更新、5経路の503停止、旧成果物への復旧を実行。既存レビューサーバーを使用し、更新前・更新後・復旧後の各44配信ファイルのバイトと7ヘッダー、合成専用・内部用の7経路の404を確認した。TLSはこの試験用の証明書をクライアントで検証。正式ホストのHTTPS、CDN、停止・復旧、物理iPhone、保護環境での独立原票精度、税務端数の確定は未受入。RELEASE HOLD。
+
+
+### 2026-12-05 所有者承認による税務端数工程の変更
+
+[TAX_FINAL_ACCEPTANCE.md](TAX_FINAL_ACCEPTANCE.md) の最新所有者指示を旧端数調査・照会保留記録に優先する。法令等に明示のない中間端数は納税者有利の試算仕様を採用し、この論点だけで公開を保留しない。医療費の両経路を統一する。所得割調整措置の住宅・寄附併用を含む安全な限度額計算の実装は別の残課題。既存OCR・実機・独立実原票・安全・運営・公開承認ゲートは維持。正式公開HOLD。

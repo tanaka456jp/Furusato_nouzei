@@ -1030,7 +1030,7 @@ for(const year of [2025,2026]){
  }
 }
 for(const change of [
- {year:2027},{salaryIncome:-1},{salaryIncome:1999999},{salaryIncome:"3000000"},
+ {year:2027},{salaryIncome:-1},{salaryIncome:"3000000"},
  {method:"both"},{method:"selfMedication"},{method:"selfMedication",healthMeasureReviewed:false},
  {healthMeasureReviewed:true},{groups:[medicalGroup(-1)]},{groups:[medicalGroup(0,-1)]},
  {groups:[medicalGroup(1.5)]},{groups:[{...medicalGroup(10000),eligibilityReviewed:false}]},
@@ -2373,7 +2373,7 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  const max0=n=>n<0n?0n:n,min=(a,b)=>a<b?a:b;
  const exactDed=(income,net)=>min(40000000n,max0(BigInt(net)*20n-min(2000000n,BigInt(income))));
  const taxBase=(income,ded,med20,donation=0)=>Number(max0((BigInt(income)-BigInt(ded)-BigInt(donation))*20n-med20)/20000n*1000n);
- let componentCases=0,trialCases=0,groupedHolds=0;
+ let componentCases=0,trialCases=0,groupedCases=0;
  for(const year of [2025,2026])for(const start of [0,1500000,1999980,2000000])for(let residue=0;residue<20;residue++){
   const income=start+residue,t=Math.min(100000,Math.floor(income/20));
   for(const net of [0,Math.max(0,t-1),t,t+1,t+2000000,t+2000001,100000000000]){
@@ -2395,7 +2395,11 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
    const out=medicalDeductions.calculate({year,salaryIncome:income,method:"ordinary",
     groups:[{paidYen:300000,reimbursedYen:0,eligibilityReviewed:true}],
     conditions:"annual-salary-only-eligible-paid-expenses-compensation-reviewed"});
-   assert.equal(out.status,"HOLD");assert.equal(out.donationLimitYen,null);groupedHolds++;
+   const expected=Number((exactDed(income,300000)+19n)/20n);
+   assert.equal(out.status,"COMPONENTS_ONLY");assert.equal(out.donationLimitYen,null);
+   assert.equal(out.calculation.thresholdYen,t);
+   assert.equal(out.calculation.nationalDeductionYen,expected);
+   assert.equal(out.calculation.residentDeductionYen,expected);groupedCases++;
   }
  }
  for(const year of [2025,2026])for(const municipality of ["standard","designated"])
@@ -2436,8 +2440,8 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
    }
   }
  }
- assert.deepEqual([componentCases,trialCases,groupedHolds],[1120,1440,114]);
- console.log(JSON.stringify({schema:"web-medical-exact-twentieths-tax-base-audit/v1",componentCases,trialCases,groupedHolds,localDeductionRoundingSource:true,nationalTaxBaseEquivalent:true,nationalDeductionFieldRoundingCertified:false,release:"HOLD"}));
+ assert.deepEqual([componentCases,trialCases,groupedCases],[1120,1440,114]);
+ console.log(JSON.stringify({schema:"web-medical-exact-twentieths-tax-base-audit/v1",componentCases,trialCases,groupedCases,localDeductionRoundingSource:true,nationalTaxBaseEquivalent:true,nationalDeductionFieldRoundingCertified:false,release:"HOLD"}));
 }
 
 
