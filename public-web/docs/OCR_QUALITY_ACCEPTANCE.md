@@ -533,3 +533,8 @@ HEAD `a68e915195f3ed9954947570149cd89c217c833f` push #47612466711/job14596540830
 ### 2026-12-06 モバイル3腕比較の試験環境修復
 
 HEAD `1ad70dc` の研究 #47620344203/job145990174534 のfixed128・growable128両腕はブラウザ起動前（329/328ms）にserve-review.cjsの既存MOBILE_QA_MANIFEST検査で停止。optionVerified/servedCoreVerifiedともfalse。標準は139158ms、設定・配信SHA確認・全mobile合格。変更版のOCR動作は未測定であり、製品対策の否定材料としない。通常旧mobile job145990174488 は別途固定9 ORIGINAL/RUNTIME FAIL（890093568 bytes、OOM kill0）。修正は研究専用runnerで、既存manifestの全件verify-ci合格後、変更するLSTMローダーの元size/hashを確認し、その1項目だけを変更版に対応させた研究用manifestを一時生成する。各腕の開始前と復元後に同じ全件検証を行う。try/finallyで元ローダー・元manifestを復元。既存サーバー・検証器・通常配布物・個人情報保護を変更しない。配信ハッシュ照合も維持。単体で元hash不一致・重複・欠落・非合成を拒否、他エントリ不変を確認。CI進行中は準備コミット保持。OMG単独対照準備は別コミットとして記録し、まず今回の試験成立を優先。新回帰未実行、正式公開HOLD。
+
+
+### 2026-12-06 逆順メモリ比較結果とOMG単独対照開始
+
+HEAD c8fe627 のpush #47629929569/job146020361177は3腕すべてJSC設定・配信SHA照合成立。標準16/2048 PASS 177413ms、初期128/2048 FAIL 132868ms（固定28 OCR_WORKER_RECOGNIZE_WASM_MEMORY、25/30完了、current1068425216/peak1219272704 bytes、oomKill0）、固定128/128 PASS 175710ms。前回と合わせ固定2/2、標準2/2、可変128 1/2。初期容量増加単独は十分条件でない。固定の優位性・メモリ拡張因果は未証明（順序の中間位置も未分離）。通常旧mobileもpush/PRでFAIL、PC1スキップ、他版WebKit比較は全PASS。準備 a1805dd のOMG単独対照を現在HEADに差分適用し、標準WASMの配信SHA照合および全体manifest前後検証も両腕に追加。OMG=falseのみ変更、BBQ/IPInt/Fast Memory=trueを必須、標準対照は4条件true。固定mobile30単票・2一括・故障注入を維持。研究用Linuxのみ、製品コード変更なし、Safariでの恒久対策ではない。結果未確定。RELEASE HOLD。
