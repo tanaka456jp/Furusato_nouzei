@@ -210,7 +210,8 @@ function researchPlan(event, alternate, reverseMobile=false) {
   // suite, option, memory, and integrity checks identical.
   if(alternate==="memory-growth-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   // Four-arm 2x2 comparison: initial size and upper limit independently.
-  if(alternate==="memory-cap-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["capped-128","fixed-128","default","growable-128"]:["growable-128","default","fixed-128","capped-128"]};
+  // Repeat the first verified four-arm comparison in exact reverse order.
+  if(alternate==="memory-cap-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["growable-128","default","fixed-128","capped-128"]:["capped-128","fixed-128","default","growable-128"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -342,7 +343,9 @@ if (process.argv[2] === "--self-test") {
   assert.throws(()=>cappedMemory.grow(1),RangeError);
   assert.throws(()=>withMemoryLimits(memoryOnly,256,32768));
   assert.throws(()=>withMemoryLimits(memoryOnly,256,1024));
-  assert.deepEqual(researchPlan("push","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["capped-128","fixed-128","default","growable-128"]});
+  assert.deepEqual(researchPlan("push","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["growable-128","default","fixed-128","capped-128"]});
+  assert.deepEqual(researchPlan("pull_request","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["capped-128","fixed-128","default","growable-128"]});
+  assert.equal(new Set(researchPlan("push","memory-cap-mobile").order).size,4);
   assert.deepEqual(researchPlan("push","memory-cap-mobile").order,[...researchPlan("pull_request","memory-cap-mobile").order].reverse());
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:false}),false);
