@@ -509,3 +509,10 @@ HEAD `8fb0aa20e6ea6025f9463f02fb485c584dd469c1` のpush #47508382591 とPR #4750
 ### 2026-12-06 一括読取障害の明示と正常ページの継続利用
 
 HEAD `214c4abb86f2eb50a0fdd24d6985d2ff1bb0b60e` のPR #47552424045 静的・Windows Edge PASS、旧集計CLI廃止回帰PASS。途中経過では旧形式固定09 WASM_MEMORY、旧mobile固定21 ORIGINAL WASM_MEMORY（1,016,627,200 bytes、OOM kill 0）、他ジョブ未確定。前HEADのPR #47524085401 では一括18の両ページでruntime障害。従来は読取不能でも総ページ数だけを「処理しました」と表示したため、正常候補・原票確認待ち・読取不能の件数を分離し、固定の端末内障害コードでは復旧方法と既読ページの継続確認を案内する。再読取の前に必要な結果を保存する旨も明記。既存の失敗コード・HOLD・計算許可・個別確認判定は変更しない。合成DOMに初期化・WASM障害と次回正常読取の回帰を追加。初回障害の根治ではない。実原票使用なし、正式公開HOLD。新CI未確認。
+
+
+### 2026-12-06 所有者指示：旧WebKit根因解消優先・WASM拡張経路の分離
+
+周辺UI等を後回しにする。現HEAD `1b2a004` push #47585228241 は13成功・1失敗・2SKIP。旧形式15-bilingual-jpeg.jpg のruntime障害、旧mobile/remote成功、新3版9比較成功、物理SKIP。PR未確定。実際のpackage.json/build.cjsはTesseract.js 6.0.1 / core 6.1.2固定（旧記述7.0.0と異なるので実コードを優先）。上流WebKitの報告 https://bugs.webkit.org/show_bug.cgi?id=300780 と https://bugs.webkit.org/show_bug.cgi?id=304810 はWASMコンパイルのメモリ問題を示すが本件と同一原因と認定しない。Fast Memory false 2/2・true 0/2は有力な限定対照であり、Safariから設定変更不可。先行16→64MiB比較は拡張自体を排除していなかった。
+
+次の合成研究は元のWASMコード・モデル・認識処理・固定形式39件と混在PDFを維持し、メモリ宣言のみを変更する3腕比較（標準16MiB/最大2048MiB、初期128MiB/最大2048MiB、初期・最大128MiB固定）。JIT/IPInt/Fast Memory=trueの有効値を全腕で確認。128MiBは試験用仮説で必要容量の実測ではない。固定版で割当失敗があればFAILのまま記録する。LEB128の再構築・WASM.validate・テスト用export memoryの実際のgrow拒否/成功を単体回帰に追加。各腕の変更は合成QA distだけ、終了時復元。実行順効果・初期サイズ差・最大サイズ差を区別し、成功しても反復および実機検証が必要。CI未完了なら準備コミットとして保持。通常の受入基準・製品・公開設定は変更しない。RELEASE HOLD。
