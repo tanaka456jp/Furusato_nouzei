@@ -521,3 +521,10 @@ HEAD `214c4abb86f2eb50a0fdd24d6985d2ff1bb0b60e` のPR #47552424045 静的・Wind
 ### 2026-12-06 WASM拡張実測の準備（根因調査）
 
 HEAD `24fabc9` の3腕研究 #47586220383/job145882230857 は実行中、静的・Windows EdgeはPASS。Emscripten公式 https://emscripten.org/docs/tools_reference/settings_reference.html および https://emscripten.org/docs/porting/connecting_cpp_and_javascript/Interacting-with-code.html は拡張時にJS typed-array view更新が必要であることを明記。従来のcgroup総メモリではJS/WASM実拡張を区別できない。合成限定の次回研究として、LSTMローダーにJSのMemory.grow呼出前・成功・例外とページ数のみを記録するラッパーを一時追加、Fast Memory false/trueの固定形式対照両腕で同じ計測を実施する。プロトタイプ変更・console出力は研究distのみで終了時復元。固定ログのみ採取し、READYが観測されなければ研究FAIL（旧WebKitのworker console転送は未確認）。WASM内部のmemory.grow命令はこのラッパーで観測できず、未観測を拡張なしと断定しない。ラッパーはタイミングに影響し得るため先行無計測比較と区別。合成単体で成功/上限例外/ネイティブ戻り値/復元を確認するテストを追加。現在の3腕比較の結果を先に確認して実施可否を判断。製品・精度・公開ゲート変更なし。RELEASE HOLD。
+
+
+### 2026-12-06 JS拡張追跡の結果と固定メモリのモバイル検証
+
+HEAD `a68e915195f3ed9954947570149cd89c217c833f` push #47612466711/job145965408307 の計測はREADY観測・設定確認とも成立。Fast Memory=false 先行腕はREADY14、grow BEGIN65/OK65/FAIL0、固定20-raster-period.pdf PAGE_CRASH（605,323,264 bytes、peak1,247,100,928、OOM kill0、119213ms）。true後続腕はREADY40、BEGIN200/OK200/FAIL0、全形式39件・混在PDF PASS（252147ms）。両腕の観測最大858ページ=53.625MiB。失敗腕は途中終了のため回数を直接比較しない。consoleは子終了後にまとめて転記され、growから障害までの実時間・因果を保証しない。WASM内部grow命令とクラッシュで失われたログは観測外。従来のFast Memory false 2/2成功は必要十分条件ではない。PR #47612470252 は通常14/14 PASS、push通常14ホストPASS、研究FAIL、PC1実行中（確認時点）。前HEAD 24fabc9の無計測3腕は全PASS、PC1物理PASS。旧版断続障害は未解決。
+
+次は128MiB固定を先行、初期128MiB・最大2GiBを次、標準16MiB・最大2GiBを最後に、既存モバイル単票30件・一括2件・故障注入を全条件でそのまま比較する。全腕JIT/IPInt/Fast Memory=trueを確認。計測ラッパーなし、変更点はWASMメモリ宣言のみ。合成QAサーバーのLSTMローダー配信バイトのSHA256を各腕で照合、未観測・不一致は研究FAIL。配信バイト照合はブラウザ内部の実行証明ではない。128MiBの一般原票必要容量保証はなく、結果次第で候補採否を判断。製品dist・通常受入・公開条件は変更しない。RELEASE HOLD。

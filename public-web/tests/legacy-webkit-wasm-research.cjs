@@ -8,6 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {performance} = require("node:perf_hooks");
 const {Script} = require("node:vm");
+const {createHash} = require("node:crypto");
 
 const optionNames = ["useBBQJIT", "useOMGJIT", "useWasmIPInt", "useWasmLLInt", "useWasmFastMemory"];
 
@@ -179,6 +180,7 @@ function researchPlan(event, alternate, reverseMobile=false) {
   assert.ok(event === "push" || event === "pull_request");
   assert.ok(!reverseMobile || alternate === "without-fast-memory");
   if(alternate==="memory-trace")return {suite:"test-webkit-format-candidates.cjs",order:["without-fast-memory","default"]};
+  if(alternate==="memory-growth-mobile")return {suite:"test-mobile-auto.cjs",order:["fixed-128","growable-128","default"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -189,7 +191,7 @@ function compare(event, env, alternate, reverseMobile=false) {
   const {suite,order}=researchPlan(event,alternate,reverseMobile);
   const target=path.join(__dirname,suite);
   const trace=alternate==="memory-trace"?traceVariant():null;
-  const assets=alternate==="memory-growth"?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
+  const assets=["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-reserve"?{[alternate]:reserveVariant()}:
     alternate==="transfer-buffer"?{[alternate]:transferVariant()}:{};
   let passed = true;
@@ -211,6 +213,11 @@ function compare(event, env, alternate, reverseMobile=false) {
     let child;
     const asset=trace||assets[mode];
     const replaceAsset = !!asset;
+    delete childEnv.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256;
+    if(alternate==="memory-growth-mobile"){
+      const bytes=asset?Buffer.from(asset.variant):fs.readFileSync(path.join(__dirname,"../dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js"));
+      childEnv.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256=createHash("sha256").update(bytes).digest("hex");
+    }
     if (replaceAsset) fs.writeFileSync(asset.file,asset.variant);
     try {
       child = spawnSync(process.execPath, [target], {
@@ -221,15 +228,17 @@ function compare(event, env, alternate, reverseMobile=false) {
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
-    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-trace"].includes(alternate)?"fast-memory-control":mode,options);
+    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-growth-mobile","memory-trace"].includes(alternate)?"fast-memory-control":mode,options);
     process.stdout.write(child.stdout ?? "");
     // Keep the pinned test's failure output. Suppress unrelated browser debug
     // lines (process paths, arguments, and the rest of the option dump).
     process.stderr.write(stderr.split(/\r?\n/).filter(line => !line.includes("pw:browser")).join("\n"));
     const suitePassed = child.status === 0 && !child.error && !child.signal;
     const traceObserved=!trace||/FURUSATO_GROW_TRACE READY 0 0 0/.test(child.stdout??"");
-    passed = passed && optionVerified && suitePassed && traceObserved;
+    const servedCoreVerified=alternate!=="memory-growth-mobile"||(child.stdout??"").split(/\r?\n/).includes("WEB_MOBILE_RESEARCH_CORE_SHA256 "+childEnv.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256);
+    passed = passed && optionVerified && suitePassed && traceObserved && servedCoreVerified;
     console.log(JSON.stringify({schema:"web-legacy-wasm-trial/v1",mode,suite,order,options,optionVerified,traceObserved:trace?traceObserved:null,
+      servedCoreVerified:alternate==="memory-growth-mobile"?servedCoreVerified:null,
       initialMemoryMiB:["growable-128","fixed-128"].includes(mode)?128:mode==="memory-reserve"?64:16,
       maximumMemoryMiB:mode==="fixed-128"?128:2048,
       imageTransport:mode==="transfer-buffer"?"transfer":"clone",
@@ -285,6 +294,7 @@ if (process.argv[2] === "--self-test") {
   assert.throws(()=>withMemoryLimits(memoryOnly,256,2048));
   assert.deepEqual(researchPlan("push","memory-growth").order,["default","growable-128","fixed-128"]);
   assert.deepEqual(researchPlan("pull_request","memory-growth").order,["fixed-128","growable-128","default"]);
+  assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["fixed-128","growable-128","default"]});
   assert.equal(verifiedMode("fixed-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("fixed-128",{...base,useWasmFastMemory:false}),false);
   const originalGrow=WebAssembly.Memory.prototype.grow,traceRows=[];
@@ -321,7 +331,7 @@ if (process.argv[2] === "--self-test") {
   console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-trace"].includes(mode));
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-growth-mobile","--memory-trace"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
   const reverseMobile=mode==="--without-fast-memory-mobile-reverse";
   process.exitCode = compare(process.env.GITHUB_EVENT_NAME,process.env,reverseMobile?"without-fast-memory":mode?.slice(2)??"interpreter",reverseMobile);

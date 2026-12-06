@@ -16,6 +16,17 @@ const {mobileMemoryEvent,mobileMemory}=require("./mobile-memory-diagnostic.cjs")
  try{
   for(const p of ["/__qa/qa-fixtures/private.pdf","/__qa/quality/score-private.cjs","/__qa/qa-fixtures/06-positive-electronic.pdf?x=1","/MOBILE_QA_MANIFEST.json"])assert.equal((await fetch(origin+p)).status,404);
   assert.equal((await fetch(origin+"/__qa/template.json",{method:"POST"})).status,405);
+  // In the opt-in memory-configuration study, verify the exact bytes
+  // served at the pinned LSTM loader URL before any browser reads.
+  const expectedCore=process.env.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256;
+  if(expectedCore!==undefined){
+   assert.equal(process.platform,"linux");assert.match(expectedCore,/^[0-9a-f]{64}$/);
+   const response=await fetch(origin+"/vendor/tesseract/core/tesseract-core-lstm.wasm.js");
+   assert.equal(response.status,200);
+   const actual=require("node:crypto").createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");
+   assert.equal(actual,expectedCore,"Unexpected served OCR research loader");
+   console.log("WEB_MOBILE_RESEARCH_CORE_SHA256 "+actual);
+  }
   browser=await webkit.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844}});
   await context.route("**/*",route=>{const u=route.request().url();if(u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:"))return route.continue();external++;return route.abort();});
   const page=await context.newPage();
