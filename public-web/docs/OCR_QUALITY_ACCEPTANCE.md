@@ -516,3 +516,8 @@ HEAD `214c4abb86f2eb50a0fdd24d6985d2ff1bb0b60e` のPR #47552424045 静的・Wind
 周辺UI等を後回しにする。現HEAD `1b2a004` push #47585228241 は13成功・1失敗・2SKIP。旧形式15-bilingual-jpeg.jpg のruntime障害、旧mobile/remote成功、新3版9比較成功、物理SKIP。PR未確定。実際のpackage.json/build.cjsはTesseract.js 6.0.1 / core 6.1.2固定（旧記述7.0.0と異なるので実コードを優先）。上流WebKitの報告 https://bugs.webkit.org/show_bug.cgi?id=300780 と https://bugs.webkit.org/show_bug.cgi?id=304810 はWASMコンパイルのメモリ問題を示すが本件と同一原因と認定しない。Fast Memory false 2/2・true 0/2は有力な限定対照であり、Safariから設定変更不可。先行16→64MiB比較は拡張自体を排除していなかった。
 
 次の合成研究は元のWASMコード・モデル・認識処理・固定形式39件と混在PDFを維持し、メモリ宣言のみを変更する3腕比較（標準16MiB/最大2048MiB、初期128MiB/最大2048MiB、初期・最大128MiB固定）。JIT/IPInt/Fast Memory=trueの有効値を全腕で確認。128MiBは試験用仮説で必要容量の実測ではない。固定版で割当失敗があればFAILのまま記録する。LEB128の再構築・WASM.validate・テスト用export memoryの実際のgrow拒否/成功を単体回帰に追加。各腕の変更は合成QA distだけ、終了時復元。実行順効果・初期サイズ差・最大サイズ差を区別し、成功しても反復および実機検証が必要。CI未完了なら準備コミットとして保持。通常の受入基準・製品・公開設定は変更しない。RELEASE HOLD。
+
+
+### 2026-12-06 WASM拡張実測の準備（根因調査）
+
+HEAD `24fabc9` の3腕研究 #47586220383/job145882230857 は実行中、静的・Windows EdgeはPASS。Emscripten公式 https://emscripten.org/docs/tools_reference/settings_reference.html および https://emscripten.org/docs/porting/connecting_cpp_and_javascript/Interacting-with-code.html は拡張時にJS typed-array view更新が必要であることを明記。従来のcgroup総メモリではJS/WASM実拡張を区別できない。合成限定の次回研究として、LSTMローダーにJSのMemory.grow呼出前・成功・例外とページ数のみを記録するラッパーを一時追加、Fast Memory false/trueの固定形式対照両腕で同じ計測を実施する。プロトタイプ変更・console出力は研究distのみで終了時復元。固定ログのみ採取し、READYが観測されなければ研究FAIL（旧WebKitのworker console転送は未確認）。WASM内部のmemory.grow命令はこのラッパーで観測できず、未観測を拡張なしと断定しない。ラッパーはタイミングに影響し得るため先行無計測比較と区別。合成単体で成功/上限例外/ネイティブ戻り値/復元を確認するテストを追加。現在の3腕比較の結果を先に確認して実施可否を判断。製品・精度・公開ゲート変更なし。RELEASE HOLD。

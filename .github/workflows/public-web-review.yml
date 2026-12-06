@@ -526,7 +526,7 @@ jobs:
 
   webkit-legacy-wasm-research:
     name: Linux legacy WebKit WASM comparison (SYNTHETIC RESEARCH ONLY)
-    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]'))
+    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -561,9 +561,12 @@ jobs:
           FAST_MEMORY_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') }}
           FAST_MEMORY_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') }}
           MEMORY_GROWTH_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') }}
+          MEMORY_TRACE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') }}
         run: |
           node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
-          if test "$MEMORY_GROWTH_RESEARCH" = "true"; then
+          if test "$MEMORY_TRACE_RESEARCH" = "true"; then
+            node public-web/tests/legacy-webkit-wasm-research.cjs --memory-trace
+          elif test "$MEMORY_GROWTH_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --memory-growth
           elif test "$FAST_MEMORY_MOBILE_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --without-fast-memory-mobile-reverse

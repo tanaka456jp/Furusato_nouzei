@@ -15,6 +15,7 @@ const fixtures=path.resolve(__dirname,"../qa-fixtures");
 const RELEASE_SETTLE_MS=750;
 // Optional Linux synthetic telemetry; no private inputs or OCR text.
 const memoryResearch=!edge&&process.env.FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH==="1";
+const growthTrace=!edge&&process.env.FURUSATO_WEBKIT_GROW_TRACE==="1";
 function caseMemory(){
  const read=file=>{try{return require("node:fs").readFileSync("/sys/fs/cgroup/"+file,"utf8").trim()}catch{return null}};
  const n=v=>v!==null&&/^\d+$/.test(v)?Number(v):null;
@@ -131,6 +132,10 @@ async function main(){
     external++;return route.abort();
    });
    page=await context.newPage();
+   if(growthTrace)page.on("console",msg=>{
+    const line=msg.text();
+    if(/^FURUSATO_GROW_TRACE (?:READY|BEGIN|OK|FAIL) [0-9]{1,10} [0-9]{1,10} [0-9]{1,10}$/.test(line))console.log(line);
+   });
   };
   const stopBrowser=async()=>{
    await browser.close();
