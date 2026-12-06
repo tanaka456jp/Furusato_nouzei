@@ -212,7 +212,9 @@ function researchPlan(event, alternate, reverseMobile=false) {
   // Four-arm 2x2 comparison: initial size and upper limit independently.
   // Repeat the first verified four-arm comparison in exact reverse order.
   if(alternate==="memory-cap-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["growable-128","default","fixed-128","capped-128"]:["capped-128","fixed-128","default","growable-128"]};
-  if(alternate==="memory-cap-format")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["capped-128","default"]:["default","capped-128"]};
+  // The growable 16/128 arm trapped in the first format trial. Include the
+  // fixed 128/128 candidate and place the previously failing arm last.
+  if(alternate==="memory-cap-format")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["fixed-128","default","capped-128"]:["capped-128","default","fixed-128"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -223,7 +225,7 @@ function compare(event, env, alternate, reverseMobile=false) {
   const {suite,order}=researchPlan(event,alternate,reverseMobile);
   const target=path.join(__dirname,suite);
   const trace=alternate==="memory-trace"?traceVariant():null;
-  const assets=alternate==="memory-cap-format"?{"capped-128":reserveVariant("capped-128")}:
+  const assets=alternate==="memory-cap-format"?Object.fromEntries(["fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-cap-mobile"?Object.fromEntries(["growable-128","fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
     ["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-reserve"?{[alternate]:reserveVariant()}:
@@ -351,8 +353,10 @@ if (process.argv[2] === "--self-test") {
   assert.deepEqual(researchPlan("push","memory-cap-mobile").order,[...researchPlan("pull_request","memory-cap-mobile").order].reverse());
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:false}),false);
-  assert.deepEqual(researchPlan("push","memory-cap-format"),{suite:"test-webkit-format-candidates.cjs",order:["capped-128","default"]});
-  assert.deepEqual(researchPlan("pull_request","memory-cap-format").order,["default","capped-128"]);
+  assert.deepEqual(researchPlan("push","memory-cap-format"),{suite:"test-webkit-format-candidates.cjs",order:["fixed-128","default","capped-128"]});
+  assert.deepEqual(researchPlan("pull_request","memory-cap-format").order,["capped-128","default","fixed-128"]);
+  assert.equal(new Set(researchPlan("push","memory-cap-format").order).size,3);
+  assert.deepEqual(researchPlan("push","memory-cap-format").order,[...researchPlan("pull_request","memory-cap-format").order].reverse());
   assert.deepEqual(researchPlan("push","memory-growth").order,["default","growable-128","fixed-128"]);
   assert.deepEqual(researchPlan("pull_request","memory-growth").order,["fixed-128","growable-128","default"]);
   assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["default","growable-128","fixed-128"]});
