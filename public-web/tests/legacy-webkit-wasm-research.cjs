@@ -30,7 +30,7 @@ function verifiedMode(mode, options) {
   if (["default","memory-reserve","transfer-buffer"].includes(mode)) return jits && options.useWasmIPInt === true;
   if (mode === "without-ipint") return jits && options.useWasmIPInt === false;
   if (mode === "without-omg") return options.useBBQJIT === true && options.useOMGJIT === false && options.useWasmIPInt === true && options.useWasmFastMemory === true;
-  if (["fast-memory-control","without-fast-memory","growable-128","fixed-128"].includes(mode))
+  if (["fast-memory-control","without-fast-memory","growable-128","fixed-128","capped-128"].includes(mode))
     return jits && options.useWasmIPInt === true && options.useWasmFastMemory === (mode !== "without-fast-memory");
   return options.useBBQJIT === false && options.useOMGJIT === false &&
     (options.useWasmIPInt === true || options.useWasmLLInt === true);
@@ -81,12 +81,12 @@ function encodeUnsigned(value) {
 }
 
 // Change only the declared memory section, not instructions or data.
-// Both candidate modules start at 128 MiB. One retains the 2 GiB upper
-// bound; the other cannot grow at all. Capacity is a hypothesis, not a
+// The capped candidate retains the original 16 MiB minimum; the other
+// two candidates start at 128 MiB. Capacity is a hypothesis, not a
 // measured universal requirement. Allocation failures must stay FAIL.
 function withMemoryLimits(wasm,minimumPages,maximumPages) {
   assert.equal(wasm.subarray(0,8).toString("hex"),"0061736d01000000");
-  assert.ok(minimumPages===2048&&[2048,32768].includes(maximumPages));
+  assert.ok((minimumPages===2048&&[2048,32768].includes(maximumPages))||(minimumPages===256&&maximumPages===2048));
   let result=null;
   for(let offset=8;offset<wasm.length;){
     const start=offset,id=wasm[offset++],section=readUnsigned(wasm,offset);
@@ -110,8 +110,8 @@ function reserveVariant(mode="memory-reserve") {
   assert.equal(embedded.length,1,"Expected one embedded WASM module in the pinned loader");
   const wasm = Buffer.from(embedded[0][0],"base64");
   assert.ok(wasm.equals(fs.readFileSync(file.slice(0,-3))),"Expected the same inline and standalone WASM");
-  assert.ok(["memory-reserve","growable-128","fixed-128"].includes(mode));
-  const changed = (mode==="memory-reserve"?withMemoryReserve(wasm):withMemoryLimits(wasm,2048,mode==="fixed-128"?2048:32768)).toString("base64");
+  assert.ok(["memory-reserve","growable-128","fixed-128","capped-128"].includes(mode));
+  const changed = (mode==="memory-reserve"?withMemoryReserve(wasm):withMemoryLimits(wasm,mode==="capped-128"?256:2048,["fixed-128","capped-128"].includes(mode)?2048:32768)).toString("base64");
   return {file,source,variant:source.replace(embedded[0][0],changed)};
 }
 
@@ -209,6 +209,8 @@ function researchPlan(event, alternate, reverseMobile=false) {
   // trusted push order for a second independent comparison; keep all other
   // suite, option, memory, and integrity checks identical.
   if(alternate==="memory-growth-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
+  // Four-arm 2x2 comparison: initial size and upper limit independently.
+  if(alternate==="memory-cap-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["capped-128","fixed-128","default","growable-128"]:["growable-128","default","fixed-128","capped-128"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -219,10 +221,11 @@ function compare(event, env, alternate, reverseMobile=false) {
   const {suite,order}=researchPlan(event,alternate,reverseMobile);
   const target=path.join(__dirname,suite);
   const trace=alternate==="memory-trace"?traceVariant():null;
-  const assets=["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
+  const assets=alternate==="memory-cap-mobile"?Object.fromEntries(["growable-128","fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
+    ["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-reserve"?{[alternate]:reserveVariant()}:
     alternate==="transfer-buffer"?{[alternate]:transferVariant()}:{};
-  const mobileGrowth=alternate==="memory-growth-mobile";
+  const mobileGrowth=["memory-growth-mobile","memory-cap-mobile"].includes(alternate);
   const verifyMobileCore=mobileGrowth||alternate==="without-omg";
   const manifestPath=path.join(__dirname,"../MOBILE_QA_MANIFEST.json");
   if(verifyMobileCore)verifyResearchPackage(env);
@@ -267,7 +270,7 @@ function compare(event, env, alternate, reverseMobile=false) {
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
-    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-growth-mobile","memory-trace","without-omg"].includes(alternate)?"fast-memory-control":mode,options);
+    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-growth-mobile","memory-cap-mobile","memory-trace","without-omg"].includes(alternate)?"fast-memory-control":mode,options);
     process.stdout.write(child.stdout ?? "");
     // Keep the pinned test's failure output. Suppress unrelated browser debug
     // lines (process paths, arguments, and the rest of the option dump).
@@ -279,7 +282,7 @@ function compare(event, env, alternate, reverseMobile=false) {
     console.log(JSON.stringify({schema:"web-legacy-wasm-trial/v1",mode,suite,order,options,optionVerified,traceObserved:trace?traceObserved:null,
       servedCoreVerified:verifyMobileCore?servedCoreVerified:null,
       initialMemoryMiB:["growable-128","fixed-128"].includes(mode)?128:mode==="memory-reserve"?64:16,
-      maximumMemoryMiB:mode==="fixed-128"?128:2048,
+      maximumMemoryMiB:["fixed-128","capped-128"].includes(mode)?128:2048,
       imageTransport:mode==="transfer-buffer"?"transfer":"clone",
       status:suitePassed?"PASS":"FAIL",exitCode:child.status,
       processError:child.error?.code ?? null,signal:child.signal,wallMs:Math.round(performance.now()-start),
@@ -330,7 +333,19 @@ if (process.argv[2] === "--self-test") {
     else {assert.equal(memory.grow(1),2048);assert.equal(memory.buffer.byteLength,128*1024*1024+65536);}
   }
   assert.throws(()=>withMemoryLimits(memoryOnly.subarray(0,-1),2048,2048));
-  assert.throws(()=>withMemoryLimits(memoryOnly,256,2048));
+  const capped=withMemoryLimits(exported,256,2048);
+  assert.ok(capped.subarray(-7).equals(exported.subarray(-7)));
+  const cappedMemory=new WebAssembly.Instance(new WebAssembly.Module(capped)).exports.m;
+  assert.equal(cappedMemory.buffer.byteLength,16*1024*1024);
+  assert.equal(cappedMemory.grow(1792),256);
+  assert.equal(cappedMemory.buffer.byteLength,128*1024*1024);
+  assert.throws(()=>cappedMemory.grow(1),RangeError);
+  assert.throws(()=>withMemoryLimits(memoryOnly,256,32768));
+  assert.throws(()=>withMemoryLimits(memoryOnly,256,1024));
+  assert.deepEqual(researchPlan("push","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["capped-128","fixed-128","default","growable-128"]});
+  assert.deepEqual(researchPlan("push","memory-cap-mobile").order,[...researchPlan("pull_request","memory-cap-mobile").order].reverse());
+  assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:true}),true);
+  assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:false}),false);
   assert.deepEqual(researchPlan("push","memory-growth").order,["default","growable-128","fixed-128"]);
   assert.deepEqual(researchPlan("pull_request","memory-growth").order,["fixed-128","growable-128","default"]);
   assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["default","growable-128","fixed-128"]});
@@ -392,7 +407,7 @@ if (process.argv[2] === "--self-test") {
   console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-growth-mobile","--memory-trace","--without-omg"].includes(mode));
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-growth-mobile","--memory-cap-mobile","--memory-trace","--without-omg"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
   const reverseMobile=mode==="--without-fast-memory-mobile-reverse";
   process.exitCode = compare(process.env.GITHUB_EVENT_NAME,process.env,reverseMobile?"without-fast-memory":mode?.slice(2)??"interpreter",reverseMobile);

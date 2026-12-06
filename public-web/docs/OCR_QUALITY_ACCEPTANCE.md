@@ -543,3 +543,8 @@ HEAD c8fe627 のpush #47629929569/job146020361177は3腕すべてJSC設定・配
 ### 2026-12-06 OMG単独対照第1回の結果と逆順再試験
 
 HEAD 2b39936 push #47637554289/job146044592483: OMG=false PASS 311257ms、標準OMG=true FAIL 209557ms（単票30/30、固定一括18のpage1 OCR_WORKER_INIT/JPN_INIT_API、page2 OCR_WORKER_INIT/NONE、current1099292672/peak1231986688 bytes、oomKill0）。両腕BBQ/IPInt/Fast Memory=true、設定検証と同一配信loader SHA256 775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687照合成立。通常旧format job146044592617も13-bilingual-duplicate-label.png ORIGINAL JPN_INIT_API FAIL、旧remote job146044592622は固定19 WASM_MEMORY FAIL、oomKill0。比較1回ではOMG因果・優位性未証明、経過時間は完走と失敗終了で直接速度比較不可。標準先行→OMG=false後続へ順序だけ逆転、順序回帰追加、同一パッケージ・試験・設定検証・精度基準保持。固定128は別候補として維持。Linux JSC設定はSafari製品修正ではない。製品変更なし、結果未確定。RELEASE HOLD。
+
+
+### 2026-12-07 OMG逆順対照結果・WASM最大容量の独立切り分け
+
+HEAD 324c34f push #47651733000/job146089615134: 標準先行 FAIL 85246ms（固定22 OCR_WORKER_INIT、current1105063936/peak1135427584 bytes、oomKill0）、OMG=false後続 FAIL 20575ms（固定15 OCR_WORKER_RECOGNIZE_WASM_MEMORY、current888254464/peak1135427584 bytes、oomKill0）。全腕設定・同一配信loader SHA成立。OMG無効は1/2、標準0/2で単独対策不成立。固定128は先行モバイル2/2だが初期容量と上限の効果を分離できていない。研究専用4腕を追加: 16/128、128/128、16/2048、128/2048 MiB。上限のみ変更する16/128はgrow可能。固定128の成功が上限縮小とgrow回避のどちらに由来するかを切り分ける。通常JSC全4条件true、単票30・一括2・故障注入、配信hash・全体manifest前後検証は維持。新規単体で16MiBから128MiBへ拡張可能・上限超過拒否・他のsection保持・順序・設定検査。4腕の上限12分ずつを観測できるよう研究jobのみ55分。EmscriptenのJS側の従来上限や割当戦略は変更しないため、上限変更による割当失敗もFAILと扱う。実行順・偶然の合格・実機との差・必要容量未保証に注意。製品変更なし、正式公開HOLD。
