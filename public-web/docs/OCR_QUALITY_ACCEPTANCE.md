@@ -538,3 +538,8 @@ HEAD `1ad70dc` の研究 #47620344203/job145990174534 のfixed128・growable128�
 ### 2026-12-06 逆順メモリ比較結果とOMG単独対照開始
 
 HEAD c8fe627 のpush #47629929569/job146020361177は3腕すべてJSC設定・配信SHA照合成立。標準16/2048 PASS 177413ms、初期128/2048 FAIL 132868ms（固定28 OCR_WORKER_RECOGNIZE_WASM_MEMORY、25/30完了、current1068425216/peak1219272704 bytes、oomKill0）、固定128/128 PASS 175710ms。前回と合わせ固定2/2、標準2/2、可変128 1/2。初期容量増加単独は十分条件でない。固定の優位性・メモリ拡張因果は未証明（順序の中間位置も未分離）。通常旧mobileもpush/PRでFAIL、PC1スキップ、他版WebKit比較は全PASS。準備 a1805dd のOMG単独対照を現在HEADに差分適用し、標準WASMの配信SHA照合および全体manifest前後検証も両腕に追加。OMG=falseのみ変更、BBQ/IPInt/Fast Memory=trueを必須、標準対照は4条件true。固定mobile30単票・2一括・故障注入を維持。研究用Linuxのみ、製品コード変更なし、Safariでの恒久対策ではない。結果未確定。RELEASE HOLD。
+
+
+### 2026-12-06 OMG単独対照第1回の結果と逆順再試験
+
+HEAD 2b39936 push #47637554289/job146044592483: OMG=false PASS 311257ms、標準OMG=true FAIL 209557ms（単票30/30、固定一括18のpage1 OCR_WORKER_INIT/JPN_INIT_API、page2 OCR_WORKER_INIT/NONE、current1099292672/peak1231986688 bytes、oomKill0）。両腕BBQ/IPInt/Fast Memory=true、設定検証と同一配信loader SHA256 775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687照合成立。通常旧format job146044592617も13-bilingual-duplicate-label.png ORIGINAL JPN_INIT_API FAIL、旧remote job146044592622は固定19 WASM_MEMORY FAIL、oomKill0。比較1回ではOMG因果・優位性未証明、経過時間は完走と失敗終了で直接速度比較不可。標準先行→OMG=false後続へ順序だけ逆転、順序回帰追加、同一パッケージ・試験・設定検証・精度基準保持。固定128は別候補として維持。Linux JSC設定はSafari製品修正ではない。製品変更なし、結果未確定。RELEASE HOLD。

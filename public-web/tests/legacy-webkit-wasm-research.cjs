@@ -202,7 +202,8 @@ function verifyResearchPackage(env) {
 function researchPlan(event, alternate, reverseMobile=false) {
   assert.ok(event === "push" || event === "pull_request");
   assert.ok(!reverseMobile || alternate === "without-fast-memory");
-  if(alternate==="without-omg")return {suite:"test-mobile-auto.cjs",order:event==="push"?["without-omg","default"]:["default","without-omg"]};
+  // First OMG comparison ran disabled first; repeat with the control first.
+  if(alternate==="without-omg")return {suite:"test-mobile-auto.cjs",order:event==="push"?["default","without-omg"]:["without-omg","default"]};
   if(alternate==="memory-trace")return {suite:"test-webkit-format-candidates.cjs",order:["without-fast-memory","default"]};
   // First completed mobile trial used fixed/growable/default. Reverse the
   // trusted push order for a second independent comparison; keep all other
@@ -343,8 +344,9 @@ if (process.argv[2] === "--self-test") {
     assert.equal(verifiedMode("without-omg",{...noOmg,[key]:!noOmg[key]}),false);
     assert.equal(verifiedMode("without-omg",{...noOmg,[key]:null}),false);
   }
-  assert.deepEqual(researchPlan("push","without-omg"),{suite:"test-mobile-auto.cjs",order:["without-omg","default"]});
-  assert.deepEqual(researchPlan("pull_request","without-omg").order,["default","without-omg"]);
+  assert.deepEqual(researchPlan("push","without-omg"),{suite:"test-mobile-auto.cjs",order:["default","without-omg"]});
+  assert.deepEqual(researchPlan("pull_request","without-omg").order,["without-omg","default"]);
+  assert.deepEqual(researchPlan("push","without-omg").order,[...researchPlan("pull_request","without-omg").order].reverse());
   const originalGrow=WebAssembly.Memory.prototype.grow,traceRows=[];
   const restore=installGrowthTrace(WebAssembly,row=>traceRows.push(row));
   try {
