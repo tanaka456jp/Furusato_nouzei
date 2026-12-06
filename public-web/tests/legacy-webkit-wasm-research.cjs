@@ -202,7 +202,10 @@ function researchPlan(event, alternate, reverseMobile=false) {
   assert.ok(event === "push" || event === "pull_request");
   assert.ok(!reverseMobile || alternate === "without-fast-memory");
   if(alternate==="memory-trace")return {suite:"test-webkit-format-candidates.cjs",order:["without-fast-memory","default"]};
-  if(alternate==="memory-growth-mobile")return {suite:"test-mobile-auto.cjs",order:["fixed-128","growable-128","default"]};
+  // First completed mobile trial used fixed/growable/default. Reverse the
+  // trusted push order for a second independent comparison; keep all other
+  // suite, option, memory, and integrity checks identical.
+  if(alternate==="memory-growth-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -325,7 +328,9 @@ if (process.argv[2] === "--self-test") {
   assert.throws(()=>withMemoryLimits(memoryOnly,256,2048));
   assert.deepEqual(researchPlan("push","memory-growth").order,["default","growable-128","fixed-128"]);
   assert.deepEqual(researchPlan("pull_request","memory-growth").order,["fixed-128","growable-128","default"]);
-  assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["fixed-128","growable-128","default"]});
+  assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["default","growable-128","fixed-128"]});
+  assert.deepEqual(researchPlan("pull_request","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["fixed-128","growable-128","default"]});
+  assert.deepEqual(researchPlan("push","memory-growth-mobile").order,[...researchPlan("pull_request","memory-growth-mobile").order].reverse());
   assert.equal(verifiedMode("fixed-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("fixed-128",{...base,useWasmFastMemory:false}),false);
   const originalGrow=WebAssembly.Memory.prototype.grow,traceRows=[];
