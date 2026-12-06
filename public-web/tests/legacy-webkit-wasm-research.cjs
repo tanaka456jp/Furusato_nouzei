@@ -176,6 +176,28 @@ function transferVariant() {
   return {file,source,variant};
 }
 
+// Derive a research-only manifest from the already verified original.
+// Change exactly the LSTM loader entry; never disable the package verifier.
+const researchCorePath="dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js";
+const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+function researchManifest(original,source,variant) {
+  const m=JSON.parse(original);
+  assert.equal(m.schema,"furusato-mobile-synthetic-package/v1");
+  assert.equal(m.syntheticOnly,true);assert.equal(m.release,"HOLD");
+  const matches=m.files.filter(x=>x.path===researchCorePath);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].size,Buffer.byteLength(source));
+  assert.equal(matches[0].sha256,digest(source));
+  assert.notEqual(digest(source),digest(variant));
+  m.files=m.files.map(x=>x.path===researchCorePath?{...x,size:Buffer.byteLength(variant),sha256:digest(variant)}:x);
+  return JSON.stringify(m,null,2)+"\n";
+}
+function verifyResearchPackage(env) {
+  const child=spawnSync(process.execPath,[path.join(__dirname,"../scripts/verify-mobile-package.cjs"),"--verify-ci"],{env,encoding:"utf8",timeout:30000});
+  assert.equal(child.status,0,"Research package verification failed");
+  assert.equal(child.error,undefined);
+  assert.match(child.stdout,/MOBILE_SYNTHETIC_PACKAGE_INTEGRITY_PASS/);
+}
 function researchPlan(event, alternate, reverseMobile=false) {
   assert.ok(event === "push" || event === "pull_request");
   assert.ok(!reverseMobile || alternate === "without-fast-memory");
@@ -194,6 +216,10 @@ function compare(event, env, alternate, reverseMobile=false) {
   const assets=["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-reserve"?{[alternate]:reserveVariant()}:
     alternate==="transfer-buffer"?{[alternate]:transferVariant()}:{};
+  const mobileGrowth=alternate==="memory-growth-mobile";
+  const manifestPath=path.join(__dirname,"../MOBILE_QA_MANIFEST.json");
+  if(mobileGrowth)verifyResearchPackage(env);
+  const originalManifest=mobileGrowth?fs.readFileSync(manifestPath,"utf8"):null;
   let passed = true;
   for (const mode of order) {
     const start = performance.now();
@@ -218,13 +244,18 @@ function compare(event, env, alternate, reverseMobile=false) {
       const bytes=asset?Buffer.from(asset.variant):fs.readFileSync(path.join(__dirname,"../dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js"));
       childEnv.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256=createHash("sha256").update(bytes).digest("hex");
     }
-    if (replaceAsset) fs.writeFileSync(asset.file,asset.variant);
+    const revisedManifest=mobileGrowth&&asset?researchManifest(originalManifest,asset.source,asset.variant):null;
     try {
+      if (replaceAsset) fs.writeFileSync(asset.file,asset.variant);
+      if(revisedManifest!==null)fs.writeFileSync(manifestPath,revisedManifest);
+      if(mobileGrowth)verifyResearchPackage(childEnv);
       child = spawnSync(process.execPath, [target], {
         env:childEnv, encoding:"utf8", timeout:720000, maxBuffer:16*1024*1024, killSignal:"SIGKILL"
       });
     } finally {
       if (replaceAsset) fs.writeFileSync(asset.file,asset.source);
+      if(revisedManifest!==null)fs.writeFileSync(manifestPath,originalManifest);
+      if(mobileGrowth)verifyResearchPackage(env);
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
@@ -308,6 +339,17 @@ if (process.argv[2] === "--self-test") {
   }finally{restore();}
   assert.equal(WebAssembly.Memory.prototype.grow,originalGrow);
   assert.deepEqual(researchPlan("push","memory-trace").order,["without-fast-memory","default"]);
+  const syntheticSource="synthetic-original",syntheticVariant="synthetic-changed";
+  const manifest={schema:"furusato-mobile-synthetic-package/v1",syntheticOnly:true,release:"HOLD",buildSha:"a".repeat(40),runId:"1",files:[{path:researchCorePath,size:Buffer.byteLength(syntheticSource),sha256:digest(syntheticSource)},{path:"qa-fixtures/fixed.png",size:1,sha256:"b".repeat(64)}]};
+  const snapshot=JSON.stringify(manifest);
+  const changed=JSON.parse(researchManifest(snapshot,syntheticSource,syntheticVariant));
+  assert.deepEqual(changed,{...manifest,files:[{path:researchCorePath,size:Buffer.byteLength(syntheticVariant),sha256:digest(syntheticVariant)},manifest.files[1]]});
+  assert.equal(JSON.stringify(manifest),snapshot);
+  assert.throws(()=>researchManifest(snapshot,"wrong",syntheticVariant));
+  assert.throws(()=>researchManifest(snapshot,syntheticSource,syntheticSource));
+  assert.throws(()=>researchManifest(JSON.stringify({...manifest,files:[]}),syntheticSource,syntheticVariant));
+  assert.throws(()=>researchManifest(JSON.stringify({...manifest,files:[...manifest.files,manifest.files[0]]}),syntheticSource,syntheticVariant));
+  assert.throws(()=>researchManifest(JSON.stringify({...manifest,syntheticOnly:false}),syntheticSource,syntheticVariant));
   let received;
   const worker={postMessage:(packet,transfer)=>{received=structuredClone(packet,{transfer});}};
   const originalImage=Uint8Array.of(138,9,0,255);

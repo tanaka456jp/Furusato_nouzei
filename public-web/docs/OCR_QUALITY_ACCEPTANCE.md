@@ -528,3 +528,8 @@ HEAD `24fabc9` の3腕研究 #47586220383/job145882230857 は実行中、静的�
 HEAD `a68e915195f3ed9954947570149cd89c217c833f` push #47612466711/job145965408307 の計測はREADY観測・設定確認とも成立。Fast Memory=false 先行腕はREADY14、grow BEGIN65/OK65/FAIL0、固定20-raster-period.pdf PAGE_CRASH（605,323,264 bytes、peak1,247,100,928、OOM kill0、119213ms）。true後続腕はREADY40、BEGIN200/OK200/FAIL0、全形式39件・混在PDF PASS（252147ms）。両腕の観測最大858ページ=53.625MiB。失敗腕は途中終了のため回数を直接比較しない。consoleは子終了後にまとめて転記され、growから障害までの実時間・因果を保証しない。WASM内部grow命令とクラッシュで失われたログは観測外。従来のFast Memory false 2/2成功は必要十分条件ではない。PR #47612470252 は通常14/14 PASS、push通常14ホストPASS、研究FAIL、PC1実行中（確認時点）。前HEAD 24fabc9の無計測3腕は全PASS、PC1物理PASS。旧版断続障害は未解決。
 
 次は128MiB固定を先行、初期128MiB・最大2GiBを次、標準16MiB・最大2GiBを最後に、既存モバイル単票30件・一括2件・故障注入を全条件でそのまま比較する。全腕JIT/IPInt/Fast Memory=trueを確認。計測ラッパーなし、変更点はWASMメモリ宣言のみ。合成QAサーバーのLSTMローダー配信バイトのSHA256を各腕で照合、未観測・不一致は研究FAIL。配信バイト照合はブラウザ内部の実行証明ではない。128MiBの一般原票必要容量保証はなく、結果次第で候補採否を判断。製品dist・通常受入・公開条件は変更しない。RELEASE HOLD。
+
+
+### 2026-12-06 モバイル3腕比較の試験環境修復
+
+HEAD `1ad70dc` の研究 #47620344203/job145990174534 のfixed128・growable128両腕はブラウザ起動前（329/328ms）にserve-review.cjsの既存MOBILE_QA_MANIFEST検査で停止。optionVerified/servedCoreVerifiedともfalse。標準は139158ms、設定・配信SHA確認・全mobile合格。変更版のOCR動作は未測定であり、製品対策の否定材料としない。通常旧mobile job145990174488 は別途固定9 ORIGINAL/RUNTIME FAIL（890093568 bytes、OOM kill0）。修正は研究専用runnerで、既存manifestの全件verify-ci合格後、変更するLSTMローダーの元size/hashを確認し、その1項目だけを変更版に対応させた研究用manifestを一時生成する。各腕の開始前と復元後に同じ全件検証を行う。try/finallyで元ローダー・元manifestを復元。既存サーバー・検証器・通常配布物・個人情報保護を変更しない。配信ハッシュ照合も維持。単体で元hash不一致・重複・欠落・非合成を拒否、他エントリ不変を確認。CI進行中は準備コミット保持。OMG単独対照準備は別コミットとして記録し、まず今回の試験成立を優先。新回帰未実行、正式公開HOLD。
