@@ -212,6 +212,7 @@ function researchPlan(event, alternate, reverseMobile=false) {
   // Four-arm 2x2 comparison: initial size and upper limit independently.
   // Repeat the first verified four-arm comparison in exact reverse order.
   if(alternate==="memory-cap-mobile")return {suite:"test-mobile-auto.cjs",order:event==="push"?["growable-128","default","fixed-128","capped-128"]:["capped-128","fixed-128","default","growable-128"]};
+  if(alternate==="memory-cap-format")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["capped-128","default"]:["default","capped-128"]};
   if(alternate==="memory-growth")return {suite:"test-webkit-format-candidates.cjs",order:event==="push"?["default","growable-128","fixed-128"]:["fixed-128","growable-128","default"]};
   return {suite:alternate==="interpreter" || reverseMobile ? "test-mobile-auto.cjs" : "test-webkit-format-candidates.cjs",
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
@@ -222,11 +223,12 @@ function compare(event, env, alternate, reverseMobile=false) {
   const {suite,order}=researchPlan(event,alternate,reverseMobile);
   const target=path.join(__dirname,suite);
   const trace=alternate==="memory-trace"?traceVariant():null;
-  const assets=alternate==="memory-cap-mobile"?Object.fromEntries(["growable-128","fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
+  const assets=alternate==="memory-cap-format"?{"capped-128":reserveVariant("capped-128")}:
+    alternate==="memory-cap-mobile"?Object.fromEntries(["growable-128","fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
     ["memory-growth","memory-growth-mobile"].includes(alternate)?Object.fromEntries(["growable-128","fixed-128"].map(mode=>[mode,reserveVariant(mode)])):
     alternate==="memory-reserve"?{[alternate]:reserveVariant()}:
     alternate==="transfer-buffer"?{[alternate]:transferVariant()}:{};
-  const mobileGrowth=["memory-growth-mobile","memory-cap-mobile"].includes(alternate);
+  const mobileGrowth=["memory-growth-mobile","memory-cap-mobile","memory-cap-format"].includes(alternate);
   const verifyMobileCore=mobileGrowth||alternate==="without-omg";
   const manifestPath=path.join(__dirname,"../MOBILE_QA_MANIFEST.json");
   if(verifyMobileCore)verifyResearchPackage(env);
@@ -271,7 +273,7 @@ function compare(event, env, alternate, reverseMobile=false) {
     }
     const stderr = child.stderr ?? "";
     const options = effectiveOptions(stderr);
-    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-growth-mobile","memory-cap-mobile","memory-trace","without-omg"].includes(alternate)?"fast-memory-control":mode,options);
+    const optionVerified = verifiedMode(mode==="default"&&["without-fast-memory","memory-growth","memory-growth-mobile","memory-cap-mobile","memory-cap-format","memory-trace","without-omg"].includes(alternate)?"fast-memory-control":mode,options);
     process.stdout.write(child.stdout ?? "");
     // Keep the pinned test's failure output. Suppress unrelated browser debug
     // lines (process paths, arguments, and the rest of the option dump).
@@ -349,6 +351,8 @@ if (process.argv[2] === "--self-test") {
   assert.deepEqual(researchPlan("push","memory-cap-mobile").order,[...researchPlan("pull_request","memory-cap-mobile").order].reverse());
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:false}),false);
+  assert.deepEqual(researchPlan("push","memory-cap-format"),{suite:"test-webkit-format-candidates.cjs",order:["capped-128","default"]});
+  assert.deepEqual(researchPlan("pull_request","memory-cap-format").order,["default","capped-128"]);
   assert.deepEqual(researchPlan("push","memory-growth").order,["default","growable-128","fixed-128"]);
   assert.deepEqual(researchPlan("pull_request","memory-growth").order,["fixed-128","growable-128","default"]);
   assert.deepEqual(researchPlan("push","memory-growth-mobile"),{suite:"test-mobile-auto.cjs",order:["default","growable-128","fixed-128"]});
@@ -410,7 +414,7 @@ if (process.argv[2] === "--self-test") {
   console.log("LEGACY_WEBKIT_PINNED_RECOGNITION_BUFFER_BYTES_PASS");
 } else {
   const mode = process.argv[2];
-  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-growth-mobile","--memory-cap-mobile","--memory-trace","--without-omg"].includes(mode));
+  assert.ok(mode===undefined||["--without-ipint","--memory-reserve","--transfer-buffer","--without-fast-memory","--without-fast-memory-mobile-reverse","--memory-growth","--memory-growth-mobile","--memory-cap-mobile","--memory-cap-format","--memory-trace","--without-omg"].includes(mode));
   assert.equal(process.argv.length,mode===undefined?2:3);
   const reverseMobile=mode==="--without-fast-memory-mobile-reverse";
   process.exitCode = compare(process.env.GITHUB_EVENT_NAME,process.env,reverseMobile?"without-fast-memory":mode?.slice(2)??"interpreter",reverseMobile);

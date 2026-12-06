@@ -120,6 +120,16 @@ async function main(){
  const results=[],faintResults=[],stressResults=[];
  let browser,external=0;
  try{
+  // Only trusted Linux synthetic research sets this pin. No product behavior changes.
+  const expectedCore=process.env.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256;
+  if(expectedCore!==undefined){
+   assert.equal(process.platform,"linux");assert.equal(edge,false);assert.match(expectedCore,/^[0-9a-f]{64}$/);
+   const response=await fetch(origin+"/vendor/tesseract/core/tesseract-core-lstm.wasm.js");
+   assert.equal(response.status,200);
+   const actual=require("node:crypto").createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");
+   assert.equal(actual,expectedCore,"Unexpected served OCR research loader");
+   console.log("WEB_MOBILE_RESEARCH_CORE_SHA256 "+actual);
+  }
   let context,page,generation=0;
   const startBrowser=async()=>{
    assert.equal(browser,undefined,"Previous browser must be closed");

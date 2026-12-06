@@ -530,7 +530,7 @@ jobs:
 
   webkit-legacy-wasm-research:
     name: Linux legacy WebKit WASM comparison (SYNTHETIC RESEARCH ONLY)
-    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]'))
+    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -570,9 +570,12 @@ jobs:
           MEMORY_GROWTH_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') }}
           OMG_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') }}
           MEMORY_CAP_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') }}
+          MEMORY_CAP_FORMAT_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]') }}
         run: |
           node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
-          if test "$MEMORY_CAP_MOBILE_RESEARCH" = "true"; then
+          if test "$MEMORY_CAP_FORMAT_RESEARCH" = "true"; then
+            node public-web/tests/legacy-webkit-wasm-research.cjs --memory-cap-format
+          elif test "$MEMORY_CAP_MOBILE_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --memory-cap-mobile
           elif test "$OMG_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --without-omg
