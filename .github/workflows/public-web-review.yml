@@ -15,6 +15,8 @@ on:
       - '.github/workflows/public-web-review.yml'
       - 'public-web/src/**'
       - 'public-web/scripts/build.cjs'
+      # Research-only edits must trigger the trusted push comparison when tagged.
+      - 'public-web/tests/legacy-webkit-wasm-research.cjs'
       - 'public-web/package.json'
       - 'public-web/licenses/**'
   workflow_dispatch:
@@ -89,6 +91,8 @@ jobs:
           node --check public-web/tests/test-webkit-format-candidates.cjs
           node --check public-web/tests/test-windows-edge-screenshots.cjs
           node public-web/tests/test-synthetic-ocr-trace.cjs
+          node --check public-web/tests/legacy-webkit-wasm-research.cjs
+          node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
           node --check public-web/tests/test-ocr-dom.cjs
       - name: Build private review site and run synthetic browser acceptance
         run: |
