@@ -20,8 +20,10 @@ jobs:
     env:
       ACCEPTED_HEAD: '07f22f215a4db2b2f896ab4735379b98203efaec'
       ACCEPTED_BOOK_SHA: '8bbd4974314ffe2048d792efbae4d8faf7a9a2aeec37763dcaeeebb1d6c011f5'
-      QA_ROOT: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Set isolated runner temp directory
+        run: |
+          ('QA_ROOT=' + (Join-Path $env:RUNNER_TEMP ('furusato-display-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))) >> $env:GITHUB_ENV
       - uses: actions/checkout@v4
         with:
           ref: '07f22f215a4db2b2f896ab4735379b98203efaec'
@@ -32,7 +34,7 @@ jobs:
           repository: tanaka456jp/Furusato_nouzei
           run-id: '47765212125'
           name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
-          path: ${{ env.QA_ROOT }}/accepted
+          path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/accepted
       - name: Observe actual current Excel display mode (no system changes)
         id: measure
         run: |
@@ -55,7 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Excel_v41836_remaining_display_${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ env.QA_ROOT }}/display/
+          path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/display/
           if-no-files-found: error
           retention-days: 7
       - name: Remove isolated test files
