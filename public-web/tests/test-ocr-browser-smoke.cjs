@@ -206,6 +206,40 @@ async function main(){
    console.log("PUBLIC_POSITIVE_REAL_PDF_AND_MIXED_CSV_PASS; synthetic only");
   }
 
+  // Separate, non-artifact native PDF integration test. Real PDF.js,
+  // real browser UI, no mocked review objects and no private input.
+  if(process.env.FURUSATO_TWO_UP_FIXTURE){
+   await familyField("year").selectOption("2026");
+   await page.locator("#batchPdf").setInputFiles(process.env.FURUSATO_TWO_UP_FIXTURE);
+   await page.locator("#batchScan").click();
+   await page.waitForFunction(()=>!document.getElementById("batchScan").disabled,null,{timeout:30000});
+   const rows=page.locator("#batchRows tr");
+   assert.equal(await rows.count(),5);
+   assert.deepEqual(await rows.locator("td:first-child").allTextContents(),["1（左）","1（右）","2（左）","2（右）","3"]);
+   const field=(i,k)=>rows.nth(i).locator('[data-field="'+k+'"]');
+   assert.equal(await field(0,"salaryGross").inputValue(),"7000000");
+   assert.equal(await field(0,"label").inputValue(),"架空一郎");
+   assert.equal(await field(1,"confirmed").isDisabled(),true);
+   assert.equal(await field(2,"salaryGross").inputValue(),"7000000");
+   assert.equal(await field(3,"salaryGross").inputValue(),"5000000");
+   assert.equal(await field(3,"socialInsurance").inputValue(),"");
+   assert.equal(await rows.nth(3).locator("[data-confirm-social-zero]").count(),1);
+   assert.equal(await field(4,"salaryGross").inputValue(),"7000000");
+   await page.locator("#batchCalculate").click();
+   assert.deepEqual(await rows.locator(".batch-result").allTextContents(),["—","—","—","—","—"]);
+   await field(0,"municipality").selectOption("standard");
+   await field(0,"confirmed").check();
+   await field(0,"noExclusions").check();
+   await page.locator("#batchCalculate").click();
+   assert.deepEqual(await rows.locator(".batch-result").allTextContents(),["109,000円","—","—","—","—"]);
+   await field(0,"salaryGross").fill("7000001");
+   assert.equal(await rows.nth(0).locator(".batch-result").textContent(),"—");
+   await page.locator("#batchClear").click();
+   assert.equal(await rows.count(),0);
+   assert.equal(external.length,0);
+   console.log("PUBLIC_NATIVE_TWO_UP_REAL_PDF_BROWSER_MIXED_HOLD_PASS; synthetic only; no deploy");
+  }
+
   const status=await page.evaluate(async function(){
    if(typeof Tesseract==="undefined"||!Tesseract.createWorker)
     throw Error("TESSERACT_NOT_LOADED");

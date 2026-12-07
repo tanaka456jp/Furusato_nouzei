@@ -124,7 +124,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python3 -m venv "$RUNNER_TEMP/furusato-qa-venv"
           "$RUNNER_TEMP/furusato-qa-venv/bin/pip" install --disable-pip-version-check PyMuPDF==1.26.7 fonttools==4.63.0
-          "$RUNNER_TEMP/furusato-qa-venv/bin/python" public-web/scripts/make-positive-fixtures.py --font /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+          "$RUNNER_TEMP/furusato-qa-venv/bin/python" public-web/scripts/make-positive-fixtures.py --font /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc --two-up-browser-fixture "$RUNNER_TEMP/furusato-two-up-browser.pdf"
       - name: Verify fixed synthetic-only fixture inventory before packaging
         run: node public-web/scripts/check-qa-fixtures.cjs
       - name: Install isolated Chromium for on-device OCR WASM startup
@@ -132,6 +132,7 @@ jobs:
       - name: Real browser OCR startup smoke (synthetic canvas, no upload)
         env:
           FURUSATO_POSITIVE_FIXTURES: '1'
+          FURUSATO_TWO_UP_FIXTURE: ${{ runner.temp }}/furusato-two-up-browser.pdf
         run: node public-web/tests/test-ocr-browser-smoke.cjs
       - name: Confirm no deployment or ads
         run: |

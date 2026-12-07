@@ -35,9 +35,49 @@ def make_page(doc, font, bad=False, amounts=None, year=YEAR, duplicate_year=Fals
         txt(66, 775, "8,000,000", 20)
     txt(42, 820, "SYNTHETIC QA ONLY", 12)
 
+def make_two_up_browser_fixture(doc, font):
+    # Native text, fictional amounts and no addresses or original documents.
+    # Same geometry as the supported narrow two-up profile. Two landscape
+    # pages followed by a single portrait page. One side deliberately fails
+    # withholding reconciliation, and another requires blank-social review.
+    for page_no in range(2):
+        p = doc.new_page(width=841.89, height=595.28)
+        p.insert_font(fontname="jpn", fontfile=str(font))
+        for slot in range(2):
+            shift = slot * 418.11
+            index = page_no * 2 + slot
+            def txt(x, y, text, size=5):
+                p.insert_text((x + shift, y), text, fontname="jpn", fontsize=size)
+            txt(40, 10, "SYNTHETIC QA ONLY")
+            txt(100, 24.79, YEAR)
+            txt(192.24, 24.79, TITLE, 8)
+            txt(110, 99, LABELS[0])
+            txt(180, 96, LABELS[1])
+            txt(260, 99, LABELS[2])
+            txt(345, 99, "源泉徴収税額")
+            txt(120, 175, LABELS[3])
+            txt(267, 322.55, "基礎控除の額", 4)
+            txt(60.84, 259.48, "新生命保険料", 4)
+            txt(130.29, 259.48, "旧生命保険料", 4)
+            gross, income, deductions, social, tax, basic = (
+                ("7000000", "5200000", "1670000", "1000000", "284300", "670000")
+                if index in (0, 2) else
+                ("5000000", "3560000", "1430000", "750000", "117900", "680000"))
+            txt(120, 119, gross)
+            txt(200, 119, income)
+            txt(275, 119, deductions)
+            txt(350, 119, "118000" if index == 1 else tax)
+            if index != 3:
+                txt(130, 198, social)
+            txt(310, 327, basic)
+            txt(270, 88, ["架空一郎", "架空二郎", "架空三郎", "架空四郎"][index])
+    make_page(doc, font)
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--font", required=True, help="Installed Noto Sans CJK regular TTC")
+    cli.add_argument("--two-up-browser-fixture", type=Path, help="Optional separate local synthetic browser fixture, outside QA inventory")
     args = cli.parse_args()
     dest = Path(__file__).resolve().parent.parent / "qa-fixtures"
     dest.mkdir(exist_ok=True)
@@ -75,9 +115,15 @@ def main():
             # CFF glyphs disagree with the PDF text layer.
             options.retain_gids = True
             sub = subset.Subsetter(options=options)
-            sub.populate(text=MARK+TITLE+YEAR+"".join(LABELS+AMOUNTS)+"8,000,000SYNTHETIC QA ONLY0123456789.-令和7年分")
+            sub.populate(text=MARK+TITLE+YEAR+"".join(LABELS+AMOUNTS)+"8,000,000SYNTHETIC QA ONLY0123456789.-令和7年分源泉徴収税額基礎控除の額新生命保険料旧生命保険料架空一二三四郎")
             sub.subset(original)
             original.save(font)
+        if args.two_up_browser_fixture is not None:
+            if args.two_up_browser_fixture.exists() or args.two_up_browser_fixture.resolve().is_relative_to(dest.resolve()):
+                raise ValueError("Two-up fixture must be a new file outside the fixed QA inventory")
+            with fitz.open() as doc:
+                make_two_up_browser_fixture(doc, font)
+                doc.save(args.two_up_browser_fixture, garbage=4, deflate=True)
         for name, multi in [(names[0], False), (names[1], True)]:
             with fitz.open() as doc:
                 make_page(doc, font)
