@@ -531,7 +531,7 @@ jobs:
 
   webkit-legacy-wasm-research:
     name: Linux legacy WebKit WASM comparison (${{ matrix.arm }}, SYNTHETIC RESEARCH ONLY)
-    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]'))
+    if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-DIAGNOSTIC-CONTROL-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
@@ -542,7 +542,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') && fromJSON('["default","fixed-128","capped-128","growable-128"]') || fromJSON('["combined"]') }}
+        arm: ${{ contains(github.event.head_commit.message, '[WEBKIT-DIAGNOSTIC-CONTROL-RESEARCH]') && fromJSON('["quiet-a","quiet-b","diagnostic-a","diagnostic-b"]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') && fromJSON('["default","fixed-128","capped-128","growable-128"]') || fromJSON('["combined"]') }}
     timeout-minutes: 55
     permissions:
       contents: read
@@ -576,11 +576,31 @@ jobs:
           MEMORY_GROWTH_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') }}
           OMG_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') }}
           FURUSATO_WEBKIT_ISOLATED_ARM: ${{ matrix.arm }}
+          DIAGNOSTIC_CONTROL_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-DIAGNOSTIC-CONTROL-RESEARCH]') }}
           MEMORY_CAP_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') }}
           MEMORY_CAP_FORMAT_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]') }}
         run: |
           node public-web/tests/legacy-webkit-wasm-research.cjs --self-test
-          if test "$MEMORY_CAP_FORMAT_RESEARCH" = "true"; then
+          if test "$DIAGNOSTIC_CONTROL_RESEARCH" = "true"; then
+            # Same unmodified loader, models, fixture matrix and fresh container.
+            # Two independent replicates per arm; no OCR retry or result filtering.
+            # The only intentional difference is the research logging bundle.
+            unset DEBUG DEBUG_COLORS JSC_dumpOptions
+            export FURUSATO_BROWSER_CHANNEL=webkit FURUSATO_WEBKIT_FRESH_BROWSER=0
+            export FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH=1 FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH=1
+            export FURUSATO_WEBKIT_EXPECTED_CORE_SHA256="$(sha256sum public-web/dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js | cut -d ' ' -f 1)"
+            case "$FURUSATO_WEBKIT_ISOLATED_ARM" in
+              quiet-a|quiet-b) ;;
+              diagnostic-a|diagnostic-b) export DEBUG=pw:browser DEBUG_COLORS=0 JSC_dumpOptions=2 ;;
+              *) exit 1 ;;
+            esac
+            echo "WEBKIT_DIAGNOSTIC_CONTROL_BEGIN $FURUSATO_WEBKIT_ISOLATED_ARM $GITHUB_SHA $FURUSATO_WEBKIT_EXPECTED_CORE_SHA256"
+            result=0
+            node public-web/tests/test-mobile-auto.cjs || result=$?
+            node public-web/scripts/verify-mobile-package.cjs --verify-ci
+            echo "WEBKIT_DIAGNOSTIC_CONTROL_RESULT $FURUSATO_WEBKIT_ISOLATED_ARM $result"
+            exit "$result"
+          elif test "$MEMORY_CAP_FORMAT_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --memory-cap-format
           elif test "$MEMORY_CAP_MOBILE_RESEARCH" = "true"; then
             node public-web/tests/legacy-webkit-wasm-research.cjs --memory-cap-mobile
