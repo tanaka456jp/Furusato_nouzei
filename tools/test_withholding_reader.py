@@ -1,5 +1,7 @@
 """Synthetic parser tests: no actual personal documents in git or CI."""
 import json
+import csv
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
@@ -1060,6 +1062,35 @@ class TwoUpLayoutTest(unittest.TestCase):
             self.assertEqual([decode(row["RECIPIENT_NAME_HEX"]) for row in rows],
                              [x[0] for x in expected])
             self.assertTrue(all(type(row["REFERENCE_LIMIT"]) is int for row in rows))
+            # Opt-in only on the hosted Windows reader build. Test the exact
+            # frozen executable using this independently generated fixture.
+            # Never accept a document path from the environment.
+            executable = os.environ.get("FURUSATO_TEST_PACKAGED_READER")
+            if executable:
+                reader = Path(executable).resolve(strict=True)
+                self.assertEqual(reader.name, "FurusatoDocumentReader.exe")
+                def run(*args):
+                    subprocess.run([str(reader), "--input", str(path), *args],
+                                   check=True, timeout=120, capture_output=True)
+                count_output = Path(td) / "logical-count.txt"
+                run("--output", str(count_output), "--page-count")
+                self.assertEqual(count_output.read_text(encoding="ascii").strip(), "6")
+                bridge = Path(td) / "six-slip-batch.tsv"
+                run("--output", str(bridge), "--batch-bridge",
+                    "--batch-target-year", "2026")
+                with bridge.open(encoding="ascii", newline="") as stream:
+                    frozen = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(len(frozen), 6)
+                for index, (actual, (name, values)) in enumerate(zip(frozen, expected), 1):
+                    self.assertEqual(actual["PAGE"], str(index))
+                    self.assertEqual(actual["YEAR"], "2026")
+                    self.assertEqual(tuple(int(actual[k]) for k in (
+                        "SALARY_GROSS", "SALARY_INCOME", "TOTAL_DEDUCTIONS",
+                        "SOURCE_TAX")), values)
+                    self.assertEqual(decode(actual["RECIPIENT_NAME_HEX"]), name)
+                    self.assertEqual(actual["STATUS"], "PROVISIONAL")
+                    self.assertEqual(actual["REFERENCE_LIMIT"], str(rows[index-1]["REFERENCE_LIMIT"]))
+                print("PACKAGED_READER_SIX_LOGICAL_SLIPS_PASS")
 
 
 if __name__=="__main__":
