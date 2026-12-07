@@ -40,6 +40,31 @@ jobs:
           run-id: '47765212125'
           name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
           path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/accepted
+      - name: Read-only Excel process diagnostics (no workbook names or termination)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $session = (Get-Process -Id $PID).SessionId
+          $all = @(Get-Process -Name EXCEL -ErrorAction SilentlyContinue)
+          $same = @($all | Where-Object SessionId -eq $session)
+          Write-Host ('EXCEL_TOTAL_COUNT=' + $all.Count + '; SAME_SESSION_COUNT=' + $same.Count)
+          foreach ($p in $same) {
+            $p.Refresh()
+            $visible = $p.MainWindowHandle -ne [IntPtr]::Zero
+            $age = 'UNKNOWN'
+            try { $age = [int]([DateTime]::Now - $p.StartTime).TotalMinutes } catch {}
+            $parent = 'UNKNOWN'
+            try {
+              $proc = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $p.Id)
+              if ($proc) {
+                $pp = Get-Process -Id $proc.ParentProcessId -ErrorAction SilentlyContinue
+                if ($pp -and $pp.StartTime -le $p.StartTime) {
+                  if ($pp.ProcessName -in @('powershell','pwsh','python','Runner.Worker','Runner.Listener','explorer','svchost','EXCEL','cmd')) { $parent = $pp.ProcessName } else { $parent = 'OTHER' }
+                } else { $parent = 'EXITED_OR_REUSED' }
+              }
+            } catch {}
+            Write-Host ('EXCEL_PROCESS_ID=' + $p.Id + '; HAS_MAIN_WINDOW=' + $visible + '; AGE_MINUTES=' + $age + '; PARENT_CATEGORY=' + $parent)
+          }
+          if ($same.Count -gt 0) { throw 'EXCEL_BACKGROUND_OR_VISIBLE_PROCESS_PRESENT_NO_MUTATION' }
       - name: Capture exact remaining modes with owner-authorized rollback
         id: measure
         run: |
