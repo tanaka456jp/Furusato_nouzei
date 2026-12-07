@@ -144,7 +144,7 @@
      // A different target year is never automatically populated this way.
      if(nativeTwoUp&&row.sourceYear===row.year&&key.startsWith("sourceInsurance_")){
       row["target"+key.slice("source".length)]=String(n);
-      row.sameYearPremiumPrefill=true;
+      (row.sameYearPremiumPrefill??={})["target"+key.slice("source".length)]=String(n);
      }
     }
    }
@@ -189,11 +189,19 @@
  }
  function edit(row,key,value){
   if(!row||typeof row!=="object")throw Error("BATCH_ROW_INVALID");
-  if((key==="year"||key==="sourceYear")&&String(row[key]??"")!==String(value??"")&&row.sameYearPremiumPrefill===true){
-   for(const k of PREMIUM_KEYS)row["targetInsurance_"+k]="";
-   row.targetInsurance_otherClaimUnder23="";
-   row.sameYearPremiumPrefill=false;
+  if((key==="year"||key==="sourceYear")&&String(row[key]??"")!==String(value??"")&&row.sameYearPremiumPrefill){
+   // Remove only unchanged automatic candidates; never erase manually
+   // entered premium values when the operator changes a year.
+   for(const k of PREMIUM_KEYS){
+    const target="targetInsurance_"+k;
+    if(Object.prototype.hasOwnProperty.call(row.sameYearPremiumPrefill,target)&&
+       row[target]===row.sameYearPremiumPrefill[target])row[target]="";
+   }
+   row.sameYearPremiumPrefill=null;
   }
+  if(PREMIUM_FIELDS.includes(key)&&row.sameYearPremiumPrefill&&
+     Object.prototype.hasOwnProperty.call(row.sameYearPremiumPrefill,key)&&
+     String(row[key])!==String(value??""))delete row.sameYearPremiumPrefill[key];
   if(key==="label"){
     row.label=String(value??"").slice(0,40);
   }else if(key==="familySourceText"||key==="familyTargetText"||OTHER_FIELDS.includes(key)||MEDICAL_FIELDS.includes(key)||HIGH_FIELDS.includes(key)||MORTGAGE_FIELDS.includes(key)){
