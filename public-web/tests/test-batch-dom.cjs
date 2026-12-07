@@ -362,6 +362,22 @@ function type(idx,key,value){
  assert.match(d.getElementById("batchStatus").textContent,/確認候補3人分/);
  injectTwoUp=false;
  console.log("PUBLIC_WEB_MIXED_TWO_UP_BATCH_ROWS_SYNTHETIC_PASS");
+ // Explicit common municipality fills only empty, readable rows; never
+ // changes a prior individual selection or confirms a taxpayer.
+ change(0,"municipality","designated");
+ const common=d.getElementById("batchCommonMunicipality"),apply=d.getElementById("batchApplyMunicipality");
+ assert.equal(apply.disabled,true);
+ common.value="standard";ev("change",common);
+ assert.equal(apply.disabled,false);
+ apply.click();
+ assert.equal(choose(0,"municipality").value,"designated");
+ assert.equal(choose(1,"municipality").value,"standard");
+ assert.equal(choose(2,"municipality").value,"standard");
+ assert.ok([...d.querySelectorAll('#batchRows [data-field="confirmed"],#batchRows [data-field="noExclusions"]')].every(el=>!el.checked));
+ assert.ok([...d.querySelectorAll("#batchRows .batch-result")].every(el=>el.textContent==="—"));
+ assert.equal(common.value,"");
+ assert.equal(apply.disabled,true);
+ console.log("PUBLIC_WEB_COMMON_MUNICIPALITY_FILL_EMPTY_ONLY_PASS");
  // History restoration must not re-expose rows, labels or derived values.
  const historyEvent=(type,persisted)=>{const ev=new win.Event(type);Object.defineProperty(ev,"persisted",{value:persisted});win.dispatchEvent(ev);};
  change(0,"label","SYNTHETIC_HISTORY_LABEL");

@@ -300,6 +300,17 @@
         <button id="batchPrint" type="button" class="secondary" disabled>結果一覧を印刷・PDF保存</button>
         <button id="batchClear" type="button" class="secondary">一覧を消去</button>
       </div>
+      <div class="actions batch-actions">
+        <label>課税自治体区分（未選択者にのみ反映）
+          <select id="batchCommonMunicipality" disabled>
+            <option value="">選択してください</option>
+            <option value="standard">標準市町村</option>
+            <option value="designated">政令指定都市</option>
+          </select>
+        </label>
+        <button id="batchApplyMunicipality" type="button" class="secondary" disabled>未選択者に一括入力</button>
+      </div>
+      <p class="smallprint">同じ課税自治体区分であることを確認した対象者に使用してください。既に個別選択した区分は上書きしません。原票・控除条件の確認は対象者ごとに必要です。</p>
       <p id="batchStatus" role="status" aria-live="polite">PDFを選択するとページごとに確認できます。確認が終わっていない方の限度額は表示しません。</p>
       <p class="smallprint">家族明細は1人1行で入力します。配偶者は S,年齢,年間合計所得（円）、親族は R,年齢,年間合計所得（円）,同居老親等（該当1・非該当0）。例：S,40,600000 または R,20,600000,0。該当者がいない年は「なし」と入力します。原票年と試算年を個別に入力し、居住者・生計同一・重複控除なし等を確認してください。家族控除なしの従来計算では両方空欄で構いません。保険料控除を使う場合は家族がいない年も「なし」と明示し、原票年・試算年の年間保険料を各区分に入力してください（空欄は0円）。地震保険と旧長期損害保険の両方に該当する同一契約は共通の適用区分を確認済みの場合だけ片方に入力してください。</p>
       <p class="smallprint">医療費控除額と足切額は税額試算用です。所得税の申告書控除欄の円未満端数は未確認です。申告書への転記額ではありません。</p>

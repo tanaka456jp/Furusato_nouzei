@@ -9,6 +9,8 @@
  const scan=document.getElementById("batchScan");
  const clear=document.getElementById("batchClear");
  const calculate=document.getElementById("batchCalculate");
+ const commonMunicipality=document.getElementById("batchCommonMunicipality");
+ const applyMunicipality=document.getElementById("batchApplyMunicipality");
  const download=document.getElementById("batchDownload");
  const print=document.getElementById("batchPrint");
  const status=document.getElementById("batchStatus");
@@ -53,6 +55,11 @@
  }
  function updateButtons(){
   scan.disabled=running;
+  if(commonMunicipality&&applyMunicipality){
+   const available=!running&&rows.some(r=>r.sourceValid&&r.municipality==="");
+   commonMunicipality.disabled=!available;
+   applyMunicipality.disabled=!available||!["standard","designated"].includes(commonMunicipality.value);
+  }
   calculate.disabled=running||!rows.length;
   download.disabled=running||!rows.length||!computed;
   print.disabled=running||!rows.length||!computed;
@@ -332,6 +339,7 @@
   generation++;
   if(running)reader.cancel();
   input.value="";
+  if(commonMunicipality)commonMunicipality.value="";
   rows=[];computed=false;
   say("一覧を消去しました。PDF・個人情報は保存していません。");
   render();
@@ -349,6 +357,7 @@
   generation++;
   if(running)reader.cancel();
   rows=[];computed=false;
+  if(commonMunicipality)commonMunicipality.value="";
   say("新しいPDFを選択しました。前の対象者一覧は破棄しました。");
   render();
  });
@@ -369,6 +378,7 @@
   const stale=()=>requested!==generation||
     Number(targetYear?.value||"2026")!==plannedYear||
     !(input.files&&input.files[0]===file);
+  if(commonMunicipality)commonMunicipality.value="";
   rows=[];computed=false;running=true;
   render();
   let opened=null;
@@ -535,6 +545,20 @@
   if(running){generation++;reader.cancel();}
   rows.forEach(row=>core.edit(row,"year",targetYear.value));
   computed=false;render();
+ });
+ commonMunicipality?.addEventListener("change",updateButtons);
+ applyMunicipality?.addEventListener("click",()=>{
+  const value=commonMunicipality.value;
+  if(running||!["standard","designated"].includes(value)||!reconcileLiveInputs())return;
+  let count=0;
+  for(const row of rows){
+   if(!row.sourceValid||row.municipality!=="")continue;
+   core.edit(row,"municipality",value);
+   invalidateEditedRow(row);count++;
+  }
+  commonMunicipality.value="";
+  render();
+  say(count+"人分の未選択自治体区分を入力しました。既に選択した区分は変更していません。各人の原票・適用条件は個別確認してください。");
  });
  calculate.addEventListener("click",()=>{
   if(running||!rows.length||!reconcileLiveInputs())return;
