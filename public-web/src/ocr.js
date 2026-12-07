@@ -1146,12 +1146,16 @@
         return [hold(),hold()];
       }
       const reviews=[];
-      for(const part of split.parts){
-        if(isStale())throw Error("OCR_SOURCE_CANCELLED");
-        try{reviews.push(await analyzePdfPage(page,session,isStale,true,{...part,emptyTextLayer:false},true));}
-        catch(error){if(isStale())throw error;reviews.push(hold());}
-      }
-      return reviews;
+      try{
+        for(let slot=0;slot<split.parts.length;slot++){
+          if(isStale())throw Error("OCR_SOURCE_CANCELLED");
+          // The narrow native profile is mandatory for two-up tax amounts.
+          // Never fall back to whole-page OCR or guess another layout.
+          try{reviews.push(window.FurusatoPdfLayout.readTwoUpHalf(split.parts[slot].items,page.view,slot));}
+          catch(error){if(isStale())throw error;reviews.push(hold());}
+        }
+        return reviews;
+      }finally{try{page.cleanup();}catch(_){}}
     },
     async close(session){
       if(!session)return;

@@ -115,16 +115,17 @@
     safeAmount(review.candidates[k])).map(k=>[k,review.candidates[k]]));
   // Frozen source-year snapshot, separate from editable forecast amounts.
   row.originalCandidates=Object.freeze({...row.candidates});
-  const blankReason=review.schema==="furusato-positioned-gcodes/v1"?"CODE_G26_AMOUNT_UNVERIFIED":review.schema==="furusato-slip-grid-review/v1"?"GRID_SOCIAL_AMOUNT_UNVERIFIED":null;
+  const blankReason=review.schema==="furusato-positioned-gcodes/v1"?"CODE_G26_AMOUNT_UNVERIFIED":review.schema==="furusato-slip-grid-review/v1"?"GRID_SOCIAL_AMOUNT_UNVERIFIED":review.schema==="furusato-two-up-native-review/v1"?"TWO_UP_SOCIAL_AMOUNT_UNVERIFIED":null;
   row.socialZeroEligible=blankReason!==null&&review.eligibleForManualTransfer===false&&Array.isArray(review.reasons)&&review.reasons.length===1&&review.reasons[0]===blankReason&&review.candidates.socialInsurance===undefined&&FIELDS.filter(k=>k!=="socialInsurance").every(k=>safeAmount(row.originalCandidates[k]));
   // Partial blank-social rows may retain review-only candidates, but
   // sourceValid, consent and estimate eligibility remain unchanged.
   const optionalReview=review.eligibleForManualTransfer===true||row.socialZeroEligible;
-  const r8=review.year===2026&&review.r8VerifiedLayout===true;
-  if(review.year===2025&&optionalReview&&row.sourceIndicators.hasSpouse===true&&Number.isSafeInteger(review.optionalCandidates?.sourceSpouseIncome)&&review.optionalCandidates.sourceSpouseIncome>0&&review.optionalCandidates.sourceSpouseIncome<=1330000)row.spouseIncomeHint=review.optionalCandidates.sourceSpouseIncome;
+  const nativeTwoUp=review.schema==="furusato-two-up-native-review/v1";
+  const r8=review.year===2026&&(review.r8VerifiedLayout===true||nativeTwoUp);
+  if((review.year===2025||nativeTwoUp)&&optionalReview&&row.sourceIndicators.hasSpouse===true&&Number.isSafeInteger(review.optionalCandidates?.sourceSpouseIncome)&&review.optionalCandidates.sourceSpouseIncome>0&&review.optionalCandidates.sourceSpouseIncome<=1330000)row.spouseIncomeHint=review.optionalCandidates.sourceSpouseIncome;
   // Read-only hints: no ages, incomes, household rows or attestations invented.
   if((review.year===2025||r8)&&optionalReview&&row.sourceIndicators.hasDependents===true){
-   row.familyCountHints=Object.freeze(Object.fromEntries(["familySpecificCount","familyElderlyCount","familyOtherCount","familySpecialRelativeCount","familyUnder16Count"].filter(k=>(!r8||k==="familySpecialRelativeCount")&&Number.isSafeInteger(review.optionalCandidates?.[k])&&review.optionalCandidates[k]>0&&review.optionalCandidates[k]<=30).map(k=>[k,review.optionalCandidates[k]])));
+   row.familyCountHints=Object.freeze(Object.fromEntries(["familySpecificCount","familyElderlyCount","familyOtherCount","familySpecialRelativeCount","familyUnder16Count"].filter(k=>(!r8||k==="familySpecialRelativeCount"||(nativeTwoUp&&k==="familyUnder16Count"))&&Number.isSafeInteger(review.optionalCandidates?.[k])&&review.optionalCandidates[k]>0&&review.optionalCandidates[k]<=30).map(k=>[k,review.optionalCandidates[k]])));
   }
   if(optionalReview&&(review.year===2025||r8)){
    row.insuranceDeductionHints=Object.freeze(Object.fromEntries([["sourceLifeDeductionHint",120000,"hasLifeInsurance"],["sourceEarthDeductionHint",50000,"hasEarthquakeInsurance"]].filter(([k,max,flag])=>row.sourceIndicators[flag]===true&&Number.isSafeInteger(review.optionalCandidates?.[k])&&review.optionalCandidates[k]>0&&review.optionalCandidates[k]<=max).map(([k])=>[k,review.optionalCandidates[k]])));
@@ -133,7 +134,7 @@
    for(const [key,max,active] of [["mortgageSourceApplied",600000,row.sourceIndicators.hasMortgage===true],["sourceBasicYen",1040000,isHigh(row.originalCandidates.salaryGross)],["sourceAdjustmentYen",150000,isHigh(row.originalCandidates.salaryGross)],
     ["mortgageSourcePossible",600000,(review.year===2025||r8)&&row.sourceIndicators.hasMortgage===true],
     ["mortgageMoveInYear",review.year,(review.year===2025||r8)&&row.sourceIndicators.hasMortgage===true&&!row.sourceIndicators.hasNonstandardConditions&&review.optionalCandidates?.mortgageMoveInYear>=2014],
-    ...["generalNew","generalOld","medicalNew","pensionNew","pensionOld","longTermOld"].map(k=>["sourceInsurance_"+k,100000000,(review.year===2025||(r8&&["generalNew","generalOld","medicalNew"].includes(k)))&&row.sourceIndicators[k==="longTermOld"?"hasEarthquakeInsurance":"hasLifeInsurance"]===true])]){
+    ...["generalNew","generalOld","medicalNew","pensionNew","pensionOld","longTermOld"].map(k=>["sourceInsurance_"+k,100000000,(review.year===2025||nativeTwoUp||(r8&&["generalNew","generalOld","medicalNew"].includes(k)))&&row.sourceIndicators[k==="longTermOld"?"hasEarthquakeInsurance":"hasLifeInsurance"]===true])]){
     const n=review.optionalCandidates?.[key];if(active&&Number.isSafeInteger(n)&&n>=0&&n<=max)row[key]=String(n);
    }
   }

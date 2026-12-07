@@ -264,5 +264,45 @@
   return {status:"SPLIT",parts};
  }
 
- return {audit:audit,extract:extract,crossCheckExtracted:crossCheckExtracted,boundedTextLayer:boundedTextLayer,splitTwoUp:splitTwoUp};
+
+ // Exact native-text two-up profile (PDF.js baseline coordinates).
+ // A different form is not inferred from a roughly similar grid. All
+ // extracted values are review-only and no unsupported deduction is erased.
+ function readTwoUpHalf(items,view,slot){
+  const hold=()=>({year:null,candidates:{},reasons:["PDF_MULTIFORM_HALF_REVIEW"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false});
+  if(!Array.isArray(items)||items.length>4000||!Array.isArray(view)||view.length!==4||view.some(v=>!Number.isFinite(v))||![0,1].includes(slot)||Math.abs(view[2]-view[0]-841.89)>2||Math.abs(view[3]-view[1]-595.28)>2)return hold();
+  if(items.some(i=>typeof i?.str!=="string"||!Array.isArray(i.transform)||i.transform.length!==6||i.transform.some(v=>!Number.isFinite(v))||!Number.isFinite(i.width)||i.width<0))return hold();
+  const title=items.filter(i=>clean(i.str)==="給与所得の源泉徴収票");
+  if(title.length!==1)return hold();
+  const shift=title[0].transform[4]-192.24,top=view[3],mid=(view[0]+view[2])/2;
+  if(Math.abs(shift-view[0]-slot*418.11)>3||Math.abs(top-title[0].transform[5]-24.79)>2)return hold();
+  if(items.some(i=>clean(i.str)&&(slot===0?(i.transform[4]>=mid||i.transform[4]+i.width>mid+0.5):i.transform[4]<mid)))return hold();
+  const spans=items.filter(i=>clean(i.str)).map(i=>({s:clean(i.str),x:i.transform[4]-shift,y:top-i.transform[5]}));
+  const region=([x,X,y,Y])=>spans.filter(i=>i.x>=x&&i.x<X&&i.y>=y&&i.y<Y).sort((a,b)=>a.x-b.x);
+  const text=box=>region(box).map(i=>i.s).join("");
+  const year=/^令和([78])年分給与所得の源泉徴収票$/.exec(text([90,350,21,29]));
+  if(!year)return hold();
+  const anchors=[[[100,175,96,103],"支払金額"],[[175,251,93,98],"給与所得控除後の金額"],[[252,327,96,103],"所得控除の額の合計額"],[[332,407,96,103],"源泉徴収税額"],[[110,194,170,182],"社会保険料等の金額"],[[260,293,318,325],"基礎控除の額"],[[58,92,256,262],"新生命保険料"],[[130,162,256,262],"旧生命保険料"]];
+  if(anchors.some(([box,label])=>text(box)!==label))return hold();
+  const regions={salaryGross:[102,178,115,122],salaryIncomeReference:[178,255,115,122],deductionsReference:[255,328,115,122],sourceTaxWithheld:[328,409,115,122],socialInsurance:[110,194,195,202],sourceLifeDeductionHint:[194,267,195,202],sourceEarthDeductionHint:[267,335,195,202],mortgageSourceApplied:[335,409,195,202],specialRelativeDeduction:[32,110,195,202],spouseDeduction:[86,149,164,171],familyUnder16Count:[307,328,164,171],sourceInsurance_generalNew:[94,134,265.3,266.5],sourceInsurance_generalOld:[163,203,265.3,266.5],sourceInsurance_medicalNew:[233,272,265.3,266.5],sourceInsurance_pensionNew:[302,342,265.3,266.5],sourceInsurance_pensionOld:[371,409,265.3,266.5],sourceBasicYen:[293,341,325,330],sourceAdjustmentYen:[363,409,325,330],mortgageClaimCount:[113,130,281,283],mortgageSourcePossible:[94,130,295.3,298.5],sourceSpouseIncome:[222,270,325,330],sourceInsurance_longTermOld:[363,409,307,314]};
+  const fields={};
+  for(const [key,box] of Object.entries(regions)){
+   const a=region(box),s=a.map(i=>i.s).join("");
+   if(!s)continue;
+   const n=number(s);
+   if(n===null||s.endsWith("円")||a.some((i,j)=>j>0&&(i.x<=a[j-1].x||Math.abs(i.y-a[0].y)>1)))return hold();
+   fields[key]=n;
+  }
+  if(["salaryGross","salaryIncomeReference","deductionsReference","sourceTaxWithheld","sourceBasicYen"].some(k=>fields[k]===undefined))return hold();
+  const sourceIndicators={};
+  for(const [key,flag] of [["sourceLifeDeductionHint","hasLifeInsurance"],["sourceEarthDeductionHint","hasEarthquakeInsurance"],["mortgageSourceApplied","hasMortgage"],["mortgageClaimCount","hasMortgage"],["mortgageSourcePossible","hasMortgage"],["spouseDeduction","hasSpouse"],["sourceSpouseIncome","hasSpouse"],["familyUnder16Count","hasDependents"],["specialRelativeDeduction","hasDependents"],["sourceAdjustmentYen","hasIncomeAdjustment"],["sourceInsurance_generalNew","hasLifeInsurance"],["sourceInsurance_generalOld","hasLifeInsurance"],["sourceInsurance_medicalNew","hasLifeInsurance"],["sourceInsurance_pensionNew","hasLifeInsurance"],["sourceInsurance_pensionOld","hasLifeInsurance"],["sourceInsurance_longTermOld","hasEarthquakeInsurance"]])if(fields[key]>0)sourceIndicators[flag]=true;
+  if(text([149,307,164,171]).replace(/0/g,"")||text([329,409,164,171]).replace(/0/g,"")||text([31,201,481,494])||(text([31,85,164,171])&&!fields.spouseDeduction)||fields.specialRelativeDeduction>0||fields.sourceAdjustmentYen>0)sourceIndicators.hasNonstandardConditions=true;
+  const candidates=Object.fromEntries(["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"].filter(k=>fields[k]!==undefined).map(k=>[k,fields[k]]));
+  const rawName=region([252,405,85,91]).map(i=>i.s).join(" ");
+  const name=rawName.length<=40&&/^[\p{L}々〆ヶ・ -]{2,40}$/u.test(rawName)?rawName:undefined;
+  // The ambiguous abbreviated occupancy date is deliberately NOT decoded.
+  return {schema:"furusato-two-up-native-review/v1",year:2018+Number(year[1]),candidates,optionalCandidates:fields,sourceIndicators,recipientName:name,reasons:fields.socialInsurance===undefined?["TWO_UP_SOCIAL_AMOUNT_UNVERIFIED"]:[],eligibleForManualTransfer:fields.socialInsurance!==undefined,autoApproved:false,originalCompared:false};
+ }
+
+ return {audit:audit,extract:extract,crossCheckExtracted:crossCheckExtracted,boundedTextLayer:boundedTextLayer,splitTwoUp:splitTwoUp,readTwoUpHalf:readTwoUpHalf};
 }));
