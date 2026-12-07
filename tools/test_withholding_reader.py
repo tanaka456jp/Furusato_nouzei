@@ -995,7 +995,7 @@ class TwoUpLayoutTest(unittest.TestCase):
             path = Path(td) / "synthetic-two-up.pdf"
             doc = fitz.open()
             expected = []
-            for physical in range(2):
+            for physical in range(3):
                 page = doc.new_page(width=841.89, height=595.28)
                 for side, shift in enumerate((0, 418.1)):
                     def put(x, y, text, size=7, font="japan"):
@@ -1005,19 +1005,23 @@ class TwoUpLayoutTest(unittest.TestCase):
                     put(192.2, 23, "給与所得の源泉徴収票", 13)
                     put(106, 98, "支払金額")
                     put(180, 96, "給与所得控除後の金額", 5)
-                    put(253.7, 100, "所得控除の額の合計額", 7)
+                    # Center glyphs well inside the printed label cells;
+                    # PDFium CJK fallback font bounds vary by OS/version.
+                    put(257, 98, "所得控除の額の合計額", 6)
                     put(338.7, 100, "源泉徴収税額", 7)
                     put(118.4, 178.7, "社会保険料等の金額", 7)
-                    put(267.2, 323.1, "基礎控除の額", 4)
-                    put(60.8, 260.2, "新生命保険料", 5)
-                    put(130.3, 260.2, "旧生命保険料", 5)
+                    put(268, 322, "基礎控除の額", 3.8)
+                    put(63, 259.5, "新生命保険料", 4)
+                    put(135, 259.5, "旧生命保険料", 4)
                     put(71, 53, "東京都千代田区", 9)
-                    name = ("試験甲", "試験乙", "試験丙", "試験丁")[physical*2+side]
+                    name = ("試験甲", "試験乙", "試験丙", "試験丁", "試験戊", "試験己")[physical*2+side]
                     put(260, 89, name, 11)
-                    gross = 3200000 + (physical*2+side)*400000
+                    gross = (3200000, 3600000, 4000000, 4400000,
+                             3000000, 3800000)[physical*2+side]
                     # Choose known independent statutory salary values, not
                     # any amount appearing in the actual user's PDF.
-                    salary = (2160000, 2440000, 2760000, 3080000)[physical*2+side]
+                    salary = (2160000, 2440000, 2760000, 3080000,
+                              2020000, 2600000)[physical*2+side]
                     social = 310000 + (physical*2+side)*10000
                     total = 1040000 + social
                     taxable = (salary-total)//1000*1000
@@ -1032,8 +1036,11 @@ class TwoUpLayoutTest(unittest.TestCase):
                     expected.append((name, values))
             doc.save(path)
             doc.close()
-            self.assertEqual(pdf_page_count(path), 4)
+            self.assertEqual(pdf_page_count(path), 6)
             self.assertEqual(extract(path)["fields"], {})
+            for invalid in (0, 7):
+                with self.assertRaises(ValueError):
+                    extract(path, page_number=invalid)
             for number, (name, values) in enumerate(expected, 1):
                 result = extract(path, page_number=number,
                                  include_recipient_name=True)
@@ -1046,8 +1053,10 @@ class TwoUpLayoutTest(unittest.TestCase):
                                      for w in result["warnings"]), result["warnings"])
                 self.assertEqual(result["municipality_hint"]["class"], "STANDARD")
             rows = all_page_rows(path, target_year=2026)
-            self.assertEqual([row["PAGE"] for row in rows], [1, 2, 3, 4])
-            self.assertEqual([row["STATUS"] for row in rows], ["PROVISIONAL"]*4)
+            self.assertEqual([row["PAGE"] for row in rows], list(range(1, 7)))
+            self.assertEqual([row["STATUS"] for row in rows], ["PROVISIONAL"]*6)
+            self.assertEqual([row["SALARY_GROSS"] for row in rows],
+                             [x[1][0] for x in expected])
             self.assertEqual([decode(row["RECIPIENT_NAME_HEX"]) for row in rows],
                              [x[0] for x in expected])
             self.assertTrue(all(type(row["REFERENCE_LIMIT"]) is int for row in rows))

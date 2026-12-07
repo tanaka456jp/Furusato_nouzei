@@ -118,9 +118,10 @@ def detect(page, text_page):
                    ((265, 318, 293, 322.5), "基礎控除の額"),
                    ((58, 255, 92, 260), "新生命保険料"),
                    ((130, 255, 162, 260), "旧生命保険料"))
-        for box, label in anchors:
+        for anchor_index, (box, label) in enumerate(anchors, 1):
             if label not in region(items, shift, box):
-                raise ValueError("UNSUPPORTED_MULTIFORM_GRID")
+                # Fixed structural diagnostic only; never include source text.
+                raise ValueError(f"UNSUPPORTED_MULTIFORM_GRID_ANCHOR_{anchor_index}")
         shifts.append(shift)
     return shifts
 

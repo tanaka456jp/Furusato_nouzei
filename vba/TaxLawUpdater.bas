@@ -323,7 +323,7 @@ Public Sub BindButtons()
     BindButton "操作画面", "btnImportWithholding", "ImportWithholding"
     BindButton "操作画面", "btnReviewWithholding", "ReviewWithholding"
     BindButton "操作画面", "btnImportWithholdingBatch", "ImportWithholdingBatch"
-    ThisWorkbook.Worksheets("操作画面").Buttons("btnImportWithholdingBatch").Characters.Text = "一覧を表示"
+    ThisWorkbook.Worksheets("操作画面").Buttons("btnImportWithholdingBatch").Characters.Text = "一括結果を表示"
     BindButton "一括計算一覧", "btnClearBatchOverviewWithConfirm", "ClearBatchOverviewWithConfirm"
     BindButton "一括計算一覧", "btnExportAllBatchReferencePDFs", "ExportAllBatchReferencePDFs"
     BindButton "一括入力修正", "btnRecalculateBatchEdits", "RecalculateBatchFromEditor"
