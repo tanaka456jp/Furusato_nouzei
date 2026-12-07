@@ -143,7 +143,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(batch["F4"].value, '=COUNTIF(J6:J105,"参考額（仮）")')
         self.assertEqual(batch["H4"].value, '=COUNTIF(J6:J105,"HOLD／要確認")')
         self.assertEqual(batch["A5"].value, "氏名")
-        self.assertEqual(batch["B5"].value, "原票ページ")
+        self.assertEqual(batch["B5"].value, "原票番号")
         self.assertEqual(batch["C5"].value, "計算対象年（適用税制）")
         self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円）")
         self.assertEqual(batch["J5"].value, "判定")
@@ -216,7 +216,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn('seenPages.Exists(CStr(page))', vb)
         self.assertIn(" --batch-bridge", vb)
         self.assertIn('BindButton "操作画面", "btnImportWithholdingBatch"', vb)
-        self.assertIn("Add-WorkbookButton $sheet 'D3' '複数人一覧'", setup)
+        self.assertIn("Add-WorkbookButton $sheet 'D3' '一覧を表示'", setup)
         self.assertIn("Add-WorkbookButton $batch 'B4' '一覧消去'", setup)
         self.assertIn("Add-WorkbookButton $batch 'K4' '全員分PDF出力'", setup)
         self.assertIn('Public Sub ClearBatchOverview()', vb)
@@ -226,7 +226,10 @@ class WorkbookTest(unittest.TestCase):
         # The bulk command never copies one person's values into the
         # single-case input B12/B15/B16 nor alters calculation formulas.
         bulk = vb.split("Public Sub ImportWithholdingBatch()", 1)[1].split(
-            "' Import only allowlisted numeric fields", 1)[0]
+            "End Sub", 1)[0]
+        self.assertIn('Worksheets("一括計算一覧").Activate', bulk)
+        self.assertNotIn("GetOpenFilename", bulk)
+        self.assertNotIn("shell.Run", bulk)
         self.assertNotIn('home.Range("B12")', bulk)
         self.assertNotIn('home.Range("B15")', bulk)
         self.assertNotIn('home.Range("B16")', bulk)

@@ -245,10 +245,31 @@ def open_pdf(path):
         document.close()
 
 
+def pdf_slip_slots(doc):
+    """Logical source indices: physical pages in order, left then right."""
+    from two_up_withholding import detect
+    slots = []
+    for index in range(len(doc)):
+        page = doc[index]
+        try:
+            text_page = page.get_textpage()
+            try:
+                shifts = detect(page, text_page)
+                slots.extend((index, shift) for shift in
+                             (shifts if shifts is not None else (None,)))
+            finally:
+                text_page.close()
+        finally:
+            page.close()
+    if not 1 <= len(slots) <= 100:
+        raise ValueError("PDF must have 1 to 100 logical withholding slips")
+    return slots
+
+
 def pdf_page_count(path):
-    """Return the number of PDF pages without extracting identifiers or values."""
+    """Count logical slips; no source values or identifiers are returned."""
     with open_pdf(Path(path)) as doc:
-        return len(doc)
+        return len(pdf_slip_slots(doc))
 
 
 def pdf_words(text_page, page_top):
@@ -301,18 +322,25 @@ def pdf_words(text_page, page_top):
 
 def pdf_content(path, page_number):
     with open_pdf(path) as doc:
-        multiple = len(doc) > 1
+        slots = pdf_slip_slots(doc)
+        multiple = len(slots) > 1
         if page_number is None and multiple:
             return "", [], "MULTIPAGE_REVIEW"
         if page_number is not None and (
-                type(page_number) is not int or not 1 <= page_number <= len(doc)):
-            raise ValueError("Selected PDF page out of range")
-        page = doc[(page_number or 1) - 1]
+                type(page_number) is not int or not 1 <= page_number <= len(slots)):
+            raise ValueError("Selected withholding slip out of range")
+        physical_index, shift = slots[(page_number or 1) - 1]
+        page = doc[physical_index]
         try:
             text_page = page.get_textpage()
             try:
                 if not 0 <= text_page.count_chars() <= 100_000:
                     raise ValueError("PDF text length outside supported range")
+                if shift is not None:
+                    from two_up_withholding import extract as extract_two_up
+                    year, fields, name, flags = extract_two_up(page, text_page, shift)
+                    return {"year": year, "fields": fields,
+                            "name": name, "flags": flags}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
                     return (text, pdf_words(text_page, page.get_bbox()[3]),
@@ -465,7 +493,32 @@ def extract(path,page_number=None,include_recipient_name=False):
         fields={k:number(v) for k,v in raw.items()
                 if k!="year" and k in CODE_MAP.values()}
         return finish(year,fields,"STRUCTURED_TEXT")
-    text,words,mode=document_content(path,page_number=page_number)
+    content = document_content(path, page_number=page_number)
+    if isinstance(content, dict):
+        # Two-up layout: source fields never share a text stream or a row.
+        year, fields = content["year"], content["fields"]
+        flags = list(content["flags"])
+        # Independently reconstruct the source deductions before allowing
+        # the existing provisional salary-only calculation to run.
+        try:
+            from batch_source_deductions import reconcile_mortgage_deductions
+            from audit_salary_donation_limit import independent_nta_fifth_table_salary_income
+            salary = fields["salary_reference"]
+            if salary != independent_nta_fifth_table_salary_income(year, fields["salary_gross"]):
+                raise ValueError("SOURCE_SALARY_NOT_RECONCILED")
+            reconcile_mortgage_deductions(
+                fields, year, year, fields["basic_reference"], salary, salary)
+        except (KeyError, TypeError, ValueError):
+            flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
+        # The basic/optional source fields remain available for manual review.
+        report = finish(year, fields, "PDF_PAGE_SELECTED", flags)
+        if include_recipient_name:
+            from recipient_name import validate_name
+            name = validate_name(content["name"])
+            if name:
+                report["recipient_name_hex"] = encode_name(name)
+        return report
+    text,words,mode=content
     vals,flags=extract_codes(words) if words else ({},[])
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
@@ -544,12 +597,12 @@ if __name__=="__main__":
     ap.add_argument("--bridge",type=Path)
     ap.add_argument("--auto-reference-year",type=int,choices=(2025,2026),
                     help="source-only hypothetical amount, not a verified limit")
-    ap.add_argument("--page",type=int,help="1-based page index, one taxpayer only")
+    ap.add_argument("--page",type=int,help="1-based logical slip index, one taxpayer only")
     ap.add_argument("--page-count",action="store_true",help="write count only; never inspect tax values")
     ap.add_argument("--batch-recalculate", action="store_true",
                     help="re-evaluate local corrected numeric batch TSV")
     ap.add_argument("--batch-bridge", action="store_true",
-                    help="write one numeric summary row per PDF page; no identifiers")
+                    help="write one summary row per logical withholding slip")
     ap.add_argument("--batch-target-year",type=int,choices=(2025,2026),
                     help="automatic provisional per-page target year")
     args=ap.parse_args()

@@ -640,7 +640,7 @@ def build(source, output):
         batch[cell].font = Font(name="Yu Gothic", size=11, bold=True,
                                 color="163A56")
     for col, caption in enumerate((
-        "氏名", "原票ページ", "計算対象年（適用税制）", "支払金額（円）", "給与所得（円）",
+        "氏名", "原票番号", "計算対象年（適用税制）", "支払金額（円）", "給与所得（円）",
         "所得控除合計（円）", "源泉徴収税額（円）", "社会保険料（円）",
         "ワンストップ上限（仮・円）", "判定", "備考（判定理由・両方式の差）",
     ), 1):
@@ -697,7 +697,7 @@ def build(source, output):
     editor["A1"].font = Font(name="Yu Gothic", size=14, bold=True, color="FFFFFF")
     editor["A1"].fill = PatternFill("solid", fgColor="163A56")
     editor.row_dimensions[1].height = 29
-    editor["A2"] = "氏名・原票ページと同じ行の数字のみ修正してください。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
+    editor["A2"] = "原票番号はページ順（左右並びは左→右）です。同じ行の数字のみ修正してください。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
     editor.merge_cells("A2:AI2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[2].height = 33
@@ -723,7 +723,7 @@ def build(source, output):
         "申告時の試算寄附額（任意・千円単位、空欄はワンストップ参考額）",
     )
     from openpyxl.utils import get_column_letter
-    editor_cols = ("氏名", "原票ページ") + edit_labels
+    editor_cols = ("氏名", "原票番号") + edit_labels
     assert len(editor_cols) == 35
     for idx, label in enumerate(editor_cols, 1):
         letter = get_column_letter(idx)

@@ -946,3 +946,43 @@ class WithholdingTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
+
+
+class TwoUpLayoutTest(unittest.TestCase):
+    """Invented geometry, not real taxpayer slips."""
+    def test_independent_two_up_regions_and_explicit_zero(self):
+        from two_up_withholding import extract_regions
+        def put(items, shift, x, y, text, step=4):
+            for i, char in enumerate(text):
+                xx = shift+x+i*step
+                items.append((xx, y, char, xx-1, xx+1))
+        items = []
+        expected = ((0, (3210000, 2150000, 1230000, 0)),
+                    (418.1, (6540000, 4780000, 1910000, 54321)))
+        for shift, values in expected:
+            put(items, shift, 104, 19, "令和8年分給与所得の源泉徴収票", 8)
+            for x, value in zip((120, 193, 265, 350), values):
+                put(items, shift, x, 116, str(value))
+            put(items, shift, 299, 324, "750000")
+            put(items, shift, 150, 196, "123456")
+        items.reverse()  # PDF storage order is not reading order.
+        for shift, values in expected:
+            year, fields, _, flags = extract_regions(items, shift)
+            self.assertEqual(year, 2026)
+            self.assertEqual(tuple(fields[k] for k in (
+                "salary_gross", "salary_reference", "deductions_reference",
+                "income_tax_withheld")), values)
+            self.assertEqual(fields["social_insurance"], 123456)
+            self.assertEqual(fields["under16_count"], 0)
+            self.assertFalse(any(f.startswith("INVALID_") for f in flags))
+
+    def test_ambiguous_multiple_titles_fail_closed(self):
+        from two_up_withholding import detect, TITLE
+        from unittest.mock import Mock
+        page = Mock()
+        page.get_size.return_value = (595, 842)
+        text = Mock()
+        text.count_chars.return_value = 100
+        text.get_text_bounded.return_value = TITLE * 2
+        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_MULTIFORM_LAYOUT"):
+            detect(page, text)

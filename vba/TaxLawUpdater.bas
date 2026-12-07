@@ -323,6 +323,7 @@ Public Sub BindButtons()
     BindButton "操作画面", "btnImportWithholding", "ImportWithholding"
     BindButton "操作画面", "btnReviewWithholding", "ReviewWithholding"
     BindButton "操作画面", "btnImportWithholdingBatch", "ImportWithholdingBatch"
+    ThisWorkbook.Worksheets("操作画面").Buttons("btnImportWithholdingBatch").Characters.Text = "一覧を表示"
     BindButton "一括計算一覧", "btnClearBatchOverviewWithConfirm", "ClearBatchOverviewWithConfirm"
     BindButton "一括計算一覧", "btnExportAllBatchReferencePDFs", "ExportAllBatchReferencePDFs"
     BindButton "一括入力修正", "btnRecalculateBatchEdits", "RecalculateBatchFromEditor"
@@ -372,52 +373,9 @@ Public Sub ClearBatchOverviewWithConfirm()
 End Sub
 
 Public Sub ImportWithholdingBatch()
-    Dim selected As Variant, fso As Object, shell As Object
-    Dim reader As String, temporary As String, command As String
-    Dim exitCode As Long, records As Long, problem As String
-    On Error GoTo Failed
-    selected = Application.GetOpenFilename( _
-        "PDF (*.pdf),*.pdf", 1, "複数人の源泉徴収票PDFを選択")
-    If VarType(selected) = vbBoolean Then Exit Sub
-    If ThisWorkbook.ReadOnly Or Len(ThisWorkbook.Path) = 0 Then
-        Err.Raise vbObjectError + 341, , _
-            "書き込み可能なローカルのExcelブックを開いてください。"
-    End If
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    reader = fso.BuildPath(ThisWorkbook.Path, "FurusatoDocumentReader.exe")
-    If Not fso.FileExists(reader) Then
-        Err.Raise vbObjectError + 342, , _
-            "読取EXEがありません。修正版配布ZIPを完全に展開してください。"
-    End If
-    temporary = fso.BuildPath(fso.GetSpecialFolder(2), fso.GetTempName & ".tsv")
-    command = Chr$(34) & reader & Chr$(34) & _
-              " --input " & Chr$(34) & CStr(selected) & Chr$(34) & _
-              " --output " & Chr$(34) & temporary & Chr$(34) & _
-              " --batch-bridge --batch-target-year " & _
-              CStr(CLng(ThisWorkbook.Worksheets("操作画面").Range("B4").Value2))
-    Set shell = CreateObject("WScript.Shell")
-    exitCode = shell.Run(command, 0, True)
-    If exitCode <> 0 Or Not fso.FileExists(temporary) Then
-        Err.Raise vbObjectError + 343, , _
-            "複数ページPDFの一括読取に失敗しました。元の入力は変更していません。"
-    End If
-    records = LoadBatchFromTsv(temporary)
-    MsgBox CStr(records) & "ページの給与所得限定・参考一覧を作成しました。" & _
-           vbCrLf & "限度額が保留の行は、単独計算で詳細確認してください。" & _
-           vbCrLf & "現在の単独案件の数値は変更していません。", _
-           vbInformation, "複数人一覧"
-CleanUp:
-    On Error Resume Next
-    If Not fso Is Nothing Then
-        If Len(temporary) > 0 Then
-            If fso.FileExists(temporary) Then fso.DeleteFile temporary, True
-        End If
-    End If
-    Exit Sub
-Failed:
-    problem = Err.Description
-    MsgBox problem, vbExclamation, "複数人一覧の取込"
-    Resume CleanUp
+    ' Compatibility name for the existing workbook button. Import is
+    ' exclusively handled by ImportWithholding; this action only navigates.
+    ThisWorkbook.Worksheets("一括計算一覧").Activate
 End Sub
 
 
@@ -1365,7 +1323,7 @@ Private Sub AutoImportAllPages(ByVal sourcePdf As String, ByVal reader As String
     If code <> 0 Or Not fso.FileExists(tempTsv) Then _
         Err.Raise vbObjectError + 377, , "一括自動参考額の読取に失敗しました。"
     count = LoadBatchFromTsv(tempTsv)
-    If count < 1 Then Err.Raise vbObjectError + 378, , "読取ページがありません。"
+    If count < 1 Then Err.Raise vbObjectError + 378, , "読取対象の源泉票がありません。"
     GoTo Clean
 Failed:
     reason = Err.Description
@@ -1463,7 +1421,7 @@ Public Sub ImportWithholding()
         If Not IsNumeric(raw) Then _
             Err.Raise vbObjectError + 257, , "PDFページ数の検証情報が不正です。"
         If CDbl(raw) < 1 Or CDbl(raw) > 100 Or CDbl(raw) <> Fix(CDbl(raw)) Then _
-            Err.Raise vbObjectError + 258, , "PDFは1～100ページで指定してください。"
+            Err.Raise vbObjectError + 258, , "源泉票は1～100件で指定してください。"
         pageCount = CLng(raw)
         If pageCount > 1 Then
             If quick Then
@@ -1471,8 +1429,8 @@ Public Sub ImportWithholding()
                 GoTo CleanUp
             End If
             pageChoice = Application.InputBox( _
-                "PDFに " & CStr(pageCount) & " ページあります。" & vbCrLf & _
-                "取り込む納税者のページ番号を入力してください（1～" & _
+                "PDFに " & CStr(pageCount) & " 件の源泉票があります。" & vbCrLf & _
+                "取り込む原票番号を入力してください（左から右、上のページから順番）（1～" & _
                 CStr(pageCount) & "）。" & vbCrLf & _
                 "このExcelは1納税者1案件です。" & vbCrLf & _
                 "ほかのページの金額は合算しません。各人の案件を保存後、" & _

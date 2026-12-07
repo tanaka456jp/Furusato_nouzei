@@ -189,7 +189,7 @@ End Sub
     Add-WorkbookButton $sheet 'B5' '追加・分離' 'ShowAdvanced'
     Add-WorkbookButton $sheet 'B3' '源泉票を取込' 'ImportWithholding'
     Add-WorkbookButton $sheet 'C3' '読取内容の確認' 'ReviewWithholding'
-    Add-WorkbookButton $sheet 'D3' '複数人一覧' 'ImportWithholdingBatch'
+    Add-WorkbookButton $sheet 'D3' '一覧を表示' 'ImportWithholdingBatch'
     $batch = $workbook.Worksheets.Item('一括計算一覧')
     try {
         Add-WorkbookButton $batch 'B4' '一覧消去' 'ClearBatchOverviewWithConfirm'
