@@ -136,7 +136,17 @@
     ["mortgageSourcePossible",600000,(review.year===2025||r8)&&row.sourceIndicators.hasMortgage===true],
     ["mortgageMoveInYear",review.year,(review.year===2025||r8)&&row.sourceIndicators.hasMortgage===true&&!row.sourceIndicators.hasNonstandardConditions&&review.optionalCandidates?.mortgageMoveInYear>=2014],
     ...["generalNew","generalOld","medicalNew","pensionNew","pensionOld","longTermOld"].map(k=>["sourceInsurance_"+k,100000000,(review.year===2025||nativeTwoUp||(r8&&["generalNew","generalOld","medicalNew"].includes(k)))&&row.sourceIndicators[k==="longTermOld"?"hasEarthquakeInsurance":"hasLifeInsurance"]===true])]){
-    const n=review.optionalCandidates?.[key];if(active&&Number.isSafeInteger(n)&&n>=0&&n<=max)row[key]=String(n);
+    const n=review.optionalCandidates?.[key];if(active&&Number.isSafeInteger(n)&&n>=0&&n<=max){
+     row[key]=String(n);
+     // Same-year native two-up: the printed annual premium is also the
+     // initial target-year candidate. Do not infer missing values, copy
+     // deductions as premiums, set eligibility, or attest to any condition.
+     // A different target year is never automatically populated this way.
+     if(nativeTwoUp&&row.sourceYear===row.year&&key.startsWith("sourceInsurance_")){
+      row["target"+key.slice("source".length)]=String(n);
+      row.sameYearPremiumPrefill=true;
+     }
+    }
    }
   }
   row.sourceValid=review.eligibleForManualTransfer===true&&
@@ -167,7 +177,7 @@
  // made outside the normal UI event path.
  function snapshot(row){
   return JSON.stringify([row.page,row.sourcePage,row.sourceSlot,row.label,row.year,row.sourceYear,row.candidates,
-    row.originalCandidates,row.nativeTwoUpSource,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
+    row.originalCandidates,row.nativeTwoUpSource,row.sameYearPremiumPrefill,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
     row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,
     row.originalYear,row.familySourceText,row.familyTargetText,row.familyReviewed,row.insuranceReviewed,row.otherReviewed,...OTHER_FIELDS.map(k=>row[k]),...MEDICAL_FIELDS.map(k=>row[k]),row.highReviewed,...HIGH_FIELDS.map(k=>row[k]),row.mortgageReviewed,...MORTGAGE_FIELDS.map(k=>row[k]),
     ...PREMIUM_FIELDS.map(k=>row[k])]);
@@ -179,6 +189,11 @@
  }
  function edit(row,key,value){
   if(!row||typeof row!=="object")throw Error("BATCH_ROW_INVALID");
+  if((key==="year"||key==="sourceYear")&&String(row[key]??"")!==String(value??"")&&row.sameYearPremiumPrefill===true){
+   for(const k of PREMIUM_KEYS)row["targetInsurance_"+k]="";
+   row.targetInsurance_otherClaimUnder23="";
+   row.sameYearPremiumPrefill=false;
+  }
   if(key==="label"){
     row.label=String(value??"").slice(0,40);
   }else if(key==="familySourceText"||key==="familyTargetText"||OTHER_FIELDS.includes(key)||MEDICAL_FIELDS.includes(key)||HIGH_FIELDS.includes(key)||MORTGAGE_FIELDS.includes(key)){
