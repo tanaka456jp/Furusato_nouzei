@@ -530,14 +530,19 @@ jobs:
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
 
   webkit-legacy-wasm-research:
-    name: Linux legacy WebKit WASM comparison (SYNTHETIC RESEARCH ONLY)
+    name: Linux legacy WebKit WASM comparison (${{ matrix.arm }}, SYNTHETIC RESEARCH ONLY)
     if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && (contains(github.event.head_commit.message, '[WEBKIT-IPINT-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-RESERVE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-TRANSFER-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-FAST-MEMORY-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') || contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]'))
     needs: public-web
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
       options: --user 1001 --shm-size=1g
-    # Four arms have a 12 minute per-arm research ceiling; keep the final arm observable.
+    # Independent disposable CI containers avoid between-arm memory carryover.
+    # Other research retains its original combined comparisons.
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') && fromJSON('["default","fixed-128","capped-128","growable-128"]') || fromJSON('["combined"]') }}
     timeout-minutes: 55
     permissions:
       contents: read
@@ -570,6 +575,7 @@ jobs:
           MEMORY_TRACE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-TRACE-RESEARCH]') }}
           MEMORY_GROWTH_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-GROWTH-MOBILE-RESEARCH]') }}
           OMG_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-OMG-RESEARCH]') }}
+          FURUSATO_WEBKIT_ISOLATED_ARM: ${{ matrix.arm }}
           MEMORY_CAP_MOBILE_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-MOBILE-RESEARCH]') }}
           MEMORY_CAP_FORMAT_RESEARCH: ${{ contains(github.event.head_commit.message, '[WEBKIT-MEMORY-CAP-FORMAT-RESEARCH]') }}
         run: |

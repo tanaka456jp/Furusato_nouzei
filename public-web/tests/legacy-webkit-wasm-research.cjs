@@ -222,9 +222,21 @@ function researchPlan(event, alternate, reverseMobile=false) {
     order:event==="push" && !reverseMobile ? ["default",alternate] : [alternate,"default"]};
 }
 
+// Isolate one of the original four arms in a separate CI container.
+// No recognition retry, no skipping cases within an arm, and no production
+// asset change. The combined research path remains available.
+function isolatedPlan(event,alternate,reverseMobile,arm){
+  const plan=researchPlan(event,alternate,reverseMobile);
+  if(arm===undefined||arm==="combined")return plan;
+  assert.equal(event,"push");
+  assert.equal(alternate,"memory-cap-mobile");
+  assert.equal(reverseMobile,false);
+  assert.ok(plan.order.includes(arm),"Unknown isolated memory arm");
+  return {...plan,order:[arm]};
+}
 function compare(event, env, alternate, reverseMobile=false) {
   assert.equal(process.platform, "linux");
-  const {suite,order}=researchPlan(event,alternate,reverseMobile);
+  const {suite,order}=isolatedPlan(event,alternate,reverseMobile,env.FURUSATO_WEBKIT_ISOLATED_ARM);
   const target=path.join(__dirname,suite);
   const trace=alternate==="memory-trace"?traceVariant():null;
   const assets=alternate==="memory-cap-format"?Object.fromEntries(["fixed-128","capped-128"].map(mode=>[mode,reserveVariant(mode)])):
@@ -352,6 +364,14 @@ if (process.argv[2] === "--self-test") {
   assert.deepEqual(researchPlan("push","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["growable-128","default","fixed-128","capped-128"]});
   assert.deepEqual(researchPlan("pull_request","memory-cap-mobile"),{suite:"test-mobile-auto.cjs",order:["capped-128","fixed-128","default","growable-128"]});
   assert.equal(new Set(researchPlan("push","memory-cap-mobile").order).size,4);
+  for(const arm of ["default","fixed-128","capped-128","growable-128"]){
+    assert.deepEqual(isolatedPlan("push","memory-cap-mobile",false,arm),{suite:"test-mobile-auto.cjs",order:[arm]});
+  }
+  assert.deepEqual(isolatedPlan("push","memory-cap-mobile",false,"combined"),researchPlan("push","memory-cap-mobile"));
+  assert.throws(()=>isolatedPlan("push","memory-cap-mobile",false,"unknown"));
+  assert.throws(()=>isolatedPlan("pull_request","memory-cap-mobile",false,"default"));
+  assert.throws(()=>isolatedPlan("push","memory-cap-format",false,"fixed-128"));
+  assert.throws(()=>isolatedPlan("push","memory-cap-mobile",true,"default"));
   assert.deepEqual(researchPlan("push","memory-cap-mobile").order,[...researchPlan("pull_request","memory-cap-mobile").order].reverse());
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:true}),true);
   assert.equal(verifiedMode("capped-128",{...base,useWasmFastMemory:false}),false);
