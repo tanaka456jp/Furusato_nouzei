@@ -97,6 +97,7 @@ jobs:
       - name: Build private review site and run synthetic browser acceptance
         run: |
           node public-web/scripts/build.cjs
+          node public-web/tests/test-fixed-ocr-memory.cjs
           node public-web/tests/test-review-server.cjs
           node public-web/scripts/make-mobile-fixtures.cjs
           node public-web/tests/test-ocr-review.cjs

@@ -1,0 +1,7 @@
+# Owner-approved provisional OCR memory policy — 2026-12-08
+
+Initial and maximum WASM linear memory: 128 MiB (2048 pages), no growth. This is not a browser-process RAM limit. The pinned baseline LSTM core is modified deterministically at build time, with matching embedded and standalone WASM. The original npm package remains untouched. Build verification compares all bytes outside the memory section, validates the module, and checks growth rejection on a minimal equivalent module. Other unused upstream variants are retained as package dependencies; the production OCR route explicitly selects the patched baseline, not directory auto-selection.
+
+Latest diagnostic-control run 47843078295: quiet 1/2 and diagnostic 0/2 passed. No reliable remedy has been established by diagnostic logging or memory comparisons alone. The owner now prioritizes a fixed candidate over repeated exploratory comparisons. Historical research modes expect the upstream 16/2048 MiB declaration; they must not be invoked on a fixed candidate without an explicitly isolated original-source research build.
+
+Existing normal synthetic format/mobile/remote acceptance, PC1 and iPhone real-device gates, strict recognition failure classification, privacy and release HOLD remain mandatory. No automatic deployment, no additional charges. Memory failure remains HOLD; direct operator to manual entry. Reconsider memory configuration only for a demonstrated material candidate failure. No claim of resolved instability until the fixed build is actually tested.
