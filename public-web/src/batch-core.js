@@ -207,7 +207,20 @@
   }else if(key==="familySourceText"||key==="familyTargetText"||OTHER_FIELDS.includes(key)||MEDICAL_FIELDS.includes(key)||HIGH_FIELDS.includes(key)||MORTGAGE_FIELDS.includes(key)){
     row[key]=String(value??"").slice(0,3000);
   }else if(PREMIUM_FIELDS.includes(key)){
-    row[key]=String(value??"").slice(0,12);
+    const next=String(value??"").slice(0,12);
+    // Correct a same-year automatically populated target premium only if
+    // it still matches the untouched source candidate. Explicit target
+    // edits and any different-year forecast must remain independent.
+    if(key.startsWith("sourceInsurance_")&&row.sourceYear===row.year&&
+       row.sameYearPremiumPrefill&&row[key]!==next){
+      const target="target"+key.slice("source".length);
+      if(Object.prototype.hasOwnProperty.call(row.sameYearPremiumPrefill,target)&&
+         row[target]===row.sameYearPremiumPrefill[target]){
+        row[target]=next;
+        row.sameYearPremiumPrefill[target]=next;
+      }
+    }
+    row[key]=next;
   }else if(key==="trialInput"){
     row.trialInput=String(value??"").slice(0,12);
     invalidate(row);row.reason="試算寄附額を変更しました。再試算してください";return row;

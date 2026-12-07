@@ -378,6 +378,21 @@ function type(idx,key,value){
  assert.equal(common.value,"");
  assert.equal(apply.disabled,true);
  console.log("PUBLIC_WEB_COMMON_MUNICIPALITY_FILL_EMPTY_ONLY_PASS");
+ // Native source correction updates an untouched same-year target field
+ // immediately, but does not overwrite a separately edited forecast.
+ reviews[1]={...reviews[1],schema:"furusato-two-up-native-review/v1",sourceIndicators:{hasLifeInsurance:true},optionalCandidates:{sourceInsurance_generalNew:90000}};
+ d.getElementById("batchScan").click();
+ for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(choose(1,"targetInsurance_generalNew").value,"90000");
+ type(1,"sourceInsurance_generalNew","92000");
+ assert.equal(choose(1,"targetInsurance_generalNew").value,"92000");
+ type(1,"targetInsurance_generalNew","93000");
+ type(1,"sourceInsurance_generalNew","94000");
+ assert.equal(choose(1,"targetInsurance_generalNew").value,"93000");
+ assert.equal(choose(1,"insuranceReviewed").checked,false);
+ assert.equal(choose(1,"confirmed").checked,false);
+ assert.equal(d.querySelectorAll("#batchRows .batch-result")[1].textContent,"—");
+ console.log("PUBLIC_WEB_SAME_YEAR_PREMIUM_LIVE_CORRECTION_PASS");
  // History restoration must not re-expose rows, labels or derived values.
  const historyEvent=(type,persisted)=>{const ev=new win.Event(type);Object.defineProperty(ev,"persisted",{value:persisted});win.dispatchEvent(ev);};
  change(0,"label","SYNTHETIC_HISTORY_LABEL");

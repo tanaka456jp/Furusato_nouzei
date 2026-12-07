@@ -493,12 +493,23 @@
   invalidateEditedRow(row);render();
   say("対象者 "+row.page+" の原票年の年間保険料を試算年にコピーしました。変更があれば訂正し、再確認してください。");
  });
+ // For an explicit source-premium edit, keep the still-automatic
+ // counterpart visible without replacing the active input. If the target
+ // DOM has an unreported edit, preserve it before updating the source.
+ function editLiveField(row,key,value,tr){
+  const target=key.startsWith("sourceInsurance_")?"target"+key.slice("source".length):null;
+  const control=target&&tr?.querySelector('[data-field="'+target+'"]');
+  const automatic=target&&Object.prototype.hasOwnProperty.call(row.sameYearPremiumPrefill||{},target);
+  if(automatic&&control&&control.value!==row[target])core.edit(row,target,control.value);
+  core.edit(row,key,value);
+  if(automatic&&control&&Object.prototype.hasOwnProperty.call(row.sameYearPremiumPrefill||{},target))control.value=row[target];
+ }
  body.addEventListener("input",ev=>{
   const idx=Number(ev.target?.dataset?.row);
   const key=ev.target?.dataset?.field;
   if(!Number.isSafeInteger(idx)||!rows[idx])return;
   if(key==="label"||key==="trialInput"||key==="familySourceText"||key==="familyTargetText"||(core.PREMIUM_FIELDS.includes(key)||core.OTHER_FIELDS.includes(key)||core.MEDICAL_FIELDS.includes(key)||core.HIGH_FIELDS.includes(key)||core.MORTGAGE_FIELDS.includes(key))||monetary.includes(key)){
-   core.edit(rows[idx],key,ev.target.value);
+   editLiveField(rows[idx],key,ev.target.value,body.children[idx]);
    if(key==="medicalNetPaidYen"&&/^[1-9][0-9]{0,11}$/.test(ev.target.value)&&Number(ev.target.value)<=100000000000){
     rows[idx].filing="return";body.children[idx].querySelector('[data-field="filing"]').value="return";
    }
@@ -513,7 +524,7 @@
   if(key==="familySourceText"||key==="familyTargetText"||(core.PREMIUM_FIELDS.includes(key)||core.OTHER_FIELDS.includes(key)||core.MEDICAL_FIELDS.includes(key)||core.HIGH_FIELDS.includes(key)||core.MORTGAGE_FIELDS.includes(key))){
    // The input listener already records typing; avoid replacing the editor
    // on blur, which could swallow a click on the confirmation checkbox.
-   if(row[key]!==ev.target.value){core.edit(row,key,ev.target.value);
+   if(row[key]!==ev.target.value){editLiveField(row,key,ev.target.value,body.children[idx]);
     if(key==="medicalNetPaidYen"&&/^[1-9][0-9]{0,11}$/.test(ev.target.value)&&Number(ev.target.value)<=100000000000){
      row.filing="return";body.children[idx].querySelector('[data-field="filing"]').value="return";
     }
@@ -587,7 +598,7 @@
    if(actual!==expected){
     if(element.type==="checkbox")row[key]=false;
     else if(key==="filing"){row.filing=actual;row.confirmed=false;row.noExclusions=false;row.forecastReviewed=false;row.familyReviewed=false;row.insuranceReviewed=false;row.otherReviewed=false;row.highReviewed=false;row.mortgageReviewed=false;}
-    else core.edit(row,key,actual);
+    else editLiveField(row,key,actual,body.children[Number(element.dataset.row)]);
     invalidateEditedRow(row);changed=true;
    }
   }
