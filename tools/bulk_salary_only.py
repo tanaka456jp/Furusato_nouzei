@@ -282,6 +282,7 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                     row["REFERENCE_LIMIT"] = ""
                     row["STATUS"] = "HOLD"
                     reviewed = {
+                        "SOURCE_TAX_NOT_RECONCILED",
                         "MORTGAGE_POSSIBLE_AMOUNT_MISSING",
                         "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
                         "MORTGAGE_BASIC_DEDUCTION_REVIEW",

@@ -308,7 +308,7 @@ jobs:
           # Same 3-page / 6-slip invented fixture, through the exact EXE.
           $env:FURUSATO_TEST_PACKAGED_READER = (Resolve-Path .\dist\FurusatoDocumentReader.exe).Path
           try {
-            python tools/test_withholding_reader.py TwoUpLayoutTest.test_two_up_pdf_logical_slots_and_provisional_calculation
+            python tools/test_withholding_reader.py TwoUpLayoutTest.test_two_up_pdf_logical_slots_and_provisional_calculation TwoUpLayoutTest.test_two_up_pdf_mixed_deductions_and_hold
             if ($LASTEXITCODE -ne 0) { throw 'Frozen reader failed six logical slip regression' }
           } finally {
             Remove-Item Env:FURUSATO_TEST_PACKAGED_READER -ErrorAction SilentlyContinue

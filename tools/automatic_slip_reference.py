@@ -40,7 +40,10 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     if not isinstance(warnings, list) or any(
             not isinstance(w, str) for w in warnings):
         return hold("WARNINGS_INVALID")
-    if any(w.startswith(FATAL_WARNINGS) for w in warnings):
+    fatal = {w for w in warnings if w.startswith(FATAL_WARNINGS)}
+    if fatal == {"UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW"}:
+        return hold("SOURCE_TAX_NOT_RECONCILED")
+    if fatal:
         return hold("DOCUMENT_UNRELIABLE")
     if extracted.get("format") not in (
             "PDF_TEXT", "PDF_PAGE_SELECTED", "STRUCTURED_JSON",

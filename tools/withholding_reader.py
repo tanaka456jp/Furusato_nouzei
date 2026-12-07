@@ -510,6 +510,12 @@ def extract(path,page_number=None,include_recipient_name=False):
                 fields, year, year, fields["basic_reference"], salary, salary)
         except (KeyError, TypeError, ValueError):
             flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
+        # Reconcile the ordinary year-end withholding independently too.
+        # A cross-person or mistyped G08 can otherwise leave a plausible
+        # one-stop amount even when the original source tax cannot reconcile.
+        from audit_withholding_reconciliation import reconcile
+        if reconcile(year, fields)["source_tax"] != "MATCH":
+            flags.append("UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW")
         # The basic/optional source fields remain available for manual review.
         from recipient_name import validate_name
         name = validate_name(content["name"])

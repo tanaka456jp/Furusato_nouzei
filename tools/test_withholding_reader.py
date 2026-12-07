@@ -1093,5 +1093,126 @@ class TwoUpLayoutTest(unittest.TestCase):
                 print("PACKAGED_READER_SIX_LOGICAL_SLIPS_PASS")
 
 
+    def test_two_up_pdf_mixed_deductions_and_hold(self):
+        """Six invented slips: independently calculated caps and fail-closed cases."""
+        fitz = pdf_fixture_library()
+        from recipient_name import decode
+        # All amounts and names invented. Expected resident-tax references
+        # are fixed, not copied from the production Python result.
+        cases = [
+            # gross, salary income, social (None=blank), life deduction,
+            # new premium, care premium, under16, spouse, spouse income,
+            # quake, applied mortgage, claim count, expected cap, reason
+            (3240000, 2188000, 301000, 0, 0, 0, 0, 0, None, 0, 0, 0,
+             35000, "AUTO_SOURCE_ASSUMPTION"),
+            (3680000, 2504000, 332000, 0, 0, 0, 0, 0, None, 0, 25000, 1,
+             "", "MORTGAGE_OCCUPANCY_CLASS_REVIEW"),
+            (4040000, 2792000, 363000, 75000, 100000, 20000, 1, 0, None, 0, 0, 0,
+             47000, "AUTO_SOURCE_ASSUMPTION"),
+            (4480000, 3144000, 394000, 0, 0, 0, 0, 380000, 200000, 18000, 0, 0,
+             47000, "AUTO_SOURCE_ASSUMPTION"),
+            (820000, 80000, None, 0, 0, 0, 0, 0, None, 0, 0, 0,
+             0, "AUTO_SOURCE_ASSUMPTION"),
+            (3840000, 2632000, 425000, 0, 0, 0, 0, 0, None, 0, 0, 0,
+             "", "SOURCE_TAX_NOT_RECONCILED"),
+        ]
+        names = ("架空甲", "架空乙", "架空丙", "架空丁", "架空戊", "架空己")
+        with TemporaryDirectory() as td:
+            path = Path(td) / "invented-mixed-two-up.pdf"
+            doc = fitz.open()
+            expected = []
+            for i, case in enumerate(cases):
+                (gross, income, social, life, new, care, child, spouse,
+                 spouse_income, quake, mortgage, claim, limit, reason) = case
+                if i % 2 == 0:
+                    page = doc.new_page(width=841.89, height=595.28)
+                shift = (i % 2) * 418.1
+
+                def put(x, y, text, size=7, font="japan"):
+                    page.insert_text((x+shift, y), str(text), fontsize=size,
+                                     fontname=font)
+
+                for x, y, label, size in (
+                    (103.5, 23, "令和　８年分", 13),
+                    (192.2, 23, "給与所得の源泉徴収票", 13),
+                    (106, 98, "支払金額", 7),
+                    (180, 96, "給与所得控除後の金額", 5),
+                    (257, 98, "所得控除の額の合計額", 6),
+                    (338.7, 100, "源泉徴収税額", 7),
+                    (118.4, 178.7, "社会保険料等の金額", 7),
+                    (268, 322, "基礎控除の額", 3.8),
+                    (63, 259.5, "新生命保険料", 4),
+                    (135, 259.5, "旧生命保険料", 4),
+                    (71, 53, "東京都千代田区", 9),
+                    (260, 89, names[i], 11),
+                ):
+                    put(x, y, label, size)
+                total = 1040000 + (social or 0) + life + spouse + quake
+                # All positive taxable incomes are in the 5% bracket.
+                taxable = max(0, income-total)//1000*1000
+                tax = ((taxable//20-mortgage)*1021//100000)*100
+                if i == 5:
+                    tax += 100  # Deliberate G08 mismatch, not a deduction mismatch.
+                for x, value in zip((125, 198, 270, 355),
+                                    (gross, income, total, tax)):
+                    put(x, 121, value, 11, "helv")
+                put(299, 328, 1040000, 9, "helv")
+                optional = (
+                    ("social_insurance", 151, 200, social),
+                    ("life_deduction_reference", 205, 200, life or None),
+                    ("earthquake_deduction_reference", 278, 200, quake or None),
+                    ("mortgage_credit", 345, 200, mortgage or None),
+                    ("life_new", 100, 267, new or None),
+                    ("medical_care", 238, 267, care or None),
+                    ("under16_count", 313, 169, child or None),
+                    ("spouse_deduction_reference", 99, 169, spouse or None),
+                    ("spouse_income_reference", 226, 328, spouse_income),
+                    ("mortgage_claim_count", 120, 282, claim or None),
+                )
+                fields = {"salary_gross": gross, "salary_reference": income,
+                          "deductions_reference": total, "income_tax_withheld": tax,
+                          "basic_reference": 1040000,
+                          "social_insurance": social or 0, "under16_count": child}
+                for key, x, y, value in optional:
+                    if value is not None:
+                        put(x, y, value, 8, "helv")
+                        fields[key] = value
+                expected.append((fields, limit, reason))
+            doc.save(path)
+            doc.close()
+            self.assertEqual(pdf_page_count(path), 6)
+            rows = all_page_rows(path, target_year=2026)
+            self.assertEqual(len(rows), 6)
+            for i, (fields, limit, reason) in enumerate(expected, 1):
+                with self.subTest(slot=i):
+                    result = extract(path, page_number=i, include_recipient_name=True)
+                    self.assertEqual(result["fields"], fields)
+                    self.assertEqual(decode(result["recipient_name_hex"]), names[i-1])
+                    row = rows[i-1]
+                    self.assertEqual(row["PAGE"], i)
+                    self.assertEqual(row["REFERENCE_LIMIT"], limit)
+                    self.assertEqual(row["REASON"], reason)
+                    self.assertEqual(row["STATUS"], "HOLD" if limit == "" else "PROVISIONAL")
+                    self.assertEqual(reconcile(2026, fields)["source_tax"],
+                                     "MISMATCH" if i == 6 else "MATCH")
+                    if limit == "":
+                        self.assertEqual(row["R_RESIDENT_LEVY"], "")
+                        self.assertEqual(row["FILING_LIMIT"], "")
+            executable = os.environ.get("FURUSATO_TEST_PACKAGED_READER")
+            if executable:
+                reader = Path(executable).resolve(strict=True)
+                self.assertEqual(reader.name, "FurusatoDocumentReader.exe")
+                bridge = Path(td) / "mixed-batch.tsv"
+                subprocess.run([str(reader), "--input", str(path), "--output",
+                                str(bridge), "--batch-bridge", "--batch-target-year", "2026"],
+                               check=True, timeout=120, capture_output=True)
+                with bridge.open(encoding="ascii", newline="") as stream:
+                    frozen = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(len(frozen), 6)
+                for actual, expected_row in zip(frozen, rows):
+                    self.assertEqual(actual, {key: str(value) for key, value in expected_row.items()})
+                print("PACKAGED_READER_MIXED_DEDUCTIONS_AND_HOLD_PASS")
+
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
