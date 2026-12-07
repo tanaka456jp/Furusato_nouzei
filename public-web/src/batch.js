@@ -109,7 +109,7 @@
    const label=cell(tr,"");
    const name=formControl("input",{
     type:"text",autocomplete:"off",maxLength:"40",
-    "aria-label":"PDF "+r.page+" ページの受給者氏名（訂正可）",
+    "aria-label":"PDF "+core.pageLabel(r)+" ページの受給者氏名（訂正可）",
     "data-row":String(i),"data-field":"label",
     placeholder:"氏名を入力"
    });
@@ -397,6 +397,7 @@
        const entry=review[slot];
        const r=core.fromPage(rows.length+1,entry,plannedYear);
        r.sourcePage=page;r.sourceSlot=slot===0?"L":"R";
+       if(!r.sourceValid&&entry?.reasons?.includes("PDF_MULTIFORM_HALF_REVIEW"))r.reason="左右分割した原票の年分・金額を確認できません。原票を個別確認してください。";
        rows.push(r);
       }
       render();continue;

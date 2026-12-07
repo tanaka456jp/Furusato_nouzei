@@ -22,7 +22,7 @@ const candidatesA={salaryGross:5000000,salaryIncomeReference:3560000,
  deductionsReference:1430000,socialInsurance:750000};
 const candidatesB={salaryGross:7000000,salaryIncomeReference:5200000,
  deductionsReference:1670000,socialInsurance:1000000};
-let injectedReadError=null,injectedReviewFailure=false;
+let injectedReadError=null,injectedReviewFailure=false,injectTwoUp=false;
 const reviews=[
  {year:2025,eligibleForManualTransfer:true,
   candidates:candidatesA,recipientName:"架空一郎"},
@@ -34,6 +34,7 @@ win.FurusatoBatchPdf={
  beginBatch:()=>true,endBatch:()=>{},
  open:async()=>({session:{},document:{numPages:2}}),
  readPage:async(_doc,_session,page)=>{
+  if(injectTwoUp&&page===1)return [reviews[0],{...reviews[1],recipientName:"架空右側"}];
   if(page===2&&injectedReadError)throw injectedReadError;
   if(page===2&&injectedReviewFailure)return {eligibleForManualTransfer:false,reasons:["BILINGUAL_RECHECK_FAILED"]};
   return reviews[page-1];
@@ -342,6 +343,22 @@ function type(idx,key,value){
  assert.doesNotMatch(d.getElementById("batchStatus").textContent,/端末内OCRに障害/);
  assert.equal(choose(1,"confirmed").disabled,false);
  console.log("PUBLIC_WEB_BATCH_FIXED_FAILURE_DIAGNOSTICS_PASS; synthetic only; HOLD");
+ // Mixed physical layout: page 1 contains left/right, page 2 one slip.
+ injectTwoUp=true;
+ d.getElementById("batchScan").click();
+ for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
+ const mixed=[...d.querySelectorAll("#batchRows tr")];
+ assert.equal(mixed.length,3);
+ assert.deepEqual(mixed.map(row=>row.children[0].textContent),["1（左）","1（右）","2"]);
+ assert.equal(choose(0,"label").value,"架空一郎");
+ assert.equal(choose(1,"label").value,"架空右側");
+ assert.equal(choose(2,"label").value,"架空二郎");
+ assert.equal(choose(0,"salaryGross").value,"5000000");
+ assert.equal(choose(1,"salaryGross").value,"7000000");
+ assert.ok(mixed.every(row=>row.querySelector(".batch-result").textContent==="—"));
+ assert.match(d.getElementById("batchStatus").textContent,/確認候補3人分/);
+ injectTwoUp=false;
+ console.log("PUBLIC_WEB_MIXED_TWO_UP_BATCH_ROWS_SYNTHETIC_PASS");
  // History restoration must not re-expose rows, labels or derived values.
  const historyEvent=(type,persisted)=>{const ev=new win.Event(type);Object.defineProperty(ev,"persisted",{value:persisted});win.dispatchEvent(ev);};
  change(0,"label","SYNTHETIC_HISTORY_LABEL");
