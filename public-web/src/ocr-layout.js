@@ -294,6 +294,14 @@
    fields[key]=n;
   }
   if(["salaryGross","salaryIncomeReference","deductionsReference","sourceTaxWithheld","sourceBasicYen"].some(k=>fields[k]===undefined))return hold();
+  // Compare the original year-end adjusted withholding (100-yen rounding),
+  // including ONLY the explicitly printed housing deduction. No unprinted
+  // tax credit or abbreviated occupancy year may be inferred.
+  const taxable=Math.floor(Math.max(0,fields.salaryIncomeReference-fields.deductionsReference)/1000)*1000;
+  if(fields.salaryIncomeReference>20000000||fields.salaryGross>22000000)return hold();
+  const bracket=[[1950000,5,0],[3300000,10,97500],[6950000,20,427500],[9000000,23,636000],[18000000,33,1536000],[40000000,40,2796000],[Infinity,45,4796000]].find(b=>taxable<=b[0]);
+  const ordinary=taxable*bracket[1]/100-bracket[2],housing=fields.mortgageSourceApplied??0;
+  if(housing>ordinary||Math.floor((ordinary-housing)*1021/100000)*100!==fields.sourceTaxWithheld)return hold();
   const sourceIndicators={};
   for(const [key,flag] of [["sourceLifeDeductionHint","hasLifeInsurance"],["sourceEarthDeductionHint","hasEarthquakeInsurance"],["mortgageSourceApplied","hasMortgage"],["mortgageClaimCount","hasMortgage"],["mortgageSourcePossible","hasMortgage"],["spouseDeduction","hasSpouse"],["sourceSpouseIncome","hasSpouse"],["familyUnder16Count","hasDependents"],["specialRelativeDeduction","hasDependents"],["sourceAdjustmentYen","hasIncomeAdjustment"],["sourceInsurance_generalNew","hasLifeInsurance"],["sourceInsurance_generalOld","hasLifeInsurance"],["sourceInsurance_medicalNew","hasLifeInsurance"],["sourceInsurance_pensionNew","hasLifeInsurance"],["sourceInsurance_pensionOld","hasLifeInsurance"],["sourceInsurance_longTermOld","hasEarthquakeInsurance"]])if(fields[key]>0)sourceIndicators[flag]=true;
   if(text([149,307,164,171]).replace(/0/g,"")||text([329,409,164,171]).replace(/0/g,"")||text([31,201,481,494])||(text([31,85,164,171])&&!fields.spouseDeduction)||fields.specialRelativeDeduction>0||fields.sourceAdjustmentYen>0)sourceIndicators.hasNonstandardConditions=true;

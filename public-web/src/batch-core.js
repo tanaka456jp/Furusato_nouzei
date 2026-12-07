@@ -121,6 +121,7 @@
   // sourceValid, consent and estimate eligibility remain unchanged.
   const optionalReview=review.eligibleForManualTransfer===true||row.socialZeroEligible;
   const nativeTwoUp=review.schema==="furusato-two-up-native-review/v1";
+  if(nativeTwoUp&&optionalReview)row.nativeTwoUpSource=true;
   const r8=review.year===2026&&(review.r8VerifiedLayout===true||nativeTwoUp);
   if((review.year===2025||nativeTwoUp)&&optionalReview&&row.sourceIndicators.hasSpouse===true&&Number.isSafeInteger(review.optionalCandidates?.sourceSpouseIncome)&&review.optionalCandidates.sourceSpouseIncome>0&&review.optionalCandidates.sourceSpouseIncome<=1330000)row.spouseIncomeHint=review.optionalCandidates.sourceSpouseIncome;
   // Read-only hints: no ages, incomes, household rows or attestations invented.
@@ -166,7 +167,7 @@
  // made outside the normal UI event path.
  function snapshot(row){
   return JSON.stringify([row.page,row.sourcePage,row.sourceSlot,row.label,row.year,row.sourceYear,row.candidates,
-    row.originalCandidates,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
+    row.originalCandidates,row.nativeTwoUpSource,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
     row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,
     row.originalYear,row.familySourceText,row.familyTargetText,row.familyReviewed,row.insuranceReviewed,row.otherReviewed,...OTHER_FIELDS.map(k=>row[k]),...MEDICAL_FIELDS.map(k=>row[k]),row.highReviewed,...HIGH_FIELDS.map(k=>row[k]),row.mortgageReviewed,...MORTGAGE_FIELDS.map(k=>row[k]),
     ...PREMIUM_FIELDS.map(k=>row[k])]);
@@ -344,6 +345,7 @@
     indicators,...source,reviewed:true,
     ...(Object.keys(row.familyCountHints||{}).length?{countHints:row.familyCountHints}:{}),
     ...(row.spouseIncomeHint!==undefined?{spouseIncomeHint:row.spouseIncomeHint}:{}),
+    ...(row.nativeTwoUpSource===true?{nativeTwoUp:true}:{}),
     ...(insured?{premiums:sourcePremiums,insuranceReviewed:true}:{}),
     ...(Object.keys(row.insuranceDeductionHints||{}).length?{insuranceDeductionHints:row.insuranceDeductionHints}:{}),
     ...(other?{otherDeductions:sourceOther,otherReviewed:true,sourceContributionYen:sourceOther.smallEnterpriseContributions}:{}),

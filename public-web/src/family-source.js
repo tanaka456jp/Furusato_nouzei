@@ -9,6 +9,8 @@
  const hold=reason=>({status:"HOLD",reason,calculation:null});
  function reconcile(input,salaryEngine){
   const keys=["year","gross","salaryIncome","social","deductions","indicators","spouse","relatives","reviewed"];
+  const nativeTwoUp=input?.nativeTwoUp===true;
+  if(nativeTwoUp)keys.push("nativeTwoUp");
   const withCountHints=!!input&&Object.prototype.hasOwnProperty.call(input,"countHints");
   if(withCountHints)keys.push("countHints");
   const withSpouseHint=!!input&&Object.prototype.hasOwnProperty.call(input,"spouseIncomeHint");
@@ -67,7 +69,7 @@
   const f=family.calculate(household);
   if(f.status!=="COMPONENTS_ONLY")return hold(f.reason);
   const c=f.calculation;
-  if(withSpouseHint&&(input.year!==2025||!input.indicators.hasSpouse||!amount(input.spouseIncomeHint,1330000)||input.spouseIncomeHint===0||input.spouse?.income!==input.spouseIncomeHint))return hold("原票年の配偶者の合計所得（G43）が明細と一致しません");
+  if(withSpouseHint&&((input.year!==2025&&!(input.year===2026&&nativeTwoUp))||!input.indicators.hasSpouse||!amount(input.spouseIncomeHint,1330000)||input.spouseIncomeHint===0||input.spouse?.income!==input.spouseIncomeHint))return hold("原票年の配偶者の合計所得（G43）が明細と一致しません");
   if(input.indicators.hasSpouse&&!c.items.some(x=>["spouse","elderly-spouse","spouse-special"].includes(x.kind)))
    return hold("原票の配偶者控除の検出結果と明細が一致しません");
   if(input.indicators.hasDependents&&!c.items.some(x=>x.kind==="relative-special"||x.kind==="under16"||x.kind.startsWith("dependent-")))
@@ -78,10 +80,10 @@
    const kinds={familySpecificCount:["dependent-special"],familyElderlyCount:["dependent-elderly","dependent-cohabiting-elderly"],familyOtherCount:["dependent-general"],familySpecialRelativeCount:["relative-special"],familyUnder16Count:["under16"]};
    const labels={"familySpecificCount":"特定扶養親族","familyElderlyCount":"老人扶養親族","familyOtherCount":"その他の控除対象扶養親族","familySpecialRelativeCount":"特定親族","familyUnder16Count":"16歳未満の扶養親族"};
    const hints=input.countHints;
-   // R8 currently has only the verified special-relative count route.
-   // Keep all other R8 count codes outside the accepted evidence scope.
+   // The narrow native two-up profile independently verifies the under-16
+   // count. Other R8 code-layer count hints remain outside scope.
    if(![2025,2026].includes(input.year)||!hints||typeof hints!=="object"||Array.isArray(hints)||!input.indicators.hasDependents||
-      Object.keys(hints).length===0||Object.entries(hints).some(([k,n])=>!Object.prototype.hasOwnProperty.call(kinds,k)||(input.year===2026&&k!=="familySpecialRelativeCount")||!amount(n,30)||n===0))
+      Object.keys(hints).length===0||Object.entries(hints).some(([k,n])=>!Object.prototype.hasOwnProperty.call(kinds,k)||(input.year===2026&&k!=="familySpecialRelativeCount"&&!(nativeTwoUp&&k==="familyUnder16Count"))||!amount(n,30)||n===0))
      return hold("原票の扶養人数候補を確認してください");
    for(const [k,n] of Object.entries(hints)){
     if(c.items.filter(x=>kinds[k].includes(x.kind)).length!==n)

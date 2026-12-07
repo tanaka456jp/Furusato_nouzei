@@ -884,3 +884,12 @@ for(const target of [2025,2026]){
 }
 dom.window.close();
 console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips; no deploy");
+
+ // A verified R8 native two-up count is a narrow exception to the G-code
+ // policy, not a general relaxation of R8 source-count validation.
+ const nativeSourceInput={year:2026,gross:5000000,salaryIncome:3560000,social:750000,deductions:1790000,indicators:{hasDependents:true},spouse:null,relatives:[{age:10,income:0,cohabitingDirectAscendant:false,eligibilityReviewed:true}],reviewed:true,countHints:{familyUnder16Count:1}};
+ assert.equal(familySource.reconcile(nativeSourceInput,win.FurusatoEngine).status,"HOLD");
+ assert.equal(familySource.reconcile({...nativeSourceInput,nativeTwoUp:true},win.FurusatoEngine).status,"RECONCILED");
+ assert.equal(familySource.reconcile({...nativeSourceInput,nativeTwoUp:true,countHints:{familyUnder16Count:2}},win.FurusatoEngine).status,"HOLD");
+ assert.equal(familySource.reconcile({...nativeSourceInput,nativeTwoUp:true,countHints:{familyOtherCount:1}},win.FurusatoEngine).status,"HOLD");
+ console.log("PUBLIC_NATIVE_TWO_UP_R8_SOURCE_COUNT_RECONCILIATION_PASS");
