@@ -2397,6 +2397,14 @@ try {
     # Only a freshly owned synthetic workbook and this Excel COM instance
     # are changed; no global Excel options or other processes are touched.
     QA-Stage 'stale-result-manual-calculation-start'
+    # Qualify the macro with the isolated test workbook. Application.Run
+    # otherwise resolves an unqualified module against the active workbook;
+    # the previous PC1 run failed between two adjacent stale-result stages.
+    # Never change AutomationSecurity or retry a blocked macro.
+    if ([string]$book.FullName -ine $copy) {
+        throw 'QA_STALE_MACRO_TARGET_IS_NOT_OWNED_COPY'
+    }
+    $staleMacroPrefix = "'" + ([string]$book.Name).Replace("'", "''") + "'!TaxLawUpdater."
     $originalCalculation = [int]$excel.Calculation
     $originalMortgage = $homeSheet.Range('B34').Value2
     try {
@@ -2413,7 +2421,7 @@ try {
             throw 'Visible recalculation hold message was not shown'
         }
         $blockedPdf = Join-Path $dir 'must-not-export-stale.pdf'
-        if ([bool]$excel.Run('TaxLawUpdater.TryExportDetailsToFileForTest', $blockedPdf)) {
+        if ([bool]$excel.Run(($staleMacroPrefix + 'TryExportDetailsToFileForTest'), $blockedPdf)) {
             throw 'Stale result was allowed to export as PDF'
         }
         if (Test-Path -LiteralPath $blockedPdf) {
@@ -2426,7 +2434,7 @@ try {
             $homeSheet.Range('B34').Value2 = $originalMortgage
         }
         $excel.Calculation = -4105 # xlCalculationAutomatic
-        $excel.Run('TaxLawUpdater.RecalculateCase')
+        $excel.Run(($staleMacroPrefix + 'RecalculateCase'))
         $excel.EnableEvents = $false
     }
     Assert-Value ([string]$homeSheet.Range('B26').Text) '計算可能' 'Status restored after automatic calculation'
@@ -2439,11 +2447,20 @@ try {
     # manual calculation mode must never leave a previously approved
     # donation limit or printable PDF visible.
     QA-Stage 'relative-sheet-manual-stale-result-start'
+    $activeOwnedCopy = $false
+    try {
+        $activeOwnedCopy = ([string]$excel.ActiveWorkbook.FullName -ieq $copy)
+    } catch {}
+    Write-Host ('QA_STALE_MACRO_CONTEXT active_owned_copy=' + $activeOwnedCopy +
+        '; target_owned_copy=' + ([string]$book.FullName -ieq $copy))
+    if ([string]$book.FullName -ine $copy) {
+        throw 'QA_RELATIVE_MACRO_TARGET_IS_NOT_OWNED_COPY'
+    }
     $previousRelativeReturnMode = [string]$homeSheet.Range('D24').Value2
     # This fixture tests edit-event masking, not a return-mode deduction
     # requiring independent income-tax relief verification.
     $homeSheet.Range('D24').Value2 = 'ワンストップ'
-    $excel.Run('TaxLawUpdater.RecalculateCase')
+    $excel.Run(($staleMacroPrefix + 'RecalculateCase'))
     $previousCalc = [int]$excel.Calculation
     try {
         $excel.EnableEvents = $true
@@ -2464,7 +2481,7 @@ try {
             throw 'Eligibility was shown as valid under manual calculation after editing relatives'
         }
         $blockedRelativePdf = Join-Path $dir 'must-not-export-stale-relative.pdf'
-        if ([bool]($excel.Run('TaxLawUpdater.TryExportDetailsToFileForTest', $blockedRelativePdf))) {
+        if ([bool]($excel.Run(($staleMacroPrefix + 'TryExportDetailsToFileForTest'), $blockedRelativePdf))) {
             throw 'Edited relative in manual mode allowed a stale PDF'
         }
         if (Test-Path -LiteralPath $blockedRelativePdf) {
@@ -2472,7 +2489,7 @@ try {
         }
     } finally {
         $excel.Calculation = $previousCalc
-        $excel.Run('TaxLawUpdater.RecalculateCase')
+        $excel.Run(($staleMacroPrefix + 'RecalculateCase'))
         $excel.EnableEvents = $false
     }
     Assert-Value $relativeSheet.Range('E8').Value2 610000 'Fifth-relative tax deduction after auto recalc'
@@ -2481,7 +2498,7 @@ try {
     $relativeSheet.Range('B8,C8').ClearContents()
     $relativeSheet.Range('D8').Value2 = '未確認'
     $homeSheet.Range('D24').Value2 = $previousRelativeReturnMode
-    $excel.Run('TaxLawUpdater.RecalculateCase')
+    $excel.Run(($staleMacroPrefix + 'RecalculateCase'))
     Assert-Value $homeSheet.Range('B8').Value2 109000 'Normal result restored after clearing test relative'
     QA-Stage 'relative-sheet-manual-stale-result-pass'
 
