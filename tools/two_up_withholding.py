@@ -88,9 +88,12 @@ def detect(page, text_page):
     if not 0 <= text_page.count_chars() <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
     text = compact(text_page.get_text_bounded())
-    if text.count(TITLE) < 2:
+    title_count = text.count(TITLE)
+    repeated_grid = all(text.count(label) >= 2 for label in
+                        ("支払金額", "所得控除の額の合計額", "源泉徴収税額"))
+    if title_count < 2 and not repeated_grid:
         return None
-    if (text.count(TITLE) != 2 or abs(width-841.89) > 2 or
+    if (title_count != 2 or abs(width-841.89) > 2 or
             abs(height-595.28) > 2):
         raise ValueError("UNSUPPORTED_MULTIFORM_LAYOUT")
     items = glyphs(text_page, height)
@@ -111,7 +114,10 @@ def detect(page, text_page):
             raise ValueError("UNSUPPORTED_MULTIFORM_MARGIN")
         anchors = (((251, 90, 323, 102), "所得控除の額の合計額"),
                    ((332, 90, 406, 102), "源泉徴収税額"),
-                   ((115, 169, 192, 181), "社会保険料等の金額"))
+                   ((115, 169, 192, 181), "社会保険料等の金額"),
+                   ((265, 318, 293, 322.5), "基礎控除の額"),
+                   ((58, 255, 92, 260), "新生命保険料"),
+                   ((130, 255, 162, 260), "旧生命保険料"))
         for box, label in anchors:
             if label not in region(items, shift, box):
                 raise ValueError("UNSUPPORTED_MULTIFORM_GRID")
@@ -142,20 +148,32 @@ def extract_regions(items, shift):
     year = 2018+int(match[1]) if match else None
     # Unmapped adult-dependent, disability and exceptional marks must never
     # imply zero. Restrict automatic calculation to reconciled ordinary cases.
-    for box in ((149, 161, 307, 171), (329, 161, 409, 171),
-                (31, 494, 201, 528)):
+    for box in ((149, 161, 307, 171), (329, 161, 409, 171)):
         value = region(items, shift, box)
-        if re.search(r"[1-9○〇◯●✔✓]", value):
+        if value and not re.fullmatch(r"0+", value):
             flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
             break
-    # A housing loan requires its own independently verified date / class /
-    # possible-credit fields. Do not apply an estimate without them.
-    if any(fields.get(k, 0) for k in
-           ("mortgage_credit", "mortgage_claim_count", "mortgage_possible_credit",
-            "special_relative_deduction_reference", "income_adjustment")):
+    # Actual checkboxes occupy the short row immediately below their labels.
+    # The previous 494–528pt window overlapped the employer postal address.
+    if region(items, shift, (31, 481, 201, 494)):
         flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
+    if (region(items, shift, (31, 161, 85, 171))
+            and not fields.get("spouse_deduction_reference")):
+        flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
+    if any(fields.get(k, 0) for k in
+           ("special_relative_deduction_reference", "income_adjustment")):
+        flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
+    # Mortgage credit/claim count are passed to the existing mortgage model.
+    # An abbreviated occupancy year without an explicit era is not guessed.
+    # Missing occupancy/possible amount therefore remains a specific HOLD.
     return year, fields, name, flags
 
 
 def extract(page, text_page, shift):
-    return extract_regions(glyphs(text_page, page.get_size()[1]), shift)
+    from municipality_hint import municipality_from_address
+    items = glyphs(text_page, page.get_size()[1])
+    year, fields, name, flags = extract_regions(items, shift)
+    # The recipient address is the upper-left row, never the employer row.
+    # Only the existing municipality candidate escapes this function.
+    hint = municipality_from_address(region(items, shift, (68, 45, 229, 54)))
+    return year, fields, name, flags, hint

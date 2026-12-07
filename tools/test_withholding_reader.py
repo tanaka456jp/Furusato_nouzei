@@ -944,8 +944,7 @@ class WithholdingTest(unittest.TestCase):
         self.assertNotIn('If sourceCount = 0 Then Exit Sub',code)
 
 
-if __name__=="__main__":
-    unittest.main(verbosity=2)
+
 
 
 class TwoUpLayoutTest(unittest.TestCase):
@@ -986,3 +985,73 @@ class TwoUpLayoutTest(unittest.TestCase):
         text.get_text_bounded.return_value = TITLE * 2
         with self.assertRaisesRegex(ValueError, "UNSUPPORTED_MULTIFORM_LAYOUT"):
             detect(page, text)
+
+
+    def test_two_up_pdf_logical_slots_and_provisional_calculation(self):
+        fitz = pdf_fixture_library()
+        from recipient_name import decode
+        # Independent PDF generator; all text, values and names are fictitious.
+        with TemporaryDirectory() as td:
+            path = Path(td) / "synthetic-two-up.pdf"
+            doc = fitz.open()
+            expected = []
+            for physical in range(2):
+                page = doc.new_page(width=841.89, height=595.28)
+                for side, shift in enumerate((0, 418.1)):
+                    def put(x, y, text, size=7, font="japan"):
+                        page.insert_text((x+shift, y), text, fontsize=size,
+                                         fontname=font)
+                    put(103.5, 23, "令和　８年分", 13)
+                    put(192.2, 23, "給与所得の源泉徴収票", 13)
+                    put(106, 98, "支払金額")
+                    put(180, 96, "給与所得控除後の金額", 5)
+                    put(253.7, 100, "所得控除の額の合計額", 7)
+                    put(338.7, 100, "源泉徴収税額", 7)
+                    put(118.4, 178.7, "社会保険料等の金額", 7)
+                    put(267.2, 323.1, "基礎控除の額", 4)
+                    put(60.8, 260.2, "新生命保険料", 5)
+                    put(130.3, 260.2, "旧生命保険料", 5)
+                    put(71, 53, "東京都千代田区", 9)
+                    name = ("試験甲", "試験乙", "試験丙", "試験丁")[physical*2+side]
+                    put(260, 89, name, 11)
+                    gross = 3200000 + (physical*2+side)*400000
+                    # Choose known independent statutory salary values, not
+                    # any amount appearing in the actual user's PDF.
+                    salary = (2160000, 2440000, 2760000, 3080000)[physical*2+side]
+                    social = 310000 + (physical*2+side)*10000
+                    total = 1040000 + social
+                    taxable = (salary-total)//1000*1000
+                    tax = (taxable*5*1021//100000)//100*100
+                    values = (gross, salary, total, tax)
+                    for x, value in zip((125, 198, 270, 355), values):
+                        put(x, 121, str(value), 11, "helv")
+                    put(151, 200, str(social), 9, "helv")
+                    put(299, 328, "1040000", 9, "helv")
+                    # Printed employer-area number is not a checkbox.
+                    put(75, 516, "123", 9, "helv")
+                    expected.append((name, values))
+            doc.save(path)
+            doc.close()
+            self.assertEqual(pdf_page_count(path), 4)
+            self.assertEqual(extract(path)["fields"], {})
+            for number, (name, values) in enumerate(expected, 1):
+                result = extract(path, page_number=number,
+                                 include_recipient_name=True)
+                self.assertEqual(result["year"], 2026)
+                self.assertEqual(decode(result["recipient_name_hex"]), name)
+                self.assertEqual(tuple(result["fields"][k] for k in (
+                    "salary_gross", "salary_reference", "deductions_reference",
+                    "income_tax_withheld")), values)
+                self.assertFalse(any(w.startswith(("INVALID_", "UNSUPPORTED_"))
+                                     for w in result["warnings"]), result["warnings"])
+                self.assertEqual(result["municipality_hint"]["class"], "STANDARD")
+            rows = all_page_rows(path, target_year=2026)
+            self.assertEqual([row["PAGE"] for row in rows], [1, 2, 3, 4])
+            self.assertEqual([row["STATUS"] for row in rows], ["PROVISIONAL"]*4)
+            self.assertEqual([decode(row["RECIPIENT_NAME_HEX"]) for row in rows],
+                             [x[0] for x in expected])
+            self.assertTrue(all(type(row["REFERENCE_LIMIT"]) is int for row in rows))
+
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

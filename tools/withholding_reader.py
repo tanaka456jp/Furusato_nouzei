@@ -338,9 +338,9 @@ def pdf_content(path, page_number):
                     raise ValueError("PDF text length outside supported range")
                 if shift is not None:
                     from two_up_withholding import extract as extract_two_up
-                    year, fields, name, flags = extract_two_up(page, text_page, shift)
-                    return {"year": year, "fields": fields,
-                            "name": name, "flags": flags}
+                    year, fields, name, flags, hint = extract_two_up(page, text_page, shift)
+                    return {"year": year, "fields": fields, "name": name,
+                            "flags": flags, "municipality_hint": hint}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
                     return (text, pdf_words(text_page, page.get_bbox()[3]),
@@ -511,12 +511,15 @@ def extract(path,page_number=None,include_recipient_name=False):
         except (KeyError, TypeError, ValueError):
             flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
         # The basic/optional source fields remain available for manual review.
+        from recipient_name import validate_name
+        name = validate_name(content["name"])
+        if not name:
+            flags.append("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW")
         report = finish(year, fields, "PDF_PAGE_SELECTED", flags)
-        if include_recipient_name:
-            from recipient_name import validate_name
-            name = validate_name(content["name"])
-            if name:
-                report["recipient_name_hex"] = encode_name(name)
+        if content.get("municipality_hint"):
+            report["municipality_hint"] = content["municipality_hint"]
+        if include_recipient_name and name:
+            report["recipient_name_hex"] = encode_name(name)
         return report
     text,words,mode=content
     vals,flags=extract_codes(words) if words else ({},[])
