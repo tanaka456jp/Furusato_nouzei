@@ -12,6 +12,18 @@ assert.equal(result.release,"HOLD");
 assert.equal(result.ads,"NOT_ENABLED");
 assert.equal(result.ocr,"LOCAL_ONLY_REVIEW");
 assert.equal(result.deployment,"NOT_RUN");
+// Preserve the single-object stdout contract while independently verifying
+// the fixed-memory evidence against the bytes that the browser will load.
+const crypto=require("node:crypto");
+const digest=b=>crypto.createHash("sha256").update(b).digest("hex");
+const memoryWasm=fs.readFileSync(path.join(out,"vendor/tesseract/core/tesseract-core-lstm.wasm"));
+const memoryLoader=fs.readFileSync(path.join(out,"vendor/tesseract/core/tesseract-core-lstm.wasm.js"));
+const originalMemoryWasm=fs.readFileSync(path.join(root,"node_modules/tesseract.js-core/tesseract-core-lstm.wasm"));
+const declared=require("../scripts/fixed-ocr-memory.cjs").memorySection(memoryWasm);
+assert.deepEqual([declared.min,declared.max],[2048,2048]);
+assert.deepEqual(result.ocrMemory,{status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:128,maximumMiB:128,upstreamWasmSha256:digest(originalMemoryWasm),wasmSha256:digest(memoryWasm),loaderSha256:digest(memoryLoader),release:"HOLD"});
+assert.notEqual(result.ocrMemory.upstreamWasmSha256,result.ocrMemory.wasmSha256);
+console.log("PUBLIC_OCR_FIXED_MEMORY_SINGLE_BUILD_REPORT_PASS");
 for(const name of ["index.html","style.css","app.js","about.html","privacy.html","terms.html",
  "engine.js","robots.txt","_headers", "ocr.js","batch.js","batch-name.js","batch-core.js","ocr-review.js","ocr-quality.js","ocr-layout.js","ocr-regions.js","ocr-image-header.js","pdf-compat.js","pdf-gcodes.js",
  "vendor/tesseract/tesseract.min.js","vendor/tesseract/worker.min.js",

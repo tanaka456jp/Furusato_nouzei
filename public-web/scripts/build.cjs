@@ -86,10 +86,11 @@ for(const name of cores)copy(path.join(coreSrc,name),
  const originalLoader=fs.readFileSync(loader,"utf8"),originalWasm=fs.readFileSync(binary);
  const fixed=fixedMemory.patchPair(originalLoader,originalWasm);
  fs.writeFileSync(loader,fixed.loader,"utf8");fs.writeFileSync(binary,fixed.wasm);
- console.log(JSON.stringify({status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:128,maximumMiB:128,
+ // Keep stdout a single JSON object for existing build consumers.
+ const ocrMemory={status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:128,maximumMiB:128,
    upstreamWasmSha256:crypto.createHash("sha256").update(originalWasm).digest("hex"),
    wasmSha256:crypto.createHash("sha256").update(fixed.wasm).digest("hex"),
-   loaderSha256:crypto.createHash("sha256").update(fixed.loader).digest("hex"),release:"HOLD"}));
+   loaderSha256:crypto.createHash("sha256").update(fixed.loader).digest("hex"),release:"HOLD"};
 // These npm packages declare MIT metadata, but the actual traineddata
 // bytes are the Apache-2.0 assets published in naptha/tessdata.
 const models={
@@ -153,7 +154,7 @@ fs.writeFileSync(path.join(dest,"robots.txt"),
 const hash=crypto.createHash("sha256").update(engine).digest("hex");
 console.log(JSON.stringify({
  status:"STATIC_REVIEW_BUILD_PASS",engineVersion:"v"+ver[1],
- ocrLibraryVersion:"6.0.1",ocrCoreVersion:"6.1.2",
+ ocrLibraryVersion:"6.0.1",ocrCoreVersion:"6.1.2",ocrMemory,
  sourceEngine:"gas/Engine.gs",sourceSha256:hash,
  deployment:"NOT_RUN",ads:"NOT_ENABLED",ocr:"LOCAL_ONLY_REVIEW",
  privacy:"NO_SOURCE_DOCUMENT_UPLOAD_OR_STORAGE; SELF_HOSTED_LIBRARY_FETCHES_ONLY",searchIndex:"DISABLED",
