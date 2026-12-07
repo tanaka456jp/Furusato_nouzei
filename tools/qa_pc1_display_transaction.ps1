@@ -158,5 +158,6 @@ try{
     }
 }finally{
     Restore-Original
+    if($watch -and -not $watch.HasExited){[void]$watch.WaitForExit(10000)}
 }
 if(-not $can150){throw '1366x768_MODE_NOT_SUPPORTED_HOLD'}
