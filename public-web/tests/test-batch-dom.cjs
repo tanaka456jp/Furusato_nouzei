@@ -344,6 +344,9 @@ function type(idx,key,value){
  assert.equal(choose(1,"confirmed").disabled,false);
  console.log("PUBLIC_WEB_BATCH_FIXED_FAILURE_DIAGNOSTICS_PASS; synthetic only; HOLD");
  // Mixed physical layout: page 1 contains left/right, page 2 one slip.
+ // Reset earlier deliberately damaged fixtures before this independent case.
+ reviews[0]={year:2025,eligibleForManualTransfer:true,candidates:candidatesA,recipientName:"架空一郎"};
+ reviews[1]={year:2026,eligibleForManualTransfer:true,candidates:candidatesB,recipientName:"架空二郎"};
  injectTwoUp=true;
  d.getElementById("batchScan").click();
  for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
