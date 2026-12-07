@@ -1,0 +1,64 @@
+name: Excel v4.18.36 remaining display acceptance (synthetic only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/excel-v41836-final-display.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  pc1-display:
+    if: github.repository == 'tanaka456jp/Furusato_nouzei'
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: powershell
+    env:
+      ACCEPTED_HEAD: '07f22f215a4db2b2f896ab4735379b98203efaec'
+      ACCEPTED_BOOK_SHA: '8bbd4974314ffe2048d792efbae4d8faf7a9a2aeec37763dcaeeebb1d6c011f5'
+      QA_ROOT: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '07f22f215a4db2b2f896ab4735379b98203efaec'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
+          path: ${{ env.QA_ROOT }}/accepted
+      - name: Observe actual current Excel display mode (no system changes)
+        id: measure
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not [Environment]::UserInteractive) { throw 'INTERACTIVE_DESKTOP_REQUIRED' }
+          if ((git rev-parse HEAD).Trim() -cne $env:ACCEPTED_HEAD) { throw 'WRONG_SOURCE_HEAD' }
+          $book = Join-Path $env:QA_ROOT 'accepted/review/Furusato_nouzei.xlsm'
+          if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:ACCEPTED_BOOK_SHA) { throw 'WRONG_ACCEPTED_WORKBOOK' }
+          $folder = Join-Path $env:QA_ROOT 'display'
+          & .\tools\probe_display_layout.ps1 -Workbook $book -EvidenceDirectory $folder -SourceHead $env:ACCEPTED_HEAD
+          $report = Get-Content -LiteralPath (Join-Path $folder 'display_review.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          Write-Host ('DISPLAY_OBSERVED_MODE=' + $report.mode + '; STATUS=' + $report.status)
+          if ($report.status -cne 'MEASURED') { throw ('DISPLAY_UNVERIFIED_' + $report.failure_category) }
+          if ($report.mode -notin @('1920x1080@100','1366x768@150')) { throw 'REMAINING_MODE_NOT_CURRENTLY_CONFIGURED_NO_NEW_PASS' }
+          python tools/verify_release_display_matrix.py --workbook-sha256 $env:ACCEPTED_BOOK_SHA --source-head $env:ACCEPTED_HEAD --folders $folder --modes $report.mode --output (Join-Path $folder 'display_acceptance.json')
+          if ($LASTEXITCODE -ne 0) { throw 'DISPLAY_MATRIX_HOLD' }
+          ('Verified actual remaining mode: ' + $report.mode) >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload verified synthetic worksheet evidence only
+        if: steps.measure.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Excel_v41836_remaining_display_${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QA_ROOT }}/display/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove isolated test files
+        if: always()
+        run: |
+          if (Test-Path -LiteralPath $env:QA_ROOT) { Remove-Item -LiteralPath $env:QA_ROOT -Recurse -Force }
