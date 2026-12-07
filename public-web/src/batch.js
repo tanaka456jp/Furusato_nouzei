@@ -39,7 +39,7 @@
  }
  const engineFailureStages=new Set(["OCR_WORKER_INIT","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_TERMINATE","OCR_WORKER_TERMINATE_TIMEOUT","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT"]);
  function say(text){status.textContent=text;}
- function readCompletion(total){
+ function readCompletion(total,split=false){
   const failed=rows.filter(row=>row.readFailure),held=rows.filter(row=>!row.readFailure&&!row.sourceValid).length;
   const candidates=total-failed.length-held;
   let message=total+"ページの処理が終了しました（確認候補"+candidates+"ページ、原票確認待ち"+held+"ページ、読取不能"+failed.length+"ページ）。";
@@ -48,6 +48,7 @@
    if(failed.some(row=>engineFailureStages.has(row.readFailure.stage)))message+="端末内OCRに障害が発生しました。確認候補のページは先に確認・試算できます。障害ページは電子PDF・手入力をご利用いただくか、必要な結果を保存後、ページを再読み込みして原票を選び直してください。";
    else message+="読取不能のページは原票を確認し、電子PDF・手入力をご利用ください。";
   }
+  if(split)message=message.replaceAll("ページ","人分");
   return message+"受給者氏名、参照原票年分、対象年見込額と追加控除を個別に確認してください。";
  }
  function updateButtons(){
@@ -104,7 +105,7 @@
     tr.dataset.readFailureStage=r.readFailure.stage;
     if(r.readFailure.phase)tr.dataset.readFailurePhase=r.readFailure.phase;
    }
-   cell(tr,String(r.page));
+   cell(tr,core.pageLabel(r));
    const label=cell(tr,"");
    const name=formControl("input",{
     type:"text",autocomplete:"off",maxLength:"40",
@@ -389,21 +390,33 @@
      if(stale())break;
      // A failed auxiliary read must not qualify as a genuine negative.
      if(Array.isArray(review?.reasons)&&review.reasons.includes("BILINGUAL_RECHECK_FAILED"))throw Error("BILINGUAL_RECHECK_FAILED");
-     row=core.fromPage(page,review,plannedYear);
+     if(Array.isArray(review)){
+      if(review.length!==2)throw Error("BATCH_PAGE_READ");
+      if(rows.length+2>core.MAX_ROWS){rows=[];render();say("源泉徴収票は最大20人分です。PDFを分けてください。");return;}
+      for(let slot=0;slot<2;slot++){
+       const entry=review[slot];
+       const r=core.fromPage(rows.length+1,entry,plannedYear);
+       r.sourcePage=page;r.sourceSlot=slot===0?"L":"R";
+       rows.push(r);
+      }
+      render();continue;
+     }
+     row=core.fromPage(rows.length+1,review,plannedYear);
     }catch(error){
      if(stale())break;
      const failure=readFailure(error);
-     row=core.holdRow(page,engineFailureStages.has(failure.stage)?"読取不能：端末内OCR障害・原票確認が必要":"読取不能：手入力・原票確認が必要");
+     row=core.holdRow(rows.length+1,engineFailureStages.has(failure.stage)?"読取不能：端末内OCR障害・原票確認が必要":"読取不能：手入力・原票確認が必要");
      row.readFailure=failure;
      row.year=plannedYear;
     }
-    rows.push(row);
+    if(rows.length>=core.MAX_ROWS){rows=[];render();say("源泉徴収票は最大20人分です。PDFを分けてください。");return;}
+    row.sourcePage=page;rows.push(row);
     render();
    }
    if(!stale())
-    say(readCompletion(doc.numPages));
+    say(readCompletion(rows.length,rows.some(r=>r.sourceSlot)));
   }catch(_){
-   if(!stale())say("PDFを解析できません。1～20ページ、8MB以下、各ページ1人分か確認してください。数値は表示しません。");
+   if(!stale())say("PDFを解析できません。1～20ページ、8MB以下、対応する原票配置か確認してください。数値は表示しません。");
   }finally{
    if(opened){
     try{await reader.close(opened.session);}catch(_){}

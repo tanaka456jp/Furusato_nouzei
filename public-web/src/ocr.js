@@ -998,14 +998,19 @@
   // Shared PDF page reader for the legacy single-slip screen and
   // page-by-page batch screening. Never assumes consecutive pages are the
   // same taxpayer; each page is isolated and must be reviewed independently.
-  async function analyzePdfPage(page,pdfSession,isStale,includeRecipient){
+  async function analyzePdfPage(page,pdfSession,isStale,includeRecipient,provided){
     var canvas=null,result;
     function ensureCurrent(){
       if(isStale())throw Error("OCR_SOURCE_CANCELLED");
     }
     try{
-          var extracted=await digitalPdfText(page,pdfSession,isStale);
+          var extracted=provided||await digitalPdfText(page,pdfSession,isStale);
           ensureCurrent();
+          // Single-slip mode may not silently select one of two taxpayers.
+          if(!provided&&!extracted.emptyTextLayer){
+            const split=window.FurusatoPdfLayout.splitTwoUp(extracted.items,page.view,page.rotate);
+            if(split.status!=="SINGLE")return {year:null,candidates:{},reasons:["PDF_MULTIFORM_USE_BATCH"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
+          }
           if(extracted.emptyTextLayer){
             // No PDF text operators: scanned image-only single-page PDF.
             // This is the only fallback for EMPTY, not for malformed layers.
@@ -1085,6 +1090,9 @@
             // supply missing digital text candidates. It still needs original
             // verification and full tax-engine checks before any estimate.
             result=positioned;
+          }else if(provided){
+            // Never rasterize the WHOLE physical page for a half's fallback.
+            result={year:null,candidates:{},reasons:["PDF_MULTIFORM_HALF_REVIEW"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
           }else{
             canvas=await rasterizePdf(page,pdfSession);
             ensureCurrent();
@@ -1127,7 +1135,23 @@
       if(isStale())throw Error("OCR_SOURCE_CANCELLED");
       var page=await pdf.getPage(pageNo);
       if(isStale())throw Error("OCR_SOURCE_CANCELLED");
-      return analyzePdfPage(page,session,isStale,true);
+      const extracted=await digitalPdfText(page,session,isStale);
+      if(isStale())throw Error("OCR_SOURCE_CANCELLED");
+      if(extracted.emptyTextLayer)return analyzePdfPage(page,session,isStale,true);
+      const split=window.FurusatoPdfLayout.splitTwoUp(extracted.items,page.view,page.rotate);
+      if(split.status==="SINGLE")return analyzePdfPage(page,session,isStale,true);
+      const hold=()=>({year:null,candidates:{},reasons:["PDF_MULTIFORM_HALF_REVIEW"],eligibleForManualTransfer:false,autoApproved:false,originalCompared:false});
+      if(split.status==="HOLD"){
+        try{page.cleanup();}catch(_){}
+        return [hold(),hold()];
+      }
+      const reviews=[];
+      for(const part of split.parts){
+        if(isStale())throw Error("OCR_SOURCE_CANCELLED");
+        try{reviews.push(await analyzePdfPage(page,session,isStale,true,{...part,emptyTextLayer:false}));}
+        catch(error){if(isStale())throw error;reviews.push(hold());}
+      }
+      return reviews;
     },
     async close(session){
       if(!session)return;

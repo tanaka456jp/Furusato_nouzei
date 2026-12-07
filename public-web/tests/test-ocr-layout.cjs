@@ -172,3 +172,24 @@ assert.deepEqual(unsupportedSplit.reasons,["LAYOUT_YEAR_UNSUPPORTED"]);
 assert.match(runtime,/!digital\.yearConflict&&!digital\.yearUnsupported/);
 assert.match(runtime,/digital\.yearUnsupported===true/);
 console.log("PUBLIC_OCR_PDF_POSITION_NEGATIVE_AND_SOURCE_CANDIDATE_AUDIT_SYNTHETIC_PASS; not accuracy proof");
+
+// Synthetic native-text A4 landscape: two distinct taxpayers, arbitrary input order.
+const splitTwoUp=require("../src/ocr-layout.js").splitTwoUp;
+const makeHalf=(offset,amount)=>[
+ ["給与所得の源泉徴収票",150,575,120],["支払金額",100,505,35],
+ ["給与所得控除後の金額",180,505,70],["所得控除の額の合計額",260,505,70],
+ ["源泉徴収税額",345,505,50],["社会保険料等の金額",120,420,70],
+ [String(amount),125,475,35]
+].map(([str,x,y,width])=>({str,width,transform:[1,0,0,1,x+offset,y]}));
+const left=makeHalf(0,1234567),right=makeHalf(418,7654321),view=[0,0,841.89,595.28];
+const separated=splitTwoUp([...right,...left],view,0);
+assert.equal(separated.status,"SPLIT");
+assert.ok(separated.parts[0].text.includes("1234567"));
+assert.ok(!separated.parts[0].text.includes("7654321"));
+assert.ok(separated.parts[1].text.includes("7654321"));
+assert.ok(!separated.parts[1].text.includes("1234567"));
+assert.equal(splitTwoUp(left,view,0).status,"SINGLE");
+assert.equal(splitTwoUp([...left,...right.slice(0,-2)],view,0).status,"HOLD");
+assert.equal(splitTwoUp([...left,...right],view,90).status,"HOLD");
+assert.equal(splitTwoUp([...left,...right,{str:"999",width:20,transform:[1,0,0,1,415,475]}],view,0).status,"HOLD");
+console.log("PUBLIC_NATIVE_TWO_UP_PARTITION_SYNTHETIC_PASS");

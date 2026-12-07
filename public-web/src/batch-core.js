@@ -164,7 +164,7 @@
  // Bind every derived amount to the current row inputs, including edits
  // made outside the normal UI event path.
  function snapshot(row){
-  return JSON.stringify([row.page,row.label,row.year,row.sourceYear,row.candidates,
+  return JSON.stringify([row.page,row.sourcePage,row.sourceSlot,row.label,row.year,row.sourceYear,row.candidates,
     row.originalCandidates,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
     row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,
     row.originalYear,row.familySourceText,row.familyTargetText,row.familyReviewed,row.insuranceReviewed,row.otherReviewed,...OTHER_FIELDS.map(k=>row[k]),...MEDICAL_FIELDS.map(k=>row[k]),row.highReviewed,...HIGH_FIELDS.map(k=>row[k]),row.mortgageReviewed,...MORTGAGE_FIELDS.map(k=>row[k]),
@@ -661,6 +661,10 @@
  function outputComparison(row){
   return canOutputEstimate(row)&&row.comparison?row.comparison:null;
  }
+ function pageLabel(row){
+  const page=Number.isSafeInteger(row.sourcePage)&&row.sourcePage>=1?row.sourcePage:row.page;
+  return String(page)+(row.sourceSlot==="L"?"（左）":row.sourceSlot==="R"?"（右）":"");
+ }
  function csv(rows){
   if(!Array.isArray(rows)||rows.length>MAX_ROWS)
    throw Error("BATCH_CSV_ROWS_INVALID");
@@ -672,7 +676,7 @@
    const v=r.sourceValid?r.candidates:null;
    const accepted=canOutputEstimate(r);
    const comparison=outputComparison(r);
-   lines.push([r.page,labelFor(r),r.sourceYear??"",r.year??"",
+   lines.push([pageLabel(r),labelFor(r),r.sourceYear??"",r.year??"",
     v?.salaryGross??"",v?.salaryIncomeReference??"",
     v?.deductionsReference??"",
     accepted?r.appliedDeductionsYen:"",
@@ -693,5 +697,5 @@
   // UTF-8 BOM is an intentional local Excel compatibility aid.
   return "\ufeff"+lines.join("\r\n")+"\r\n";
  }
- return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,invalidate,calculate,labelFor,csv});
+ return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,invalidate,calculate,labelFor,pageLabel,csv});
 }));

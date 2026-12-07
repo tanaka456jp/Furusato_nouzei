@@ -219,5 +219,50 @@
    reasons:[],sourcePersisted:false};
  }
 
- return {audit:audit,extract:extract,crossCheckExtracted:crossCheckExtracted,boundedTextLayer:boundedTextLayer};
+ // Recognize only native-text, unrotated A4 landscape with independently
+ // anchored left/right withholding forms. Never use a partial split.
+ // The per-half text layer retains its original coordinates and order.
+ function splitTwoUp(items,view,rotation){
+  const single={status:"SINGLE"},hold={status:"HOLD"};
+  if(!Array.isArray(view)||view.length!==4||view.some(v=>!Number.isFinite(v))||
+     Math.abs(view[2]-view[0]-841.89)>2||Math.abs(view[3]-view[1]-595.28)>2)return single;
+  if(!Array.isArray(items)||items.length>4000)return hold;
+  const mid=(view[0]+view[2])/2, halves=[[],[]];
+  let crossing=false;
+  for(const item of items){
+   if(typeof item?.str!=="string"||!clean(item.str))continue;
+   const t=item.transform;
+   if(!Array.isArray(t)||t.length!==6||t.some(v=>!Number.isFinite(v))||
+      !Number.isFinite(item.width)||item.width<0)return hold;
+   const x=t[4],end=x+item.width;
+   if(x<mid&&end>mid+0.5)crossing=true;
+   halves[x>=mid?1:0].push(item);
+  }
+  const lines=part=>{
+   const groups=[];
+   for(const i of [...part].sort((a,b)=>b.transform[5]-a.transform[5]||a.transform[4]-b.transform[4])){
+    const y=i.transform[5];
+    let g=groups[groups.length-1];
+    if(!g||Math.abs(g.y-y)>3){g={y,items:[]};groups.push(g);}
+    g.items.push(i);
+   }
+   return groups.map(g=>clean(g.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join("")));
+  };
+  const title="給与所得の源泉徴収票";
+  const labels=["支払金額","給与所得控除後の金額","所得控除の額の合計額","源泉徴収税額","社会保険料等の金額"];
+  const counts=halves.map(part=>{
+   const ls=lines(part);
+   const n=word=>ls.reduce((sum,line)=>sum+line.split(word).length-1,0);
+   return {title:n(title),labels:labels.map(n)};
+  });
+  const duplicate=counts.reduce((n,c)=>n+c.title,0)>=2||
+   labels.every((_,i)=>counts[0].labels[i]+counts[1].labels[i]>=2);
+  if(!duplicate)return single;
+  if(rotation!==0||crossing||counts.some(c=>c.title!==1||c.labels.some(n=>n!==1)))return hold;
+  const parts=halves.map(part=>boundedTextLayer(part));
+  if(parts.some(part=>part.status!=="OK"))return hold;
+  return {status:"SPLIT",parts};
+ }
+
+ return {audit:audit,extract:extract,crossCheckExtracted:crossCheckExtracted,boundedTextLayer:boundedTextLayer,splitTwoUp:splitTwoUp};
 }));
