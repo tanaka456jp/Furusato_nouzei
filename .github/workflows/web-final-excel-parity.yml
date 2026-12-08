@@ -1,0 +1,84 @@
+name: WEB final Excel artifact parity (NO DEPLOY)
+on:
+  push:
+    branches: [qa/web-final-excel-parity-20261208]
+    paths: ['.github/workflows/web-final-excel-parity.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
+          path: _excel
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '48032120831'
+          name: Furusato_Public_Web_COMPLETE_OFFLINE_QA_48032120831
+          path: _web
+      - name: Verify exact accepted synthetic observations and shipped engine bytes
+        run: |
+          sha256sum -c <<'SHA'
+          3669a164f3668eb9cf1af389addb883b2f4a8bdc7c69e00e63e0010e48df8e70  _excel/excel_gas_41_observations.json
+          2592d9dd94088aaea04143425b4b0b4564d21d8f733c56e42328be30d46ea705  _excel/excel_gas_41_comparison.json
+          98ea9690c5fd3c4e8813fab9cef90363f41e1634098f5017b7262e798d4ee81b  _web/engine.js
+          e157032d2b480e27d47f5835a2323e98d8c733ae08d58a9a8a39c22ef7e4a1e4  _web/resident-levy.js
+          2d4a6124c564a2035a09feb23ddf2af1fe3de9f9e92faee0a44016ab7dee4614  _web/app.js
+          SHA
+      - name: Exact final Excel comparison and conservative municipality cap regression
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const e=read('_excel/excel_gas_41_observations.json'),c=read('_excel/excel_gas_41_comparison.json');
+          const book='8bbd4974314ffe2048d792efbae4d8faf7a9a2aeec37763dcaeeebb1d6c011f5';
+          assert.equal(e.workbookSha256,book);assert.equal(c.workbookSha256,book);
+          assert.equal(c.actualExcelCOM,true);assert.equal(c.excelCalculationDoneCount,41);
+          assert.equal(c.matched,41);assert.equal(c.mismatchCount,0);assert.equal(e.results.length,41);
+          assert.equal(new Set(e.results.map(x=>x.id)).size,41);
+          const ctx={};vm.runInNewContext(fs.readFileSync('_web/engine.js','utf8'),ctx,{timeout:3000});
+          const local=require('./_web/resident-levy.js');
+          let income=0,pooled=0,assessed=0,legacyLimit=0,displayMatches=0;
+          const conservativeDifferences=[];
+          for(const x of e.results){
+            assert.equal(x.calcState,0);assert.equal(x.filing,'one-stop');
+            const y=ctx.FurusatoEngine.calculate({year:x.year,incomeType:'salary',filing:x.filing,salaryGross:x.salaryGross,socialInsurance:x.socialInsurance,acknowledgedExclusions:true});
+            assert.equal(y.status,'ESTIMATE',x.id);
+            assert.equal(y.calculation.salaryIncomeYen,x.salaryIncomeYen,x.id);income++;
+            assert.equal(y.calculation.residentIncomeLevyYen,x.residentIncomeLevyYen,x.id);pooled++;
+            assert.equal(y.donationLimitYen,x.donationLimitYen,x.id);legacyLimit++;
+            const args={year:x.year,salaryIncome:x.salaryIncomeYen,socialInsurance:x.socialInsurance,municipality:'standard',conditions:'basic-only-reviewed'};
+            const levy=local.calculate(args);
+            assert.equal(levy.status,'ESTIMATE',x.id);
+            assert.equal(levy.calculation.residentIncomeLevyYen,x.residentAssessedIncomeLevyYen,x.id);assessed++;
+            assert.equal(levy.calculation.pooledComparisonYen,x.residentIncomeLevyYen,x.id);
+            const ref=local.oneStopReference(args);
+            assert.equal(ref.status,'ESTIMATE',x.id);
+            const amount=Math.min(y.donationLimitYen,ref.donationLimitYen);
+            assert.ok(amount<=x.donationLimitYen,x.id);
+            if(amount===x.donationLimitYen)displayMatches++;
+            else conservativeDifferences.push({id:x.id,excel:x.donationLimitYen,web:amount});
+          }
+          assert.deepEqual(conservativeDifferences,[{id:'Y2025_G5812500',excel:71000,web:70000},{id:'Y2026_G5812500',excel:71000,web:70000}]);
+          const result={schema:'web-final-excel-artifact-parity/v1',excelRun:47765212125,webRun:48032120831,workbookSha256:book,webHead:'d8aaae128b071d9eaa1703e8c6a402d98e567215',cases:41,income,pooled,assessed,legacyLimit,displayMatches,conservativeDifferences,actualUiOperations:false,allTaxLawCoverage:false,release:'HOLD'};
+          fs.writeFileSync('parity_receipt.json',JSON.stringify(result,null,2));
+          console.log(JSON.stringify(result));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WEB_Final_Excel_Parity_Receipt
+          path: parity_receipt.json
+          if-no-files-found: error
+          retention-days: 14
