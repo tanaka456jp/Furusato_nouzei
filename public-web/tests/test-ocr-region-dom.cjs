@@ -28,6 +28,19 @@ let external=0,calls=0,closed=0,recheckWrong=false,roiCalls=0,separateMode=false
 win.fetch=()=>{external++;throw Error("REMOTE_REQUEST_FORBIDDEN");};
 win.createImageBitmap=async()=>({width:1200,height:800,close(){}});
 const gridDraws=[],lineDraws=[];let lineParameters=0;
+// Track the actual backing canvases used for full-page PNG encoding.
+// The test never relies on garbage collection or machine memory counters.
+let encodedCanvases=[],checkEarlyRelease=false,earlyReleaseChecks=0;
+function assertEarlyRelease(){
+ if(!checkEarlyRelease)return;
+ assert.ok(encodedCanvases.length>=3);
+ const [source,enhanced]=encodedCanvases;
+ assert.notEqual(source,enhanced);
+ assert.ok(source.width>0&&source.height>0,"original must remain available for crops");
+ assert.equal(enhanced.width,0,"unused enhanced canvas must be released before crop OCR");
+ assert.equal(enhanced.height,0);
+ earlyReleaseChecks++;
+}
 win.HTMLCanvasElement.prototype.getContext=function(){
  const canvas=this;
  return {fillStyle:"white",fillRect(){},drawImage(...args){
@@ -41,6 +54,7 @@ win.HTMLCanvasElement.prototype.getContext=function(){
 // Fake PNG header only; the recognition engine itself is mocked.
  win.HTMLCanvasElement.prototype.toBlob=function(callback,mime){
    assert.equal(mime,"image/png");
+   encodedCanvases.push(this);
    const bytes=new win.Uint8Array(33);
    bytes.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);
    const view=new win.DataView(bytes.buffer);
@@ -86,7 +100,7 @@ win.FurusatoPerspective={tryRectify:()=>({status:"UNVERIFIED",canvas:null}),
  tryDeskew:()=>{if(!deskewMock)return {status:"UNVERIFIED",canvas:null};
  const canvas=dom.createElement("canvas");canvas.width=1200;canvas.height=800;return {status:"APPLIED",canvas};}};
 win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
- roiCalls=0;rawRead=false;
+ roiCalls=0;rawRead=false;encodedCanvases=[];
  return {setParameters:async params=>{
   if(!gridMode){
    assert.equal(separateMode,false,"separate-cell mode must not change parameters");
@@ -126,6 +140,7 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
     return {data:{text:tableText,blocks:geometry,confidence:95}};
    }
    const idx=roiCalls-2;roiCalls++;
+   if(idx===0)assertEarlyRelease();
    const value=lines[idx]?.[2];
    return {data:{text:recheckWrong&&idx===2?"1,970,000円":value,confidence:94}};
   }
@@ -137,6 +152,7 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
   }
   const idx=roiCalls-1;
   roiCalls++;
+  if(idx===0)assertEarlyRelease();
   let value=lines[idx]?.[1]+" "+lines[idx]?.[2];
   if(recheckWrong&&idx===2)value="所得控除の額の合計額 1,970,000円";
   return {data:{text:value,confidence:94}};
@@ -176,8 +192,11 @@ async function main(){
  assert.match(dom.getElementById("slipReview").textContent,/複数の大きな明るい領域/);
  assert.equal(dom.getElementById("result").hidden,true);
  win.FurusatoPerspective.tryRectify=rectify;
+ checkEarlyRelease=true;
  file("first.png");
  await run();
+ assert.equal(earlyReleaseChecks,1);
+ checkEarlyRelease=false;
  assert.equal(calls,6,"two whole-page and four region rereads");
  assert.equal(lineParameters,1);
  assert.equal(lineDraws.length,4);
@@ -239,9 +258,12 @@ async function main(){
  win.FurusatoImageQuality.assessCanvas=assess;
  delete win.FurusatoImageQuality.faintGray;
  separateMode=true;recheckWrong=false;
+ checkEarlyRelease=true;
  file("separate.png");
  const sepBefore=calls;
  await run();
+ assert.equal(earlyReleaseChecks,2);
+ checkEarlyRelease=false;
  assert.equal(calls-sepBefore,6);
  assert.equal(transfer.disabled,false);
  assert.equal(form.elements.namedItem("salaryGross").value,"");
