@@ -757,6 +757,10 @@
           window.FurusatoSlipReview.reviewText(b?.data?.text));
         const agreed=regions.agreeSeparate(firstPlan,second);
         if(agreed.status!=="READY")return compared;
+        // The two page responses are no longer needed once the strict
+        // geometry agreement has produced the bounded crop plan.
+        a=null;b=null;
+        enhanced.width=enhanced.height=0;enhanced=null;
         const values=[];
         for(const region of agreed.rectangles){
           ensureCurrent();
@@ -789,6 +793,10 @@
           eligibleForManualTransfer:false,autoApproved:false,originalCompared:false
         };
         if(plan.status==="READY"){
+          // All subsequent paths in this eligible branch use only the
+          // bounded plan and reviewed candidates, not the page responses.
+          a=null;b=null;
+          enhanced.width=enhanced.height=0;enhanced=null;
           var values=[];
           // A single already-segmented Japanese line is not a full page.
           // Preserve native glyph size (the two full-page passes used it),
@@ -830,6 +838,10 @@
           compared.reasons=[...compared.reasons,"BILINGUAL_GEOMETRY_DISAGREEMENT"];
           return guarded(compared);
         }
+        // Agreement is complete. The crop passes need only the two
+        // canvases and bounded plans, not the potentially large raw text
+        // and nested block/word geometry returned by whole-page OCR.
+        a=null;b=null;
         try{
           // Change the language in the same WASM worker, never spawn a
           // second engine for one page. v7 reinitialize loads missing
@@ -878,6 +890,13 @@
         }
         return guarded(compared);
       }
+      // Retain only parsed review evidence for the grid fallback. Do not
+      // keep the full recognition responses alive across crop reads.
+      const gridPageReviews=!compared.eligibleForManualTransfer&&regions?.planGridCanvas
+        ?[window.FurusatoSlipReview.reviewText(a?.data?.text,true),
+          window.FurusatoSlipReview.reviewText(b?.data?.text,true)]
+        :null;
+      a=null;b=null;
       // Geometry is diagnostic unless all exact heading/label/amount
       // evidence agrees. No recovery over a partial digital text layer.
       if(!compared.eligibleForManualTransfer&&regions?.planGridCanvas){
@@ -944,9 +963,7 @@
                     reads.push({key:region.key,text:rec?.data?.text});
                   }finally{crop.width=0;crop.height=0;}
                 }
-                const fullPageReviews=[
-                  window.FurusatoSlipReview.reviewText(a?.data?.text,true),
-                  window.FurusatoSlipReview.reviewText(b?.data?.text,true)];
+                const fullPageReviews=gridPageReviews;
                 const header=regions.assessGridHeader(reads,fullPageReviews);
                 compared.gridHeaderStatus=header.status;
                 if(allowGridRecovery&&header.status==="MATCH"&&[3,4].includes(compared.gridDigitsMatched)&&
