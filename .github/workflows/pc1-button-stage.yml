@@ -13,9 +13,11 @@ jobs:
   stage:
     runs-on: [self-hosted, Windows, furusato-excel]
     timeout-minutes: 8
-    env:
-      QA_ROOT: ${{ runner.temp }}/furusato-button-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Set isolated temporary input path
+        shell: powershell
+        run: |
+          ('QA_ROOT=' + (Join-Path $env:RUNNER_TEMP ('furusato-button-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))) >> $env:GITHUB_ENV
       - uses: actions/checkout@v4
         with:
           ref: '97c927c34e3ea2df78f715115d910b55479ac5bd'
