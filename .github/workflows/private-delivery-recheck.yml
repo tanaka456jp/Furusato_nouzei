@@ -1,0 +1,33 @@
+name: Private delivery scope recheck (no display gates)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/private-delivery-recheck.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '07f22f215a4db2b2f896ab4735379b98203efaec'
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '7c7a5275451797000000338b202bd5a7f787a8ea'
+          path: _private_qa
+          persist-credentials: false
+      - name: Recheck exact original CI metadata and archives, including negative regressions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}/tools
+        run: python _private_qa/tools/private_delivery_readiness.py private_delivery_scope.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Private_v41836_scope_HOLD
+          path: private_delivery_scope.json
+          if-no-files-found: error
+          retention-days: 14
