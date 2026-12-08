@@ -1,0 +1,49 @@
+name: PC1 private button test staging (no execution)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-button-stage.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 8
+    env:
+      QA_ROOT: ${{ runner.temp }}/furusato-button-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '97c927c34e3ea2df78f715115d910b55479ac5bd'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
+          path: ${{ env.QA_ROOT }}/excel
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_DocumentReader_Windows_EXE_47765212125-1
+          path: ${{ env.QA_ROOT }}/reader
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47973830983'
+          name: Excel_v41836_SYNTHETIC_BUTTON_FIXTURE
+          path: ${{ env.QA_ROOT }}/fixture
+      - name: Stage private exact synthetic test inputs without opening any application
+        shell: powershell
+        run: |
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel' -or -not [Environment]::UserInteractive -or (Get-Process -Id $PID).SessionId -eq 0) { throw 'INTERACTIVE_PC1_REQUIRED' }
+          python tools/qa_pc1_stage_button_test.py $env:QA_ROOT
+          if ($LASTEXITCODE -ne 0) { throw 'BUTTON_STAGE_HOLD' }
