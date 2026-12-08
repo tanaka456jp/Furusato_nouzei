@@ -1,0 +1,80 @@
+name: Excel v4.18.36 synthetic button fixture preflight
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/excel-v41836-button-fixture.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fixture:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '07f22f215a4db2b2f896ab4735379b98203efaec'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pymupdf==1.26.4 pypdfium2==5.15.2 Pillow==13.0.0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_DocumentReader_Windows_EXE_47765212125-1
+          path: _accepted_reader
+      - name: Generate anonymous fixture and compare actual exact reader EXE bridge
+        shell: python
+        run: |
+          import hashlib, json, pathlib, subprocess, sys
+          import fitz
+          head = "07f22f215a4db2b2f896ab4735379b98203efaec"
+          exe_hash = "10dac232e8918d73788f250a78a3960c3c0775bf3d17801a4918f799560ad864"
+          exe, = pathlib.Path("_accepted_reader").rglob("FurusatoDocumentReader.exe")
+          assert hashlib.sha256(exe.read_bytes()).hexdigest() == exe_hash
+          assert subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip() == head
+          out = pathlib.Path("_button_fixture")
+          out.mkdir()
+          pdf = out / "SYNTHETIC_BUTTON_2026.pdf"
+          with fitz.open() as doc:
+              page = doc.new_page(width=595, height=842)
+              page.insert_text((141,50),"8",fontsize=12)
+              page.insert_text((93,60),"令和",fontname="japan",fontsize=12)
+              page.insert_text((77,58),"L01",fontsize=7)
+              page.insert_text((169,60),"年分",fontname="japan",fontsize=12)
+              page.insert_text((104,220),"G04",fontsize=7)
+              page.insert_text((178,220),"5,000,000",fontsize=12)
+              page.insert_text((452,220),"G08",fontsize=7)
+              page.insert_text((533,220),"0",fontsize=12)
+              page.insert_text((138,310),"G26",fontsize=7)
+              page.insert_text((215,310),"1,000,000",fontsize=12)
+              page.insert_text((40,500),"SYNTHETIC BUTTON QA ONLY - NO REAL PERSON OR TAX DOCUMENT",fontsize=10)
+              doc.save(pdf)
+          count = out / "count.txt"
+          result = out / "result.json"
+          bridge = out / "bridge.tsv"
+          subprocess.run([str(exe.resolve()),"--input",str(pdf.resolve()),"--output",str(count.resolve()),"--page-count"],check=True,timeout=45)
+          assert count.read_text(encoding="ascii").strip() == "1"
+          subprocess.run([str(exe.resolve()),"--input",str(pdf.resolve()),"--output",str(result.resolve()),"--bridge",str(bridge.resolve()),"--auto-reference-year","2026"],check=True,timeout=60)
+          rows = [line.split("\t") for line in bridge.read_text(encoding="ascii").splitlines()]
+          assert all(len(row)==2 for row in rows)
+          fields = dict(rows)
+          assert len(fields) == len(rows)
+          expected = {"YEAR":"2026","salary_gross":"5000000","income_tax_withheld":"0","social_insurance":"1000000"}
+          assert all(fields.get(k)==v for k,v in expected.items())
+          assert fields["STATUS"] in ("REQUIRES_REVIEW","READY_FOR_EXCEL_CROSSCHECK")
+          assert fields["AUTO_STATUS"] == "HOLD"
+          receipt = {"schema":"furusato-button-fixture-preflight/v1","source_head":head,"accepted_reader_sha256":exe_hash,"fixture_sha256":hashlib.sha256(pdf.read_bytes()).hexdigest(),"expected_cells":{"B11":2026,"B12":5000000,"B15":0,"B16":1000000},"expected_auto_status":"HOLD","reader_exe_bridge":"PASS","physical_button_click":"NOT_TESTED","release_decision":"HOLD"}
+          (out/"fixture_receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
+          print("EXACT_READER_EXE_BUTTON_FIXTURE_PREFLIGHT_PASS")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Excel_v41836_SYNTHETIC_BUTTON_FIXTURE
+          path: |
+            _button_fixture/SYNTHETIC_BUTTON_2026.pdf
+            _button_fixture/fixture_receipt.json
+          if-no-files-found: error
+          retention-days: 14
