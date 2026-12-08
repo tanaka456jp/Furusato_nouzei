@@ -485,7 +485,21 @@ async function main(){
    assert.equal(geometry.rowCount,2);
    assert.ok(geometry.labels&&geometry.cellsFit&&geometry.oneInputPerRecipient&&geometry.blankOptionalHidden&&geometry.resultVisible,JSON.stringify(geometry));
   }
-  await page.setViewportSize({width:390,height:844});
+  // Portrait -> landscape -> portrait on the same loaded synthetic rows.
+  // This exercises responsive browser CSS, not native device rotation.
+  for(const viewport of [{width:844,height:390},{width:390,height:844}]){
+   await page.setViewportSize(viewport);
+   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["109,000円","109,000円"]);
+   assert.equal(await firstRow.locator('[data-field="confirmed"]').isChecked(),true);
+   assert.equal(await secondRow.locator('[data-field="confirmed"]').isChecked(),true);
+   for(const id of ["batchCalculate","batchDownload","batchPrint","batchClear"]){
+    const button=page.locator("#"+id);
+    assert.equal(await button.isVisible(),true);
+    await button.scrollIntoViewIfNeeded();
+    assert.equal(await button.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1;}),true,id);
+   }
+  }
+  console.log("PUBLIC_BATCH_ROTATION_VIEWPORT_SYNTHETIC_PASS; native orientation and OS print/save not tested");
   await firstRow.locator('[data-field="trialInput"]').fill("120000");
   assert.equal(await firstRow.locator(".batch-result").textContent(),"—");
   assert.equal(await firstRow.locator('[data-field="confirmed"]').isChecked(),true);

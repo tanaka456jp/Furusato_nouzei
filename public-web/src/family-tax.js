@@ -361,23 +361,28 @@
  }
  function mortgageContext(request,research=false){
   const exact=(x,ks)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.prototype.hasOwnProperty.call(x,k));
-  if(!exact(request,["tax","housing","filing"])||!exact(request.housing,["moveInYear","capClass","possibleYen","eligibilityReviewed"])||
+  if(!exact(request,["tax","housing","filing"])||
+     !(research&&request.housing===null)&&!exact(request.housing,["moveInYear","capClass","possibleYen","eligibilityReviewed"])||
      !["one-stop","return"].includes(request.filing))return hold("住宅ローン控除の条件を確認してください");
-  const h=request.housing,high=!!request.tax&&Object.prototype.hasOwnProperty.call(request.tax,"adjustment");
+  const withoutHousing=research&&request.housing===null;
+  const h=withoutHousing?{possibleYen:0}:request.housing,high=!!request.tax&&Object.prototype.hasOwnProperty.call(request.tax,"adjustment");
   if(research&&(high||!reliefResearch||typeof reliefResearch.compareCredits!=="function"))
    return hold("調整措置の研究用計算条件を確認してください");
   const ref=high?highCore(request.tax,true):calculateCore(request.tax,true,null,false,research);
   if(ref.status!==(research?"COMPONENTS_ONLY":"ESTIMATE"))return ref;
   const c=ref.calculation,year=c.year,income=high?c.salaryAdjustment.salaryIncomeAfterAdjustmentYen:request.tax.salaryIncome;
-  if(!Number.isSafeInteger(h.moveInYear)||h.moveInYear<2009||h.moveInYear>year||
+  if(!withoutHousing&&(!Number.isSafeInteger(h.moveInYear)||h.moveInYear<2009||h.moveInYear>year||
      !["standard5","transitional7"].includes(h.capClass)||
      (h.capClass==="transitional7"&&(h.moveInYear<2014||h.moveInYear>2022))||
      !valid(h.possibleYen,100000000)||h.possibleYen===0||h.eligibilityReviewed!==true||
-     (request.filing==="one-stop"&&(h.moveInYear===year||c.medical)))
+     (request.filing==="one-stop"&&h.moveInYear===year))||
+     (request.filing==="one-stop"&&c.medical))
    return hold("住宅ローン控除の適用年・控除可能額・住民税区分・申告方法を確認してください");
   const rate=h.capClass==="transitional7"?7:5,cap=rate===7?136500:97500;
   function nationalHousing(taxable){
    const n=national(taxable);
+   if(withoutHousing)return {taxableYen:taxable,preCreditIncomeTaxYen:n.incomeTax,
+    nationalHousingYen:0,unusedYen:0,localCapYen:0,residentHousingYen:0,nationalTaxYen:n.total};
    // Zero pre-credit national tax is outside the audited interaction scope.
    // Do not assume the local credit is available merely because unused remains.
    if(n.incomeTax===0)return null;
@@ -502,6 +507,33 @@
   const ctx=mortgageContext(request,true);
   return ctx.status==="COMPONENTS_ONLY"?ctx.trial(donation):ctx;
  }
+ // Node-only conservative prefix for both housing and explicit no-housing.
+ // Stop on the first unsafe thousand-yen step; later passing steps do not
+ // justify crossing a prior failure. An unsupported allocation fails closed.
+ function reliefResearchPrefix(request){
+  const ctx=mortgageContext(request,true);
+  if(ctx.status!=="COMPONENTS_ONLY")return ctx;
+  let last=null,firstFailure=null,checked=0;
+  for(let d=2000;d<=ctx.max;d+=1000){
+   const t=ctx.trial(d);
+   if(t.status!=="COMPONENTS_ONLY")return t;
+   const c=t.calculation,chosen=c.taxpayerFavorableSelfPay;
+   if(!chosen||!Number.isSafeInteger(chosen.selectedYen)||!Number.isSafeInteger(chosen.conservativeYen)||
+      chosen.conservativeYen<chosen.selectedYen)return hold("調整措置の安全側試算を確認できません");
+   // At 2,000 yen no donation credit exists. The identical pre/post
+   // allocation must give zero saving, even if independent bounds overlap.
+   const unchanged=d===2000&&c.nationalSavingYen===0&&chosen.selectedYen===2000&&
+     c.reliefComparison.parts.every(p=>p.before100===p.after100&&p.applicationSpecialCreditYen===0&&p.ordinaryDonationCreditYen===0);
+   const upper=unchanged?2000:chosen.conservativeYen;
+   checked++;
+   if(upper>2000){firstFailure=d;break;}
+   last={donationYen:d,selectedSelfPayYen:chosen.selectedYen,conservativeSelfPayYen:upper};
+  }
+  if(!last)return hold("調整措置の自己負担2,000円以内を確認できません");
+  return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+   conservativePrefixYen:last.donationYen,firstFailureYen:firstFailure,checked,
+   stopOnFirstFailure:true,atPrefix:last,uiIntegrated:false}};
+ }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
   if(ctx.status!=="COMPONENTS_ONLY")return ctx;
@@ -516,5 +548,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,reconcileMortgageSource,...(reliefResearch?{mortgageReliefResearchTrial}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,reconcileMortgageSource,...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));

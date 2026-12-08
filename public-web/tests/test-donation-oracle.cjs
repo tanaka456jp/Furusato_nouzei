@@ -2277,6 +2277,11 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   const c=t.calculation;assert.equal(c.researchOnly,true);assert.equal(c.intermediateRoundingCertified,false);
   assert.deepEqual([c.before.residentHousingYen,c.after.residentHousingYen,...c.localBefore,...c.localAfter.map(x=>x.assessedYen),c.nationalSavingYen,c.residentSavingYen,c.selfPayYen],[hb,ha,cb,pb,ca,pa,ns,rs,self]);
   const e=c.reliefComparison.roundingEnvelope;
+  const selected=c.taxpayerFavorableSelfPay;
+  if(selected){
+   assert.ok(selected.conservativeYen>=selected.selectedYen);
+   assert.equal(selected.conservativeYen,c.selfPayEnvelope.maxYen);
+  }
   assert.equal(e.hypotheticalRulesOnly,true);assert.equal(e.intermediateRoundingCertified,false);
   const gap=1900000-1820000;
   function independentBillBounds(state,oneStop){
@@ -2364,6 +2369,32 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.equal(typeof familyTax.mortgageReliefResearchTrial,"undefined");
  assert.equal(fs.existsSync(path.join(__dirname,"../dist/income-levy-relief.js")),false);
  assert.equal(typeof researchApi.mortgageReliefResearchTrial,"function");
+ assert.equal(typeof sandbox.window.FurusatoFamilyTax.reliefResearchPrefix,"undefined");
+ assert.equal(typeof familyTax.reliefResearchPrefix,"undefined");
+ assert.equal(typeof researchApi.reliefResearchPrefix,"function");
+ let prefixCases=0;
+ for(const year of [2025,2026])for(const municipality of ["standard","designated"])for(const filing of ["one-stop","return"]){
+  const tax={year,municipality,salaryIncome:1900000,socialInsurance:0,spouse:null,relatives:[relative(5),relative(8),relative(12)],
+   conditions:"salary-basic-social-family-only-reviewed"};
+  for(const housing of [null,{moveInYear:2024,capClass:"standard5",possibleYen:10000,eligibilityReviewed:true}]){
+   const request={tax,housing,filing};
+   const zero=researchApi.mortgageReliefResearchTrial(request,2000),next=researchApi.mortgageReliefResearchTrial(request,3000);
+   assert.equal(zero.status,"COMPONENTS_ONLY");assert.equal(zero.calculation.taxpayerFavorableSelfPay.selectedYen,2000);
+   assert.equal(next.status,"COMPONENTS_ONLY");
+   // The no-housing and wholly-national housing example share the same local
+   // levies; the 1,000-yen increment cannot be fully recovered.
+   assert.ok(next.calculation.taxpayerFavorableSelfPay.conservativeYen>2000);
+   const prefix=researchApi.reliefResearchPrefix(request);
+   assert.equal(prefix.status,"COMPONENTS_ONLY");assert.equal(prefix.donationLimitYen,null);
+   assert.deepEqual(prefix.calculation,{conservativePrefixYen:2000,firstFailureYen:3000,checked:2,
+    stopOnFirstFailure:true,atPrefix:{donationYen:2000,selectedSelfPayYen:2000,conservativeSelfPayYen:2000},uiIntegrated:false});
+   assert.equal(familyTax.mortgagePrefix(request).status,"HOLD");
+   prefixCases++;
+  }
+  assert.equal(researchApi.reliefResearchPrefix({tax:{...tax,salaryIncome:1820000},housing:null,filing}).status,"HOLD");
+ }
+ assert.equal(prefixCases,16);
+ console.log(JSON.stringify({schema:"web-relief-conservative-prefix-research/v1",prefixCases,uiIntegrated:false,release:"HOLD"}));
  console.log(JSON.stringify({schema:"web-mortgage-relief-integrated-research/v1",integrated,productHolds,invalid,unaffected,browserResearchEntry:false,release:"HOLD"}));
 }
 

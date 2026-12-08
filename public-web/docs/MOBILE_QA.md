@@ -238,3 +238,8 @@ Run #46876788016 HEAD b2dd8b55aa5a / merge e14cb8f8ee9569caf23fff3b86e46192299a5
 ## 2026-12-09 引継ぎ時点の証跡区分
 
 GitHubのRun #48033965154のジョブ一覧を直接確認（15 SUCCESS、任意旧WebKit研究1 SKIP、物理Windows Edge成功）。対象HEAD b36493d6156872c60567f22220b93127c9186fd1。所有者の引継ぎ報告では既存合成専用Vercel配信81/81照合およびiPhone Safari自動32件PASS（正例14/14、負例16/16、一括2/2、誤転記候補・安全性違反0）。今回、提出JSON原本の再取得・物理端末・実際のHTTPS応答の独立再検証は未実施。manualOperations=NOT_TESTED、physicalDeviceVerified=false、accuracyCertified=false、independentRealSlips=0を維持。M01～M08の手動受入、正式公開はHOLD。同一ビルドの自動試験を無理由で再実行しない。配信済み検証サイトを更新しない。
+
+
+## 2026-12-09 M07 狭幅・横幅切替の自動化追加
+
+既存の混在一括の合成2行を再利用し、844×390から390×844に戻す際の計算結果・確認状態の保持、計算/CSV/印刷/消去ボタンの可視性と水平表示領域を実ブラウザで検査する。新規OCRの繰り返しは不要。CSS viewport変更であり物理iPhoneの回転やSafari OS画面を合格扱いしない。既存M02/M03/M05/M08のPC1・DOM検査を維持。配信済み合成サイト不変、新CI未確認、公開HOLD。
