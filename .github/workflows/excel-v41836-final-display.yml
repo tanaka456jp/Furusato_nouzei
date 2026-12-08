@@ -26,7 +26,7 @@ jobs:
           ('QA_ROOT=' + (Join-Path $env:RUNNER_TEMP ('furusato-display-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))) >> $env:GITHUB_ENV
       - uses: actions/checkout@v4
         with:
-          ref: '63adc8f5252ed078d7abe8776de67a4e400b8ed7'
+          ref: 'b10521143b3c949d8dbd2db73c068d734baa080f'
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -40,6 +40,11 @@ jobs:
           run-id: '47765212125'
           name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
           path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/accepted
+      - name: Owner-authorized safe Excel idle cleanup
+        timeout-minutes: 2
+        run: |
+          & .\tools\qa_pc1_safe_excel_cleanup.ps1
+          if (-not $?) { throw 'SAFE_CLEANUP_HOLD' }
       - name: Read-only Excel process diagnostics (no workbook names or termination)
         run: |
           $ErrorActionPreference = 'Stop'
