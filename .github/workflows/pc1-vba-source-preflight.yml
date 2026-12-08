@@ -1,0 +1,45 @@
+name: Private VBA source extraction preflight
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-vba-source-preflight.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'f8aa1471ae26efb223909264cd2726341174d104'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
+          path: _accepted
+      - name: Stage pinned parser in isolated hosted directory and check exact workbook
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --target _qa_parser oletools==0.60.2 olefile==0.47
+          if($LASTEXITCODE -ne 0){throw 'PARSER_STAGING_HOLD'}
+          $env:PYTHONPATH=(Join-Path $env:GITHUB_WORKSPACE '_qa_parser')
+          python tools/qa_pc1_compare_saved_vba.py preflight _accepted/review/Furusato_nouzei.xlsm
+          if($LASTEXITCODE -ne 0){throw 'EXACT_BOOK_EXTRACTION_HOLD'}
+          python -c "import pathlib,hashlib,json; root=pathlib.Path('_qa_parser'); data={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}; pathlib.Path('_qa_parser_manifest.json').write_text(json.dumps(data,sort_keys=True),encoding='utf-8')"
+          if($LASTEXITCODE -ne 0){throw 'PARSER_MANIFEST_HOLD'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Private_v41836_isolated_VBA_parser
+          path: |
+            _qa_parser/
+            _qa_parser_manifest.json
+          if-no-files-found: error
+          retention-days: 3
