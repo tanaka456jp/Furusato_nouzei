@@ -32,5 +32,5 @@ jobs:
           python -m py_compile tools/qa_pc1_verify_button_result.py tools/qa_pc1_stage_button_test.py
           if($LASTEXITCODE -ne 0){throw 'QA_PYTHON_PARSE_HOLD'}
           $env:PYTHONPATH=(Join-Path $env:GITHUB_WORKSPACE 'tools')
-          python -c "from pathlib import Path; from qa_pc1_verify_button_result import read_cells, empty, value, digest, FILES; p=Path('_accepted/review/Furusato_nouzei.xlsm'); assert digest(p)==FILES[p.name]; d,v=read_cells(p); h=d['操作画面']; assert all(empty(h,c) for c in ('B12','B15','B16','B8','D8')); assert value(h,'B4')=='2026'; assert h['B8'][1] and h['D8'][1]; print('MANUAL_BUTTON_PREFLIGHT_PASS_NO_EXCEL_OR_EXE')"
+          python -c "from pathlib import Path; from qa_pc1_verify_button_result import read_cells, empty, value, digest, FILES; p=Path('_accepted/review/Furusato_nouzei.xlsm'); assert digest(p)==FILES[p.name]; d,v=read_cells(p); h=d[chr(25805)+chr(20316)+chr(30011)+chr(38754)]; assert all(empty(h,c) for c in ('B12','B15','B16','B8','D8')); assert value(h,'B4')=='2026'; assert h['B8'][1] and h['D8'][1]; print('MANUAL_BUTTON_PREFLIGHT_PASS_NO_EXCEL_OR_EXE')"
           if($LASTEXITCODE -ne 0){throw 'QA_BUTTON_INPUT_READ_HOLD'}
