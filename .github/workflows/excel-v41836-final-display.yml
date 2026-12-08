@@ -13,7 +13,7 @@ jobs:
   pc1-display:
     if: github.repository == 'tanaka456jp/Furusato_nouzei'
     runs-on: [self-hosted, Windows, furusato-excel]
-    timeout-minutes: 17
+    timeout-minutes: 21
     defaults:
       run:
         shell: powershell
@@ -49,6 +49,33 @@ jobs:
             if ($errors.Count -ne 0) { throw 'QA_POWERSHELL_PARSE_HOLD' }
           }
           Write-Host 'QA_POWERSHELL_PARSE_PASS'
+      - name: Bounded read-only wait for three consecutive idle observations
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'WRONG_RUNNER' }
+          $ancestor = [int]$PID
+          $ownWorker = 0
+          for ($i=0; $i -lt 16 -and $ancestor -gt 0; $i++) {
+            $p = Get-Process -Id $ancestor -ErrorAction SilentlyContinue
+            if (-not $p) { break }
+            if ($p.ProcessName -eq 'Runner.Worker') { $ownWorker = $p.Id; break }
+            $proc = Get-CimInstance Win32_Process -Filter ('ProcessId='+$ancestor) -ErrorAction Stop
+            if (-not $proc -or $proc.ParentProcessId -eq $ancestor) { break }
+            $ancestor = [int]$proc.ParentProcessId
+          }
+          if ($ownWorker -eq 0) { throw 'OWN_RUNNER_WORKER_UNVERIFIED' }
+          $deadline = [DateTime]::UtcNow.AddSeconds(150)
+          $streak = 0
+          while ([DateTime]::UtcNow -lt $deadline) {
+            $others = @(Get-Process -Name 'Runner.Worker' -ErrorAction SilentlyContinue | Where-Object Id -ne $ownWorker)
+            if ($others.Count -eq 0) { $streak++ } else { $streak=0 }
+            Write-Host ('OTHER_RUNNER_WORKER_COUNT='+$others.Count+'; IDLE_STREAK='+$streak)
+            if ($streak -ge 3) { break }
+            Start-Sleep -Seconds 5
+          }
+          if ($streak -lt 3) { throw 'PC1_BUSY_NO_MUTATION_HOLD' }
+          Write-Host 'PC1_IDLE_OBSERVED_NOT_EXCLUSIVE_LOCK'
       - name: Owner-authorized safe Excel idle cleanup
         timeout-minutes: 5
         run: |
