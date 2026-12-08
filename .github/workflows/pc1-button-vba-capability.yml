@@ -1,0 +1,21 @@
+name: PC1 saved VBA comparison capability (read only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-button-vba-capability.yml']
+permissions:
+  contents: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 5
+    steps:
+      - name: Check local VBA extraction library availability (no installation)
+        shell: powershell
+        run: |
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') {throw 'WRONG_RUNNER'}
+          python -c "import importlib.util as u; print('OLETOOLS_AVAILABLE='+str(u.find_spec('oletools') is not None)); print('OLEFILE_AVAILABLE='+str(u.find_spec('olefile') is not None))"
+          if($LASTEXITCODE -ne 0){throw 'CAPABILITY_CHECK_HOLD'}
