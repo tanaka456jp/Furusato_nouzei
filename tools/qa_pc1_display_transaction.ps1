@@ -73,6 +73,20 @@ public static class QaDisplay {
  public static void ApplyMode(string name,Mode m){Check(ChangeDisplaySettingsEx(name,ref m,IntPtr.Zero,0,IntPtr.Zero),"RESOLUTION_CHANGE_FAILED");}
 }
 '@
+function Assert-NoOtherWorker {
+    $ancestor=[int]$PID
+    $own=0
+    for($i=0;$i -lt 16 -and $ancestor -gt 0;$i++){
+        $p=Get-Process -Id $ancestor -ErrorAction SilentlyContinue
+        if(-not $p){break}
+        if($p.ProcessName -eq 'Runner.Worker'){$own=$p.Id;break}
+        $proc=Get-CimInstance Win32_Process -Filter ('ProcessId='+$ancestor) -ErrorAction Stop
+        if(-not $proc -or $proc.ParentProcessId -eq $ancestor){break}
+        $ancestor=[int]$proc.ParentProcessId
+    }
+    if($own -eq 0){throw 'OWN_RUNNER_WORKER_UNVERIFIED'}
+    if(@(Get-Process -Name 'Runner.Worker' -ErrorAction SilentlyContinue | Where-Object Id -ne $own).Count){throw 'OTHER_RUNNER_ACTIVE_NO_NEW_DISPLAY_CHANGE'}
+}
 function Read-Display {
     $screens=@([Windows.Forms.Screen]::AllScreens)
     if($screens.Count -ne 1 -or -not $screens[0].Primary){throw 'SINGLE_PRIMARY_DISPLAY_REQUIRED'}
@@ -128,6 +142,7 @@ $head='07f22f215a4db2b2f896ab4735379b98203efaec'
 if((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'WRONG_ACCEPTED_WORKBOOK'}
 if((git -C $SourceRoot rev-parse HEAD).Trim() -cne $head){throw 'WRONG_SOURCE_HEAD'}
 if(@(Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId).Count){throw 'EXCEL_ALREADY_OPEN_NO_DISPLAY_CHANGE'}
+Assert-NoOtherWorker
 $s=Read-Display
 if($s.width -ne 1920 -or $s.height -ne 1080 -or $s.scale -ne 125){throw 'ORIGINAL_EXPECTED_MODE_CHANGED_NO_MUTATION'}
 [QaDisplay]::RequireScale([QaDisplay]::Source(),100)
@@ -146,11 +161,14 @@ try{
         $mode="$($case.w)x$($case.h)@$($case.s)"
         $folder=Join-Path $Root ('display-'+$case.s)
         try{
+            Assert-NoOtherWorker
+            if(@(Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId).Count){throw 'EXCEL_ALREADY_OPEN_NO_NEW_DISPLAY_CHANGE'}
             Set-Target $s $case.w $case.h $case.s
             & $exe -NoProfile -File (Join-Path $SourceRoot 'tools\probe_display_layout.ps1') -Workbook $book -EvidenceDirectory $folder -SourceHead $head
             if($LASTEXITCODE -ne 0){throw 'DISPLAY_PROBE_FAILED'}
             python (Join-Path $SourceRoot 'tools\verify_release_display_matrix.py') --workbook-sha256 $hash --source-head $head --folders $folder --modes $mode --output (Join-Path $folder 'display_acceptance.json')
             if($LASTEXITCODE -ne 0){throw 'DISPLAY_MATRIX_HOLD'}
+            Assert-NoOtherWorker
             Write-Host ('EXACT_DISPLAY_PASS_'+$mode)
         }finally{
             Set-Target $s $s.width $s.height $s.scale
