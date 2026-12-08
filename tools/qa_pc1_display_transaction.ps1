@@ -166,9 +166,9 @@ try{
             Set-Target $s $case.w $case.h $case.s
             & $exe -NoProfile -File (Join-Path $SourceRoot 'tools\probe_display_layout.ps1') -Workbook $book -EvidenceDirectory $folder -SourceHead $head
             if($LASTEXITCODE -ne 0){throw 'DISPLAY_PROBE_FAILED'}
+            Assert-NoOtherWorker
             python (Join-Path $SourceRoot 'tools\verify_release_display_matrix.py') --workbook-sha256 $hash --source-head $head --folders $folder --modes $mode --output (Join-Path $folder 'display_acceptance.json')
             if($LASTEXITCODE -ne 0){throw 'DISPLAY_MATRIX_HOLD'}
-            Assert-NoOtherWorker
             Write-Host ('EXACT_DISPLAY_PASS_'+$mode)
         }finally{
             Set-Target $s $s.width $s.height $s.scale
