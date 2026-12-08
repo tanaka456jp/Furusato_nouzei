@@ -76,53 +76,7 @@ if($TargetPid -eq 0){
                     Write-Host ('EXCEL_PROBE_TIMEOUT_NO_FORCE_PID='+$candidate.Id)
                 }else{Write-Host ('EXCEL_PROBE_EXIT_CODE='+$child.ExitCode)}
                 if(Test-Path -LiteralPath $out){
-                    Get-Content -LiteralPath $out | Where-Object {$_ -cmatch '^(EXCEL_|EMPTY_HIDDEN_EXCEL_|OTHER_RUNNER_WORKER_COUNT=)[A-Z0-9_=; -]+foreach($candidate in $initial){
-    $app=$null
-    try{
-        $p=Get-Process -Id $candidate.Id -ErrorAction SilentlyContinue
-        if(-not $p){continue}
-        $p.Refresh()
-        if($p.ProcessName -ne 'EXCEL' -or $p.SessionId -ne $session -or
-           $p.StartTime -ne $candidate.StartTime -or $p.MainWindowHandle -ne [IntPtr]::Zero -or
-           ([DateTime]::Now-$p.StartTime).TotalMinutes -lt 60){
-            Write-Host 'EXCEL_SKIPPED_VISIBLE_RECENT_OR_CHANGED';continue
-        }
-        # GetActiveObject only attaches to an already registered instance.
-        # No new Excel, no workbook paths/names, no broad taskkill.
-        Write-Host 'EXCEL_COM_ATTACH_BEGIN'
-        try{$app=[Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')}
-        catch{Write-Host 'EXCEL_SKIPPED_COM_INSTANCE_NOT_REGISTERED';continue}
-        Write-Host 'EXCEL_COM_ATTACH_RETURNED'
-        if(-not (Test-EmptyHidden $app $p.Id)){Write-Host 'EXCEL_SKIPPED_COM_NOT_MATCHED_OR_NOT_EMPTY';continue}
-        Start-Sleep -Seconds 3
-        Assert-NoCompetingRunner
-        $fresh=Get-Process -Id $p.Id -ErrorAction SilentlyContinue
-        if(-not $fresh -or $fresh.StartTime -ne $p.StartTime -or $fresh.SessionId -ne $session){continue}
-        $fresh.Refresh()
-        if($fresh.MainWindowHandle -ne [IntPtr]::Zero -or -not (Test-EmptyHidden $app $p.Id)){
-            Write-Host 'EXCEL_SKIPPED_STATE_CHANGED';continue
-        }
-        # Normal COM Quit only, with normal Excel alerts left unchanged.
-        Write-Host 'EXCEL_COM_QUIT_BEGIN'
-        $app.Quit()
-        Write-Host ('EMPTY_HIDDEN_EXCEL_GRACEFUL_QUIT_REQUESTED_PID='+$p.Id)
-    }catch{
-        # No exception text may contain workbook titles, file paths or user data.
-        Write-Host 'EXCEL_SAFE_CLEANUP_UNVERIFIED_NO_FORCE'
-    }finally{
-        if($null -ne $app){try{[void][Runtime.InteropServices.Marshal]::ReleaseComObject($app)}catch{}}
-        $app=$null
-    }
-}
-[GC]::Collect()
-[GC]::WaitForPendingFinalizers()
-Start-Sleep -Seconds 3
-Assert-NoCompetingRunner
-$remaining=@(Get-SessionExcel)
-Write-Host ('EXCEL_REMAINING_COUNT='+$remaining.Count)
-if($remaining.Count){throw 'EXCEL_REMAINS_UNVERIFIED_NO_DISPLAY_CHANGE'}
-Write-Host 'EXCEL_IDLE_PREFLIGHT_PASS'
-} | ForEach-Object {Write-Host $_}
+                    Get-Content -LiteralPath $out | Where-Object {$_ -cmatch '^(EXCEL_|EMPTY_HIDDEN_EXCEL_|OTHER_RUNNER_WORKER_COUNT=)[A-Z0-9_=; -]+$'} | ForEach-Object {Write-Host $_}
                 }
             }finally{$child.Dispose()}
         }
@@ -150,8 +104,10 @@ foreach($candidate in $initial){
         }
         # GetActiveObject only attaches to an already registered instance.
         # No new Excel, no workbook paths/names, no broad taskkill.
+        Write-Host 'EXCEL_COM_ATTACH_BEGIN'
         try{$app=[Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')}
         catch{Write-Host 'EXCEL_SKIPPED_COM_INSTANCE_NOT_REGISTERED';continue}
+        Write-Host 'EXCEL_COM_ATTACH_RETURNED'
         if(-not (Test-EmptyHidden $app $p.Id)){Write-Host 'EXCEL_SKIPPED_COM_NOT_MATCHED_OR_NOT_EMPTY';continue}
         Start-Sleep -Seconds 3
         Assert-NoCompetingRunner
@@ -162,6 +118,7 @@ foreach($candidate in $initial){
             Write-Host 'EXCEL_SKIPPED_STATE_CHANGED';continue
         }
         # Normal COM Quit only, with normal Excel alerts left unchanged.
+        Write-Host 'EXCEL_COM_QUIT_BEGIN'
         $app.Quit()
         Write-Host ('EMPTY_HIDDEN_EXCEL_GRACEFUL_QUIT_REQUESTED_PID='+$p.Id)
     }catch{
