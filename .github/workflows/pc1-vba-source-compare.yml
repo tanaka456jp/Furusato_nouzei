@@ -1,0 +1,75 @@
+name: PC1 exact VBA source comparison (read only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-vba-source-compare.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 10
+    steps:
+      - name: Prepare isolated directory
+        shell: powershell
+        run: |
+          if($env:RUNNER_NAME -cne 'PC1-Furusato-Excel'){throw 'WRONG_RUNNER'}
+          $root=Join-Path $env:RUNNER_TEMP ('furusato-vba-compare-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)
+          if(Test-Path -LiteralPath $root){throw 'REFUSE_OVERWRITE'}
+          [void][IO.Directory]::CreateDirectory($root)
+          ('COMPARE_ROOT='+$root) >> $env:GITHUB_ENV
+      - uses: actions/checkout@v4
+        with:
+          ref: 'f8aa1471ae26efb223909264cd2726341174d104'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '47765212125'
+          name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
+          path: ${{ env.COMPARE_ROOT }}/accepted
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: tanaka456jp/Furusato_nouzei
+          run-id: '48019529559'
+          name: Private_v41836_isolated_VBA_parser
+          path: ${{ env.COMPARE_ROOT }}/parser
+      - name: Verify parser file manifest before importing parser
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $parser=Join-Path $env:COMPARE_ROOT 'parser'
+          python -I -c "import pathlib,hashlib,json,sys; p=pathlib.Path(sys.argv[1]); root=p/'_qa_parser'; expected=json.loads((p/'_qa_parser_manifest.json').read_text(encoding='utf-8')); actual={f.relative_to(root).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in root.rglob('*') if f.is_file()}; assert root.is_dir() and expected and actual==expected; print('ISOLATED_PARSER_MANIFEST_PASS')" $parser
+          if($LASTEXITCODE -ne 0){throw 'PARSER_MANIFEST_HOLD'}
+      - name: Compare original, local backup and saved synthetic workbook without Excel or EXE
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:PYTHONDONTWRITEBYTECODE='1'
+          $env:PYTHONPATH=Join-Path $env:COMPARE_ROOT 'parser\_qa_parser'
+          $book=Join-Path $env:COMPARE_ROOT 'accepted\review\Furusato_nouzei.xlsm'
+          $receipt=Join-Path $env:COMPARE_ROOT 'vba_source_receipt.json'
+          python tools/qa_pc1_compare_saved_vba.py compare $book $receipt
+          if($LASTEXITCODE -ne 0){throw 'VBA_COMPARISON_HOLD'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Private_v41836_VBA_source_readback
+          path: ${{ env.COMPARE_ROOT }}/vba_source_receipt.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Clean isolated test dependencies only
+        if: always()
+        shell: powershell
+        run: |
+          if($env:COMPARE_ROOT){
+            $p=[IO.Path]::GetFullPath($env:COMPARE_ROOT)
+            $base=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\'
+            if(-not $p.StartsWith($base,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($p) -cne ('furusato-vba-compare-'+$env:GITHUB_RUN_ID+'-'+$env:GITHUB_RUN_ATTEMPT)){throw 'CLEANUP_SCOPE_HOLD'}
+            if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Recurse -Force}
+          }
