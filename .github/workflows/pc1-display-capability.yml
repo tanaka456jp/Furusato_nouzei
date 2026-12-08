@@ -1,0 +1,32 @@
+name: PC1 display capabilities (read only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-display-capability.yml']
+permissions:
+  contents: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  capabilities:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '54b3c33e8a7bc5550debd4c12983825b5f0d3ec2'
+          persist-credentials: false
+      - name: Enumerate current mode and driver capability without mutations
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $path=(Resolve-Path -LiteralPath '.\tools\qa_pc1_display_capability_readonly.ps1').Path
+          $tokens=$null
+          $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+          if($errors.Count -ne 0){throw 'QA_PARSE_HOLD'}
+          $content=Get-Content -LiteralPath $path -Raw
+          if($content -match 'ChangeDisplaySettingsEx|DisplayConfigSetDeviceInfo|ApplyScale|ApplyMode|SetScale\('){throw 'MUTATION_API_PROHIBITED'}
+          & $path
+          if(-not $?){throw 'READ_ONLY_CAPABILITY_HOLD'}
