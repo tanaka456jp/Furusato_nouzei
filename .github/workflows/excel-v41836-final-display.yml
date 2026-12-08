@@ -26,7 +26,7 @@ jobs:
           ('QA_ROOT=' + (Join-Path $env:RUNNER_TEMP ('furusato-display-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))) >> $env:GITHUB_ENV
       - uses: actions/checkout@v4
         with:
-          ref: 'fe82df78fb5095cbacfd076a6f5d4cbdce8e7a58'
+          ref: 'a7e6770ff123b4ed0580c02fdb55d0b95c7a045b'
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -40,6 +40,15 @@ jobs:
           run-id: '47765212125'
           name: Furusato_nouzei_Excel_XLSM_REVIEW_47765212125-1
           path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/accepted
+      - name: Parse QA PowerShell scripts before any mutation
+        run: |
+          foreach ($file in @('.\tools\qa_pc1_safe_excel_cleanup.ps1','.\tools\qa_pc1_display_transaction.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $file).Path,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0) { throw 'QA_POWERSHELL_PARSE_HOLD' }
+          }
+          Write-Host 'QA_POWERSHELL_PARSE_PASS'
       - name: Owner-authorized safe Excel idle cleanup
         timeout-minutes: 5
         run: |
