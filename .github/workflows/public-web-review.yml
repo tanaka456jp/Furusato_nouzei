@@ -7,7 +7,9 @@ on:
       - '.github/workflows/public-web-review.yml'
   # Trusted branch push only; never execute physical PC jobs for PRs.
   # Owner approved 2026-12-03: PC1 is the sole required physical Windows runner.
-  # PR 47088875478: all eight hosted jobs PASS; prior intermittent WebKit failures remain unresolved.
+  # PR 48032120831: required hosted browser suites PASS after early canvas release.
+  # Repeat on the trusted branch to obtain exact-head PC1 evidence; a single
+  # green run does not certify historical intermittent failures resolved.
   # No PC2 routing; retain existing trusted physical prerequisites and PC1 identity check; HOLD.
   push:
     branches: ['feature/public-web-ads-20261109']
@@ -801,6 +803,29 @@ jobs:
           FURUSATO_SCREENSHOT_DIR: ${{ runner.temp }}/furusato-web-synthetic-${{ github.run_id }}-${{ github.run_attempt }}
           FURUSATO_ENGLISH_RESEARCH_MODEL: ${{ runner.temp }}/furusato-eng-research-${{ github.run_id }}-${{ github.run_attempt }}/eng.traineddata.gz
         run: node public-web/tests/test-windows-edge-screenshots.cjs
+      - name: Validate exact-run PC1 synthetic acceptance receipt
+        shell: powershell
+        env:
+          FURUSATO_SCREENSHOT_DIR: ${{ runner.temp }}/furusato-web-synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $receipt = Get-Content -LiteralPath (Join-Path $env:FURUSATO_SCREENSHOT_DIR 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($receipt.status -cne 'PASS' -or
+              $receipt.sha -cne $env:GITHUB_SHA -or
+              $receipt.runId -cne $env:GITHUB_RUN_ID -or
+              $receipt.requestedRunnerRole -cne 'PC1' -or
+              $receipt.scope -cne 'synthetic headless Edge, not interactive desktop or mobile device' -or
+              $null -eq $receipt.externalRequests -or $receipt.externalRequests -ne 0 -or
+              $receipt.englishCancelRecovery -ne $true -or
+              $receipt.rasterBatchEligible -ne $true) {
+            throw 'PC1_SYNTHETIC_ACCEPTANCE_RECEIPT_HOLD'
+          }
+          foreach ($fixture in @('08-positive-image.png','09-positive-lines.png')) {
+            $rows = @($receipt.positiveImageResults | Where-Object { $_.fixture -ceq $fixture })
+            if ($rows.Count -ne 1 -or $rows[0].status -cne 'EXACT_CANDIDATE') { throw 'PC1_POSITIVE_FIXTURE_RECEIPT_HOLD' }
+          }
+          'PC1_EXACT_HEAD_SYNTHETIC_RECEIPT_PASS; human visual and mobile acceptance remain HOLD' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Write-Output 'PC1_EXACT_HEAD_SYNTHETIC_RECEIPT_PASS'
       - name: Upload synthetic browser screenshots and fixed-fixture OCR traces (expires in 1 day)
         if: always()
         uses: actions/upload-artifact@v4
