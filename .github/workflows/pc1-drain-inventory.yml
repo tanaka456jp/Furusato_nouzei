@@ -1,0 +1,73 @@
+name: PC1 runner drain capability inventory (read only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-drain-inventory.yml']
+permissions:
+  contents: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 5
+    steps:
+      - name: Inspect runner process ancestry and service controls without changing state
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:RUNNER_NAME -cne 'PC1-Furusato-Excel' -or $env:GITHUB_REPOSITORY -cne 'tanaka456jp/Furusato_nouzei'){throw 'WRONG_RUNNER_SCOPE'}
+          $procs=@(Get-CimInstance Win32_Process)
+          $byId=@{}
+          foreach($p in $procs){$byId[[int]$p.ProcessId]=$p}
+          function Get-Ancestors([int]$id){
+            $seen=@{}
+            for($i=0;$i -lt 24 -and $id -gt 0;$i++){
+              if($seen.ContainsKey($id) -or -not $byId.ContainsKey($id)){break}
+              $seen[$id]=$true
+              $p=$byId[$id]
+              $p
+              $parent=[int]$p.ParentProcessId
+              if(-not $byId.ContainsKey($parent) -or $byId[$parent].CreationDate -gt $p.CreationDate){break}
+              $id=$parent
+            }
+          }
+          $own=@(Get-Ancestors $PID | Where-Object Name -eq 'Runner.Listener.exe')
+          if($own.Count -ne 1){throw 'OWN_LISTENER_NOT_UNIQUELY_IDENTIFIED'}
+          $workers=@($procs | Where-Object Name -eq 'Runner.Worker.exe')
+          $listeners=@($procs | Where-Object Name -eq 'Runner.Listener.exe' | Sort-Object ProcessId)
+          $services=@(Get-CimInstance Win32_Service | Where-Object {$_.ProcessId -gt 0 -and $_.State -eq 'Running'})
+          $workerOwners=@{}
+          $unknownWorkers=0
+          foreach($worker in $workers){
+            $owner=@(Get-Ancestors ([int]$worker.ProcessId) | Where-Object Name -eq 'Runner.Listener.exe')
+            if($owner.Count -ne 1){$unknownWorkers++;continue}
+            $id=[int]$owner[0].ProcessId
+            if(-not $workerOwners.ContainsKey($id)){$workerOwners[$id]=0}
+            $workerOwners[$id]++
+          }
+          Write-Host ('LISTENER_COUNT='+$listeners.Count+'; WORKER_COUNT='+$workers.Count+'; UNKNOWN_WORKER_OWNER_COUNT='+$unknownWorkers)
+          $index=0
+          foreach($listener in $listeners){
+            $index++
+            $id=[int]$listener.ProcessId
+            $anc=@(Get-Ancestors $id)
+            $ids=@($anc | ForEach-Object {[int]$_.ProcessId})
+            $service=@($services | Where-Object {[int]$_.ProcessId -in $ids})
+            $kind='UNVERIFIED_DIRECT_OR_TASK'
+            $stop=$false
+            $pause=$false
+            if($service.Count -eq 1){
+              $kind='SERVICE'
+              $stop=[bool]$service[0].AcceptStop
+              $pause=[bool]$service[0].AcceptPause
+            }elseif($service.Count -gt 1){$kind='AMBIGUOUS_SERVICE'}
+            $busy=0
+            if($workerOwners.ContainsKey($id)){$busy=$workerOwners[$id]}
+            $self=($id -eq [int]$own[0].ProcessId)
+            Write-Host ('LISTENER_INDEX='+$index+'; SELF='+$self+'; MODE='+$kind+'; WORKERS='+$busy+'; ACCEPT_STOP='+$stop+'; ACCEPT_PAUSE='+$pause)
+          }
+          Write-Host 'READ_ONLY_INVENTORY_COMPLETE_NO_DRAIN_OR_STOP_PERFORMED'
+          # A zero worker snapshot and AcceptStop do not establish atomic draining.
+          # Never log account names, command lines, service names or paths.
