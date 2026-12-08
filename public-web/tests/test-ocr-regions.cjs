@@ -379,6 +379,16 @@ const stackReview=sr.reviewText("令和8年分 給与所得の源泉徴収票\n"
 const stacked=region.planBilingual(stackBlocks(stackLines),1000,1100,stackReview);
 assert.equal(stacked.status,"READY");
 const engReads=labels.map(([key,_,n])=>({key,text:n.toLocaleString("en-US"),confidence:96}));
+for(let i=0;i<engReads.length;i++){
+ const v=engReads[i],expectedYen=expected[v.key];
+ assert.equal(region.bilingualCropAmount(stacked,stacked,v),expectedYen);
+ assert.equal(region.bilingualCropAmount(stacked,stacked,v,v),expectedYen);
+ for(const bad of [{...v,text:"1.23"},{...v,confidence:74.9},{...v,text:"-123"},
+  {...v,text:"999"},{...v,text:null}]){
+  assert.equal(region.bilingualCropAmount(stacked,stacked,bad),null);
+  assert.equal(region.bilingualCropAmount(stacked,stacked,v,bad),null);
+ }
+}
 const recovered=region.assessBilingual(stacked,stacked,engReads,engReads);
 assert.equal(recovered.eligibleForManualTransfer,true);
 assert.equal(recovered.originalCompared,false);assert.equal(recovered.autoApproved,false);

@@ -393,11 +393,11 @@ async function main(){
  // Isolate bilingual dispatch: Japanese whole pages stay PNG,
  // English crops use bounded P6; a failed crop cannot be reused.
  const regionApi=win.FurusatoOcrRegions;
- const plan={status:"READY",fields:lines.map(([key],i)=>({key,left:80+i*120,top:120,width:100,height:28}))};
+ const plan={status:"READY",fields:lines.map(([key],i)=>({key,raw:"123",left:80+i*120,top:120,width:100,height:28}))};
  regionApi.planSeparate=()=>({status:"HOLD"});
  regionApi.planBilingual=()=>plan;
  regionApi.agreeBilingual=()=>true;
- let failEnglish=false,failSwitch=false,englishReads=0,japaneseReads=0,stops=[],languages=[],switches=[],assessCalls=0;
+ let failEnglish=false,failSwitch=false,invalidCrop=false,englishReads=0,japaneseReads=0,stops=[],languages=[],switches=[],assessCalls=0;
  regionApi.assessBilingual=(_a,_b,first,second)=>{
   assessCalls++;
   assert.equal(first.length,4);assert.equal(second.length,4);
@@ -424,7 +424,7 @@ async function main(){
     assert.equal(bytes.length,header.length+w*h*3);
     assert.equal(bytes[header.length],255);
     if(failEnglish)throw Error("PRIVATE_CROP_SENTINEL");
-    return {data:{text:"123",confidence:95}};
+    return {data:{text:invalidCrop?"123.0":"123",confidence:95}};
    }};
  };
  file("bilingual-pnm.png");await run();
@@ -447,6 +447,21 @@ async function main(){
  assert.equal(dom.getElementById("slipReview").dataset.ocrFailurePhase,"ENG_INIT_START");
  assert.match(dom.getElementById("slipReview").textContent,/OCR_WORKER_INIT/);
  assert.equal(dom.getElementById("slipReview").textContent.includes("PRIVATE_SWITCH_SENTINEL"),false);
+ // Completed malformed first crop is a content veto. No later crop may
+ // execute; all positive paths still require eight successful reads.
+ failSwitch=false;invalidCrop=true;
+ const beforeVeto=englishReads;
+ // The mock checks crop geometry by counter modulo eight; start a new
+ // synthetic scan at the first crop, without altering product state.
+ englishReads=0;
+ file("bilingual-content-veto.png");await run();
+ assert.equal(beforeVeto,9);assert.equal(englishReads,1);
+ assert.equal(assessCalls,1);assert.equal(transfer.disabled,true);
+ assert.equal(dom.getElementById("slipConfirm").disabled,true);
+ assert.equal(dom.getElementById("slipReview").dataset.ocrFailurePhase,undefined);
+ assert.equal(stops.length,4);
+ assert.equal(form.elements.namedItem("salaryGross").value,"");
+ console.log("PUBLIC_BILINGUAL_COMPLETED_CROP_EARLY_VETO_PASS");
  assert.equal(external,0);
  doc.window.close();
  console.log("PUBLIC_OCR_FIELD_REREAD_DOM_VETO_PASS; synthetic only; RELEASE_HOLD");

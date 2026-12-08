@@ -874,7 +874,17 @@
                 ctx.drawImage(source,region.left,region.top,region.width,region.height,pad,pad,w,h);
                 const rec=await recognizeAt(session,"BILINGUAL_CROP",crop);
                 ensureCurrent();
-                values.push({key:region.key,text:rec?.data?.text,confidence:rec?.data?.confidence});
+                const read={key:region.key,text:rec?.data?.text,confidence:rec?.data?.confidence};
+                const prior=pass===0?undefined:reads[0].find(v=>v.key===region.key);
+                // A completed crop that fails an existing mandatory check
+                // makes all later reads irrelevant. Stop only on negative
+                // content evidence, never on a worker exception or timeout.
+                if(typeof regions.bilingualCropAmount==="function"&&
+                   (pass===1&&!prior||regions.bilingualCropAmount(bilingualA,bilingualB,read,prior)===null)){
+                  compared.reasons=[...compared.reasons,"BILINGUAL_AMOUNT_UNVERIFIED"];
+                  return guarded(compared);
+                }
+                values.push(read);
               }finally{crop.width=0;crop.height=0;}
             }
             reads.push(values);

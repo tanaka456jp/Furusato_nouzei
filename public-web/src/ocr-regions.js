@@ -517,6 +517,29 @@
   }
   return true;
  }
+ // A single completed crop can already disprove the conjunction of
+ // all mandatory checks. Use the same predicate for early rejection and
+ // final assessment; never skip a read on the path to a positive result.
+ function bilingualCropAmount(a,b,read,prior){
+  if(!read||!LABELS.some(f=>f.key===read.key)||typeof read.text!=="string"||
+    !Number.isFinite(read.confidence)||read.confidence<75||read.confidence>100)return null;
+  const n=yen(read.text);
+  if(n===null)return null;
+  if(prior!==undefined&&(prior?.key!==read.key||typeof prior.text!=="string"||
+     clean(prior.text)!==clean(read.text)||!Number.isFinite(prior.confidence)||
+     prior.confidence<75||prior.confidence>100))return null;
+  for(const p of [a,b]){
+   if(!Array.isArray(p?.fields))return null;
+   const matches=p.fields.filter(f=>f.key===read.key);
+   if(matches.length!==1)return null;
+   const raw=matches[0].raw;
+   if(typeof raw!=="string"||! /^[0-9][0-9,.]{0,15}$/.test(raw))return null;
+   const known=yen(raw);
+   if(known!==null&&known!==n)return null;
+   if(raw.match(/[0-9]/g)?.join("")!==String(n))return null;
+  }
+  return n;
+ }
  function assessBilingual(a,b,left,right){
   const reject=()=>fail("BILINGUAL_AMOUNT_UNVERIFIED");
   if(!agreeBilingual(a,b)||!Array.isArray(left)||!Array.isArray(right)||left.length!==4||right.length!==4)return reject();
@@ -525,19 +548,8 @@
    const u=left.filter(v=>v?.key===key),v=right.filter(v=>v?.key===key);
    if(u.length!==1||v.length!==1)return reject();
    const x=u[0],y=v[0];
-   if(typeof x.text!=="string"||typeof y.text!=="string"||clean(x.text)!==clean(y.text)||
-     [x,y].some(z=>!Number.isFinite(z.confidence)||z.confidence<75||z.confidence>100))return reject();
-   const n=yen(x.text);
+   const n=bilingualCropAmount(a,b,x,y);
    if(n===null)return reject();
-   for(const p of [a,b]){
-    const raw=p.fields.find(f=>f.key===key).raw;
-    if(typeof raw!=="string"||! /^[0-9][0-9,.]{0,15}$/.test(raw))return reject();
-    const known=yen(raw);
-    if(known!==null&&known!==n)return reject();
-    // Digit sequence is a veto only, never a conversion or positive
-    // numeric candidate. No digit insertion, deletion, or substitution.
-    if(raw.match(/[0-9]/g)?.join("")!==String(n))return reject();
-   }
    candidates[key]=n;
   }
   if(candidates.salaryGross<=0||candidates.salaryGross>20000000||
@@ -545,5 +557,5 @@
   return {schema:"furusato-slip-bilingual-review/v1",status:"REQUIRES_SOURCE_REVIEW",year:a.year,candidates,reasons:[],
    eligibleForManualTransfer:true,autoApproved:false,originalCompared:false,qualityScope:"INCOME_YEAR_AND_FOUR_AMOUNTS_ONLY"};
  }
- return {plan,assessRechecks,planSeparate,agreeSeparate,assessSeparate,planGridPixels,planGridCanvas,assessGridDigits,gridReadVariant,gridCropSize,assessGridHeader,assessGridRecovery,planBilingual,agreeBilingual,assessBilingual};
+ return {plan,assessRechecks,planSeparate,agreeSeparate,assessSeparate,planGridPixels,planGridCanvas,assessGridDigits,gridReadVariant,gridCropSize,assessGridHeader,assessGridRecovery,planBilingual,agreeBilingual,bilingualCropAmount,assessBilingual};
 }));
