@@ -1,0 +1,7 @@
+{
+  "schema": "furusato-pc1-display-request/v1",
+  "source_head": "07f22f215a4db2b2f896ab4735379b98203efaec",
+  "accepted_run": 47765212125,
+  "request": "2026-12-08-1227-JST",
+  "scope": "Owner-authorized temporary display validation and safe idle Excel cleanup only; no interruption of other runners, no security changes, no publication"
+}
