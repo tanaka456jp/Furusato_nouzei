@@ -1,0 +1,24 @@
+name: PC1 saved button result diagnostic (read only)
+on:
+  push:
+    branches: [qa/excel-v41836-final-display-20261208]
+    paths: ['.github/workflows/pc1-button-saved-diagnostic.yml']
+permissions:
+  contents: read
+concurrency:
+  group: furusato-excel-v41836-final-display
+  cancel-in-progress: false
+jobs:
+  readback:
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '9f3c5167257e61417689ded4cf61171dd34d13e4'
+          persist-credentials: false
+      - name: Check saved synthetic result without application launch
+        shell: powershell
+        run: |
+          python tools/qa_pc1_button_saved_diagnostic.py
+          if($LASTEXITCODE -ne 0){throw 'SAVED_DIAGNOSTIC_HOLD'}
