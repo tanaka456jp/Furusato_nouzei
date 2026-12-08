@@ -2,7 +2,7 @@ name: Excel v4.18.36 remaining display acceptance (synthetic only)
 on:
   push:
     branches: [qa/excel-v41836-final-display-20261208]
-    paths: ['.github/workflows/excel-v41836-final-display.yml']
+    paths: ['qa/pc1-display-request.json']
 permissions:
   contents: read
   actions: read
@@ -26,7 +26,7 @@ jobs:
           ('QA_ROOT=' + (Join-Path $env:RUNNER_TEMP ('furusato-display-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))) >> $env:GITHUB_ENV
       - uses: actions/checkout@v4
         with:
-          ref: 'a7e6770ff123b4ed0580c02fdb55d0b95c7a045b'
+          ref: 'd5e24638c9cf1a1af94a03cf5b9a5711428cfa6b'
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -42,7 +42,7 @@ jobs:
           path: ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/accepted
       - name: Parse QA PowerShell scripts before any mutation
         run: |
-          foreach ($file in @('.\tools\qa_pc1_safe_excel_cleanup.ps1','.\tools\qa_pc1_display_transaction.ps1')) {
+          foreach ($file in @('.\tools\qa_pc1_safe_excel_cleanup.ps1','.\tools\qa_pc1_display_transaction.ps1','.\tools\qa_pc1_retain_display_evidence.ps1')) {
             $tokens = $null
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $file).Path,[ref]$tokens,[ref]$errors)
@@ -120,6 +120,12 @@ jobs:
             & .\tools\qa_pc1_display_transaction.ps1 -Action Restore -Root $env:QA_ROOT
             if (-not (Test-Path -LiteralPath $marker)) { throw 'URGENT_DISPLAY_RESTORE_FAILED' }
           }
+      - name: Retain verified captures privately on PC1
+        if: always()
+        id: retain
+        run: |
+          & .\tools\qa_pc1_retain_display_evidence.ps1 -Root $env:QA_ROOT -SourceRoot (Join-Path $env:GITHUB_WORKSPACE 'accepted-source')
+          if (-not $?) { throw 'PRIVATE_EVIDENCE_RETENTION_HOLD' }
       - name: Upload verified synthetic worksheet evidence only
         if: always()
         uses: actions/upload-artifact@v4
@@ -128,10 +134,11 @@ jobs:
           path: |
             ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/display-100/display_acceptance.json
             ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/display-150/display_acceptance.json
+            ${{ runner.temp }}/furusato-display-${{ github.run_id }}-${{ github.run_attempt }}/retention_receipt.json
           if-no-files-found: ignore
           retention-days: 7
-      - name: Remove isolated test files
-        if: always()
+      - name: Remove isolated test files only after retention succeeds
+        if: always() && steps.retain.outcome == 'success'
         run: |
           $state = Join-Path $env:QA_ROOT 'display_original.json'
           $marker = Join-Path $env:QA_ROOT 'display_restored.ok'
