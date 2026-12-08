@@ -453,7 +453,7 @@
    const selfPay=donation-nationalSaving-residentSaving;
    // Research only: propagate hypothetical local rounding bounds into
    // self-pay. Never use the bounds to unlock the production relief HOLD.
-   let selfPayEnvelope=null,conservedWholeYenSelfPayEnvelope=null;
+   let selfPayEnvelope=null,conservedWholeYenSelfPayEnvelope=null,taxpayerFavorableSelfPay=null;
    if(research){
     const e=reliefComparison?.roundingEnvelope?.residentSaving;
     if(!e||!Number.isSafeInteger(e.minYen)||!Number.isSafeInteger(e.maxYen)||e.minYen>e.maxYen||
@@ -470,6 +470,14 @@
      const low=donation-nationalSaving-narrow.maxYen,high=donation-nationalSaving-narrow.minYen;
      // Exact fractional allocation need not itself be a conserved integer
      // allocation. Do not assert containment of selfPay in this subset.
+     const chosen=reliefComparison.taxpayerFavorable;
+     if(!chosen||!Number.isSafeInteger(chosen.residentSavingYen)||
+        chosen.residentSavingYen<narrow.minYen||chosen.residentSavingYen>narrow.maxYen||
+        chosen.conservativeResidentSavingYen!==narrow.minYen)
+      return hold("調整措置の試算用配賦を確認できません");
+     const selected=donation-nationalSaving-chosen.residentSavingYen;
+     taxpayerFavorableSelfPay={selectedYen:selected,conservativeYen:Math.max(selected,high,maxYen),
+      policy:chosen.policy,release:"HOLD"};
      conservedWholeYenSelfPayEnvelope={minYen:low,maxYen:high,
       thresholdClassification:high<=2000?"ALL_TESTED_WITHIN":low>2000?"ALL_TESTED_ABOVE":"ROUNDING_SENSITIVE",
       hypotheticalRulesOnly:true,aggregateReliefConserved:true};
@@ -478,7 +486,7 @@
    return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
     year,residentYear:year+1,filing:request.filing,donationYen:donation,
     housingPossibleYen:h.possibleYen,before,after,localBefore:baseline,localAfter,
-    ...(research?{reliefComparison,selfPayEnvelope,conservedWholeYenSelfPayEnvelope,researchOnly:true,intermediateRoundingCertified:false}:{}),
+    ...(research?{reliefComparison,selfPayEnvelope,conservedWholeYenSelfPayEnvelope,taxpayerFavorableSelfPay,researchOnly:true,intermediateRoundingCertified:false}:{}),
     nationalSavingYen:nationalSaving,residentSavingYen:residentSaving,selfPayYen:selfPay,
     within2000:selfPay<=2000,excessOver2000Yen:Math.max(0,selfPay-2000),
     forecastNote:"前年の住宅ローン控除可能額を使用する場合、住宅ローン残高の変動は考慮していません。"}};

@@ -2207,7 +2207,12 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
     assert.deepEqual(c.parts.map(p=>p.applicationSpecialCreditYen),extra);
     assert.deepEqual([c.before.cityYen,c.before.prefectureYen],baseBills);
     assert.deepEqual([c.after.cityYen,c.after.prefectureYen,c.residentSavingYen],[...bills,saving]);
-    assert.equal(c.upstreamHousingCertified,false);combined++;
+    assert.equal(c.upstreamHousingCertified,false);
+    if(c.conservedWholeYenEnvelope){
+     assert.equal(c.taxpayerFavorable.before.totalYen,c.conservedWholeYenEnvelope.before.minYen);
+     assert.equal(c.taxpayerFavorable.after.totalYen,c.conservedWholeYenEnvelope.after.minYen);
+    }else assert.equal(c.taxpayerFavorable,null);
+    combined++;
    }
    for(const patch of [{specialRatePercent:6},{donationYen:1999},{donationYen:570001},{housingAfterYen:136501},
     {filing:"one-stop",housingAfterYen:1},{cityAdjusted100:0.5},{incomeYen:1820000},{extra:true}]){
@@ -2803,6 +2808,18 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(out.status,"COMPONENTS_ONLY");
   const c=out.calculation;
   assert.deepEqual(c.before,ob);assert.deepEqual(c.after,oa);
+  const selected=research.taxpayerFavorableAllocation(input);
+  assert.equal(selected.status,"COMPONENTS_ONLY");
+  assert.equal(selected.release,"HOLD");assert.equal(selected.donationLimitYen,null);
+  const s=selected.calculation;
+  assert.equal(s.before.totalYen,ob.minYen);assert.equal(s.after.totalYen,oa.minYen);
+  assert.equal(s.residentSavingYen,ob.minYen-oa.minYen);
+  assert.equal(s.conservativeResidentSavingYen,ob.minYen-oa.maxYen);
+  for(const k of ["before","after"]){
+   assert.equal(s[k].cityReliefYen+s[k].prefectureReliefYen,s[k].totalReliefYen);
+   assert.equal(s[k].totalReliefYen,Math.max(0,(input[k].cityAfterCredits100+input[k].prefectureAfterCredits100)/100-gap));
+   assert.equal(s[k].cityYen+s[k].prefectureYen,s[k].totalYen);
+  }
   assert.ok(c.before.maxYen-c.before.minYen<=100&&c.after.maxYen-c.after.minYen<=100);
   assert.deepEqual(c.residentSaving,{minYen:ob.minYen-oa.maxYen,maxYen:ob.maxYen-oa.minYen});
   const broad=research.roundingEnvelope(input).calculation;
@@ -2818,6 +2835,11 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  const before=state(199,101),input={year:2026,incomeYen:450150,familyCount:0,filing:"return",before,after:before};
  const out=research.conservedWholeYenEnvelope(input);
  assert.deepEqual(out.calculation.before,{minYen:0,maxYen:100,distinctAllocations:2});
+ const favorable=research.taxpayerFavorableAllocation(input).calculation;
+ assert.deepEqual([favorable.before.cityReliefYen,favorable.before.prefectureReliefYen,favorable.before.totalYen],[100,50,0]);
+ assert.equal(favorable.residentSavingYen,0);assert.equal(favorable.conservativeResidentSavingYen,-100);
+ assert.equal(research.taxpayerFavorableAllocation({...input,before:{...before,cityAfterCredits100:19901}}).status,"HOLD");
+ assert.equal(research.taxpayerFavorableAllocation({}).status,"HOLD");
  assert.equal(research.conservedWholeYenEnvelope({...input,before:{...before,cityAfterCredits100:19901}}).status,"HOLD");
  assert.equal(research.conservedWholeYenEnvelope({}).status,"HOLD");
  assert.deepEqual([cases,invariant,ambiguous],[1008,938,70]);

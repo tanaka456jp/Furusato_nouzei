@@ -233,3 +233,8 @@ Run #46856641204 HEAD 753c1393265d / merge a8792076100552b9d9349232cef118e125308
 ## 2026-12-02 PNG転送後の一括ページ読取障害
 
 Run #46876788016 HEAD b2dd8b55aa5a / merge e14cb8f8ee9569caf23fff3b86e46192299a590c。static/hosted Edge/local mobile/remote mobile SUCCESS、物理SKIP。format job 143446308547 は単票30件終了後に混在18の reader failure assertion でFAIL。local/remote各14正例・16負例・2一括、外部通信0、oom_kill 0。失敗ページ・処理段階は旧batch.jsのcatchで失われたため根本原因未確定。ページ読取例外を固定stage/phaseに変換し、DOM行に保持、BILINGUAL_RECHECK_FAILEDも読取不能として区別。合成ハーネス・形式別試験に固定ページ番号/コードのみ出力、任意例外文は記録しない。正常行は従来通り個別確認、失敗行HOLDと金額未表示、再読取による古い診断消去を回帰で検証。認識条件・税額式・公開済み版・合格基準不変。新CI未確認、公開HOLD。
+
+
+## 2026-12-09 引継ぎ時点の証跡区分
+
+GitHubのRun #48033965154のジョブ一覧を直接確認（15 SUCCESS、任意旧WebKit研究1 SKIP、物理Windows Edge成功）。対象HEAD b36493d6156872c60567f22220b93127c9186fd1。所有者の引継ぎ報告では既存合成専用Vercel配信81/81照合およびiPhone Safari自動32件PASS（正例14/14、負例16/16、一括2/2、誤転記候補・安全性違反0）。今回、提出JSON原本の再取得・物理端末・実際のHTTPS応答の独立再検証は未実施。manualOperations=NOT_TESTED、physicalDeviceVerified=false、accuracyCertified=false、independentRealSlips=0を維持。M01～M08の手動受入、正式公開はHOLD。同一ビルドの自動試験を無理由で再実行しない。配信済み検証サイトを更新しない。

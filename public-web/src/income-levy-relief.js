@@ -110,6 +110,7 @@ function compareCredits(input){
  const conserved=conservedWholeYenEnvelope(comparisonInput);
  return {...out,calculation:{...out.calculation,parts,roundingEnvelope:envelope.calculation,
   conservedWholeYenEnvelope:conserved.status==="COMPONENTS_ONLY"?conserved.calculation:null,
+  taxpayerFavorable:taxpayerFavorableAllocation(comparisonInput).calculation,
   upstreamHousingCertified:false}};
 }
 // Bound the effect of hypothetical floor/ceil whole-yen apportionment
@@ -176,4 +177,40 @@ function conservedWholeYenEnvelope(input){
   invariantUnderTestedRounding:before.minYen===before.maxYen&&after.minYen===after.maxYen,
   hypotheticalRulesOnly:true,aggregateReliefConserved:true,intermediateRoundingCertified:false,upstreamCreditsCertified:false}};
 }
-module.exports=Object.freeze({calculate,compare,compareCredits,roundingEnvelope,conservedWholeYenEnvelope});
+// Owner-approved trial policy (2026-12-05): for whole-yen post-credit
+// levies preserve total relief and choose the smallest final total levy.
+// Apply the same rule before and after donation; ties use smaller city relief.
+// Research only; not legal certification or a browser/product release gate.
+function taxpayerFavorableAllocation(input){
+ const envelope=conservedWholeYenEnvelope(input);
+ if(envelope.status!=="COMPONENTS_ONLY")return hold();
+ const choose=state=>{
+  const c=calculate({year:input.year,incomeYen:input.incomeYen,familyCount:input.familyCount,
+   cityAfterCredits100:state.cityAfterCredits100,prefectureAfterCredits100:state.prefectureAfterCredits100,stage:STAGE}).calculation;
+  const total=BigInt(c.totalReliefYen.numerator);
+  const n=BigInt(c.city.reliefYen.numerator),d=BigInt(c.city.reliefYen.denominator);
+  const bill=(pre,extra,relief)=>{
+   const remaining=BigInt(pre)-BigInt(extra)-100n*relief;
+   return remaining<=0n?0:Number(remaining/10000n*100n);
+  };
+  const candidates=[...new Set([n/d,(n+d-1n)/d])].map(city=>{
+   const pref=total-city;
+   const cityYen=bill(state.cityAfterCredits100,state.cityOneStop100,city);
+   const prefectureYen=bill(state.prefectureAfterCredits100,state.prefectureOneStop100,pref);
+   return {cityReliefYen:Number(city),prefectureReliefYen:Number(pref),
+    totalReliefYen:Number(total),cityYen,prefectureYen,totalYen:cityYen+prefectureYen};
+  });
+  candidates.sort((a,b)=>a.totalYen-b.totalYen||a.cityReliefYen-b.cityReliefYen);
+  return candidates[0];
+ };
+ const before=choose(input.before),after=choose(input.after);
+ const bounds=envelope.calculation.residentSaving;
+ const residentSavingYen=before.totalYen-after.totalYen;
+ if(before.totalYen!==envelope.calculation.before.minYen||
+    after.totalYen!==envelope.calculation.after.minYen||
+    residentSavingYen<bounds.minYen||residentSavingYen>bounds.maxYen)return hold();
+ return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+  before,after,residentSavingYen,conservativeResidentSavingYen:bounds.minYen,
+  policy:"minimum-final-levy-conserved-whole-yen",intermediateRoundingCertified:false}};
+}
+module.exports=Object.freeze({calculate,compare,compareCredits,roundingEnvelope,conservedWholeYenEnvelope,taxpayerFavorableAllocation});
