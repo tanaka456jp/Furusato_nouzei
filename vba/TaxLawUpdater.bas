@@ -697,6 +697,12 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "扶養親族の区分・人数、23歳未満の生命保険特例の確認が必要"
         Case "EDIT_DEDUCTIONS_NOT_RECONCILED"
             BatchReasonLabel = "修正後の所得控除内訳が対象年の控除計算と一致しません"
+        Case "EDIT_SCENARIO"
+            BatchReasonLabel = "手修正欄による試算／源泉税額は原票参考、修正条件で税額を再計算"
+        Case "EDIT_SCENARIO_HOUSING"
+            BatchReasonLabel = "手修正欄による試算／住宅控除の所得税・住民税配分を再計算"
+        Case "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
+            BatchReasonLabel = "手修正試算の住宅控除可能額を入力・確認してください"
         Case "EDIT_SOURCE_TAX_MISMATCH"
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
@@ -1145,7 +1151,8 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
                 record(11) = CStr(record(11)) & _
                     "／原票" & CStr(record(12)) & "年→試算" & _
                     CStr(record(3)) & "年（試算年の税制・前年条件継続を仮定）"
-                If CStr(pieces(9)) = "AUTO_ONE_STOP_HOUSING" Then
+                If CStr(pieces(9)) = "AUTO_ONE_STOP_HOUSING" Or _
+                   CStr(pieces(9)) = "EDIT_SCENARIO_HOUSING" Then
                     record(11) = CStr(record(11)) & _
                         "／住宅ローン残高の変動は考慮せず、原票の控除可能額を据置き"
                 End If

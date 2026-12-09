@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from audit_salary_donation_limit import BASIC, independent_nta_fifth_table_salary_income
-from audit_withholding_reconciliation import reconcile
+from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
     write_batch_bridge, pack_editor_source,
@@ -135,6 +135,48 @@ def reconstruct_total(record, target):
         fail("EDIT_DEDUCTIONS_NOT_RECONCILED")
 
 
+def scenario_for_edit(record):
+    """Explicit editor calculation, not evidence of an original slip match.
+
+    Preserve entered/source G08 and G29 in the editor/overview. Only this
+    detached calculation copy receives the modeled year-end tax and housing
+    allocation. The import entry point never calls this helper.
+    """
+    fields = dict(record["fields"])
+    warnings = record["warnings"]
+    if any(w.startswith(("INVALID_", "CONFLICT_", "AMBIGUOUS_",
+                         "UNSUPPORTED_", "YEAR_NOT_APPROVED")) for w in warnings):
+        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+    taxable = max(0, fields["salary_reference"] -
+                  fields["deductions_reference"]) // 1000 * 1000
+    tax = progressive_income_tax(taxable)
+    entered = fields["income_tax_withheld"]
+    if not 0 <= entered <= fields["salary_gross"]:
+        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+    applied = fields.get("mortgage_credit", 0)
+    housing = any(fields.get(k) not in (None, 0) for k in (
+        "mortgage_credit", "mortgage_possible_credit",
+        "mortgage_occupancy_year", "mortgage_claim_count"))
+    if housing:
+        possible = fields.get("mortgage_possible_credit")
+        # A blank allowable amount can mean the applied credit was fully
+        # used. A positive entered source tax is required to make this
+        # explicit provisional assumption; otherwise ask for the amount.
+        if possible is None:
+            if not (entered > 0 and applied > 0):
+                fail("EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+            possible = applied
+        if not 0 < possible <= 100_000_000 or not 0 <= applied <= possible:
+            fail("EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+        applied = min(tax, possible)
+        fields.update(mortgage_credit=applied, mortgage_possible_credit=possible)
+    fields["income_tax_withheld"] = ((tax-applied)*1021//100_000)*100
+    scenario = {**record, "fields": fields}
+    if reconcile(record["year"], fields).get("source_tax") != "MATCH":
+        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+    return scenario
+
+
 def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVIEW_REQUIRED"):
     if record is None or target not in (2025, 2026):
         return {
@@ -162,16 +204,19 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
         **{k: "" for k in REPORT_COLUMNS},
     }
     if total is not None:
-        auto = make_automatic_reference(
-            record, target, filing_trial_donation=record.get("filing_trial_donation"))
-        if auto["status"] == "AUTO_REFERENCE" and (
-                reconcile(record["year"], fields).get("source_tax") == "MATCH"):
+        try:
+            scenario = scenario_for_edit(record)
+            auto = make_automatic_reference(
+                scenario, target, filing_trial_donation=record.get("filing_trial_donation"))
+        except (ValueError, TypeError, KeyError) as exc:
+            auto = {"status": "HOLD", "reason": str(exc)}
+        if auto["status"] == "AUTO_REFERENCE":
             row.update({
                 "SALARY_INCOME": auto["salary_income"],
                 "REFERENCE_LIMIT": auto["limit"],
                 "STATUS": "PROVISIONAL",
-                "REASON": ("AUTO_ONE_STOP_HOUSING" if auto.get("mortgage_mode")
-                           else "AUTO_SOURCE_ASSUMPTION"),
+                "REASON": ("EDIT_SCENARIO_HOUSING" if auto.get("mortgage_mode")
+                           else "EDIT_SCENARIO"),
                 "FILING_LIMIT": (auto.get("filing_limit")
                                  if auto.get("filing_limit") is not None else ""),
                 "FILING_TRIAL_DONATION": (
@@ -183,11 +228,9 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
             })
             row.update(auto["report_trace"])
         else:
-            if (auto.get("status") == "AUTO_REFERENCE" and
-                    reconcile(record["year"], fields).get("source_tax") != "MATCH"):
-                row["REASON"] = "EDIT_SOURCE_TAX_MISMATCH"
-            else:
-                row["REASON"] = "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+            row["REASON"] = ("EDIT_MORTGAGE_POSSIBLE_REQUIRED"
+                             if auto.get("reason") == "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
+                             else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     row.update(pack_editor_source(record, target))
     # Preserve the user's independent donation scenario across re-import.
     trial = record.get("filing_trial_donation")

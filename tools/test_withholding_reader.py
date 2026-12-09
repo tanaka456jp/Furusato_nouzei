@@ -1259,9 +1259,9 @@ class TwoUpLayoutTest(unittest.TestCase):
             updated = fitz.open(path)
             page = updated[0]
             for x, y, value, size, font in (
-                (130, 275, "居住開始年月", 5, "japan"),
-                (132, 280, "日(１回目)", 4, "japan"),
-                (233, 280, "控除区分(1回目)", 4, "japan"),
+                (130, 275, "居住開始年月", 4.5, "japan"),
+                (132, 280, "日(１回目)", 3.5, "japan"),
+                (233, 280, "控除区分(1回目)", 3.5, "japan"),
                 (186, 272, "年", 4, "japan"),
                 (206, 272, "月", 4, "japan"),
                 (226, 272, "日", 4, "japan"),
@@ -1273,8 +1273,9 @@ class TwoUpLayoutTest(unittest.TestCase):
                 page.insert_text((418.1+x, y), value, fontsize=size, fontname=font)
             updated.save(corrected)
             updated.close()
-            self.assertEqual(extract(corrected, page_number=2)["fields"]
-                             .get("mortgage_occupancy_year"), 2024)
+            result = extract(corrected, page_number=2)
+            self.assertEqual(result["fields"].get("mortgage_occupancy_year"), 2024,
+                             result["warnings"])
             fixed = all_page_rows(corrected, target_year=2026)
             self.assertEqual(fixed[1]["STATUS"], "PROVISIONAL", fixed[1]["REASON"])
             self.assertEqual(fixed[1]["REASON"], "AUTO_ONE_STOP_HOUSING")

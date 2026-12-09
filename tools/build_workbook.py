@@ -701,7 +701,7 @@ def build(source, output):
     editor.merge_cells("A2:AI2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[2].height = 33
-    editor["A3"] = "源泉票の所得年・控除内訳・住宅ローン控除条件を個別確認。未確認の数字や税額不一致はHOLDとなり、推測で限度額を表示しません。"
+    editor["A3"] = "修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件・控除内訳の矛盾等はHOLD。住宅控除可能額が不明な場合は入力してください。"
     editor.merge_cells("A3:AI3")
     editor["A3"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[3].height = 31
