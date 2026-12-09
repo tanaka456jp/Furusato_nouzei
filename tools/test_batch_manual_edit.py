@@ -130,6 +130,47 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertEqual(modeled["mortgage_credit"], progressive_income_tax(3430000))
         self.assertEqual(evidence["fields"]["mortgage_credit"], 278500)
 
+    def test_excel_synthetic_housing_scenario_numeric_expectations(self):
+        # Same synthetic inputs as the Excel COM test, independently fixed
+        # expected values rather than merely requiring a nonblank limit.
+        for social, general, total, one_stop, national_used, resident_used in (
+                (1000000, 0, 1670000, 109000, 278500, 21500),
+                (1100000, 0, 1770000, 106000, 258500, 41500),
+                (1100000, 1, 2150000, 85000, 207500, 92500),
+                (1000000, 1, 2050000, 87000, 217500, 82500)):
+            with self.subTest(social=social, general=general):
+                first = data_row(1, source(mortgage=True))
+                first["EDIT_SOCIAL_INSURANCE"] = social
+                first["EDIT_DEPENDENT_GENERAL_COUNT"] = general
+                first["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"] = 0
+                inp, out = self.make_files([first, data_row(2, source())])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(rows[0]["STATUS"], "PROVISIONAL", rows[0]["REASON"])
+                self.assertEqual(rows[0]["TOTAL_DEDUCTIONS"], str(total))
+                self.assertEqual(rows[0]["REFERENCE_LIMIT"], str(one_stop))
+                self.assertEqual(rows[0]["FILING_LIMIT"], "2000")
+                self.assertEqual(rows[0]["SOURCE_TAX"], "0")
+                self.assertEqual(rows[0]["EDIT_MORTGAGE_CREDIT"], "278500")
+                self.assertEqual(rows[1]["SOURCE_TAX"], "284300")
+                self.assertEqual(rows[1]["STATUS"], "PROVISIONAL")
+                from batch_manual_edit import evidence_from_edit, reconstruct_total, scenario_for_edit
+                evidence, target = evidence_from_edit({k: str(v) for k, v in first.items()})
+                reconstruct_total(evidence, target)
+                scenario = scenario_for_edit(evidence)
+                self.assertEqual(scenario["fields"]["mortgage_credit"], national_used)
+                self.assertEqual(300000 - national_used, resident_used)
+                first["EDIT_MORTGAGE_CLAIM_COUNT"] = 2
+                inp, out = self.make_files([first, data_row(2, source())])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(rows[0]["STATUS"], "HOLD")
+                self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+                self.assertEqual(rows[0]["FILING_LIMIT"], "")
+                self.assertEqual(rows[1]["STATUS"], "PROVISIONAL")
+
     def test_missing_housing_possible_and_fatal_source_warnings(self):
         record = source(mortgage=True)
         del record["fields"]["mortgage_possible_credit"]

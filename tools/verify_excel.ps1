@@ -43,6 +43,30 @@ $startedUtc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
 function Assert-Value($actual, $expected, [string]$label) {
     if ($actual -cne $expected) { throw "$label expected [$expected], got [$actual]" }
 }
+# Synthetic independent expectations: salary income 5.2m, 2026 basic 670k,
+# resident basic 430k, housing possible 300k, ordinary 2024 occupancy.
+function Assert-EditedHousingScenario($overview, $editor, [long]$deductions, [long]$oneStop, [long]$filing, [string]$label) {
+    Assert-Value $overview.Range('F6').Value2 $deductions "$label national deductions"
+    Assert-Value $overview.Range('J6').Value2 '参考額（仮）' "$label provisional status"
+    Assert-Value $overview.Range('I6').Value2 $oneStop "$label one-stop reference"
+    Assert-Value $overview.Range('T6').Value2 $filing "$label tax-return reference"
+    Assert-Value $overview.Range('G6').Value2 0 "$label original withholding"
+    Assert-Value $editor.Range('J6').Value2 0 "$label editor original withholding"
+    Assert-Value $editor.Range('Z6').Value2 278500 "$label original housing applied"
+    Assert-Value $editor.Range('AA6').Value2 300000 "$label housing possible"
+    if ([string]$overview.Range('K6').Value2 -notlike '*手修正欄による試算*住宅控除の所得税・住民税配分を再計算*') {
+        throw "$label scenario warning missing"
+    }
+    Assert-Value $overview.Range('B7').Value2 2 "$label second page"
+    Assert-Value $overview.Range('G7').Value2 284300 "$label second source withholding"
+}
+function Assert-EditedHousingHold($overview, [string]$label) {
+    Assert-Value $overview.Range('J6').Value2 'HOLD／要確認' "$label unsupported claim HOLD"
+    Assert-Value ([string]$overview.Range('I6').Value2) '' "$label masks one-stop"
+    Assert-Value ([string]$overview.Range('T6').Value2) '' "$label masks filing"
+    Assert-Value $overview.Range('B7').Value2 2 "$label second person retained"
+    Assert-Value $overview.Range('J7').Value2 '参考額（仮）' "$label second person unaffected"
+}
 function Assert-PrintConfiguration($sheet, [string]$label, [string]$rangePattern) {
     $page = $sheet.PageSetup
     $area = [string]$page.PrintArea
@@ -425,8 +449,7 @@ try {
             throw ('BATCH_SOURCE_ONLY_EXCEL_IMPORT_REJECTED_CODE=' +
                    [long]($excel.Run('TaxLawUpdater.BatchLastInnerErrorForTest')))
         }
-        Assert-Value $batchSheet.Range('F6').Value2 1670000 'Excel roundtrip recalculated income deductions'
-        Assert-Value $batchSheet.Range('J6').Value2 '参考額（仮）' 'Excel roundtrip valid status'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 2000 'Source bridge baseline'
         Assert-Value $batchSheet.Range('U6').Value2 3000 'V6 independent trial donation preserved'
         Assert-Value $batchSheet.Range('V6').Value2 2005 'V6 tax-return burden for 3000 yen'
         Assert-Value $batchSheet.Range('W6').Value2 5 'V6 amount above 2000 yen shown separately'
@@ -436,15 +459,11 @@ try {
         $batchEditor.Range('K6').Value2 = 1100000
         Assert-Value ([int]($excel.Run('TaxLawUpdater.ExportBatchEditsForTest'))) 2 'Excel re-export with changed deduction'
         & python (Join-Path $PSScriptRoot 'withholding_reader.py') --input $input --output $output --batch-recalculate
-        if ($LASTEXITCODE -ne 0) { throw 'BATCH_SOURCE_ONLY_HOLD_RECALC_FAILED' }
+        if ($LASTEXITCODE -ne 0) { throw 'BATCH_SOURCE_ONLY_SOCIAL_RECALC_FAILED' }
         if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
-            throw 'BATCH_SOURCE_ONLY_HOLD_IMPORT_FAILED'
+            throw 'BATCH_SOURCE_ONLY_SOCIAL_IMPORT_FAILED'
         }
-        Assert-Value $batchSheet.Range('F6').Value2 1770000 'Edited deduction changes derived total'
-        Assert-Value $batchSheet.Range('J6').Value2 'HOLD／要確認' 'Stale source tax forces HOLD'
-        Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'HOLD masks one-stop'
-        Assert-Value ([string]$batchSheet.Range('T6').Value2) '' 'HOLD masks filing'
-        Assert-Value $batchSheet.Range('B7').Value2 2 'HOLD preserves other taxpayer'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 2000 'Source bridge social edit'
         Remove-Item -LiteralPath $input,$output -Force
         $batchEditor.Range('AD6').Value2 = 1
         $batchEditor.Range('AH6').Value2 = 0
@@ -454,9 +473,19 @@ try {
         if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
             throw 'BATCH_SOURCE_ONLY_FAMILY_IMPORT_FAILED'
         }
-        Assert-Value $batchSheet.Range('F6').Value2 2150000 'General dependent included in auto deduction total'
-        Assert-Value $batchSheet.Range('J6').Value2 'HOLD／要確認' 'Family edit still holds stale source tax'
-        Assert-Value $batchSheet.Range('B7').Value2 2 'Family edit leaves other taxpayer separate'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 2150000 85000 2000 'Source bridge family edit'
+        Remove-Item -LiteralPath $input,$output -Force
+        # Real unsupported scope must still fail closed, independently of
+        # the deliberate allowance for stale printed withholding.
+        $batchEditor.Range('AC6').Value2 = 2
+        Assert-Value ([int]($excel.Run('TaxLawUpdater.ExportBatchEditsForTest'))) 2 'Excel export unsupported claims'
+        & python (Join-Path $PSScriptRoot 'withholding_reader.py') --input $input --output $output --batch-recalculate
+        if ($LASTEXITCODE -ne 0) { throw 'BATCH_SOURCE_ONLY_UNSUPPORTED_RECALC_FAILED' }
+        if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
+            throw 'BATCH_SOURCE_ONLY_UNSUPPORTED_IMPORT_FAILED'
+        }
+        Assert-EditedHousingHold $batchSheet 'Source bridge multiple claims'
+        QA-Stage 'batch-source-only-scenario-and-hold-pass'
         QA-Stage 'batch-source-only-bridge-pass'
         Write-Host 'QA_BATCH_SOURCE_BRIDGE_PASS_RELEASE_STILL_HOLD'
         if (-not $FullSyntheticSuite) {
@@ -483,26 +512,17 @@ try {
                ' vba=' + $vbaCode + ' exe=' + $exeCode +
                ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-Value $batchSheet.Range('F6').Value2 1670000 'Target year deduction total derived'
-        Assert-Value $batchSheet.Range('J6').Value2 '参考額（仮）' 'Corrected housing row provisional'
-        Assert-Value $batchSheet.Range('I6').Value2 ([double]$batchSheet.Range('I6').Value2) 'One-stop numeric'
-        if ($null -eq $batchSheet.Range('T6').Value2 -or
-            [string]$batchSheet.Range('T6').Value2 -eq '') {
-            throw 'BATCH_V5_FILING_CEILING_NOT_CALCULATED'
-        }
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 2000 'Packaged reader baseline'
         Assert-Value $batchSheet.Range('B7').Value2 2 'Other person page remains distinct'
         $batchEditor.Range('K6').Value2 = 1100000
         if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
-            throw ('BATCH_V5_RECALC_UNRECONCILED_ROW_REJECTED stage=' +
+            throw ('BATCH_V5_RECALC_SOCIAL_EDIT_REJECTED stage=' +
                    [long]($excel.Run('TaxLawUpdater.BatchRecalcLastStageForTest')) +
                    ' vba=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLastErrorForTest')) +
                    ' exe=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLastExitCodeForTest')) +
                     ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-Value $batchSheet.Range('F6').Value2 1770000 'Edited social insurance automatically recalculated deductions'
-        Assert-Value $batchSheet.Range('J6').Value2 'HOLD／要確認' 'Stale withholding enforces HOLD'
-        Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'HOLD leaves one-stop blank'
-        Assert-Value ([string]$batchSheet.Range('T6').Value2) '' 'HOLD leaves filing blank'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 2000 'Packaged reader social edit'
         Assert-Value $batchSheet.Range('B7').Value2 2 'Second person not mixed by recalculation'
     }
     QA-Stage 'batch-v5-editable-input-import-pass'
@@ -531,8 +551,7 @@ try {
     Assert-Value $batchEditor.Range('AD7').Value2 0 'V6 second person remains distinct'
     if ($ReaderExecutable) {
         # Recalculate the original mortgage row with ONE general dependent.
-        # Its old income-tax mortgage credit may no longer reconcile; this
-        # must retain the recomputed deduction but HOLD both mode limits.
+        # Preserve printed G08/G29 but model the new allocation and both limits.
         if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
             throw ('BATCH_V6_FAMILY_RECALC_REJECTED stage=' +
                    [long]($excel.Run('TaxLawUpdater.BatchRecalcLastStageForTest')) +
@@ -540,11 +559,13 @@ try {
                    ' exe=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLastExitCodeForTest')) +
                     ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-Value $batchSheet.Range('F6').Value2 2050000 'Family tax deduction automatically added'
-        Assert-Value $batchSheet.Range('J6').Value2 'HOLD／要確認' 'Stale mortgage/source tax held'
-        Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'Family changed one-stop masked'
-        Assert-Value ([string]$batchSheet.Range('T6').Value2) '' 'Family changed filing masked'
-        Assert-Value $batchSheet.Range('B7').Value2 2 'Other person preserved in V6'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 2050000 87000 2000 'Packaged reader family edit'
+        $batchEditor.Range('AC6').Value2 = 2
+        if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
+            throw 'BATCH_V6_UNSUPPORTED_CLAIMS_RECALC_REJECTED'
+        }
+        Assert-EditedHousingHold $batchSheet 'Packaged reader multiple claims'
+        QA-Stage 'batch-exe-scenario-and-hold-pass'
     }
     QA-Stage 'batch-v6-family-editor-pass'
     [void]($excel.Run('TaxLawUpdater.ClearBatchOverview'))
