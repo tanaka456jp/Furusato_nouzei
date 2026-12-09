@@ -1260,7 +1260,7 @@ class TwoUpLayoutTest(unittest.TestCase):
             page = updated[0]
             for x, y, value, size, font in (
                 (130, 275, "居住開始年月", 4.5, "japan"),
-                (132, 280, "日(１回目)", 3.5, "japan"),
+                (135, 280, "日(１回目)", 3.5, "japan"),
                 (233, 280, "控除区分(1回目)", 3.5, "japan"),
                 (186, 272, "年", 4, "japan"),
                 (206, 272, "月", 4, "japan"),

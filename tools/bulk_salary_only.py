@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -56,6 +57,26 @@ EDIT_META = ("EDIT_SOURCE_YEAR", "EDIT_TARGET_YEAR", "EDIT_MUNI_CLASS",
 EDIT_COLUMNS = EDIT_META + tuple("EDIT_" + item.upper() for item in EDIT_FIELDS)
 
 
+def editor_warning_codes(warnings):
+    """Preserve reader warning semantics within the fixed ASCII bridge.
+
+    Reader codes may carry lowercase field identifiers. Never silently
+    discard a fatal warning, or cut it in the middle to fit the cell.
+    """
+    if not isinstance(warnings, list):
+        return "INVALID_EDITOR_WARNING_METADATA"
+    normalized = []
+    for warning in warnings:
+        if (type(warning) is not str or len(warning) > 64 or
+                not re.fullmatch(r"[A-Za-z0-9_]+", warning)):
+            return "INVALID_EDITOR_WARNING_METADATA"
+        code = warning.upper()
+        if code not in normalized:
+            normalized.append(code)
+    joined = "|".join(normalized)
+    return joined if len(joined) <= 250 else "INVALID_EDITOR_WARNING_OVERFLOW"
+
+
 def pack_editor_source(evidence, target_year):
     """Whitelisted, source-annotated inputs; never original PDF or address."""
     fields = evidence.get("fields") or {}
@@ -67,10 +88,7 @@ def pack_editor_source(evidence, target_year):
             if hint.get("class") in ("STANDARD", "DESIGNATED", "SPECIAL")
             else "UNCERTAIN",
            "EDIT_FORMAT": evidence.get("format", ""),
-           "EDIT_WARNINGS": "|".join(
-               w for w in (evidence.get("warnings") or [])
-               if type(w) is str and len(w) <= 64 and
-               w.replace("_", "").isalnum() and w.upper() == w)[:250]},
+           "EDIT_WARNINGS": editor_warning_codes(evidence.get("warnings", []))},
         **{"EDIT_" + key.upper(): ("" if key == "trial_donation" else fields.get(key, ""))
            for key in EDIT_FIELDS},
     }

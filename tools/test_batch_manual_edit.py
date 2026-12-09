@@ -134,8 +134,10 @@ class BatchManualEditTests(unittest.TestCase):
         record = source(mortgage=True)
         del record["fields"]["mortgage_possible_credit"]
         first = data_row(1, record)
-        second = data_row(2, source())
-        second["EDIT_WARNINGS"] = "CONFLICT_social_insurance"
+        warning_record = source()
+        warning_record["warnings"] = ["CONFLICT_social_insurance"]
+        second = data_row(2, warning_record)
+        self.assertEqual(second["EDIT_WARNINGS"], "CONFLICT_SOCIAL_INSURANCE")
         inp, out = self.make_files([first, second])
         recalculate_file(inp, out)
         with out.open(encoding="ascii", newline="") as stream:
@@ -143,6 +145,31 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertEqual(results[0]["REASON"], "EDIT_MORTGAGE_POSSIBLE_REQUIRED")
         self.assertEqual(results[1]["REASON"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
         self.assertTrue(all(r["STATUS"] == "HOLD" and r["REFERENCE_LIMIT"] == "" for r in results))
+
+    def test_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow(self):
+        from bulk_salary_only import editor_warning_codes
+        self.assertEqual(editor_warning_codes(["INVALID_MULTIFORM_mortgage_claim_count",
+                                              "MULTIPAGE_SELECTED_PAGE_REVIEW"]),
+                         "INVALID_MULTIFORM_MORTGAGE_CLAIM_COUNT|MULTIPAGE_SELECTED_PAGE_REVIEW")
+        self.assertEqual(editor_warning_codes(["CONFLICT_a", "CONFLICT_A"]),
+                         "CONFLICT_A")
+        self.assertEqual(editor_warning_codes(["INVALID_" + "A"*55 + str(i)
+                                               for i in range(5)]),
+                         "INVALID_EDITOR_WARNING_OVERFLOW")
+        self.assertEqual(editor_warning_codes(["not a code"]),
+                         "INVALID_EDITOR_WARNING_METADATA")
+        self.assertEqual(editor_warning_codes([]), "")
+        self.assertEqual(editor_warning_codes(None), "INVALID_EDITOR_WARNING_METADATA")
+        for warning in ("INVALID_EDITOR_WARNING_OVERFLOW",
+                        "INVALID_EDITOR_WARNING_METADATA"):
+            record = source()
+            record["warnings"] = [warning]
+            inp, out = self.make_files([data_row(1, record)])
+            recalculate_file(inp, out)
+            with out.open(encoding="ascii", newline="") as stream:
+                result = next(csv.DictReader(stream, delimiter="\t"))
+            self.assertEqual(result["STATUS"], "HOLD")
+            self.assertEqual(result["REFERENCE_LIMIT"], "")
 
     def test_mortgage_unverifiable_fields_do_not_reuse_other_mode_amount(self):
         record = source(mortgage=True)
