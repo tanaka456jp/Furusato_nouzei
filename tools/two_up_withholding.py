@@ -3,6 +3,7 @@
 The layout is recognized by independent headings and geometry, not by names
 or amounts. Unknown layouts fail closed. Logical slots are left then right.
 """
+from datetime import date
 import math
 import re
 import unicodedata
@@ -126,6 +127,53 @@ def detect(page, text_page):
     return shifts
 
 
+def extract_modern_occupancy(items, shift, year, fields):
+    """Strict two-up first housing row, contemporary ordinary 5% model only.
+
+    Bare Japanese era years are accepted only within the supported modern
+    credit window (Reiwa 5 onward), with the Reiwa source heading and the
+    exact first-row label, unit headers and ordinary housing class. No
+    2022 transition, unknown suffix, second credit or future/invalid date
+    is inferred. The class is a validation gate, not a new bridge field.
+    """
+    if year not in (2025, 2026) or fields.get("mortgage_claim_count") != 1:
+        return {}
+    if not (fields.get("mortgage_credit", 0) or
+            fields.get("mortgage_possible_credit", 0)):
+        return {}
+    def read(box):
+        return region(items, shift, box)
+    if (read((129, 270, 161, 276)) != "居住開始年月" or
+            read((130, 276, 162, 281)) != "日(1回目)" or
+            read((231, 276, 268, 282)) != "控除区分(1回目)"):
+        return {}
+    units = ((178, 268, 197, 273), (197, 268, 217, 273),
+             (217, 268, 234, 273))
+    if tuple(read(box) for box in units) != ("年", "月", "日"):
+        return {}
+    boxes = ((162, 274, 197, 283), (197, 274, 217, 283),
+             (217, 274, 234, 283))
+    yy, mm, dd = map(read, boxes)
+    if read((269, 273, 301, 283)) not in ("住", "認"):
+        return {}
+    # The second housing row must have no date, class or balance.
+    if any(read(box) for box in ((162, 289, 234, 298),
+                                  (269, 288, 301, 298),
+                                  (335, 289, 409, 298))):
+        return {}
+    match = re.fullmatch(r"(?:令和|R)?([0-9]{1,2})", yy)
+    if not match or not all(re.fullmatch(r"[0-9]{1,2}", v) for v in (mm, dd)):
+        return {}
+    occupancy = 2018 + int(match[1])
+    if not 2023 <= occupancy < year:
+        return {}
+    try:
+        date(occupancy, int(mm), int(dd))
+    except ValueError:
+        return {}
+    return {"mortgage_occupancy_year": occupancy}
+
+
 def extract_regions(items, shift):
     fields, flags = {}, []
     for key, box in REGIONS.items():
@@ -164,9 +212,10 @@ def extract_regions(items, shift):
     if any(fields.get(k, 0) for k in
            ("special_relative_deduction_reference", "income_adjustment")):
         flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
-    # Mortgage credit/claim count are passed to the existing mortgage model.
-    # An abbreviated occupancy year without an explicit era is not guessed.
-    # Missing occupancy/possible amount therefore remains a specific HOLD.
+    # The recognized two-up layout has an abbreviated Reiwa date in
+    # separate year/month/day cells. Keep the existing downstream income
+    # tax reconciliation and blank-possible-amount rules unchanged.
+    fields.update(extract_modern_occupancy(items, shift, year, fields))
     return year, fields, name, flags
 
 

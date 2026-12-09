@@ -977,6 +977,46 @@ class TwoUpLayoutTest(unittest.TestCase):
             self.assertEqual(fields["under16_count"], 0)
             self.assertFalse(any(f.startswith("INVALID_") for f in flags))
 
+    def test_two_up_modern_occupancy_strict_cells(self):
+        from two_up_withholding import extract_modern_occupancy
+        def fixture(shift=0, yy="6", mm="2", dd="29", cls="認", second=""):
+            items = []
+            def put(x, y, text, step=4):
+                for i, char in enumerate(text):
+                    xx = shift+x+i*step
+                    items.append((xx, y, char, xx-1, xx+1))
+            put(132, 273, "居住開始年月", 5)
+            put(135, 278, "日(１回目)", 4)
+            put(235, 278, "控除区分(1回目)", 3)
+            for x, unit in ((188, "年"), (208, "月"), (228, "日")):
+                put(x, 270, unit)
+            put(184, 278, yy)
+            put(203, 278, mm)
+            put(223, 278, dd)
+            put(284, 278, cls)
+            put(188, 293, second)
+            return items
+        fields = {"mortgage_credit": 25000, "mortgage_claim_count": 1}
+        both = fixture(0, yy="5", mm="3", dd="1", cls="住") + fixture(418.1)
+        both.reverse()
+        self.assertEqual(extract_modern_occupancy(both, 0, 2026, fields),
+                         {"mortgage_occupancy_year": 2023})
+        self.assertEqual(extract_modern_occupancy(both, 418.1, 2026, fields),
+                         {"mortgage_occupancy_year": 2024})
+        for kwargs in ({"yy": "4"}, {"yy": "8"}, {"yy": ""},
+                       {"mm": "13"}, {"mm": "2", "dd": "30"},
+                       {"dd": ""}, {"cls": ""}, {"cls": "認(特)"},
+                       {"second": "7"}, {"yy": "66"}):
+            with self.subTest(kwargs=kwargs):
+                self.assertEqual(extract_modern_occupancy(
+                    fixture(**kwargs), 0, 2026, fields), {})
+        self.assertEqual(extract_modern_occupancy(
+            fixture(), 0, 2026, {**fields, "mortgage_claim_count": 2}), {})
+        self.assertEqual(extract_modern_occupancy(
+            fixture(), 0, 2024, fields), {})
+        missing_label = [x for x in fixture() if not 129 <= x[0] < 161]
+        self.assertEqual(extract_modern_occupancy(missing_label, 0, 2026, fields), {})
+
     def test_ambiguous_multiple_titles_fail_closed(self):
         from two_up_withholding import detect, TITLE
         from unittest.mock import Mock
@@ -1212,6 +1252,44 @@ class TwoUpLayoutTest(unittest.TestCase):
                 for actual, expected_row in zip(frozen, rows):
                     self.assertEqual(actual, {key: str(value) for key, value in expected_row.items()})
                 print("PACKAGED_READER_MIXED_DEDUCTIONS_AND_HOLD_PASS")
+            # Same independently generated fictional fixture, only its
+            # second slot gains a valid, abbreviated modern occupancy row.
+            # Keep the original missing-date HOLD test above intact.
+            corrected = Path(td) / "invented-mixed-with-occupancy.pdf"
+            updated = fitz.open(path)
+            page = updated[0]
+            for x, y, value, size, font in (
+                (130, 275, "居住開始年月", 5, "japan"),
+                (132, 280, "日(１回目)", 4, "japan"),
+                (233, 280, "控除区分(1回目)", 4, "japan"),
+                (186, 272, "年", 4, "japan"),
+                (206, 272, "月", 4, "japan"),
+                (226, 272, "日", 4, "japan"),
+                (185, 281, "6", 8, "helv"),
+                (200, 281, "11", 8, "helv"),
+                (220, 281, "15", 8, "helv"),
+                (281, 280, "認", 7, "japan"),
+            ):
+                page.insert_text((418.1+x, y), value, fontsize=size, fontname=font)
+            updated.save(corrected)
+            updated.close()
+            self.assertEqual(extract(corrected, page_number=2)["fields"]
+                             .get("mortgage_occupancy_year"), 2024)
+            fixed = all_page_rows(corrected, target_year=2026)
+            self.assertEqual(fixed[1]["STATUS"], "PROVISIONAL", fixed[1]["REASON"])
+            self.assertEqual(fixed[1]["REASON"], "AUTO_ONE_STOP_HOUSING")
+            self.assertEqual(fixed[1]["REFERENCE_LIMIT"], 42000)
+            self.assertEqual(fixed[1]["EDIT_MORTGAGE_OCCUPANCY_YEAR"], 2024)
+            self.assertEqual(fixed[:1]+fixed[2:], rows[:1]+rows[2:])
+            if executable:
+                bridge = Path(td) / "mixed-batch-occupancy.tsv"
+                subprocess.run([str(reader), "--input", str(corrected), "--output",
+                                str(bridge), "--batch-bridge", "--batch-target-year", "2026"],
+                               check=True, timeout=120, capture_output=True)
+                with bridge.open(encoding="ascii", newline="") as stream:
+                    frozen = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(frozen[1], {k: str(v) for k, v in fixed[1].items()})
+                print("PACKAGED_READER_ABBREVIATED_OCCUPANCY_PASS")
 
 
 if __name__=="__main__":
