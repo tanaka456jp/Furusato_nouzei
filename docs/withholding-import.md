@@ -356,3 +356,8 @@ A4横1ページに左右2原票が並ぶ電子PDFは、左右別の見出し・�
 ## 2026-12-09 CI障害の是正
 
 Run #48216797816 のWindows読取ログで、社会保険料変更（住宅なし・あり）および扶養変更の試験は成功。残った二面付け合成PDFは1回目日付見出しの左端が適用数セルに入り、INVALID_MULTIFORM_mortgage_claim_count が発生した。架空PDFの見出しを3pt右へ移す。現物PDFの該当欄と修正した架空PDFをローカルPDFiumの同一座標式で個別確認（適用数・年月日・区分・2回目空欄が一致、原票送信なし）。全体の税計算試験とは区別する。警告コードは読取側が小文字の項目名を含む場合もASCII大文字へ正規化して保持し、長さ超過や不正形式は致命的確認コードへ変換。既存ブリッジの250文字制限、HOLD条件、原票照合は緩和しない。新CI未確認。
+
+
+## 2026-12-09 Windows読取EXE合格／Linux合成帳票の移植性是正
+
+Run #48217188873: windows_compat SUCCESS, document_reader SUCCESS（17件手修正回帰、EXE_SYNTHETIC_BATCH_RECALC_PASS、PACKAGED_READER_ABBREVIATED_OCCUPANCY_PASSをログで確認）。staticはLinux合成PDFの居住年取得がNoneでFAIL、Excel実機と配布候補はSKIP。Windowsでは同一の試験が成功しているため、合成PDFの住宅欄の日本語フォントを埋込みに変更し、失敗時のみ架空PDFの14セルを診断出力。実装・判定条件は変更しない。ローカルPyMuPDF 1.26.7/PDFium 5.8.0で埋込み合成住宅欄および添付実原票の14セルを座標照合した（原票の外部送信なし）。CIのPDFium 5.15.2とは異なるため合格の代用不可。新CI未確認、配布HOLD。

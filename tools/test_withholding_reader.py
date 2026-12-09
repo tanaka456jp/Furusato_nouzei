@@ -1258,22 +1258,51 @@ class TwoUpLayoutTest(unittest.TestCase):
             corrected = Path(td) / "invented-mixed-with-occupancy.pdf"
             updated = fitz.open(path)
             page = updated[0]
+            # Embed the synthetic occupancy labels instead of depending on
+            # the host's substituted Japanese Base14/CID font metrics.
+            # This is a fixture-generation change, not a reader tolerance.
+            page.insert_font(fontname="occ", fontbuffer=fitz.Font("cjk").buffer)
             for x, y, value, size, font in (
-                (130, 275, "居住開始年月", 4.5, "japan"),
-                (135, 280, "日(１回目)", 3.5, "japan"),
-                (233, 280, "控除区分(1回目)", 3.5, "japan"),
-                (186, 272, "年", 4, "japan"),
-                (206, 272, "月", 4, "japan"),
-                (226, 272, "日", 4, "japan"),
+                (130, 275, "居住開始年月", 4.5, "occ"),
+                (135, 280, "日(１回目)", 3.5, "occ"),
+                (233, 280, "控除区分(1回目)", 3.5, "occ"),
+                (186, 272, "年", 4, "occ"),
+                (206, 272, "月", 4, "occ"),
+                (226, 272, "日", 4, "occ"),
                 (185, 281, "6", 8, "helv"),
                 (200, 281, "11", 8, "helv"),
                 (220, 281, "15", 8, "helv"),
-                (281, 280, "認", 7, "japan"),
+                (281, 280, "認", 7, "occ"),
             ):
                 page.insert_text((418.1+x, y), value, fontsize=size, fontname=font)
+            updated.subset_fonts()
             updated.save(corrected)
             updated.close()
             result = extract(corrected, page_number=2)
+            if result["fields"].get("mortgage_occupancy_year") != 2024:
+                # Diagnostic only for this locally generated fictional PDF.
+                # Never log text or values from a user-supplied document.
+                import pypdfium2 as pdfium
+                from two_up_withholding import detect, glyphs, region
+                pdf = pdfium.PdfDocument(str(corrected))
+                pg = pdf[0]
+                tp = pg.get_textpage()
+                try:
+                    shift = detect(pg, tp)[1]
+                    items = glyphs(tp, pg.get_size()[1])
+                    boxes = ((113,276,134,284), (129,270,161,276),
+                             (130,276,162,281), (231,276,268,282),
+                             (178,268,197,273), (197,268,217,273),
+                             (217,268,234,273), (162,274,197,283),
+                             (197,274,217,283), (217,274,234,283),
+                             (269,273,301,283), (162,289,234,298),
+                             (269,288,301,298), (335,289,409,298))
+                    print("SYNTHETIC_OCCUPANCY_CELLS",
+                          [region(items, shift, box) for box in boxes])
+                finally:
+                    tp.close()
+                    pg.close()
+                    pdf.close()
             self.assertEqual(result["fields"].get("mortgage_occupancy_year"), 2024,
                              result["warnings"])
             fixed = all_page_rows(corrected, target_year=2026)
