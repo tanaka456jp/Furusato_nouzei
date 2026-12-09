@@ -76,6 +76,33 @@ class GateContractTest(unittest.TestCase):
         self.assertIn("Start-Sleep -Seconds 30", self.gate)
         self.assertIn("Assert-PRHead", self.gate)
 
+    def test_unsigned_internal_bundle_is_reachable_only_after_owner_manual_dispatch(self):
+        # PR runs stop before the reader EXE; the exact owner dispatch is
+        # the only route to an accepted unsigned internal evaluation bundle.
+        block = self.workflow.split("\n  ready_to_use_review:", 1)[1]
+        self.assertIn("needs: [static, windows_compat, excel, document_reader]", block)
+        expected = (
+            "        if: >-\n"
+            "          github.event_name == 'workflow_dispatch' &&\n"
+            "          github.ref == 'refs/heads/fix/excel-2026-salary-nta-20261107' &&\n"
+            "          github.actor == 'tanaka456jp'\n"
+        )
+        for name in (
+            "Assemble unsigned internal-use evaluation bundle (NOT a release)",
+            "Upload clearly labeled unsigned internal-use candidate",
+        ):
+            self.assertEqual(block.count("- name: " + name + "\n" + expected), 1)
+        self.assertIn("UNSIGNED_PRIVATE_INTERNAL_EVALUATION", block)
+        self.assertIn("$out.release_decision -cne 'HOLD'", block)
+        self.assertIn(
+            "- name: Assemble and verify scoped Excel release candidate\n"
+            "        if: github.event.pull_request.number == 5",
+            block)
+        self.assertIn(
+            "- name: Upload scoped release candidate and anonymous checksums\n"
+            "        if: github.event.pull_request.number == 5",
+            block)
+
     def test_token_scope(self):
         block = self.workflow.split("\n  excel:", 1)[1].split("\n  ready_to_use_review:", 1)[0]
         self.assertIn("      issues: write", block)

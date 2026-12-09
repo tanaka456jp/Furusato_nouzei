@@ -1031,7 +1031,10 @@ jobs:
           python tools/record_ci_acceptance.py --head-sha "${{ github.event.pull_request.head.sha || github.sha }}" --run-id "${{ github.run_id }}" --static "${{ needs.static.result }}" --windows-compat "${{ needs.windows_compat.result }}" --excel "${{ needs.excel.result }}" --document-reader "${{ needs.document_reader.result }}" --review ready_to_use_review_hold.json --archive Furusato_nouzei_ReadyToUse_REVIEW_HOLD.zip --output ci_exact_head_acceptance_hold.json
           if ($LASTEXITCODE -ne 0) { throw 'Exact-head CI provenance / archive validation failed' }
       - name: Assemble unsigned internal-use evaluation bundle (NOT a release)
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.ref == 'refs/heads/fix/excel-2026-salary-nta-20261107' &&
+          github.actor == 'tanaka456jp'
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1053,7 +1056,10 @@ jobs:
           }
           'Unsigned INTERNAL evaluation ZIP verified from same-run accepted binaries; tax/release=HOLD.' >> $env:GITHUB_STEP_SUMMARY
       - name: Upload clearly labeled unsigned internal-use candidate
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.ref == 'refs/heads/fix/excel-2026-salary-nta-20261107' &&
+          github.actor == 'tanaka456jp'
         uses: actions/upload-artifact@v4
         with:
           name: Furusato_INTERNAL_UNSIGNED_HOLD_${{ github.run_id }}-${{ github.run_attempt }}
