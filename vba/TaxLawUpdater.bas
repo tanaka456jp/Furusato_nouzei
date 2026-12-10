@@ -451,12 +451,17 @@ Private Sub PopulateBatchReferenceSheet(ByVal index As Long, _
             report.Range("B17").Value2 = ratioPpm / 1000000#
         End If
         report.Range("B18").Value2 = source.Cells(rowNo, 18).Value2
-        report.Range("B19").Value2 = source.Cells(rowNo, 9).Value2
+        If Len(CStr(source.Cells(rowNo, 9).Value2)) = 0 Then
+            report.Range("B19").Value2 = "適用不可（初年度）"
+        Else
+            report.Range("B19").Value2 = source.Cells(rowNo, 9).Value2
+        End If
         report.Range("B20").Value2 = source.Cells(rowNo, 19).Value2
         report.Range("B22").Value2 = "住民税所得割×20%が特例控除の上限"
         report.Range("B23").Value2 = "ワンストップ：" & _
-            Format$(CDbl(source.Cells(rowNo, 9).Value2), "#,##0") & _
-            "円／確定申告・自己負担2千円以内：" & _
+            IIf(Len(CStr(source.Cells(rowNo, 9).Value2)) = 0, _
+                "適用不可（初年度）", Format$(Val(CStr(source.Cells(rowNo, 9).Value2)), "#,##0") & "円") & _
+            "／確定申告・自己負担2千円以内：" & _
             IIf(Len(CStr(source.Cells(rowNo, 20).Value2)) = 0, _
                 "要確認", _
                 Format$(Val(CStr(source.Cells(rowNo, 20).Value2)), "#,##0") & "円")
@@ -699,6 +704,10 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "修正後の所得控除内訳が対象年の控除計算と一致しません"
         Case "EDIT_SCENARIO"
             BatchReasonLabel = "手修正欄による試算／源泉税額は原票参考、修正条件で税額を再計算"
+        Case "EDIT_FIRST_YEAR_FILING_ONLY"
+            BatchReasonLabel = "住宅ローン控除初年度の手修正試算／確定申告必須・ワンストップ適用不可"
+        Case "MORTGAGE_FIRST_YEAR_FILING_REVIEW"
+            BatchReasonLabel = "住宅ローン控除初年度の確定申告上限を算定できません。個別条件を確認"
         Case "EDIT_SCENARIO_HOUSING"
             BatchReasonLabel = "手修正欄による試算／住宅控除の所得税・住民税配分を再計算"
         Case "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
@@ -1103,8 +1112,15 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
         If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then
             Err.Raise vbObjectError + 355, , "保留行に限度額が含まれています。"
         End If
+        If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
+            If status <> "PROVISIONAL" Or Not withEdit Or Not withFiling Or _
+               Len(CStr(pieces(7))) <> 0 Then _
+                Err.Raise vbObjectError + 356, , "初年度は確定申告のみです。"
+            If Len(CStr(pieces(19))) = 0 Then _
+                Err.Raise vbObjectError + 356, , "初年度の申告参考額がありません。"
+        End If
         If status = "PROVISIONAL" And _
-           (Len(CStr(pieces(7))) = 0 Or pieces(1) = "") Then
+           ((Len(CStr(pieces(7))) = 0 And CStr(pieces(9)) <> "EDIT_FIRST_YEAR_FILING_ONLY") Or pieces(1) = "") Then
             Err.Raise vbObjectError + 356, , "参考額の根拠がありません。"
         End If
         If Len(CStr(pieces(9))) = 0 Or _
@@ -1117,7 +1133,8 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
         If withName Then record(1) = DecodeRecipientNameForBatch(CStr(pieces(18)))
         For col = 1 To 8
             record(col + 1) = ParseBatchNumber(CStr(pieces(col - 1)), _
-                                          col > 1 And status = "HOLD")
+                                          (col > 1 And status = "HOLD") Or _
+                                          (col = 8 And CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY"))
         Next col
         record(10) = IIf(status = "HOLD", "HOLD／要確認", "参考額（仮）")
         record(11) = BatchReasonLabel(CStr(pieces(9)))
@@ -1175,7 +1192,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
                     Err.Raise vbObjectError + 406, , _
                         "確定申告時の限度額が不正です。"
                 record(20) = filingLimit
-                If CDbl(filingLimit) > CDbl(record(9)) Then
+                If CStr(pieces(9)) <> "EDIT_FIRST_YEAR_FILING_ONLY" And CDbl(filingLimit) > CDbl(record(9)) Then
                     record(11) = CStr(record(11)) & _
                         "／確定申告の方が上限額増"
                 End If
@@ -1216,6 +1233,11 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
                         End If
                 End Select
             Next col
+        End If
+        If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
+            If record(21) <> record(3) Or record(22) <> record(3) Or _
+               record(46) <> record(3) Or record(47) <> 1 Then _
+                Err.Raise vbObjectError + 356, , "初年度の年分・適用数が不正です。"
         End If
         If withTrial Then
             If Len(CStr(pieces(20 + editFieldCount))) > 0 Or _
@@ -1625,8 +1647,8 @@ Public Sub ImportWithholding()
             Case "SPECIAL": municipalitySelected = "条例差・不明"
         End Select
         If quick Then
-            ' Candidate municipality is a hypothesis; no January 1 attestation.
-            municipalitySelected = "条例差・不明"
+            ' Auto-select the recipient-address model as a provisional assumption.
+            ' The normal source review and unknown/special-rate gates remain.
         ElseIf municipalityClass = "SPECIAL" Then
             MsgBox "源泉票の受給者住所から「" & municipalityName & "」を検出しました。" & vbCrLf & _
                    "標準税率と異なる自治体のため試算を停止します。" & vbCrLf & _
@@ -2291,6 +2313,7 @@ Public Sub ShowDetails()
     With ThisWorkbook.Worksheets("計算根拠")
         .Visible = xlSheetVisible
         .Activate
+        Application.Goto .Range("A1"), True
     End With
 End Sub
 
