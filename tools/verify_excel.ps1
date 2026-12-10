@@ -623,6 +623,23 @@ try {
     Assert-Value $homeSheet.Range('B12').Value2 $individualSourceGross2 'Second selected person gross'
     Assert-Value ([string]$individualExtra.Range('B12').Value2) '' 'No previous individual extra income'
     Assert-Value $batchEditor.Range('H6').Value2 $individualSourceGross 'First batch row retained'
+    # A prior-year source must not silently populate the target-year
+    # mortgage amount; preserve it for review just as in single-slip import.
+    $batchEditor.Range('C6').Value2 = 2025.0
+    $batchEditor.Range('D6').Value2 = 2026.0
+    $batchEditor.Range('Z6').Value2 = 278500.0
+    $batchEditor.Range('AA6').Value2 = 300000.0
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchPersonForTest',1))) {
+        throw 'BATCH_PRIOR_YEAR_SELECTED_PERSON_LOAD_FAILED'
+    }
+    Assert-Value $homeSheet.Range('B11').Value2 2025 'Selected source income year'
+    Assert-Value $homeSheet.Range('B4').Value2 2026 'Selected target income year'
+    Assert-Value ([string]$homeSheet.Range('B33').Value2) '' 'No prior-year applied mortgage in target input'
+    Assert-Value ([string]$homeSheet.Range('B34').Value2) '' 'No prior-year possible mortgage in target input'
+    Assert-Value $individualExtra.Range('B43').Value2 278500 'Prior applied mortgage audit reference'
+    Assert-Value $individualExtra.Range('B44').Value2 300000 'Prior possible mortgage audit reference'
+    Assert-Value ([string]$homeSheet.Range('B8').Value2) '' 'Projection remains unverified'
+    QA-Stage 'batch-selected-person-prior-year-housing-isolation-pass'
     if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchPersonForTest',0))) {
         throw 'BATCH_TEST_RESET_FAILED'
     }
