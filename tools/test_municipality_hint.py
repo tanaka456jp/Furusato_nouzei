@@ -37,6 +37,14 @@ class MunicipalityCandidateTests(unittest.TestCase):
                 self.assertEqual(recipient_municipality_hint(words_for(address)),
                                  {"name": name, "class": category})
 
+    def test_current_nta_e01_recipient_address_anchor(self):
+        words = words_for("京都府京都市伏見区架空町12", include_anchor=False)
+        words.append((72, 121, 85, 127, "E01"))
+        self.assertEqual(recipient_municipality_hint(words),
+                         {"name": "京都市", "class": "DESIGNATED"})
+        words[-1] = (72, 764, 85, 770, "E01")
+        self.assertIsNone(recipient_municipality_hint(words))
+
     def test_no_employer_fallback_or_nonlocal_source(self):
         self.assertIsNone(recipient_municipality_hint(words_for(
             "番号123456", include_anchor=False)))
