@@ -381,6 +381,14 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
                 raise ValueError("INVALID_BATCH_STATUS")
             if status == "HOLD" and row.get("REFERENCE_LIMIT") not in ("", None):
                 raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
+            filing_only = row.get("REASON") == "EDIT_FIRST_YEAR_FILING_ONLY"
+            if filing_only and (status != "PROVISIONAL" or not with_edit or
+                    not with_filing or row.get("REFERENCE_LIMIT") not in ("", None) or
+                    type(row.get("FILING_LIMIT")) is not int or
+                    row.get("EDIT_MORTGAGE_OCCUPANCY_YEAR") != row.get("YEAR") or
+                    row.get("EDIT_SOURCE_YEAR") != row.get("YEAR") or
+                    row.get("EDIT_MORTGAGE_CLAIM_COUNT") != 1):
+                raise ValueError("INVALID_FIRST_YEAR_FILING_ONLY")
             if with_report:
                 trace = [row[k] for k in REPORT_COLUMNS]
                 if status == "HOLD":
@@ -412,7 +420,7 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
                 elif comparison not in ("", None):
                     raise ValueError("INVALID_FILING_COMPARISON")
                 if (comparison not in ("", None) and
-                        not isinstance(row.get("REFERENCE_LIMIT"), int)):
+                        not filing_only and not isinstance(row.get("REFERENCE_LIMIT"), int)):
                     raise ValueError("FILING_WITHOUT_ONE_STOP")
             if with_trial:
                 chosen = row["FILING_TRIAL_DONATION"]
@@ -424,7 +432,7 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
                         type(burden) is not int or chosen < 2000 or
                         chosen > 10**9 or chosen % 1000 or
                         not 0 <= burden <= chosen or
-                        not isinstance(row.get("REFERENCE_LIMIT"), int)):
+                        (not filing_only and not isinstance(row.get("REFERENCE_LIMIT"), int))):
                     raise ValueError("INVALID_FILING_TRIAL_VALUES")
                 if status == "HOLD" and chosen not in ("", None):
                     raise ValueError("HOLD_WITH_FILING_TRIAL_VALUES")
