@@ -143,6 +143,10 @@ public static class FurusatoWindowCapture {
     [DllImport("user32.dll", SetLastError=true)]
     public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
     [DllImport("user32.dll")]
+    public static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr region, uint flags);
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmFlush();
+    [DllImport("user32.dll")]
     public static extern uint GetDpiForWindow(IntPtr hWnd);
     // Screen.Bounds can be DPI-virtualized. Ask Windows for the CURRENT
     // display device mode; this is not the physical panel native mode.
@@ -314,7 +318,17 @@ public static class FurusatoWindowCapture {
         for ($attempt = 1; $attempt -le 3 -and -not $captured; $attempt++) {
             $homeSheet.Activate()
             $excel.ScreenUpdating = $true
-            Start-Sleep -Milliseconds (450 * $attempt)
+            # Reassert the selected synthetic view and synchronously repaint
+            # only our isolated HWND and its children after scrolling.
+            $excel.ActiveWindow.ScrollColumn = 1
+            $excel.ActiveWindow.ScrollRow = [int]$capture.row
+            [void][FurusatoWindowCapture]::RedrawWindow($hwnd,[IntPtr]::Zero,[IntPtr]::Zero,0x185)
+            [void][FurusatoWindowCapture]::DwmFlush()
+            Start-Sleep -Milliseconds (600 * $attempt)
+            if ([int]$excel.ActiveWindow.ScrollRow -ne [int]$capture.row -or
+                [string]$excel.ActiveCell.Address($false,$false) -cne $capture.focus) {
+                throw 'WORKSHEET_VIEW_CHANGED_DURING_CAPTURE'
+            }
             foreach ($flags in @(2,0)) {
                 $bitmap = New-Object System.Drawing.Bitmap($pxw,$pxh)
                 $graphics = [Drawing.Graphics]::FromImage($bitmap)
@@ -343,6 +357,17 @@ public static class FurusatoWindowCapture {
                                 [void]$colors.Add($crop.GetPixel($x,$y).ToArgb())
                             }
                         }
+                        # Sparse periodic sampling may miss glyphs on the
+                        # mostly white lower worksheet. Use a denser independent
+                        # grid only on failure; never lower the colour threshold.
+                        if ($colors.Count -lt 8) {
+                            for ($x=2; $x -lt $cropWidth -and $colors.Count -lt 8; $x+=7) {
+                                for ($y=3; $y -lt $cropHeight -and $colors.Count -lt 8; $y+=5) {
+                                    [void]$colors.Add($crop.GetPixel($x,$y).ToArgb())
+                                }
+                            }
+                        }
+                        Write-Host ('DISPLAY_CAPTURE_ROW_'+$capture.row+'_ATTEMPT_'+$attempt+'_FLAGS_'+$flags+'_COLORS_'+$colors.Count)
                         if ($colors.Count -ge 8) {
                             $crop.Save((Join-Path $EvidenceDirectory $capture.name),[Drawing.Imaging.ImageFormat]::Png)
                             $captured = $true
@@ -361,7 +386,7 @@ public static class FurusatoWindowCapture {
         }
         if (-not $captured) {
             if (-not $everPrinted) { throw 'EXCEL_WINDOW_CAPTURE_NOT_SUPPORTED' }
-            throw 'EXCEL_CAPTURE_BLANK_OR_UNRENDERED'
+            throw ('EXCEL_CAPTURE_BLANK_OR_UNRENDERED_ROW_' + $capture.row)
         }
         $pictures += [ordered]@{
             file = [string]$capture.name
