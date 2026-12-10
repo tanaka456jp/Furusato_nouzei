@@ -1742,6 +1742,11 @@ Public Sub ImportWithholding()
     ' The sheet formula still blocks missing applied amounts or unsupported years.
     extra.Range("B19").Value2 = "ローカル・項目コード照合"
     extra.Range("B20").Value2 = status
+    If quick And municipalitySelected <> "条例差・不明" Then
+        ' Auto-selected model is provisional until the operator confirms the
+        ' residence at January 1 and the applicable ordinance.
+        extra.Range("B20").Value2 = "REQUIRES_REVIEW"
+    End If
     If fields.Exists("WARNINGS") Then extra.Range("B32").Value2 = fields("WARNINGS")
     If pageCount > 1 Then
         extra.Range("B32").Value2 = CStr(extra.Range("B32").Value2) & _
@@ -2322,6 +2327,7 @@ Failed:
 End Sub
 
 Public Function TryLoadBatchPersonForTest(ByVal page As Long) As Boolean
+    On Error GoTo Failed
     If StrComp(ThisWorkbook.Name, "FurusatoQA.xlsm", vbTextCompare) <> 0 Then Exit Function
     If page = 0 Then
         ResetSingleCaseInputs
@@ -2329,6 +2335,9 @@ Public Function TryLoadBatchPersonForTest(ByVal page As Long) As Boolean
         LoadBatchPersonForSimulation page
     End If
     TryLoadBatchPersonForTest = True
+    Exit Function
+Failed:
+    TryLoadBatchPersonForTest = False
 End Function
 
 Public Sub NewCase()
