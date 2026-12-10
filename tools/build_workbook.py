@@ -457,7 +457,8 @@ def build(source, output):
     # Source/target year review inputs live by mortgage controls in row 33.
     for row in (5, 7, 8):
         home.row_dimensions[row].height = 25
-    detail.row_dimensions[17].height = 26
+    # Row 4 is exclusively reserved for screen-only controls.
+    detail.row_dimensions[4].height = 30
     # All three public surfaces use one eligibility predicate; unverified
     # cached numbers, warnings and labels must expire at the same instant.
     auto_ref_ok = (
@@ -642,7 +643,7 @@ def build(source, output):
     for col, caption in enumerate((
         "氏名", "原票番号", "計算対象年（適用税制）", "支払金額（円）", "給与所得（円）",
         "所得控除合計（円）", "源泉徴収税額（円）", "社会保険料（円）",
-        "ワンストップ上限（仮・円）", "判定", "備考（判定理由・両方式の差）",
+        "ワンストップ上限（仮・円、初年度は空欄）", "判定", "備考（判定理由・両方式の差）",
     ), 1):
         cell = batch.cell(row=5, column=col, value=caption)
         cell.fill = PatternFill("solid", fgColor="163A56")
@@ -1535,6 +1536,8 @@ def build(source, output):
                        f'IF(AND({ref(HOME,"D24")}="ワンストップ",'
                        f'N({ref(HOME,"B34")})>0),{one_stop_housing_limit},'
                        f'{prior}))),""),"")')
+    for col, width in zip("ABCD", (43, 18, 29, 22)):
+        detail.column_dimensions[col].width = width
     bar(detail, 1, "ふるさと納税｜計算根拠")
     note(detail, 2, "=" + ref(HOME, "B28"))
     note(detail, 3, f'="所得年 "&{ref(HOME,"D4")}&" ｜ 住民税課税年度 "&{ref(HOME,"D5")}&" ｜ 税制版 "&{ref(HOME,"B29")}')
@@ -1556,12 +1559,13 @@ def build(source, output):
     for row, (label, calculation, explanation) in enumerate(items, 5):
         detail[f"A{row}"] = label
         detail[f"B{row}"] = f'=IF({ref(HOME,"B28")}="正常",{calculation},"")'
+        detail[f"A{row}"].alignment = Alignment(wrap_text=True, vertical="center")
         detail[f"B{row}"].number_format = "0.0%" if row == 12 else '#,##0'
         detail[f"B{row}"].alignment = Alignment(horizontal="right", vertical="center")
         detail.merge_cells(start_row=row, start_column=3, end_row=row, end_column=4)
         detail[f"C{row}"] = explanation
         detail[f"C{row}"].alignment = Alignment(wrap_text=True, vertical="center", indent=1)
-        detail.row_dimensions[row].height = 28
+        detail.row_dimensions[row].height = 34
     note(detail, 15, "申告分離課税では所得税の実際の減税額・住民税を寄附額ごとに再計算し、自己負担2,000円以内の最大額を探索します。")
     detail["A16"] = "分離課税（課税所得）"
     detail["B16"] = f'=IF(AND({ref(HOME,"B28")}="正常",N({ref(ADVANCED,"B24")})>0),{ref(SPLIT_ALLOC,"B3")},"")'
@@ -1573,11 +1577,12 @@ def build(source, output):
     detail["B18"] = f'=IF(AND({ref(HOME,"B28")}="正常",N({ref(ADVANCED,"B24")})>0),MAX(0,MIN({ref(RESIDENT,"B26")},{ref(SPLIT_ALLOC,"B8")})-2000-{ref(SPLIT_ALLOC,"B2")}),"")'
     detail["C18"] = "所得税の寄附金控除のうち総合課税から引ききれない部分。"
     for row in range(16,19):
+        detail[f"A{row}"].alignment = Alignment(wrap_text=True, vertical="center")
         detail[f"B{row}"].number_format = '#,##0'
-        detail[f"B{row}"].alignment = Alignment(horizontal="right")
+        detail[f"B{row}"].alignment = Alignment(horizontal="right", vertical="center")
         detail.merge_cells(start_row=row,start_column=3,end_row=row,end_column=4)
         detail[f"C{row}"].alignment = Alignment(wrap_text=True, indent=1)
-        detail.row_dimensions[row].height = 32
+        detail.row_dimensions[row].height = 42
     note(detail, 19, "分離課税の新規試算は操作画面の詳細設定に表示します。")
     detail["A20"] = "所得控除合計（原票記載）"
     detail["B20"] = "=" + ref(HOME,"D31")
@@ -1589,6 +1594,10 @@ def build(source, output):
     detail["B23"] = "=" + ref(HOME,"D26")
     for row in (20,21,22):
         detail[f"B{row}"].number_format = '#,##0'
+    for row in range(20,24):
+        detail[f"A{row}"].alignment = Alignment(wrap_text=True, vertical="center")
+        detail[f"B{row}"].alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        detail.row_dimensions[row].height = 32
     detail["B23"].font = Font(name="Yu Gothic", bold=True, color="9C4100")
     detail.print_area = "A1:D23"
     for sheet in book:
