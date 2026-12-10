@@ -145,7 +145,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(batch["A5"].value, "氏名")
         self.assertEqual(batch["B5"].value, "原票番号")
         self.assertEqual(batch["C5"].value, "計算対象年（適用税制）")
-        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円）")
+        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円、初年度は空欄）")
         self.assertEqual(batch["J5"].value, "判定")
         self.assertEqual(batch["K5"].value, "備考（判定理由・両方式の差）")
         self.assertIn("自己負担2,000円以内", batch["T5"].value)
