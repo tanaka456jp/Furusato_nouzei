@@ -40,19 +40,23 @@ function Measure-Commands($book, [double]$pixelsPerPoint) {
         @{ Sheet = 1; Cell = 'B3'; Macro = 'ImportWithholding' },
         @{ Sheet = 1; Cell = 'C3'; Macro = 'ReviewWithholding' },
         @{ Sheet = 1; Cell = 'D3'; Macro = 'ImportWithholdingBatch' },
-        @{ Sheet = 2; Cell = 'A17'; Macro = 'ReturnHome' },
-        @{ Sheet = 2; Cell = 'B17'; Macro = 'PrintDetails' },
-        @{ Sheet = 2; Cell = 'C17'; Macro = 'ExportDetails' },
+        @{ Sheet = 2; Cell = 'A4'; Macro = 'ReturnHome' },
+        @{ Sheet = 2; Cell = 'B4'; Macro = 'PrintDetails' },
+        @{ Sheet = 2; Cell = 'C4'; Macro = 'ExportDetails' },
         @{ Sheet = 3; Cell = 'B2'; Macro = 'ReturnFromAdvanced' },
         @{ Sheet = 4; Cell = 'B4'; Macro = 'ClearBatchOverviewWithConfirm' },
-        @{ Sheet = 4; Cell = 'K4'; Macro = 'ExportAllBatchReferencePDFs' }
+        @{ Sheet = 4; Cell = 'K4'; Macro = 'ExportAllBatchReferencePDFs' },
+        @{ Sheet = 4; Cell = 'J4'; Macro = 'SimulateSelectedBatchPerson' },
+        @{ Sheet = 5; Cell = 'C4'; Macro = 'RecalculateBatchFromEditor'; Button = 'btnRecalculateBatchEdits' },
+        @{ Sheet = 5; Cell = 'H4'; Macro = 'SimulateSelectedBatchPerson'; EvidenceId = 'SimulateSelectedBatchPersonEditor' }
     )
     $sheets = @($book.Worksheets.Item(1), $book.Worksheets.Item('計算根拠'),
         $book.Worksheets.Item('例外・分離課税'),
-        $book.Worksheets.Item('一括計算一覧'))
+        $book.Worksheets.Item('一括計算一覧'), $book.Worksheets.Item('一括入力修正'))
     if ($sheets[0].Name -cne '操作画面' -or
         $sheets[0].Buttons().Count -ne 9 -or $sheets[1].Buttons().Count -ne 3 -or
-        $sheets[2].Buttons().Count -ne 1 -or $sheets[3].Buttons().Count -ne 2) {
+        $sheets[2].Buttons().Count -ne 1 -or $sheets[3].Buttons().Count -ne 3 -or
+        $sheets[4].Buttons().Count -ne 2) {
         throw 'UNEXPECTED_WORKSHEET_COMMAND_COUNT'
     }
     $surface = [Drawing.Bitmap]::new(1,1)
@@ -61,7 +65,9 @@ function Measure-Commands($book, [double]$pixelsPerPoint) {
         foreach ($check in $checks) {
             $sheet = $sheets[$check.Sheet - 1]
             $cell = $sheet.Range($check.Cell)
-            $button = $sheet.Buttons().Item('btn'+$check.Macro)
+            $buttonId = if ($check.Button) { $check.Button } else { 'btn'+$check.Macro }
+            $evidenceId = if ($check.EvidenceId) { $check.EvidenceId } else { $check.Macro }
+            $button = $sheet.Buttons().Item($buttonId)
             $left = [double]$button.Left
             $top = [double]$button.Top
             $width = [double]$button.Width
@@ -109,7 +115,8 @@ function Measure-Commands($book, [double]$pixelsPerPoint) {
                 throw ('COMMAND_CAPTION_CLIPS_' + $check.Macro)
             }
             [ordered]@{
-                command = $check.Macro
+                command = $evidenceId
+                sheet = [string]$sheet.Name
                 anchor = $check.Cell
                 inside_anchor = $true
                 expected_action = $true
@@ -240,7 +247,7 @@ public static class FurusatoWindowCapture {
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
             $commands = @(Measure-Commands $book ($dpi * 0.85 / 72))
-            if ($commands.Count -ne 15) {
+            if ($commands.Count -ne 18) {
                 throw 'DISPLAY_COMMAND_MEASUREMENT_INCOMPLETE'
             }
             break
