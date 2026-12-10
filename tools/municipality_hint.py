@@ -70,15 +70,19 @@ def recipient_municipality_hint(words):
     """
     if not words:
         return None
-    if not any(w[4] == "G01" and 0 <= w[0] <= 100
-               and 65 <= w[1] <= 155 for w in words):
-        return None
     labels = [w for w in words if "住所又は居所" in w[4]
               and 0 <= w[0] <= 110 and 75 <= w[1] <= 190]
     if len(labels) != 1:
         return None
     label = labels[0]
     y_center = (label[1] + label[3]) / 2
+    # Current NTA forms use E01 at the recipient address; G01 is the
+    # invalidation flag. Keep the old upper-form anchor for legacy layouts.
+    if not any((w[4] == "E01" and label[2]-2 <= w[0] <= 125
+                and abs((w[1]+w[3])/2-y_center) <= 9) or
+               (w[4] == "G01" and 0 <= w[0] <= 100 and 65 <= w[1] <= 155)
+               for w in words):
+        return None
     # Limit to the *same line* and directly adjoining recipient column.
     tokens = [w for w in words if w is not label
               and label[2] + 2 <= w[0] <= 350
