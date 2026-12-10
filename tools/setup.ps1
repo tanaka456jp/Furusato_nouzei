@@ -201,9 +201,12 @@ End Sub
     }
     $details = $workbook.Worksheets.Item('計算根拠')
     try {
-        Add-WorkbookButton $details 'A17' 'メイン画面に戻る' 'ReturnHome'
-        Add-WorkbookButton $details 'B17' '印刷プレビュー' 'PrintDetails'
-        Add-WorkbookButton $details 'C17' 'PDF出力' 'ExportDetails'
+        Add-WorkbookButton $details 'A4' 'メイン画面に戻る' 'ReturnHome'
+        Add-WorkbookButton $details 'B4' '印刷プレビュー' 'PrintDetails'
+        Add-WorkbookButton $details 'C4' 'PDF出力' 'ExportDetails'
+        foreach ($buttonName in @('btnReturnHome','btnPrintDetails','btnExportDetails')) {
+            $details.Buttons().Item($buttonName).PrintObject = $false
+        }
     } finally {
         [void][Runtime.InteropServices.Marshal]::ReleaseComObject($details)
     }
