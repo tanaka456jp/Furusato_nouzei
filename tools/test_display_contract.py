@@ -3,6 +3,8 @@
 Real desktop coverage requires the PC runner and the captured evidence.
 """
 from pathlib import Path
+import re
+from verify_release_display_matrix import COMMANDS, COMMAND_SHEETS
 root = Path(__file__).resolve().parents[1]
 ps = (root / "tools/probe_display_layout.ps1").read_text(encoding="utf-8-sig")
 workflow = (root / ".github/workflows/workbook.yml").read_text(encoding="utf-8")
@@ -62,4 +64,29 @@ for token in (
     "verify_release_display_matrix.py",
 ):
     assert token in workflow, f"Display CI hook missing: {token}"
+# Prevent installer/collector drift: each installed Forms button must have
+# one independently measured anchor and matching sheet. Repeated macro
+# names on different sheets are intentionally separate.
+setup = (root / "tools/setup.ps1").read_text(encoding="utf-8-sig")
+sheet_by_var = {"sheet": "操作画面", "details": "計算根拠",
+                "advanced": "例外・分離課税", "batch": "一括計算一覧",
+                "editor": "一括入力修正"}
+installed = {(sheet_by_var[var], cell, macro) for var, cell, macro in
+             re.findall(r"Add-WorkbookButton \$(\w+) '([A-Z]+\d+)' '[^']+' '(\w+)'", setup)}
+sheet_by_index = dict(enumerate(sheet_by_var.values(), 1))
+collected = set()
+for line in ps.splitlines():
+    match = re.search(r"Sheet = (\d+); Cell = '([A-Z]+\d+)'; Macro = '(\w+)'", line)
+    if not match:
+        continue
+    idx, cell, macro = match.groups()
+    sheet = sheet_by_index[int(idx)]
+    evidence = re.search(r"EvidenceId = '(\w+)'", line)
+    key = evidence.group(1) if evidence else macro
+    assert COMMANDS[key] == cell and COMMAND_SHEETS[key] == sheet
+    collected.add((sheet, cell, macro))
+assert len(installed) == len(collected) == len(COMMANDS) == 18
+assert installed == collected, "Installed and measured controls differ"
+assert "$commands.Count -ne 18" in ps
+assert "'btnRecalculateBatchEdits'" in ps
 print("DISPLAY_EVIDENCE_CONTRACT_PASS (not real-display release acceptance)")
