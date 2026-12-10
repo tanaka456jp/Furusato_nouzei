@@ -153,6 +153,15 @@ try {
     Assert-Value ([string]$homeSheet.Range('B28').Value2) '入力待ち：支払金額・源泉徴収税額・社会保険料等を入力してください' 'Fresh form neutral waiting state'
     Assert-Value ([string]$homeSheet.Range('A9').Value2) '入力待ち：支払金額・源泉徴収税額・社会保険料等を入力してください' 'Visible guidance instead of red error'
     Assert-Value $detail.Visible 2 'Calculation details start hidden'
+    foreach ($controlName in @('btnReturnHome','btnPrintDetails','btnExportDetails')) {
+        $detailButton = $detail.Buttons().Item($controlName)
+        if ($detailButton.Top -lt $detail.Range('A4').Top -or
+            ($detailButton.Top + $detailButton.Height) -gt $detail.Range('A5').Top) {
+            throw 'DETAIL_BUTTON_OVERLAPS_CALCULATION_ROWS'
+        }
+        if ([bool]$detailButton.PrintObject) { throw 'DETAIL_BUTTON_VISIBLE_IN_PDF' }
+    }
+    QA-Stage 'detail-layout-controls-separated-pass'
     QA-Stage 'initial-regressions-pass'
     # Bulk mode is independent from single-case inputs.  Exercise the real
     # VBA TSV loader with fabricated five-person rows, not private PDFs.
