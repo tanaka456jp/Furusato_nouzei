@@ -194,8 +194,10 @@ End Sub
     try {
         Add-WorkbookButton $batch 'B4' '一覧消去' 'ClearBatchOverviewWithConfirm'
         Add-WorkbookButton $batch 'K4' '全員分PDF出力' 'ExportAllBatchReferencePDFs'
+        Add-WorkbookButton $batch 'J4' '選択者の個別試算' 'SimulateSelectedBatchPerson'
         $editor = $workbook.Worksheets.Item('一括入力修正')
         Add-WorkbookButton $editor 'C4' '修正値で全員再計算' 'RecalculateBatchFromEditor'
+        Add-WorkbookButton $editor 'H4' '選択者の個別試算' 'SimulateSelectedBatchPerson'
     } finally {
         [void][Runtime.InteropServices.Marshal]::ReleaseComObject($batch)
     }
