@@ -327,6 +327,8 @@ Public Sub BindButtons()
     BindButton "一括計算一覧", "btnClearBatchOverviewWithConfirm", "ClearBatchOverviewWithConfirm"
     BindButton "一括計算一覧", "btnExportAllBatchReferencePDFs", "ExportAllBatchReferencePDFs"
     BindButton "一括入力修正", "btnRecalculateBatchEdits", "RecalculateBatchFromEditor"
+    BindButton "一括計算一覧", "btnSimulateSelectedBatchPerson", "SimulateSelectedBatchPerson"
+    BindButton "一括入力修正", "btnSimulateSelectedBatchPerson", "SimulateSelectedBatchPerson"
     BindButton "例外・分離課税", "btnReturnFromAdvanced", "ReturnFromAdvanced"
     BindButton "計算根拠", "btnReturnHome", "ReturnHome"
     BindButton "計算根拠", "btnPrintDetails", "PrintDetails"
@@ -1646,14 +1648,11 @@ Public Sub ImportWithholding()
             Case "DESIGNATED": municipalitySelected = "標準指定都市"
             Case "SPECIAL": municipalitySelected = "条例差・不明"
         End Select
-        If quick Then
-            ' Auto-select the recipient-address model as a provisional assumption.
-            ' The normal source review and unknown/special-rate gates remain.
-        ElseIf municipalityClass = "SPECIAL" Then
+        If Not quick And municipalityClass = "SPECIAL" Then
             MsgBox "源泉票の受給者住所から「" & municipalityName & "」を検出しました。" & vbCrLf & _
                    "標準税率と異なる自治体のため試算を停止します。" & vbCrLf & _
                    "個別の税率・条例を確認してください。", vbExclamation, "課税自治体の要確認"
-        Else
+        ElseIf Not quick Then
             If MsgBox("源泉徴収票の受給者住所からの候補：" & municipalityName & _
                 "（" & municipalitySelected & "）" & vbCrLf & _
                 "※支払者（勤務先）の住所ではありません。" & vbCrLf & vbCrLf & _
@@ -1955,6 +1954,15 @@ Public Sub ReviewWithholding()
     Set home = ThisWorkbook.Worksheets("操作画面")
     Set extra = ThisWorkbook.Worksheets("例外・分離課税")
     Set relatives = ThisWorkbook.Worksheets("特定親族明細")
+    ' Batch transfer contains counts, not individual special-dependent ages
+    ' or incomes. Require entry of the missing details before review.
+    If Len(CStr(home.Range("F49").Value2)) > 0 Then
+        Application.Calculate
+        If Application.CountIf(relatives.Range("G4:G8"), "特定扶養親族") <> _
+           CDbl(home.Range("F49").Value2) Then
+            Err.Raise vbObjectError + 482, , "一括入力の特定扶養人数と個別明細が一致しません。特定親族明細で年齢・所得・要件を確認してください。"
+        End If
+    End If
     ' Some warnings denote an unsupported statutory scenario, not merely
     ' a transcription needing manual confirmation. Never allow the review
     ' button to convert such cases into an approved monetary estimate.
@@ -2182,14 +2190,156 @@ Private Sub ResetSeparateInputs(ByVal home As Worksheet)
     home.Range("D49").Value2 = "未確認"
     home.Range("D50").Value2 = 2026
     home.Range("D51").Value2 = "条例差・不明"
-    home.Range("F51").ClearContents
+    home.Range("F49:F51").ClearContents
     If CStr(home.Range("A71").Value2) = "詳細設定 | 税額控除（該当なしは0）" Then home.Range("D72:D77").Value2 = 0
 End Sub
+
+Private Function BatchPersonRow(ByVal page As Long) As Long
+    Dim sheet As Worksheet, r As Long, found As Long
+    Set sheet = ThisWorkbook.Worksheets("一括入力修正")
+    If page < 1 Or page > 100 Then _
+        Err.Raise vbObjectError + 482, , "原票番号が範囲外です。"
+    For r = 6 To 105
+        If IsNumeric(sheet.Cells(r, 2).Value2) Then
+            If CDbl(sheet.Cells(r, 2).Value2) = page Then
+                If found <> 0 Then Err.Raise vbObjectError + 482, , "原票番号が重複しています。"
+                found = r
+            End If
+        End If
+    Next r
+    If found = 0 Then Err.Raise vbObjectError + 482, , "修正欄がありません。再取込してください。"
+    BatchPersonRow = found
+End Function
+
+Private Sub TransferBatchNumber(ByVal target As Range, ByVal raw As String)
+    If Len(raw) = 0 Then
+        target.ClearContents
+    Else
+        target.Value2 = CDbl(raw)
+    End If
+End Sub
+
+Private Sub LoadBatchPersonForSimulation(ByVal page As Long)
+    Dim editor As Worksheet, home As Worksheet, extra As Worksheet
+    Dim r As Long, i As Long, raw(1 To 33) As String, personName As String
+    Dim srcYear As Long, targetYear As Long, entry As Variant, pair As Variant
+    Dim estimatedTax As Variant
+    Set editor = ThisWorkbook.Worksheets("一括入力修正")
+    Set home = ThisWorkbook.Worksheets("操作画面")
+    Set extra = ThisWorkbook.Worksheets("例外・分離課税")
+    r = BatchPersonRow(page)
+    personName = CStr(editor.Cells(r, 1).Value2)
+    ' Validate the whole source row before mutating any single-person input.
+    For i = 1 To 33
+        raw(i) = BatchEditedValue(editor.Cells(r, i + 2), i)
+    Next i
+    If (raw(1) <> "2025" And raw(1) <> "2026") Or _
+       (raw(2) <> "2025" And raw(2) <> "2026") Then _
+        Err.Raise vbObjectError + 482, , "原票年・試算年を確認してください。"
+    srcYear = CLng(raw(1)): targetYear = CLng(raw(2))
+    If srcYear > targetYear Or raw(6) = "" Or raw(8) = "" Or raw(9) = "" Or raw(4) = "" Then _
+        Err.Raise vbObjectError + 482, , "年分・必須金額・取込資料を確認してください。"
+    If Val(raw(29)) > 30 Then Err.Raise vbObjectError + 482, , "特定扶養人数を確認してください。"
+    ResetSingleCaseInputs
+    home.Range("B4").Value2 = targetYear
+    home.Range("B11").Value2 = srcYear
+    home.Range("D50").Value2 = targetYear
+    home.Range("D24").Value2 = "確定申告"
+    Select Case raw(3)
+        Case "STANDARD": home.Range("D51").Value2 = "標準市町村"
+        Case "DESIGNATED": home.Range("D51").Value2 = "標準指定都市"
+        Case Else: home.Range("D51").Value2 = "条例差・不明"
+    End Select
+    ' Map inputs rather than calculated cells. All individual tax formulas
+    ' remain live; edited salary and premiums recalculate instead of freezing.
+    For Each entry In Array("B12:6", "B15:8", "B16:9", "B19:10", "B20:11", _
+                          "B23:12", "B21:13", "B22:14", "D23:20", _
+                          "B33:24", "B34:25", "B35:26", "B36:27", _
+                          "D11:28", "D13:30", "D12:31")
+        pair = Split(CStr(entry), ":")
+        TransferBatchNumber home.Range(pair(0)), raw(CLng(pair(1)))
+    Next entry
+    ' Use the printed earthquake deduction as ordinary premium only where
+    ' old-long premium is absent; mixed contracts require individual review.
+    If Val(raw(16)) = 0 Then
+        TransferBatchNumber home.Range("B24"), raw(15)
+    Else
+        TransferBatchNumber extra.Range("B21"), raw(16)
+        TransferBatchNumber extra.Range("B17"), raw(15)
+    End If
+    If Val(raw(17)) > 0 Or Val(raw(19)) > 0 Then
+        TransferBatchNumber home.Range("D17"), raw(18)
+    End If
+    If Val(raw(20)) > 0 Or Val(raw(29)) > 0 Or raw(32) = "1" Then _
+        home.Range("B25").Value2 = "あり"
+    TransferBatchNumber extra.Range("B13"), raw(23)
+    TransferBatchNumber extra.Range("B38"), raw(21)
+    TransferBatchNumber extra.Range("B39"), raw(22)
+    If Val(raw(29)) > 0 Then home.Range("F49").Value2 = CDbl(raw(29))
+    ' This is not an original-slip attestation. A fresh operator review is
+    ' mandatory, and all fatal warning codes remain present.
+    extra.Range("B19").Value2 = "一括入力修正からの個別試算（原票未照合）"
+    extra.Range("B20").Value2 = "REQUIRES_REVIEW"
+    extra.Range("B32").Value2 = Replace(raw(5), "|", ";")
+    home.Range("F50").Value2 = "原票番号 " & CStr(page) & "：" & personName
+    ' Where the explicit mortgage amount is known, model its national share
+    ' from the individual calculator, not the historical G29.
+    Application.Calculate
+    If Val(raw(25)) > 0 And Val(raw(27)) = 1 Then
+        estimatedTax = ThisWorkbook.Worksheets("住宅確申寄附検算").Range("B3").Value2
+        If IsNumeric(estimatedTax) Then
+            home.Range("B33").Value2 = Application.Min(CDbl(raw(25)), CDbl(estimatedTax))
+        End If
+    End If
+    Application.Calculate
+    RevealVerifiedResults
+    home.Activate
+    Application.Goto home.Range("A1"), True
+End Sub
+
+Public Sub SimulateSelectedBatchPerson()
+    Dim page As Long, raw As Variant, r As Long, editor As Worksheet
+    On Error GoTo Failed
+    If Not ActiveWorkbook Is ThisWorkbook Then Exit Sub
+    If ActiveSheet.Name <> "一括計算一覧" And ActiveSheet.Name <> "一括入力修正" Then Exit Sub
+    If ActiveCell.Row < 6 Or ActiveCell.Row > 105 Then _
+        Err.Raise vbObjectError + 482, , "一覧で試算対象者の行をクリックしてください。"
+    raw = ActiveSheet.Cells(ActiveCell.Row, 2).Value2
+    If Not IsNumeric(raw) Then Err.Raise vbObjectError + 482, , "対象者の行を選択してください。"
+    If CDbl(raw) <> Fix(CDbl(raw)) Then Err.Raise vbObjectError + 482, , "原票番号が不正です。"
+    page = CLng(raw)
+    r = BatchPersonRow(page)
+    Set editor = ThisWorkbook.Worksheets("一括入力修正")
+    If MsgBox("原票番号 " & CStr(page) & "：" & CStr(editor.Cells(r, 1).Value2) & _
+        " の修正欄を操作画面に反映します。" & vbCrLf & _
+        "現在の個別入力は初期化します。一括一覧は残します。" & vbCrLf & _
+        "個別試算を開始しますか？", vbQuestion + vbYesNo + vbDefaultButton2) <> vbYes Then Exit Sub
+    LoadBatchPersonForSimulation page
+    MsgBox "個別試算に切替えました。詳細設定・扶養・住宅控除・自治体を確認し、読取内容の確認と計算を実行してください。", vbInformation
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbExclamation, "個別試算への切替"
+End Sub
+
+Public Function TryLoadBatchPersonForTest(ByVal page As Long) As Boolean
+    If StrComp(ThisWorkbook.Name, "FurusatoQA.xlsm", vbTextCompare) <> 0 Then Exit Function
+    If page = 0 Then
+        ResetSingleCaseInputs
+    Else
+        LoadBatchPersonForSimulation page
+    End If
+    TryLoadBatchPersonForTest = True
+End Function
 
 Public Sub NewCase()
     If MsgBox("現在の入力と複数人一覧を消去しますか？必要な内容は先に保存してください。", _
               vbQuestion + vbYesNo + vbDefaultButton2, "新規入力") <> vbYes Then Exit Sub
     ClearBatchOverview
+    ResetSingleCaseInputs
+End Sub
+
+' Shared reset: never clears the batch when switching individual simulations.
+Private Sub ResetSingleCaseInputs()
     MaskUnverifiedResults
     ResetSeparateInputs ThisWorkbook.Worksheets("操作画面")
     ResetRelativeInputs
