@@ -259,7 +259,9 @@ End Sub
             @{S='例外・分離課税'; M='ReturnFromAdvanced'},
             @{S='一括計算一覧'; M='ClearBatchOverviewWithConfirm'},
             @{S='一括計算一覧'; M='ExportAllBatchReferencePDFs'},
-            @{S='一括入力修正'; M='RecalculateBatchFromEditor'}
+            @{S='一括入力修正'; M='RecalculateBatchFromEditor'},
+            @{S='一括計算一覧'; M='SimulateSelectedBatchPerson'},
+            @{S='一括入力修正'; M='SimulateSelectedBatchPerson'}
         )
         foreach ($entry in $bindingChecks) {
             $buttonId = if ($entry.M -ceq 'RecalculateBatchFromEditor') {
@@ -282,7 +284,7 @@ End Sub
                 }
             }
         }
-        Log '保存済み全16ボタンのマクロ参照: PASS'
+        Log '保存済み全18ボタンのマクロ参照: PASS'
     } finally {
         $workbook.Close($false)
         $workbook = $null
