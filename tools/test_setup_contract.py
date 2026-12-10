@@ -46,8 +46,8 @@ assert "$tempBook = Join-Path $stagingDir 'Furusato_nouzei.xlsm'" in ps, (
     "Staged XLSM must use the final workbook filename before Excel serializes Forms OnAction")
 assert "Workbooks.Open($tempBook, 0, $true)" in ps, (
     "Saved Forms OnAction references must be inspected without running macros")
-assert "保存済み全16ボタンのマクロ参照: PASS" in ps
-assert ps.index("保存済み全16ボタンのマクロ参照: PASS") < ps.index("[System.IO.File]::Move($tempBook, $final)"), (
+assert "保存済み全18ボタンのマクロ参照: PASS" in ps
+assert ps.index("保存済み全18ボタンのマクロ参照: PASS") < ps.index("[System.IO.File]::Move($tempBook, $final)"), (
     "Reject misbound buttons BEFORE final workbook publication")
 assert "CodeModule.AddFromString($sourceBody)" in ps, "VBA Unicode registration missing"
 assert "GetBytes($sourceVba)" not in ps, "Installer still depends on local ANSI code page"
@@ -82,6 +82,11 @@ assert "fso.MoveFile temporary, destination" in vba, "Export must use staged fil
 assert "fso.GetFile(temporary).Size < 500" in vba, "PDF minimum size validation missing"
 assert "If openedDetail Then ReturnHome" in vba, "PDF must restore original detail visibility"
 assert "btnSaveCase" in vba and "btnExportDetails" in vba, "Buttons coverage incomplete"
+assert ps.count("'SimulateSelectedBatchPerson'") >= 4
+assert vba.count('"btnSimulateSelectedBatchPerson", "SimulateSelectedBatchPerson"') == 2
+for address, macro in (("A4", "ReturnHome"), ("B4", "PrintDetails"), ("C4", "ExportDetails")):
+    assert re.search(r"Add-WorkbookButton \$details '" + address + r"' '[^']+' '" + macro + "'", ps)
+assert "$details.Buttons().Item($buttonName).PrintObject = $false" in ps
 assert "Public Sub ImportWithholding()" in vba
 assert "UniqueBackupPath(ThisWorkbook)" in vba
 assert "READY_FOR_EXCEL_CROSSCHECK" in vba
