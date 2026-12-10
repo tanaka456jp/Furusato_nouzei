@@ -565,6 +565,16 @@ try {
             throw 'BATCH_V6_UNSUPPORTED_CLAIMS_RECALC_REJECTED'
         }
         Assert-EditedHousingHold $batchSheet 'Packaged reader multiple claims'
+        # Same-year new occupancy is a manual filing-only scenario.
+        $batchEditor.Range('AC6').Value2 = 1
+        $batchEditor.Range('AB6').Value2 = 2026
+        if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
+            throw 'BATCH_FIRST_YEAR_RECALC_REJECTED'
+        }
+        Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop not applicable'
+        Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year provisional filing'
+        if ([string]$batchSheet.Range('T6').Value2 -eq '') { throw 'BATCH_FIRST_YEAR_FILING_MISSING' }
+        QA-Stage 'batch-first-year-filing-only-pass'
         QA-Stage 'batch-exe-scenario-and-hold-pass'
     }
     QA-Stage 'batch-v6-family-editor-pass'
