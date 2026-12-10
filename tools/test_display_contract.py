@@ -18,6 +18,8 @@ for token in (
     "$attempt -le 3",
     "$colors.Count -ge 8",
     "EXCEL_CAPTURE_BLANK_OR_UNRENDERED",
+    "RedrawWindow($hwnd", "DwmFlush()", "WORKSHEET_VIEW_CHANGED_DURING_CAPTURE",
+    "$colors.Count -lt 8", "$x+=7", "$y+=5", "DISPLAY_CAPTURE_ROW_",
     "GetDpiForWindow",
     "review_excel_window_sheet_only.png",
     "review_excel_window_lower_section.png",
@@ -89,4 +91,6 @@ assert len(installed) == len(collected) == len(COMMANDS) == 18
 assert installed == collected, "Installed and measured controls differ"
 assert "$commands.Count -ne 18" in ps
 assert "'btnRecalculateBatchEdits'" in ps
+assert workflow.index("- name: Capture isolated desktop Excel window and observed DPI") < workflow.index("- name: Apex One operator confirmation gate")
+assert "display_acceptance.json" in workflow
 print("DISPLAY_EVIDENCE_CONTRACT_PASS (not real-display release acceptance)")
