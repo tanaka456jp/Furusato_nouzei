@@ -163,6 +163,8 @@ def scenario_for_edit(record):
         # used. A positive entered source tax is required to make this
         # explicit provisional assumption; otherwise ask for the amount.
         if possible is None:
+            if fields.get("mortgage_occupancy_year") == record["year"]:
+                fail("EDIT_MORTGAGE_POSSIBLE_REQUIRED")
             if not (entered > 0 and applied > 0):
                 fail("EDIT_MORTGAGE_POSSIBLE_REQUIRED")
             possible = applied
@@ -171,7 +173,7 @@ def scenario_for_edit(record):
         applied = min(tax, possible)
         fields.update(mortgage_credit=applied, mortgage_possible_credit=possible)
     fields["income_tax_withheld"] = ((tax-applied)*1021//100_000)*100
-    scenario = {**record, "fields": fields}
+    scenario = {**record, "fields": fields, "manual_edit_scenario": True}
     if reconcile(record["year"], fields).get("source_tax") != "MATCH":
         fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     return scenario
@@ -213,9 +215,10 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
         if auto["status"] == "AUTO_REFERENCE":
             row.update({
                 "SALARY_INCOME": auto["salary_income"],
-                "REFERENCE_LIMIT": auto["limit"],
+                "REFERENCE_LIMIT": "" if auto.get("first_year_filing_only") else auto["limit"],
                 "STATUS": "PROVISIONAL",
-                "REASON": ("EDIT_SCENARIO_HOUSING" if auto.get("mortgage_mode")
+                "REASON": ("EDIT_FIRST_YEAR_FILING_ONLY" if auto.get("first_year_filing_only")
+                           else "EDIT_SCENARIO_HOUSING" if auto.get("mortgage_mode")
                            else "EDIT_SCENARIO"),
                 "FILING_LIMIT": (auto.get("filing_limit")
                                  if auto.get("filing_limit") is not None else ""),
@@ -228,8 +231,9 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
             })
             row.update(auto["report_trace"])
         else:
-            row["REASON"] = ("EDIT_MORTGAGE_POSSIBLE_REQUIRED"
-                             if auto.get("reason") == "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
+            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+                        "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
+            row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
                              else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     row.update(pack_editor_source(record, target))
     # Preserve the user's independent donation scenario across re-import.
