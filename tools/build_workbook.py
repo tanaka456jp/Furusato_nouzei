@@ -590,7 +590,7 @@ def build(source, output):
     # Widen B for the clear-list button and K for the PDF export button.
     for col, width in {"A": 26, "B": 15, "C": 17, "D": 19,
                        "E": 19, "F": 19, "G": 18, "H": 19,
-                       "I": 21, "J": 15, "K": 50, "T": 26,
+                       "I": 21, "J": 24, "K": 50, "T": 26,
                        "U": 23, "V": 25, "W": 19}.items():
         batch.column_dimensions[col].width = width
     # L:S numerical trace is included in the sort/filter range to prevent
@@ -735,7 +735,8 @@ def build(source, output):
         cell.font = Font(name="Yu Gothic", size=9, bold=True, color="FFFFFF")
         cell.alignment = Alignment(wrap_text=True, vertical="center")
         editor.column_dimensions[letter].width = (
-            25 if idx == 1 else 14 if idx in (2, 3, 4) else 18)
+            25 if idx == 1 else 25 if idx == 3 else 24 if idx == 8
+            else 14 if idx in (2, 4) else 18)
     editor.column_dimensions["F"].hidden = True
     editor.column_dimensions["G"].hidden = True
     editor.row_dimensions[5].height = 44
