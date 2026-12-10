@@ -76,8 +76,11 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         # inadvertently combining multiple homes/renovation deductions.
         raise MortgageBatchScopeError("MORTGAGE_MULTIPLE_CLAIMS_UNVERIFIED")
     occupancy = fields.get("mortgage_occupancy_year")
-    if type(occupancy) is not int or not 2023 <= occupancy < source_year:
-        # 2022 may be a 5% or 7% transition; first-year needs a tax return.
+    # First-year filing-only is permitted solely for an explicit manual scenario.
+    first_year = (evidence.get("manual_edit_scenario") is True and
+                  occupancy == source_year == target_year)
+    if type(occupancy) is not int or not 2023 <= occupancy <= source_year or (
+            occupancy == source_year and not first_year):
         raise MortgageBatchScopeError("MORTGAGE_OCCUPANCY_OR_CLASS_UNVERIFIED")
     used = fields.get("mortgage_credit")
     possible = fields.get("mortgage_possible_credit", used)
@@ -122,7 +125,8 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         # equivalent income-tax-rate calculation.
         if nominal["special_ratio"] < Fraction(56307, 100000):
             raise MortgageBatchScopeError("MORTGAGE_HIGH_RATE_UNVERIFIED")
-        basis = (national_taxable + max(0, national_basic - 480000))//1000*1000
+        basis = (national_taxable + (max(0, national_basic - 480000)
+                 if occupancy <= 2025 else 0))//1000*1000
         resident_housing = min(possible-target_used, 97500, basis*5//100)
         one_stop = independent_one_stop_after_housing(
             nominal_thousand_yen=nominal["thousand_yen_reference"],
@@ -134,7 +138,8 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
     # A selectable donation is an independent *comparison*, never a new
     # strict-2,000-yen ceiling. Defaults to the conservative one-stop amount.
     # No private document contents or identifying text are returned.
-    trial = (None if conservative < 2_000 and trial_donation is None
+    trial = (trial_donation if first_year else
+             None if conservative < 2_000 and trial_donation is None
              else conservative if trial_donation is None else trial_donation)
     if trial is not None and (type(trial) is not int or trial < 2_000 or
             trial > salary_income * 3 // 10 or trial % 1_000):
@@ -181,11 +186,14 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
             # one-stop. Disagreeing ordinary city-class scenarios remain
             # blank rather than inventing a particular municipality.
             filing_limit = filing[0]
-            if filing_limit > max(v for _,v in scenarios) and filing_limit > 2000:
+            if not first_year and filing_limit > max(v for _,v in scenarios) and filing_limit > 2000:
                 higher_filing = filing_limit
     except (ValueError, TypeError):
         pass
-    return {"one_stop_limit": conservative,
+    if first_year and filing_limit is None:
+        raise MortgageBatchScopeError("MORTGAGE_FIRST_YEAR_FILING_REVIEW")
+    return {"one_stop_limit": None if first_year else conservative,
+            "first_year_filing_only": first_year,
             "selected_municipality": selected_municipality,
             "filing_higher_limit": higher_filing,
             "filing_limit": filing_limit,
@@ -195,6 +203,7 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
             "mortgage_applied_national": target_used,
             "mortgage_resident_transfer": min(
                 possible - target_used, 97500,
-                (national_taxable + max(0, national_basic-480000))//1000*1000*5//100),
+                (national_taxable + (max(0, national_basic-480000)
+                 if occupancy <= 2025 else 0))//1000*1000*5//100),
             "model_locality": municipality_class if municipality_class in
                 ("STANDARD", "DESIGNATED") else "UNCERTAIN"}
