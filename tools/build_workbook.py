@@ -379,7 +379,7 @@ def build(source, output):
         # source; do not reuse source verification across case-mode changes.
         + [f"B{i}" for i in range(44, 52)]
         + [f"D{i}" for i in range(44, 52)]
-        + ["F51"]  # municipality candidate is part of the review snapshot
+        + ["F51", "F49", "F50"]  # municipality candidate and selected batch identity
         + [f"D{i}" for i in range(72, 78)]
     )
     fingerprint_extra = (
@@ -442,7 +442,7 @@ def build(source, output):
     # Excel displays B4's validation arrow over the start of the adjacent cell.
     home["C4"].alignment = Alignment(horizontal="left", vertical="center", indent=2)
     home["C5"], home["D5"] = "住民税課税年度", "=" + ref(RESIDENT, "B5")
-    note(home, 6, '="税制版 "&B29&" ｜ "&B30')
+    note(home, 6, '="税制版 "&B29&" ｜ "&B30&IF(F50="",""," ｜ 個別試算："&F50)')
     home["B29"] = "2026-11-05-bundled"
     home.merge_cells("A2:D2")
     home["A2"] = "詳細設定（課税自治体・申告分離課税）"
@@ -702,7 +702,7 @@ def build(source, output):
     editor.merge_cells("A2:AI2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[2].height = 33
-    editor["A3"] = "修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件・控除内訳の矛盾等はHOLD。住宅控除可能額が不明な場合は入力してください。"
+    editor["A3"] = "修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件はHOLD。対象者の行を選択して個別試算できます。住宅控除初年度は可能額を入力し確定申告欄を確認してください。"
     editor.merge_cells("A3:AI3")
     editor["A3"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[3].height = 31
@@ -710,6 +710,7 @@ def build(source, output):
     editor["A4"].hyperlink = Hyperlink(ref="A4", location="'一括計算一覧'!A1")
     editor["A4"].style = "Hyperlink"
     editor["C4"] = "修正値で全員再計算"
+    editor.row_dimensions[4].height = 34
     edit_labels = (
         "原票年", "試算対象年", "自治体区分", "内部資料種別", "原票の注意コード",
         "支払金額", "給与所得控除後（原票）", "源泉徴収税額", "社会保険料",
