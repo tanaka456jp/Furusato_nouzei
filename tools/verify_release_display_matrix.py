@@ -19,9 +19,25 @@ COMMANDS = {
     "ShowDetails": "C7", "RecalculateCase": "D7", "ShowAdvanced": "B5",
     "ImportWithholding": "B3", "ReviewWithholding": "C3",
     "ImportWithholdingBatch": "D3",
-    "ReturnHome": "A17", "PrintDetails": "B17", "ExportDetails": "C17",
+    "ReturnHome": "A4", "PrintDetails": "B4", "ExportDetails": "C4",
     "ReturnFromAdvanced": "B2", "ClearBatchOverviewWithConfirm": "B4",
     "ExportAllBatchReferencePDFs": "K4",
+    "SimulateSelectedBatchPerson": "J4",
+    "RecalculateBatchFromEditor": "C4",
+    "SimulateSelectedBatchPersonEditor": "H4",
+}
+# Command IDs distinguish the two controls that intentionally invoke the
+# same macro. Both must be measured on their own sheet, not deduplicated.
+COMMAND_SHEETS = {
+    **dict.fromkeys(("TaxLawUpdate", "NewCase", "SaveCase", "ShowDetails",
+                     "RecalculateCase", "ShowAdvanced", "ImportWithholding",
+                     "ReviewWithholding", "ImportWithholdingBatch"), "操作画面"),
+    **dict.fromkeys(("ReturnHome", "PrintDetails", "ExportDetails"), "計算根拠"),
+    "ReturnFromAdvanced": "例外・分離課税",
+    **dict.fromkeys(("ClearBatchOverviewWithConfirm", "ExportAllBatchReferencePDFs",
+                     "SimulateSelectedBatchPerson"), "一括計算一覧"),
+    **dict.fromkeys(("RecalculateBatchFromEditor", "SimulateSelectedBatchPersonEditor"),
+                    "一括入力修正"),
 }
 VIEWPORTS = ((1, 12, "B4"), (12, 24, "B12"), (24, 39, "D33"), (42, 51, "D51"))
 CHECKS = [
@@ -89,6 +105,7 @@ def _measurements_pass(data):
             raise ValueError("INVALID_COMMAND_MEASUREMENT")
         name = measurement.get("command")
         if (type(name) is not str or name not in COMMANDS or name in seen or
+                measurement.get("sheet") != COMMAND_SHEETS[name] or
                 measurement.get("anchor") != COMMANDS[name] or
                 measurement.get("inside_anchor") is not True or
                 measurement.get("expected_action") is not True or
