@@ -66,6 +66,33 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertNotEqual(out[0]["RECIPIENT_NAME_HEX"], out[1]["RECIPIENT_NAME_HEX"])
         self.assertEqual(out[1]["EDIT_MORTGAGE_CLAIM_COUNT"], "1")
 
+    def test_first_year_manual_housing_filing_only(self):
+        from automatic_slip_reference import make_automatic_reference
+        from audit_mortgage_filing import independent_mortgage_filing_ceiling
+        item = source(mortgage=True)
+        item["fields"]["mortgage_occupancy_year"] = 2026
+        item["fields"].update(deductions_reference=1670000, basic_reference=670000)
+        self.assertEqual(make_automatic_reference(item, 2026)["status"], "HOLD")
+        inp, out = self.make_files([data_row(1, item), data_row(2, source())])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(rows[0]["STATUS"], "PROVISIONAL")
+        self.assertEqual(rows[0]["REASON"], "EDIT_FIRST_YEAR_FILING_ONLY")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        expected = independent_mortgage_filing_ceiling(year=2026, salary_income=5200000,
+            national_deductions=1670000, resident_deductions=1430000,
+            mortgage_possible=300000, occupancy_year=2026, municipality="standard")
+        self.assertEqual(int(rows[0]["FILING_LIMIT"]), expected["tax_return_thousand_yen_reference"])
+        self.assertNotEqual(rows[1]["REFERENCE_LIMIT"], "")
+        del item["fields"]["mortgage_possible_credit"]
+        inp, out = self.make_files([data_row(1, item)])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            held = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(held["STATUS"], "HOLD")
+        self.assertEqual(held["REASON"], "EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+
     def test_individual_trial_donation_recalculation_is_isolated(self):
         first = data_row(1, source(mortgage=True))
         first["EDIT_TRIAL_DONATION"] = 3_000
