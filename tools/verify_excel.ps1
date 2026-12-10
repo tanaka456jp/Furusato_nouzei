@@ -578,6 +578,28 @@ try {
         QA-Stage 'batch-exe-scenario-and-hold-pass'
     }
     QA-Stage 'batch-v6-family-editor-pass'
+    $individualSourceGross = [double]$batchEditor.Range('H6').Value2
+    $individualSourceGross2 = [double]$batchEditor.Range('H7').Value2
+    $individualYear = [double]$batchEditor.Range('D6').Value2
+    $individualExtra = $book.Worksheets.Item('例外・分離課税')
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchPersonForTest',1))) {
+        throw 'BATCH_SELECTED_PERSON_LOAD_FAILED'
+    }
+    Assert-Value $homeSheet.Range('B12').Value2 $individualSourceGross 'Selected batch person gross'
+    Assert-Value $homeSheet.Range('B4').Value2 $individualYear 'Selected batch person year'
+    Assert-Value $homeSheet.Range('D24').Value2 '確定申告' 'Selected batch person filing'
+    Assert-Value $individualExtra.Range('B20').Value2 'REQUIRES_REVIEW' 'Selected batch person unverified'
+    $individualExtra.Range('B12').Value2 = 12345.0
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchPersonForTest',2))) {
+        throw 'BATCH_SECOND_SELECTED_PERSON_LOAD_FAILED'
+    }
+    Assert-Value $homeSheet.Range('B12').Value2 $individualSourceGross2 'Second selected person gross'
+    Assert-Value ([string]$individualExtra.Range('B12').Value2) '' 'No previous individual extra income'
+    Assert-Value $batchEditor.Range('H6').Value2 $individualSourceGross 'First batch row retained'
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchPersonForTest',0))) {
+        throw 'BATCH_TEST_RESET_FAILED'
+    }
+    QA-Stage 'batch-selected-person-isolation-pass'
     [void]($excel.Run('TaxLawUpdater.ClearBatchOverview'))
     Assert-Value ([string]$batchSheet.Range('B6').Value2) '' 'Bulk wipe clears old salary rows'
     Assert-Value ([string]$batchSheet.Range('B10').Value2) '' 'Bulk wipe clears final row'
