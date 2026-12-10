@@ -494,6 +494,24 @@ try {
             throw 'BATCH_SOURCE_ONLY_UNSUPPORTED_IMPORT_FAILED'
         }
         Assert-EditedHousingHold $batchSheet 'Source bridge multiple claims'
+        Remove-Item -LiteralPath $input,$output -Force
+        # Exercise the actual Excel -> Python -> Excel bridge, including
+        # blank one-stop amount and report generation for first-year filing.
+        $batchEditor.Range('AC6').Value2 = 1
+        $batchEditor.Range('AB6').Value2 = 2026
+        Assert-Value ([int]($excel.Run('TaxLawUpdater.ExportBatchEditsForTest'))) 2 'Excel export first-year filing'
+        & python (Join-Path $PSScriptRoot 'withholding_reader.py') --input $input --output $output --batch-recalculate
+        if ($LASTEXITCODE -ne 0) { throw 'BATCH_SOURCE_ONLY_FIRST_YEAR_RECALC_FAILED' }
+        if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
+            throw ('BATCH_SOURCE_ONLY_FIRST_YEAR_IMPORT_FAILED code=' +
+                [long]($excel.Run('TaxLawUpdater.BatchLastInnerErrorForTest')))
+        }
+        Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop unavailable'
+        Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year filing-only provisional'
+        if ([string]$batchSheet.Range('T6').Value2 -eq '') { throw 'BATCH_SOURCE_ONLY_FIRST_YEAR_FILING_MISSING' }
+        Assert-Value $batchSheet.Range('B7').Value2 2 'First year second taxpayer retained'
+        Remove-Item -LiteralPath $input,$output -Force
+        QA-Stage 'batch-source-only-first-year-filing-pass'
         QA-Stage 'batch-source-only-scenario-and-hold-pass'
         QA-Stage 'batch-source-only-bridge-pass'
         Write-Host 'QA_BATCH_SOURCE_BRIDGE_PASS_RELEASE_STILL_HOLD'
@@ -981,14 +999,25 @@ try {
     # even if the review status itself remains VERIFIED_AFTER_CORRECTION.
     $fingerprint = [string]$sourceAudit.Range('B42').Value2
     # Original 95 inputs + one municipality candidate + four auto-preview
-    # metadata fields. Every edit invalidates the exact source snapshot.
-    if ($fingerprint -notmatch '^[0-9]+:' -or $fingerprint.Split('|').Count -ne 100) {
+    # metadata fields + two batch-specific fields. Every edit invalidates
+    # the exact source snapshot, including the selected person identity.
+    if ($fingerprint -notmatch '^[0-9]+:' -or $fingerprint.Split('|').Count -ne 102) {
         throw 'Source review snapshot missing length-prefixed fields'
     }
     $sourceAudit.Range('B41').Value2 = $fingerprint
     $sourceAudit.Range('B20').Value2 = 'VERIFIED_AFTER_CORRECTION'
     $excel.Run('TaxLawUpdater.RecalculateCase')
     Assert-Value $homeSheet.Range('B28').Value2 '正常' 'Exact confirmed input snapshot is accepted'
+    $homeSheet.Range('F50').Value2 = 'Synthetic selected person 2'
+    $excel.Run('TaxLawUpdater.RecalculateCase')
+    Assert-Value ([string]$homeSheet.Range('B8').Value2) '' 'Selected identity change invalidates review'
+    $homeSheet.Range('F50').ClearContents()
+    $homeSheet.Range('F49').Value2 = 1.0
+    $excel.Run('TaxLawUpdater.RecalculateCase')
+    Assert-Value ([string]$homeSheet.Range('B8').Value2) '' 'Missing special dependent count invalidates review'
+    $homeSheet.Range('F49').ClearContents()
+    $excel.Run('TaxLawUpdater.RecalculateCase')
+    Assert-Value $homeSheet.Range('B28').Value2 '正常' 'Restored batch metadata restores exact reviewed state'
     $homeSheet.Range('B16').Value2 = 1060000.0
     $excel.Run('TaxLawUpdater.RecalculateCase')
     if ([string]$homeSheet.Range('B28').Value2 -eq '正常') {
