@@ -671,6 +671,47 @@ jobs:
             throw 'GAS_SOURCE_ONLY_PARITY_MISMATCH_RELEASE_HOLD'
           }
           'Independent source-only Excel vs pinned GAS: 41/41 match; release remains HOLD.' >> $env:GITHUB_STEP_SUMMARY
+      # Validate the synthetic, macros-disabled display before requesting any
+      # unsigned EXE approval. A rendering failure requires no repeat approval.
+      - name: Capture isolated desktop Excel window and observed DPI
+        if: success()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('furusato-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $folder = Join-Path $work 'display_review'
+          & .\tools\probe_display_layout.ps1 -Workbook (Join-Path $work 'review/Furusato_nouzei.xlsm') -EvidenceDirectory $folder -SourceHead (git rev-parse HEAD)
+          if (-not $?) { throw 'Display evidence collector failed its isolation guard' }
+          $file = Join-Path $folder 'display_review.json'
+          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Missing display observation evidence' }
+          $result = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($result.schema -cne 'furusato-display-review/v2' -or $result.status -cne 'MEASURED') {
+            throw ('PC Excel worksheet capture failed: ' + [string]$result.failure_category)
+          }
+          if (@($result.screenshots).Count -ne 4) { throw 'All four worksheet regions must be captured' }
+          foreach ($image in @($result.screenshots)) {
+            if (-not (Test-Path -LiteralPath (Join-Path $folder $image.file) -PathType Leaf)) {
+              throw 'Display evidence names a missing worksheet region'
+            }
+          }
+          if ('${{ github.event.pull_request.number }}' -ceq '5' -or
+              ('${{ github.event_name }}' -ceq 'workflow_dispatch' -and
+               '${{ github.ref }}' -ceq 'refs/heads/fix/excel-2026-salary-nta-20261107')) {
+            $head = (git rev-parse HEAD).Trim()
+            $book = Join-Path $work 'review/Furusato_nouzei.xlsm'
+            $hash = (Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant()
+            python tools/verify_release_display_matrix.py --workbook-sha256 $hash --source-head $head --folders $folder --modes 1920x1080@125 --output (Join-Path $folder 'display_acceptance.json')
+            if ($LASTEXITCODE -ne 0) { throw 'PC1 automated desktop display gate failed' }
+          }
+          ('Desktop display observation: '+$result.status+'; Windows output mode '+$result.mode) >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload isolated Excel display evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_nouzei_DISPLAY_REVIEW_${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/furusato-${{ github.run_id }}-${{ github.run_attempt }}/display_review/
+          if-no-files-found: ignore
+          retention-days: 7
       # Stop BEFORE the first bundled unsigned reader execution. PR-driven
       # runs deliberately FAIL/HOLD at this gate instead of producing a short-
       # lived Apex One popup unattended. The operator must intentionally start
@@ -765,43 +806,6 @@ jobs:
           if (-not $report.workbook_sha256) { throw 'Excel acceptance report lacks workbook SHA-256' }
           $actual = (Get-FileHash -LiteralPath (Join-Path $work 'review/Furusato_nouzei.xlsm') -Algorithm SHA256).Hash
           if ($report.workbook_sha256 -ne $actual) { throw 'Excel acceptance evidence does not match generated workbook SHA-256' }
-      - name: Capture isolated desktop Excel window and observed DPI
-        if: success()
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $work = Join-Path $env:RUNNER_TEMP ('furusato-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
-          $folder = Join-Path $work 'display_review'
-          & .\tools\probe_display_layout.ps1 -Workbook (Join-Path $work 'review/Furusato_nouzei.xlsm') -EvidenceDirectory $folder -SourceHead (git rev-parse HEAD)
-          if (-not $?) { throw 'Display evidence collector failed its isolation guard' }
-          $file = Join-Path $folder 'display_review.json'
-          if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Missing display observation evidence' }
-          $result = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
-          if ($result.schema -cne 'furusato-display-review/v2' -or $result.status -cne 'MEASURED') {
-            throw ('PC Excel worksheet capture failed: ' + [string]$result.failure_category)
-          }
-          if (@($result.screenshots).Count -ne 4) { throw 'All four worksheet regions must be captured' }
-          foreach ($image in @($result.screenshots)) {
-            if (-not (Test-Path -LiteralPath (Join-Path $folder $image.file) -PathType Leaf)) {
-              throw 'Display evidence names a missing worksheet region'
-            }
-          }
-          if ('${{ github.event.pull_request.number }}' -ceq '5') {
-            $head = (git rev-parse HEAD).Trim()
-            $book = Join-Path $work 'review/Furusato_nouzei.xlsm'
-            $hash = (Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant()
-            python tools/verify_release_display_matrix.py --workbook-sha256 $hash --source-head $head --folders $folder --modes 1920x1080@125 --output (Join-Path $folder 'display_acceptance.json')
-            if ($LASTEXITCODE -ne 0) { throw 'PC1 automated desktop display gate failed' }
-          }
-          ('Desktop display observation: '+$result.status+'; Windows output mode '+$result.mode) >> $env:GITHUB_STEP_SUMMARY
-      - name: Upload isolated Excel display evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Furusato_nouzei_DISPLAY_REVIEW_${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/furusato-${{ github.run_id }}-${{ github.run_attempt }}/display_review/
-          if-no-files-found: ignore
-          retention-days: 7
       # VBAUpdater read-only and real sandbox project-push are mandatory release
       # gates. The sandbox source is intentionally modified by one ASCII comment
       # to prove a real write; no customer or distributed workbook is changed.
