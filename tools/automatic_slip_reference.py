@@ -149,6 +149,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     # housing-credit slip must never silently receive the no-credit amount.
     filing_higher = None
     filing_limit = None
+    first_year_filing_only = False
     filing_trial_amount = None
     filing_trial_burden = None
     if not mortgage_present and model is not None:
@@ -205,12 +206,14 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                     "MORTGAGE_NEXT_YEAR_REVIEW",
                 "MORTGAGE_MUNICIPALITY_RATE_UNVERIFIED":
                     "MORTGAGE_LOCAL_TAX_REVIEW",
+                "MORTGAGE_FIRST_YEAR_FILING_REVIEW": "MORTGAGE_FIRST_YEAR_FILING_REVIEW",
             }
             return hold(distinctions.get(
                 str(exc), "MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW"))
         except (TypeError, ValueError):
             return hold("MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW")
         amount = comparison["one_stop_limit"]
+        first_year_filing_only = comparison["first_year_filing_only"]
         filing_higher = comparison["filing_higher_limit"]
         filing_limit = comparison["filing_limit"]
         filing_trial_amount = comparison.get("filing_trial_donation")
@@ -222,11 +225,15 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                      if place == scenario_key)
     if filing_trial_donation is not None and not mortgage_present:
         return hold("FILING_TRIAL_REQUIRES_MORTGAGE_REVIEW")
-    if type(amount) is not int or not 0 <= amount <= 10**9:
+    if first_year_filing_only:
+        if amount is not None or type(filing_limit) is not int:
+            return hold("ESTIMATE_INVALID")
+    elif type(amount) is not int or not 0 <= amount <= 10**9:
         return hold("ESTIMATE_INVALID")
     caveats = ["SALARY_ONLY_ASSUMED", "LOCAL_TAX_RESIDENCE_UNCONFIRMED",
                "NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED",
-               "NO_OTHER_CREDITS_ASSUMED", "NO_TAX_RETURN_ONE_STOP_ASSUMED"]
+               "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
+               if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
     locality = (extracted.get("municipality_hint") or {}).get("class")
     if locality in ("STANDARD", "DESIGNATED"):
         caveats.append("MUNICIPALITY_FROM_DOCUMENT_ASSUMED")
@@ -239,7 +246,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
         # inserted zero provisionally; never certify zero as the actual amount.
         caveats.append("BLANK_SOCIAL_INSURANCE_ASSUMED_ZERO")
     if mortgage_present:
-        caveats.append("MORTGAGE_ONE_STOP_5PCT_MODEL_PROVISIONAL")
+        caveats.append("MORTGAGE_FILING_ONLY_PROVISIONAL" if first_year_filing_only
+                       else "MORTGAGE_ONE_STOP_5PCT_MODEL_PROVISIONAL")
         if mortgage_deductions["mortgage_possible_unchanged"]:
             caveats.append("MORTGAGE_BALANCE_CHANGE_NOT_MODELLED")
         if mortgage_deductions["prior_year_under23_life_assumed"]:
@@ -279,6 +287,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     return {"status": "AUTO_REFERENCE", "limit": amount, "filing_higher_limit": filing_higher, "filing_limit": filing_limit,
             "filing_trial_donation": filing_trial_amount,
             "filing_trial_burden": filing_trial_burden,
-            "mortgage_mode": mortgage_present, "target_year": target_year,
+            "mortgage_mode": mortgage_present, "first_year_filing_only": first_year_filing_only,
+            "target_year": target_year,
             "salary_income": projected_salary, "reason": ";".join(caveats),
             "report_trace": trace}
