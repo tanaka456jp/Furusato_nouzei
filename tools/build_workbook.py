@@ -379,7 +379,8 @@ def build(source, output):
         # source; do not reuse source verification across case-mode changes.
         + [f"B{i}" for i in range(44, 52)]
         + [f"D{i}" for i in range(44, 52)]
-        + ["F51", "F49", "F50"]  # municipality candidate and selected batch identity
+        + ["F51"]  # municipality candidate is part of the review snapshot
+        + ["F49", "F50"]  # selected batch identity and missing family details
         + [f"D{i}" for i in range(72, 78)]
     )
     fingerprint_extra = (
