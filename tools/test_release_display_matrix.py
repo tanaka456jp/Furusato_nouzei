@@ -8,7 +8,7 @@ import zlib
 from pathlib import Path
 
 from verify_release_display_matrix import (
-    CHECKS, COMMANDS, EXPECTED_IMAGES, MODES, VIEWPORTS, inspect_display_matrix,
+    CHECKS, COMMANDS, COMMAND_SHEETS, EXPECTED_IMAGES, MODES, VIEWPORTS, inspect_display_matrix,
 )
 
 
@@ -59,7 +59,8 @@ class DisplayMatrixContract(unittest.TestCase):
                     "excel_window_dpi": 96 * int(scale) // 100,
                 },
                 "commands": [
-                    {"command": name, "anchor": anchor, "inside_anchor": True,
+                    {"command": name, "sheet": COMMAND_SHEETS[name],
+                     "anchor": anchor, "inside_anchor": True,
                      "expected_action": True, "font_points": 10, "spare_pixels": [9, 6]}
                     for name, anchor in COMMANDS.items()
                 ],
@@ -119,6 +120,24 @@ class DisplayMatrixContract(unittest.TestCase):
         value["commands"][0]["spare_pixels"] = [5, 4]
         file.write_text(json.dumps(value))
         with self.assertRaisesRegex(ValueError, "COMMAND_CAPTION_NOT_READABLE"):
+            inspect_display_matrix(self.folders, SHA, HEAD)
+
+    def test_every_installed_button_has_distinct_sheet_evidence(self):
+        self.assertEqual(len(COMMANDS), 18)
+        self.assertEqual(set(COMMANDS), set(COMMAND_SHEETS))
+        file = self.folders[0] / "display_review.json"
+        value = json.loads(file.read_text())
+        index = next(i for i, item in enumerate(value["commands"])
+                     if item["command"] == "SimulateSelectedBatchPersonEditor")
+        original = dict(value["commands"][index])
+        value["commands"][index]["sheet"] = "一括計算一覧"
+        file.write_text(json.dumps(value))
+        with self.assertRaisesRegex(ValueError, "INVALID_COMMAND_MEASUREMENT"):
+            inspect_display_matrix(self.folders, SHA, HEAD)
+        value["commands"][index] = original
+        value["commands"].pop(index)
+        file.write_text(json.dumps(value))
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_COMMAND_SET"):
             inspect_display_matrix(self.folders, SHA, HEAD)
 
     def test_missing_or_fake_capture_is_rejected(self):
