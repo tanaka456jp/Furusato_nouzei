@@ -2259,11 +2259,20 @@ Private Sub LoadBatchPersonForSimulation(ByVal page As Long)
     ' remain live; edited salary and premiums recalculate instead of freezing.
     For Each entry In Array("B12:6", "B15:8", "B16:9", "B19:10", "B20:11", _
                           "B23:12", "B21:13", "B22:14", "D23:20", _
-                          "B33:24", "B34:25", "B35:26", "B36:27", _
                           "D11:28", "D13:30", "D12:31")
         pair = Split(CStr(entry), ":")
         TransferBatchNumber home.Range(pair(0)), raw(CLng(pair(1)))
     Next entry
+    ' Follow the single-slip projection policy: prior-year housing figures
+    ' remain audit references, never target-year mortgage inputs.
+    TransferBatchNumber extra.Range("B43"), raw(24)
+    TransferBatchNumber extra.Range("B44"), raw(25)
+    If srcYear = targetYear Then
+        For Each entry In Array("B33:24", "B34:25", "B35:26", "B36:27")
+            pair = Split(CStr(entry), ":")
+            TransferBatchNumber home.Range(pair(0)), raw(CLng(pair(1)))
+        Next entry
+    End If
     ' Use the printed earthquake deduction as ordinary premium only where
     ' old-long premium is absent; mixed contracts require individual review.
     If Val(raw(16)) = 0 Then
@@ -2290,7 +2299,7 @@ Private Sub LoadBatchPersonForSimulation(ByVal page As Long)
     ' Where the explicit mortgage amount is known, model its national share
     ' from the individual calculator, not the historical G29.
     Application.Calculate
-    If Val(raw(25)) > 0 And Val(raw(27)) = 1 Then
+    If srcYear = targetYear And Val(raw(25)) > 0 And Val(raw(27)) = 1 Then
         estimatedTax = ThisWorkbook.Worksheets("住宅確申寄附検算").Range("B3").Value2
         If IsNumeric(estimatedTax) Then
             home.Range("B33").Value2 = Application.Min(CDbl(raw(25)), CDbl(estimatedTax))
