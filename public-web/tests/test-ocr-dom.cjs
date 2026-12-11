@@ -889,13 +889,15 @@ async function main(mode="normal"){
    const factory=win.Tesseract.createWorker;
    const getContext=win.HTMLCanvasElement.prototype.getContext;
    for(const [rejectAt,phase] of [[1,"ORIGINAL"],[2,"ENHANCED"]]){
-     let reads=0,stops=0,enhancements=0;
+     let reads=0,stops=0;
+     const enhancements=[];
      win.HTMLCanvasElement.prototype.getContext=function(...args){
-       const context=getContext.apply(this,args);
+       const canvas=this;
+       const context=getContext.apply(canvas,args);
        const putImageData=context.putImageData;
-       context.putImageData=function(...pixels){
-         enhancements++;
-         return putImageData.apply(this,pixels);
+       context.putImageData=function(pixels,x,y){
+         enhancements.push({canvas,width:canvas.width,height:canvas.height,x,y,bytes:pixels.data.length});
+         return putImageData.call(this,pixels,x,y);
        };
        return context;
      };
@@ -910,7 +912,20 @@ async function main(mode="normal"){
        scan.click();
        for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
        assert.equal(scan.disabled,false);assert.equal(reads,rejectAt);assert.equal(stops,1);
-       assert.equal(enhancements,rejectAt-1,"Skip the full-size enhancement if the original OCR failed");
+       if(rejectAt===1){
+         assert.deepEqual(enhancements,[],"Do not allocate/write enhanced pixels after original OCR failure");
+       }else{
+         // The enhancement is now four bounded writes to one canvas.
+         // Check complete coverage, no overlap, no resize and unchanged
+         // failure semantics rather than assuming one putImageData call.
+         assert.equal(new Set(enhancements.map(e=>e.canvas)).size,1);
+         assert.deepEqual(enhancements.map(({width,height,x,y,bytes})=>[width,height,x,y,bytes]),[
+           [1200,800,0,0,1200*256*4],
+           [1200,800,0,256,1200*256*4],
+           [1200,800,0,512,1200*256*4],
+           [1200,800,0,768,1200*32*4]
+         ]);
+       }
        assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
        assert.equal(field("salaryGross").value,"");
        const report=doc.getElementById("slipReview");
