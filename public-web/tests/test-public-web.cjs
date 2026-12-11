@@ -997,6 +997,12 @@ for(const medical of [false,true]){
  assert.equal(view.querySelector(".amount").textContent,parityYen(row.donationLimitYen));
  const values=housingValues();
  assert.equal(values["確定申告参考上限（千円刻み）"],parityYen(row.comparison.filing));
+ assert.equal(row.comparison.filingMethod,"FULL_GRID");
+ assert.match(view.textContent,/千円全件探索による最大参考額/);
+ assert.ok(values["連続合格範囲の参考上限"]);
+ assert.match(row.calculationBasis,/確定申告千円全件探索最大参考/);
+ assert.equal(typeof w.FurusatoFamilyTax.mortgageFilingReference,"function");
+ assert.equal(w.FurusatoFamilyTax.mortgageFilingGrid,undefined);
  assert.equal(values["ワンストップ参考上限"],medical?undefined:parityYen(row.comparison.oneStop));
  assert.equal(values["原票住宅ローン控除額（照合済）"],parityYen(row.mortgageSummary.sourceAppliedYen));
  assert.equal(values["試算住宅ローン控除可能額"],parityYen(row.mortgageSummary.possibleYen));

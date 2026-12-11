@@ -192,7 +192,9 @@
     }
    }
    cell(tr,isEstimate?yen(r.donationLimitYen):"—","batch-result");
-   cell(tr,isEstimate?r.status:core.canOutputNoTax(r)?r.status+"："+r.reason:("HOLD："+((r.status==="概算"||r.status==="前年参考概算"||r.status==="控除余地なし")?
+   const filingMethod=core.outputComparison(r)?.filingMethod;
+   const filingNote=filingMethod==="FULL_GRID"?"／確申：全件探索最大":filingMethod==="PREFIX_ONLY"?"／確申：連続範囲（最大未確認）":"";
+   cell(tr,isEstimate?r.status+filingNote:core.canOutputNoTax(r)?r.status+"："+r.reason:("HOLD："+((r.status==="概算"||r.status==="前年参考概算"||r.status==="控除余地なし")?
      "確認状態が変わりました。再試算してください":r.reason)),"batch-reason");
    const municipality=cell(tr,"");
    const municipalitySelect=formControl("select",{"aria-label":"対象者 "+r.page+" の課税自治体区分","data-row":String(i),"data-field":"municipality"});

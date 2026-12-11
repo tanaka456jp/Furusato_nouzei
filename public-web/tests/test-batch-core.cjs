@@ -620,6 +620,9 @@ assert.deepEqual(columns(mr).slice(51),[String(economics.savingYen),economics.br
 assert.equal(batch.outputEconomics(c),null);
 assert.deepEqual(columns(c).slice(51),["",""]);
 assert.ok(mr.comparison.filing<mr.comparison.oneStop);
+assert.equal(mr.comparison.filingMethod,"FULL_GRID");
+assert.match(mr.calculationBasis,/確定申告千円全件探索最大参考/);
+assert.match(columns(mr)[16],/確定申告千円全件探索最大参考/);
 const blank=mortgageFixture("","10000");runFamily(blank);assert.equal(blank.status,"前年参考概算",blank.reason);
 assert.equal(blank.mortgageSummary.possibleYen,10000);
 // G29 blank is never substituted by a positive G36 or zero.

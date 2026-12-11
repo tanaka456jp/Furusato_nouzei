@@ -534,8 +534,8 @@
    conservativePrefixYen:last.donationYen,firstFailureYen:firstFailure,checked,
    stopOnFirstFailure:true,atPrefix:last,uiIntegrated:false}};
  }
- // Node diagnostics only: exhaustive filing grid, without changing
- // the currently reviewed browser prefix or unlocking a HOLD.
+ // Exhaustive filing grid. The raw diagnostic remains Node-only.
+ // Browser consumers receive the reviewed reference selection below.
  function mortgageFilingGrid(request){
   if(request?.filing!=="return")return hold("確定申告の全件探索専用です");
   const ctx=mortgageContext(request);
@@ -557,6 +557,28 @@
     firstFailureYen:firstFailure,checked,gridStepYen:1000,stopOnFirstFailure:false,
     atMaximum:ctx.trial(maximum).calculation,uiIntegrated:false}};
  }
+ // Select a maximum only if every candidate in the statutory grid
+ // could be evaluated. Otherwise retain the previously reviewed prefix
+ // and explicitly disclose that the full grid is incomplete.
+ function mortgageFilingReference(request){
+  if(request?.filing!=="return")return hold("確定申告の参考額専用です");
+  const grid=mortgageFilingGrid(request);
+  if(grid.status==="COMPONENTS_ONLY"){
+   const c=grid.calculation;
+   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+    referenceYen:c.maximumReferenceYen,method:"FULL_GRID",atReference:c.atMaximum,
+    conservativePrefixYen:c.conservativePrefixYen,checked:c.checked}};
+  }
+  // A context-level HOLD must not be bypassed. Only an incomplete
+  // exhaustive scan can fall back to the independent reviewed prefix.
+  if(!(grid.diagnostics?.unsupported>0))return grid;
+  const p=mortgagePrefix(request);
+  if(p.status!=="COMPONENTS_ONLY")return p;
+  return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+   referenceYen:p.calculation.conservativePrefixYen,method:"PREFIX_ONLY",
+   atReference:p.calculation.atPrefix,conservativePrefixYen:p.calculation.conservativePrefixYen,
+   checked:grid.diagnostics.checked,unsupported:grid.diagnostics.unsupported}};
+ }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
   if(ctx.status!=="COMPONENTS_ONLY")return ctx;
@@ -571,5 +593,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));

@@ -290,6 +290,7 @@ function type(idx,key,value){
  assert.notEqual(mortgageFirst.querySelector(".batch-result").textContent,"—");
  assert.deepEqual([...mortgageFirst.querySelectorAll(".batch-mortgage-result")].map(x=>x.textContent),["286,500円","500,000円","278,500円","97,500円"]);
  assert.equal(mortgageFirst.children.length,d.querySelectorAll("#batchTable th").length);
+ assert.match(mortgageFirst.querySelector(".batch-reason").textContent,/確申：全件探索最大/);
  const economicCells=[...mortgageFirst.querySelectorAll(".batch-economics")];
  assert.equal(economicCells.length,2);
  assert.match(economicCells[0].textContent,/円$/);

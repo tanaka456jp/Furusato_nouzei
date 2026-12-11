@@ -563,21 +563,27 @@
     var trial=high?engine.highSalaryFilingTrial(request,trialAmount):engine.filingTrial(args,trialAmount);
     if(hd){
       var requestFor=function(filing){return {tax:high?request:args,housing:housing,filing:filing};};
-      var hp=engine.mortgagePrefix(requestFor("return")),op=md?null:engine.mortgagePrefix(requestFor("one-stop"));
+      var hp=engine.mortgageFilingReference(requestFor("return")),op=md?null:engine.mortgagePrefix(requestFor("one-stop"));
       var validPrefix=function(p){return p?.status==="COMPONENTS_ONLY"&&p.donationLimitYen===null&&
         Number.isSafeInteger(p.calculation?.conservativePrefixYen)&&p.calculation.conservativePrefixYen>=2000&&
         p.calculation.conservativePrefixYen%1000===0&&p.calculation.atPrefix?.within2000===true&&
         p.calculation.atPrefix.donationYen===p.calculation.conservativePrefixYen&&p.calculation.atPrefix.housingPossibleYen===housing.possibleYen;};
-      if(!validPrefix(hp)||(!md&&!validPrefix(op)))return fail("住宅ローン控除と寄附控除の併用計算を確認できません。");
-      var oneLimit=op?.calculation.conservativePrefixYen??null,filingLimit=hp.calculation.conservativePrefixYen;
-      var limit=input.filing==="return"?filingLimit:oneLimit,baseline=hp.calculation.atPrefix.before;
+      var hc=hp.calculation;
+      var validFiling=hp.status==="COMPONENTS_ONLY"&&hp.donationLimitYen===null&&
+        ["FULL_GRID","PREFIX_ONLY"].includes(hc?.method)&&Number.isSafeInteger(hc.referenceYen)&&hc.referenceYen>=2000&&
+        hc.referenceYen%1000===0&&hc.atReference?.within2000===true&&
+        hc.atReference.donationYen===hc.referenceYen&&hc.atReference.housingPossibleYen===housing.possibleYen;
+      if(!validFiling||(!md&&!validPrefix(op)))return fail("住宅ローン控除と寄附控除の併用計算を確認できません。");
+      var oneLimit=op?.calculation.conservativePrefixYen??null,filingLimit=hc.referenceYen;
+      var limit=input.filing==="return"?filingLimit:oneLimit,baseline=hc.atReference.before;
       if(!Number.isSafeInteger(baseline?.nationalHousingYen)||baseline.nationalHousingYen<0||
          !Number.isSafeInteger(baseline?.residentHousingYen)||baseline.residentHousingYen<0||
          baseline.nationalHousingYen+baseline.residentHousingYen>housing.possibleYen)return fail("住宅ローン控除額の整合性不一致");
       var ht=engine.mortgageTrial(requestFor("return"),input.donationTrial===""?limit:strictYen(input.donationTrial));
       return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:oneLimit,filing:filingLimit,amount:limit,
         trial:ht,income:income,social:social,sourceReconciliation:original.calculation,
-        housing:{source:housingSource,baseline:baseline,forecast:original.calculation.year!==year}};
+        housing:{source:housingSource,baseline:baseline,forecast:original.calculation.year!==year,
+          filingMethod:hc.method,filingPrefix:hc.conservativePrefixYen}};
     }
     return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:result.donationLimitYen,
       filing:prefix.donationLimitYen,amount:input.filing==="return"?prefix.donationLimitYen:result.donationLimitYen,
@@ -626,6 +632,10 @@
     if(result.housing){
       var hs=result.housing;
       pairs.push(["原票住宅ローン控除額（照合済）",hs.source.appliedYen],["試算住宅ローン控除可能額",hs.source.possibleYen],["寄附前所得税住宅ローン控除",hs.baseline.nationalHousingYen],["寄附前住民税住宅ローン控除",hs.baseline.residentHousingYen]);
+      add("p",details,hs.filingMethod==="FULL_GRID"?
+        "確定申告：千円全件探索による最大参考額です。途中に自己負担2,000円超の寄附額が存在する場合があります。":
+        "確定申告：全件探索に未対応候補があるため連続合格範囲のみ表示します。最大額は未確認です。","muted");
+      if(hs.filingMethod==="FULL_GRID")pairs.push(["連続合格範囲の参考上限",hs.filingPrefix]);
       if(hs.forecast)add("p",details,"住宅ローン残高の変動は考慮していません。","muted");
     }
     if(c.salaryAdjustment){
@@ -669,7 +679,10 @@
        .forEach(function(p){add("dt",tdl,p[0]);add("dd",tdl,yen(p[1]));});
       renderTrialEconomics(tdl,t);
     }else add("p",trial,"任意寄附額の試算：HOLD");
-    add("p",trial,"確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。","muted");
+    add("p",trial,(result.housing?.filingMethod==="FULL_GRID"?
+      "確定申告の最大参考額は千円全件探索で合格した最大の寄附額です。これ以下の全額が2,000円以内とは限りません。":
+      "確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。")+
+      "所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。","muted");
     var print=add("button",output,"この結果を印刷・PDF保存","secondary");print.type="button";
     print.addEventListener("click",function(){if(checkPrintableSnapshot())window.print();});
   }

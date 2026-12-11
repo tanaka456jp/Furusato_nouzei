@@ -1640,6 +1640,15 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(result.calculation.firstFailureYen,firstFailure);
   assert.equal(result.calculation.checked,1559);
   assert.equal(result.calculation.stopOnFirstFailure,false);
+  const selected=ft.mortgageFilingReference(request);
+  assert.equal(selected.status,"COMPONENTS_ONLY");
+  assert.equal(selected.donationLimitYen,null);
+  assert.equal(selected.release,"HOLD");
+  assert.equal(selected.calculation.method,"FULL_GRID");
+  assert.equal(selected.calculation.referenceYen,maximum);
+  assert.equal(selected.calculation.conservativePrefixYen,prefix);
+  assert.equal(selected.calculation.atReference.donationYen,maximum);
+  assert.ok(selected.calculation.atReference.within2000);
   if(possibleYen===300000){
    assert.equal(maximum,municipality==="standard"?41000:31000);
    const t=ft.mortgageTrial(request,109000).calculation;
@@ -1651,10 +1660,21 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   gridCases++;
  }
  assert.equal(ft.mortgageFilingGrid({filing:"one-stop"}).status,"HOLD");
- const incomplete=ft.mortgageFilingGrid({tax:{year:2026,salaryIncome:2020000,socialInsurance:450000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"},housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true},filing:"return"});
+ const incompleteRequest={tax:{year:2026,salaryIncome:2020000,socialInsurance:450000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"},housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true},filing:"return"};
+ const incomplete=ft.mortgageFilingGrid(incompleteRequest);
  assert.equal(incomplete.status,"HOLD");
  assert.equal(incomplete.donationLimitYen,null);
  assert.ok(incomplete.diagnostics?.unsupported>0);
+ const fallback=ft.mortgageFilingReference(incompleteRequest),p=ft.mortgagePrefix(incompleteRequest);
+ assert.equal(fallback.status,p.status);
+ if(p.status==="COMPONENTS_ONLY"){
+  assert.equal(fallback.calculation.method,"PREFIX_ONLY");
+  assert.equal(fallback.calculation.referenceYen,p.calculation.conservativePrefixYen);
+  assert.ok(fallback.calculation.unsupported>0);
+ }
+ const unreviewed={...incompleteRequest,housing:{...incompleteRequest.housing,eligibilityReviewed:false}};
+ assert.equal(ft.mortgageFilingReference(unreviewed).status,"HOLD");
+ assert.equal(ft.mortgageFilingReference({...incompleteRequest,filing:"one-stop"}).status,"HOLD");
  console.log(JSON.stringify({schema:"web-mortgage-full-grid-excel-rounding-anchors/v1",gridCases,candidatesPerCase:1559,uiIntegrated:false,excelCOM:false,release:"HOLD"}));
  }
 

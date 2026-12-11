@@ -473,20 +473,26 @@
    }
    let selectedLimit=row.filing==="return"?prefix.donationLimitYen:one.donationLimitYen;
    if(mortgage){
-    // Mortgage uses the conservative first-failure prefix, not the
-    // ordinary ceiling. Never substitute an ordinary limit on failure.
+    // Mortgage filing uses the full grid only if every probe is supported.
+    // Never substitute an ordinary no-housing limit on failure.
     const requestFor=filing=>({tax:targetHigh?request:args,housing,filing});
-    const hp=familyEngine.mortgagePrefix(requestFor("return"));
+    const hp=familyEngine.mortgageFilingReference(requestFor("return"));
     const op=medical?null:familyEngine.mortgagePrefix(requestFor("one-stop"));
     const validPrefix=p=>p?.status==="COMPONENTS_ONLY"&&p.donationLimitYen===null&&
      safeAmount(p.calculation?.conservativePrefixYen)&&p.calculation.conservativePrefixYen>=2000&&
      p.calculation.conservativePrefixYen%1000===0&&p.calculation.atPrefix?.within2000===true&&
      p.calculation.atPrefix.donationYen===p.calculation.conservativePrefixYen&&
      p.calculation.atPrefix.housingPossibleYen===housing.possibleYen;
-    if(!validPrefix(hp)||(!medical&&!validPrefix(op))){
+    const fc=hp.calculation;
+    const validFiling=hp.status==="COMPONENTS_ONLY"&&hp.donationLimitYen===null&&
+     ["FULL_GRID","PREFIX_ONLY"].includes(fc?.method)&&safeAmount(fc.referenceYen)&&fc.referenceYen>=2000&&
+     fc.referenceYen%1000===0&&fc.atReference?.within2000===true&&
+     fc.atReference.donationYen===fc.referenceYen&&fc.atReference.housingPossibleYen===housing.possibleYen;
+    if(!validFiling||(!medical&&!validPrefix(op))){
      row.reason="住宅ローン控除と寄附控除の併用計算を確認できません";return row;}
     comparison.oneStop=op?.calculation.conservativePrefixYen??null;
-    comparison.filing=hp.calculation.conservativePrefixYen;
+    comparison.filing=fc.referenceYen;
+    comparison.filingMethod=fc.method;
     selectedLimit=row.filing==="return"?comparison.filing:comparison.oneStop;
     const td=row.trialInput===""?selectedLimit:/^(0|[1-9][0-9]{0,11})$/.test(row.trialInput)?Number(row.trialInput):null;
     const ht=familyEngine.mortgageTrial(requestFor("return"),td),hc=ht.calculation;
@@ -497,7 +503,7 @@
        hc.excessOver2000Yen===Math.max(0,hc.selfPayYen-2000)){
      comparison.trial={donation:td,selfPay:hc.selfPayYen,excess:hc.excessOver2000Yen};comparison.trialStatus="確定申告参考";
     }
-    const before=hp.calculation.atPrefix.before;
+    const before=fc.atReference.before;
     if(!safeAmount(before?.nationalHousingYen)||!safeAmount(before?.residentHousingYen)||
        before.nationalHousingYen+before.residentHousingYen>housing.possibleYen){
      row.reason="住宅ローン控除額の整合性不一致";return row;}
@@ -519,7 +525,7 @@
    row.donationLimitYen=selectedLimit;
    row.residentLevyYen=c.residentIncomeLevyYen;
    row.calculatedMunicipality=row.municipality;row.calculatedFiling=row.filing;
-   row.calculationBasis=(mortgage?"住宅ローン控除併用・千円刻み保守的参考／":"")+(high?"高額給与・":"")+(medical?"家族・保険料・その他所得控除・医療費控除":other?"家族・保険料・その他所得控除":insured?"家族・保険料控除":"家族控除")+"・原票照合済／"+(row.filing==="return"?"確定申告参考":"ワンストップ参考");
+   row.calculationBasis=(mortgage?"住宅ローン控除併用・"+(comparison.filingMethod==="FULL_GRID"?"確定申告千円全件探索最大参考":"確定申告連続合格範囲参考（最大未確認）")+"／":"")+(high?"高額給与・":"")+(medical?"家族・保険料・その他所得控除・医療費控除":other?"家族・保険料・その他所得控除":insured?"家族・保険料控除":"家族控除")+"・原票照合済／"+(row.filing==="return"?"確定申告参考":"ワンストップ参考");
    row.calculatedSnapshot=snapshot(row);
    row.status=row.sourceYear<row.year?"前年参考概算":"概算";
    row.reason=(medical?"家族・保険料・その他所得控除・医療費控除":other?"家族・保険料・その他所得控除":insured?"家族・保険料控除":"家族控除")+"の原票照合済・試算対象年の参考値（確定額ではありません）"+(mortgage&&row.sourceYear!==row.year?"。住宅ローン残高の変動は考慮していません。":"");
