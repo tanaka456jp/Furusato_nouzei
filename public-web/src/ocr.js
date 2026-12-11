@@ -450,22 +450,28 @@
       // directly. A same-size canvas redraw is unnecessary and can add a
       // browser-dependent color/rasterization round trip. getImageData
       // returns a copy; the untouched source remains available for veto.
-      var pixels;
+      var sourceContext=context;
       if(faint){
-        var sourceContext=original.getContext("2d",{willReadFrequently:true});
+        sourceContext=original.getContext("2d",{willReadFrequently:true});
         if(!sourceContext)throw Error("画像補正に対応していません。");
-        pixels=sourceContext.getImageData(0,0,original.width,original.height);
       }else{
         context.drawImage(original,0,0);
-        pixels=context.getImageData(0,0,alternate.width,alternate.height);
       }
-      var data=pixels.data;
-      for(var i=0;i<data.length;i+=4){
-        var grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];
-        var adjusted=faint?window.FurusatoImageQuality.faintGray(data[i],data[i+1],data[i+2]):Math.max(0,Math.min(255,Math.round((grey-128)*1.35+139)));
-        data[i]=data[i+1]=data[i+2]=adjusted;
+      // Each pixel is independent. Preserve the exact transform, alpha
+      // and full canvas dimensions, but avoid a full-page ImageData copy.
+      // Bound each temporary RGBA allocation to at most one million pixels.
+      const stripeRows=Math.max(1,Math.min(256,Math.floor(1000000/alternate.width)));
+      for(let top=0;top<alternate.height;top+=stripeRows){
+        const height=Math.min(stripeRows,alternate.height-top);
+        const pixels=sourceContext.getImageData(0,top,alternate.width,height);
+        const data=pixels.data;
+        for(let i=0;i<data.length;i+=4){
+          const grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+          const adjusted=faint?window.FurusatoImageQuality.faintGray(data[i],data[i+1],data[i+2]):Math.max(0,Math.min(255,Math.round((grey-128)*1.35+139)));
+          data[i]=data[i+1]=data[i+2]=adjusted;
+        }
+        context.putImageData(pixels,0,top);
       }
-      context.putImageData(pixels,0,0);
       return alternate;
     }catch(error){
       alternate.width=0;alternate.height=0;
@@ -730,12 +736,20 @@
       // Request enhanced geometry only if the first read has a strictly
       // bounded, complete table plan. No added OCR pass for unrelated pages.
       var regions=window.FurusatoOcrRegions;
-      var firstPlan=regions?.planSeparate?.(a?.data?.blocks,original.width,original.height,
-        window.FurusatoSlipReview.reviewText(a?.data?.text));
+      const aText=a?.data?.text;
+      const aReview=window.FurusatoSlipReview.reviewText(aText);
+      var firstPlan=regions?.planSeparate?.(a?.data?.blocks,original.width,original.height,aReview);
       // Restrict new recovery to an unrectified image / empty-text raster
       // PDF. A partial digital text layer cannot take this route.
       const bilingualA=allowGridRecovery&&!rectified&&!deskewed&&regions?.planBilingual?.(
-        a?.data?.blocks,original.width,original.height,window.FurusatoSlipReview.reviewText(a?.data?.text));
+        a?.data?.blocks,original.width,original.height,aReview);
+      // A successful two-pass comparison necessarily has exactly the
+      // original fully extracted amounts. Precompute the same region
+      // veto now, without retaining nested block/word data during ENHANCED.
+      const sameLinePlan=aReview.fullyExtracted&&typeof regions?.plan==="function"&&
+        typeof regions?.assessRechecks==="function"
+        ?regions.plan(a?.data?.blocks,original.width,original.height,aReview.candidates):null;
+      a=null;
       // The second full-size canvas is only needed after the original read.
       // Avoid holding its backing store during worker startup or a first-pass
       // failure, and avoid creating it after a cancelled scan.
@@ -747,8 +761,8 @@
       // Whole-page OCR confidence includes irrelevant names/addresses.
       // Compare the required tax fields and tax year only, with no
       // identity-field recognition scoring or automatic approval.
-      var compared=window.FurusatoSlipReview.compareAttempts(
-        a?.data?.text,b?.data?.text);
+      const bText=b?.data?.text;
+      var compared=window.FurusatoSlipReview.compareAttempts(aText,bText);
       // Recover separate label/value rows only with matching complete
       // table geometry and amounts from both passes, then crop rereads.
       // Explicit year/field conflicts never qualify for this route.
@@ -785,8 +799,8 @@
          window.FurusatoOcrRegions&&
          typeof window.FurusatoOcrRegions.plan==="function"&&
          typeof window.FurusatoOcrRegions.assessRechecks==="function"){
-        var plan=window.FurusatoOcrRegions.plan(
-          a?.data?.blocks,original.width,original.height,compared.candidates);
+        var plan=sameLinePlan;
+        if(!plan)throw Error("FIELD_REGION_PLAN_UNAVAILABLE");
         if(plan.status==="CONFLICT")return {
           schema:"furusato-slip-region-review/v1",status:"REQUIRES_SOURCE_REVIEW",
           year:null,candidates:{},reasons:plan.reasons,
@@ -903,8 +917,8 @@
       // Retain only parsed review evidence for the grid fallback. Do not
       // keep the full recognition responses alive across crop reads.
       const gridPageReviews=!compared.eligibleForManualTransfer&&regions?.planGridCanvas
-        ?[window.FurusatoSlipReview.reviewText(a?.data?.text,true),
-          window.FurusatoSlipReview.reviewText(b?.data?.text,true)]
+        ?[window.FurusatoSlipReview.reviewText(aText,true),
+          window.FurusatoSlipReview.reviewText(bText,true)]
         :null;
       a=null;b=null;
       // Geometry is diagnostic unless all exact heading/label/amount

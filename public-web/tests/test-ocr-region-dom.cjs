@@ -31,6 +31,7 @@ const gridDraws=[],lineDraws=[];let lineParameters=0;
 // Track the actual backing canvases used for full-page PNG encoding.
 // The test never relies on garbage collection or machine memory counters.
 let encodedCanvases=[],checkEarlyRelease=false,earlyReleaseChecks=0;
+let stripeWrites=[];
 function assertEarlyRelease(){
  if(!checkEarlyRelease)return;
  assert.ok(encodedCanvases.length>=3);
@@ -48,8 +49,11 @@ win.HTMLCanvasElement.prototype.getContext=function(){
   if(!gridMode&&!separateMode&&args.length===9)lineDraws.push({width:canvas.width,height:canvas.height,args:args.slice(1)});
  },
   getImageData(x,y,w,h){
-   return {data:new Uint8ClampedArray((w||this.canvas?.width||1200)*(h||this.canvas?.height||800)*4)};
-  },putImageData(){}};
+   if(checkEarlyRelease)assert.ok(w*h<=1000000,"contrast must bound the temporary RGBA copy");
+   return {data:new Uint8ClampedArray((w||this.canvas?.width||1200)*(h||this.canvas?.height||800)*4),width:w,height:h};
+  },putImageData(pixels,x,y){
+   if(checkEarlyRelease)stripeWrites.push([pixels.width,pixels.height,x,y]);
+  }};
 };
 // Fake PNG header only; the recognition engine itself is mocked.
  win.HTMLCanvasElement.prototype.toBlob=function(callback,mime){
@@ -144,7 +148,10 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
    const value=lines[idx]?.[2];
    return {data:{text:recheckWrong&&idx===2?"1,970,000円":value,confidence:94}};
   }
-  if(output?.blocks)return {data:{text:full,confidence:95,blocks}};
+  if(output?.blocks)return {data:{text:full,confidence:95,get blocks(){
+   if(checkEarlyRelease)assert.equal(roiCalls,0,"original geometry must be processed before enhanced recognition");
+   return blocks;
+  }}};
   // Immediately following global full OCR is the enhanced whole-page read.
   if(roiCalls===0){
    roiCalls++;
@@ -196,6 +203,7 @@ async function main(){
  file("first.png");
  await run();
  assert.equal(earlyReleaseChecks,1);
+ assert.deepEqual(stripeWrites,[[1200,256,0,0],[1200,256,0,256],[1200,256,0,512],[1200,32,0,768]],"every original row is transformed once without resizing");
  checkEarlyRelease=false;
  assert.equal(calls,6,"two whole-page and four region rereads");
  assert.equal(lineParameters,1);
