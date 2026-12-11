@@ -1025,6 +1025,37 @@ for(const medical of [false,true]){
 }
 assert.equal(mortgageParityCases,72);
 form.reset();
+// First-year credit is target-year evidence, not a fabricated G29/G36.
+for(const municipality of ["standard","designated"]){
+ form.reset();
+ for(const [k,v] of Object.entries({year:"2026",municipality,filing:"return",salaryGross:"7000000",socialInsurance:"1000000",mortgageFirstYearPossible:"300000",mortgageMoveInYear:"2026",mortgageCapClass:"standard5"}))field(k).value=v;
+ field("acknowledgedExclusions").checked=true;
+ rawSubmit();assert.equal(view.className,"result hold");
+ field("mortgageReviewed").checked=true;
+ rawSubmit();assert.equal(view.className,"result",view.textContent);
+ assert.equal(view.querySelector(".amount").textContent,municipality==="standard"?"41,000円":"31,000円");
+ assert.equal(housingValues()["試算寄附額"],"109,000円");
+ assert.equal(housingValues()["実質自己負担見込額"],"2,300円");
+ assert.equal(housingValues()["寄附による税負担軽減額（仮）"],"106,700円");
+ assert.equal(housingValues()["ワンストップ参考上限"],undefined);
+ assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
+ for(const [k,bad,good] of [["filing","one-stop","return"],["mortgageSourceApplied","0",""],["mortgageSourcePossible","300000",""],["mortgageMoveInYear","2025","2026"],["mortgageFirstYearPossible","300001","300000"],["mortgageCapClass","transitional7","standard5"],["medicalNetPaidYen","300000",""]]){
+  field(k).value=bad;rawSubmit();assert.equal(view.className,"result hold",k+":"+view.textContent);
+  assert.equal(view.querySelector(".amount"),null);field(k).value=good;
+ }
+ // Same-year source with no housing indicator: original deductions only.
+ Object.assign(form.dataset,{ocrYear:"2026",ocrOriginalGross:"7000000",ocrOriginalIncome:"5200000",ocrOriginalSocial:"1000000",ocrOriginalDeductions:"1670000",ocrSourceIndicators:""});
+ field("deductionsReference").value="1670000";
+ rawSubmit();assert.equal(view.className,"result",view.textContent);
+ assert.equal(housingValues()["原票年の所得控除合計（照合済）"],"1,670,000円");
+ assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
+ form.dataset.ocrSourceIndicators="hasMortgage";
+ rawSubmit();assert.equal(view.className,"result hold");
+ form.dispatchEvent(new Event("family-source-reset"));
+ assert.equal(field("mortgageFirstYearPossible").value,"");
+ assert.equal(field("mortgageReviewed").checked,false);
+ form.reset();
+}
 // Native disclosure is presentation only: required source/target inputs remain auditable.
 const foldIds=["familyPanelFold","sourceFamilyPanelFold","targetInsurancePanelFold","targetOtherPanelFold","salaryAdjustmentPanelFold","sourceAdjustmentPanelFold","sourceOtherPanelFold","sourceInsurancePanelFold","mortgagePanel"];
 for(const id of foldIds)assert.equal(document.getElementById(id).open,false,id);

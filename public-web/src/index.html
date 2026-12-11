@@ -122,13 +122,15 @@
           <details class="conditions family-panel" id="mortgagePanel">
             <summary>住宅ローン控除（該当者のみ）</summary>
             <p>取り込んだ源泉徴収票の記載額で継続適用を試算します。控除額（G29）と控除可能額（G36）は別の項目です。G29が空欄の場合は0円と推定せず、年末調整の適用状況を確認してください。G36が原票上空欄で、G29が正の金額の場合のみG36は入力不要です。G29が0円のケースは個別確認が必要です。前年原票を使う場合、住宅ローン残高の変動は考慮していません。</p>
+            <p>初年度は、原票の住宅控除2欄を空欄にして、別の初年度控除可能額欄へ確認済みの年間控除額を入力してください。入居年＝試算年、5％区分、確定申告を選択します。住宅控除が記載された原票や医療費控除との同時試算は未対応です。</p>
             <div class="fields">
               <label>原票の住宅借入金等特別控除額（円）<input name="mortgageSourceApplied" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></label>
               <label>原票の住宅借入金等特別控除可能額（円・空欄可）<input name="mortgageSourcePossible" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></label>
+              <label>初年度の控除可能額（円・初年度のみ）<input name="mortgageFirstYearPossible" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></label>
               <label>入居年（西暦）<input name="mortgageMoveInYear" type="text" inputmode="numeric" autocomplete="off" maxlength="4"></label>
               <label>住民税の控除限度額区分<select name="mortgageCapClass"><option value="">選択してください</option><option value="standard5">5％・97,500円</option><option value="transitional7">7％・136,500円（経過措置）</option></select></label>
             </div>
-            <label class="confirm"><input type="checkbox" name="mortgageReviewed"> 原票記載・適用区分・控除期間内での継続適用・他の税額控除なしを確認しました。</label>
+            <label class="confirm"><input type="checkbox" name="mortgageReviewed"> 原票記載（継続時）または初年度の控除可能額・適用要件・他の税額控除なしを確認しました。</label>
           </details>
           <details class="conditions optional-panel" id="familyPanelFold">
             <summary>配偶者・扶養親族（必要な場合）</summary>
@@ -275,7 +277,7 @@
         <section class="aside-card">
           <p class="eyebrow">適用範囲</p>
           <h2>対応しない場合はHOLD</h2>
-          <p>給与収入2,000万円以下の給与所得のみを対象とした限定検証版です。単独・一括計算は確認済みの家族・保険料・その他所得控除、通常の医療費控除、原票照合済みの継続住宅ローン控除に対応します。未解決のOCR検出条件、その他所得、複数給与、住宅ローン控除初年度などはHOLDです。住民税所得割の非課税限度額付近の調整措置が必要となる可能性がある場合もHOLDです。入力を変更して回避せず、課税自治体または税理士に確認してください。</p>
+          <p>給与収入2,000万円以下の給与所得のみを対象とした限定検証版です。単独・一括計算は確認済みの家族・保険料・その他所得控除、通常の医療費控除、原票照合済みの継続住宅ローン控除に対応します。未解決のOCR検出条件、その他所得、複数給与などはHOLDです。住宅ローン控除初年度は確認済みの限定条件で単票試算のみ対応します（一括は未対応）。住民税所得割の非課税限度額付近の調整措置が必要となる可能性がある場合もHOLDです。入力を変更して回避せず、課税自治体または税理士に確認してください。</p>
         </section>
         <section class="aside-card">
           <p class="eyebrow">税制根拠</p>

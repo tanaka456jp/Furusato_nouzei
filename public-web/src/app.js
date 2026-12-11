@@ -146,9 +146,10 @@
     var med=get("medicalNetPaidYen").value.trim();
     if(med!==""&&med!=="0"){input.hasMedical=true;input.medicalDetails={amount:med};}
     var mortgage={applied:get("mortgageSourceApplied").value.trim(),possible:get("mortgageSourcePossible").value.trim(),
+      firstYearPossible:get("mortgageFirstYearPossible").value.trim(),
       moveInYear:get("mortgageMoveInYear").value.trim(),capClass:get("mortgageCapClass").value,reviewed:get("mortgageReviewed").checked===true};
     if(input.hasMortgage||input.sourceIndicators?.hasMortgage||mortgage.applied!==""||mortgage.possible!==""||
-       mortgage.moveInYear!==""||mortgage.capClass!==""||mortgage.reviewed){
+       mortgage.firstYearPossible!==""||mortgage.moveInYear!==""||mortgage.capClass!==""||mortgage.reviewed){
       input.hasMortgage=true;input.mortgageDetails=mortgage;
     }
     function readAdjustment(reviewName,container){
@@ -377,7 +378,17 @@
        input.sourceOriginalDeductions!==undefined;
     var original=null,ip=input.insuranceDetails,si=input.sourceInsurance,od=input.otherDetails,so=input.sourceOtherDetails,md=input.medicalDetails,hd=input.mortgageDetails;
     var housing=null,housingSource=null;
-    if(hd&&(!imported||hd.reviewed!==true))return fail("住宅借入金等特別控除（住宅ローン控除）は原票を取り込み、控除額・入居年・継続適用を確認してください。");
+    var firstYear=!!hd&&hd.firstYearPossible!=="";
+    if(hd&&(hd.reviewed!==true||(!firstYear&&!imported)))return fail("住宅ローン控除の適用要件を確認してください。継続適用では原票の取込が必要です。");
+    if(firstYear){
+      var initialPossible=strictYen(hd.firstYearPossible);
+      if(hd.applied!==""||hd.possible!==""||input.sourceIndicators?.hasMortgage||
+         strictYen(hd.moveInYear)!==year||hd.capClass!=="standard5"||
+         initialPossible===null||initialPossible<100||initialPossible>600000||initialPossible%100!==0||
+         input.filing!=="return"||md)
+        return fail("初年度は原票の住宅控除額・可能額を空欄にし、試算年と同じ入居年、5％区分、100円単位の控除可能額、確定申告を確認してください。原票に住宅控除がある場合や医療費控除との同時試算は個別確認が必要です。");
+      housing={moveInYear:year,capClass:"standard5",possibleYen:initialPossible,eligibilityReviewed:true};
+    }
     var ad=input.adjustmentDetails,high=gross!==null&&gross>8500000;
     if((ad&&!high)||(high&&(!ad||!ad.reviewed||!od||!od.reviewed||!ip||!ip.reviewed)))
       return fail("高額給与の所得金額調整控除・その他所得控除・保険料を確認してください。");
@@ -440,7 +451,7 @@
       if(so&&!sourceOther)return fail("原票年分のその他所得控除の明細を確認してください。");
       var sourceSpouse=parseSpouse(sf.spouseAge,sf.spouseIncome),sourceRelatives=parseRelatives(sf.relatives);
       var indicators=Object.assign({},input.sourceIndicators||{}),sourceFacts=null;
-      if(hd)delete indicators.hasMortgage; // credit reconciliation is required below
+      if(hd&&!firstYear)delete indicators.hasMortgage; // credit reconciliation is required below
       if(sourceHigh){
         sourceFacts=buildAdjustment(sourceYear,sourceGross,sa,sourceOther,sourceSpouse,sourceRelatives,sourcePremiums);
         if(!sourceFacts||strictYen(sa.basic)===null||strictYen(sa.amount)===null)
@@ -464,7 +475,7 @@
         ...(so?{otherDeductions:sourceOther,otherReviewed:true,sourceContributionYen:sourceOther.smallEnterpriseContributions}:{}),
         ...(sourceHigh?{adjustmentFacts:sourceFacts,sourceBasicYen:strictYen(sa.basic),sourceAdjustmentYen:strictYen(sa.amount),adjustmentReviewed:true}:{})},FurusatoEngine);
       if(original.status!=="RECONCILED")return fail(original.reason);
-      if(hd){
+      if(hd&&!firstYear){
         var applied=strictYen(hd.applied),possible=hd.possible===""?null:strictYen(hd.possible),moveInYear=strictYen(hd.moveInYear);
         if(hd.applied==="")return fail("原票の住宅ローン控除額（G29）が未入力です。原票が空欄の場合も0円と推定せず、年末調整の適用状況を確認してください。");
         if(applied===null||(hd.possible!==""&&possible===null)||moveInYear===null||year-moveInYear>=13||
@@ -491,7 +502,7 @@
        social===null||social>gross||typeof FurusatoEngine.salaryIncome!=="function")
       return fail("給与・自治体・申告方式・未対応控除等を確認してください。");
     if((!input.hasSpouse&&(f.spouseAge!==""||f.spouseIncome!==""))||
-       input.hasDependents!==(f.relatives.length>0)||(!imported&&!input.hasSpouse&&!input.hasDependents&&!ip&&!od&&!md))
+       input.hasDependents!==(f.relatives.length>0)||(!imported&&!input.hasSpouse&&!input.hasDependents&&!ip&&!od&&!md&&!firstYear))
       return fail("配偶者・扶養親族のチェックと明細が一致しません。");
     var income=high?null:FurusatoEngine.salaryIncome(gross,year);
     var engine=window.FurusatoFamilyTax;
@@ -563,7 +574,7 @@
     var trial=high?engine.highSalaryFilingTrial(request,trialAmount):engine.filingTrial(args,trialAmount);
     if(hd){
       var requestFor=function(filing){return {tax:high?request:args,housing:housing,filing:filing};};
-      var hp=engine.mortgageFilingReference(requestFor("return")),op=md?null:engine.mortgagePrefix(requestFor("one-stop"));
+      var hp=engine.mortgageFilingReference(requestFor("return")),op=(md||firstYear)?null:engine.mortgagePrefix(requestFor("one-stop"));
       var validPrefix=function(p){return p?.status==="COMPONENTS_ONLY"&&p.donationLimitYen===null&&
         Number.isSafeInteger(p.calculation?.conservativePrefixYen)&&p.calculation.conservativePrefixYen>=2000&&
         p.calculation.conservativePrefixYen%1000===0&&p.calculation.atPrefix?.within2000===true&&
@@ -573,16 +584,17 @@
         ["FULL_GRID","PREFIX_ONLY"].includes(hc?.method)&&Number.isSafeInteger(hc.referenceYen)&&hc.referenceYen>=2000&&
         hc.referenceYen%1000===0&&hc.atReference?.within2000===true&&
         hc.atReference.donationYen===hc.referenceYen&&hc.atReference.housingPossibleYen===housing.possibleYen;
-      if(!validFiling||(!md&&!validPrefix(op)))return fail("住宅ローン控除と寄附控除の併用計算を確認できません。");
+      if(!validFiling||(!md&&!firstYear&&!validPrefix(op)))return fail("住宅ローン控除と寄附控除の併用計算を確認できません。");
       var oneLimit=op?.calculation.conservativePrefixYen??null,filingLimit=hc.referenceYen;
       var limit=input.filing==="return"?filingLimit:oneLimit,baseline=hc.atReference.before;
       if(!Number.isSafeInteger(baseline?.nationalHousingYen)||baseline.nationalHousingYen<0||
          !Number.isSafeInteger(baseline?.residentHousingYen)||baseline.residentHousingYen<0||
          baseline.nationalHousingYen+baseline.residentHousingYen>housing.possibleYen)return fail("住宅ローン控除額の整合性不一致");
-      var ht=engine.mortgageTrial(requestFor("return"),input.donationTrial===""?limit:strictYen(input.donationTrial));
+      var ht=engine.mortgageTrial(requestFor("return"),input.donationTrial===""?(firstYear?result.donationLimitYen:limit):strictYen(input.donationTrial));
       return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:oneLimit,filing:filingLimit,amount:limit,
-        trial:ht,income:income,social:social,sourceReconciliation:original.calculation,
-        housing:{source:housingSource,baseline:baseline,forecast:original.calculation.year!==year,
+        trial:ht,income:income,social:social,sourceReconciliation:original?.calculation??null,
+        housing:{source:housingSource,baseline:baseline,forecast:!firstYear&&original.calculation.year!==year,
+          firstYear:firstYear,possibleYen:housing.possibleYen,ordinaryReference:firstYear?result.donationLimitYen:null,
           filingMethod:hc.method,filingPrefix:hc.conservativePrefixYen}};
     }
     return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:result.donationLimitYen,
@@ -623,7 +635,7 @@
       ["人的控除差",c.personalDifferenceYen],["調整控除額",c.adjustmentYen],
       ["特例控除割合判定基礎",c.residentSpecialBaseYen],["住民税所得割",c.residentIncomeLevyYen],
       ["確定申告参考上限（千円刻み）",result.filing]];
-    if(!c.medical)pairs.splice(pairs.length-1,0,["ワンストップ参考上限",result.oneStop]);
+    if(!c.medical&&!result.housing?.firstYear)pairs.splice(pairs.length-1,0,["ワンストップ参考上限",result.oneStop]);
     if(c.medical){
       add("p",details,"医療費控除を申告するためワンストップ特例は利用できません。すべてのふるさと納税を確定申告に含めてください。","muted");
       add("p",details,"通常の医療費控除：補填後の対象医療費と対象年の合計所得金額から自動計算。5％の足切額に1円未満の端数があるときは、控除額の円単位切上げと等価な計算用足切額（円未満切捨て）を表示します。所得税の申告書控除欄の円未満端数は未確認です。表示額は税額試算用であり、申告書への転記額ではありません。","muted");
@@ -631,7 +643,11 @@
     }
     if(result.housing){
       var hs=result.housing;
-      pairs.push(["原票住宅ローン控除額（照合済）",hs.source.appliedYen],["試算住宅ローン控除可能額",hs.source.possibleYen],["寄附前所得税住宅ローン控除",hs.baseline.nationalHousingYen],["寄附前住民税住宅ローン控除",hs.baseline.residentHousingYen]);
+      if(hs.firstYear){
+        add("p",details,"住宅ローン控除初年度：確定申告が必要です。控除可能額は本人確認の試算年入力であり、原票照合済みの住宅控除額ではありません。","muted");
+        pairs.push(["住宅控除なしの通常参考額",hs.ordinaryReference]);
+      }else pairs.push(["原票住宅ローン控除額（照合済）",hs.source.appliedYen]);
+      pairs.push(["試算住宅ローン控除可能額",hs.possibleYen],["寄附前所得税住宅ローン控除",hs.baseline.nationalHousingYen],["寄附前住民税住宅ローン控除",hs.baseline.residentHousingYen]);
       add("p",details,hs.filingMethod==="FULL_GRID"?
         "確定申告：千円全件探索による最大参考額です。途中に自己負担2,000円超の寄附額が存在する場合があります。":
         "確定申告：全件探索に未対応候補があるため連続合格範囲のみ表示します。最大額は未確認です。","muted");
@@ -927,7 +943,7 @@
     document.getElementById("sourceFamilyCountHints").textContent="";
     document.getElementById("premiumCopyStatus").textContent="";
     form.elements.namedItem("medicalNetPaidYen").value="";
-    ["mortgageSourceApplied","mortgageSourcePossible","mortgageMoveInYear","mortgageCapClass"].forEach(function(name){form.elements.namedItem(name).value="";});
+    ["mortgageSourceApplied","mortgageSourcePossible","mortgageFirstYearPossible","mortgageMoveInYear","mortgageCapClass"].forEach(function(name){form.elements.namedItem(name).value="";});
     sourceFamilyRows.replaceChildren();sourceAdjustmentRows.replaceChildren();
     ["sourceAdjustment_basic","sourceAdjustment_amount"].forEach(function(name){form.elements.namedItem(name).value="";});
     ["sourceSpouseAge","sourceSpouseIncome"].forEach(function(name){form.elements.namedItem(name).value="";});
