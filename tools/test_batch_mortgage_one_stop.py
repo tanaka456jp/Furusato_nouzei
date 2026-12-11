@@ -56,6 +56,27 @@ class MortgageBatchOneStopTest(unittest.TestCase):
                     MortgageBatchScopeError, "TRIAL_DONATION_INVALID"):
                 compare(trial_donation=illegal)
 
+    def test_first_year_uses_ordinary_reference_and_preserves_override(self):
+        data = sample(occupancy=2026)
+        data["manual_edit_scenario"] = True
+        result = compare(evidence=data)
+        self.assertTrue(result["first_year_filing_only"])
+        self.assertIsNone(result["one_stop_limit"])
+        self.assertEqual(result["filing_limit"], 2000)
+        self.assertEqual(result["filing_trial_donation"], 109000)
+        self.assertEqual(result["filing_trial_burden"], 2450)
+        self.assertEqual(result["filing_trial_tax_saving"], 106550)
+        edited = compare(evidence=data, trial_donation=3000)
+        self.assertEqual(edited["filing_limit"], 2000)
+        self.assertEqual(edited["filing_trial_donation"], 3000)
+        self.assertEqual(edited["filing_trial_burden"], 2005)
+        for place in ("DESIGNATED", "UNCERTAIN"):
+            with self.subTest(place=place):
+                result = compare(evidence=data, municipality_class=place)
+                self.assertIsNone(result["one_stop_limit"])
+                self.assertEqual(result["filing_trial_donation"], 109000)
+                self.assertEqual(result["filing_trial_burden"], 2450)
+
     def test_no_tax_return_applies_to_same_source_year_only(self):
         with self.assertRaisesRegex(MortgageBatchScopeError, "TAX_YEAR_UNSUPPORTED"):
             compare(target_year=2025)

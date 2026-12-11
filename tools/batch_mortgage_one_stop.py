@@ -115,12 +115,14 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         # simply an unknown standard/designated city-share split.
         raise MortgageBatchScopeError("MORTGAGE_MUNICIPALITY_RATE_UNVERIFIED")
     scenarios = []
+    nominal_references = []
     for municipality in municipalities:
         nominal = independent_salary_ceiling(
             year=target_year, salary_income=salary_income,
             resident_deductions=resident_deductions,
             personal_difference=d["personal_difference"],
             municipality=municipality)
+        nominal_references.append(nominal["thousand_yen_reference"])
         # Reject special high-rate schemes unsupported by the one-stop
         # equivalent income-tax-rate calculation.
         if nominal["special_ratio"] < Fraction(56307, 100000):
@@ -164,11 +166,11 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         pass
     if first_year and filing_limit is None:
         raise MortgageBatchScopeError("MORTGAGE_FIRST_YEAR_FILING_REVIEW")
-    # The first-year filing-only path has no applicable one-stop amount.
-    # When the editor has no explicit trial, use the verified-model filing
-    # reference instead. A user-entered trial always takes precedence.
-    # Do not invent a donation if the available reference is below 2,000.
-    default_trial = filing_limit if first_year else conservative
+    # First-year filing-only: trial the ordinary pre-housing reference,
+    # not the strict filing ceiling or an inapplicable one-stop amount.
+    # Use the smaller ordinary reference across supported city models;
+    # evaluate the worst burden at the same amount. Explicit edits prevail.
+    default_trial = min(nominal_references) if first_year else conservative
     trial = trial_donation
     if trial is None and default_trial is not None and default_trial >= 2_000:
         trial = default_trial

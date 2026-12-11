@@ -45,15 +45,20 @@ def calculate_salary_filing_case(*, year, salary_income, national_deductions,
             "national_tax_saving": national_saving,
             "resident_tax_saving": resident_saving,
             "total_saving": total,
-            "within_2000_yen_reference": total + 1 >= donation - 2_000}
+            "within_2000_yen_reference": total >= donation - 2_000}
 
 
 def independent_salary_filing_ceiling(*, year, salary_income,
                                      national_deductions, resident_deductions,
                                      municipality="standard",
                                      personal_difference=50_000):
-    """Conservative safe prefix on a ¥1,000 grid; no monotonicity assumption."""
+    """Maximum qualifying ¥1,000 grid amount; do not stop at rounding gaps."""
+    if type(salary_income) is not int or not 0 < salary_income <= 25_000_000:
+        raise ValueError("FILING_INCOME_OUTSIDE_SUPPORTED_SCOPE")
     ceiling = 0
+    prefix = 0
+    prefix_open = True
+    checked = 0
     for donation in range(2_000, salary_income * 3 // 10 + 1, 1_000):
         case = calculate_salary_filing_case(
             year=year, salary_income=salary_income,
@@ -61,9 +66,16 @@ def independent_salary_filing_ceiling(*, year, salary_income,
             resident_deductions=resident_deductions, donation=donation,
             municipality=municipality,
             personal_difference=personal_difference)
-        if not case["within_2000_yen_reference"]:
-            break
-        ceiling = donation
+        checked += 1
+        if case["within_2000_yen_reference"]:
+            ceiling = donation
+            if prefix_open:
+                prefix = donation
+        else:
+            prefix_open = False
     return {"scope": "SYNTHETIC_ONLY", "donation_limit": "NOT_VERIFIED",
             "tax_return_thousand_yen_reference": ceiling,
-            "stop_on_first_failure": True}
+            "stop_on_first_failure": False,
+            "safe_prefix_thousand_yen_reference": prefix,
+            "grid_candidates_checked": checked,
+            "grid_step_yen": 1_000}

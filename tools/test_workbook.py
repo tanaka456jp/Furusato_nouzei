@@ -153,6 +153,11 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("実質自己負担", batch["V5"].value)
         self.assertIn("2,000円超過分", batch["W5"].value)
         self.assertIn("V6-2000", batch["W6"].value)
+        self.assertIn("税負担軽減額", batch["X5"].value)
+        self.assertIn("損益分岐", batch["Y5"].value)
+        self.assertIn("U6-V6", batch["X6"].value)
+        self.assertIn("V6/U6", batch["Y6"].value)
+        self.assertEqual(batch["Y6"].number_format, "0.00%")
         editor = self.book["一括入力修正"]
         self.assertEqual(editor.sheet_state, "visible")
         self.assertIn("所得控除合計は自動算出", editor["A1"].value)
@@ -187,7 +192,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("BatchLastInnerErrorForTest", (ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig"))
         self.assertTrue(all(batch.column_dimensions[c].hidden for c in "LMNOPQRS"))
         self.assertEqual(batch.freeze_panes, "C6")
-        self.assertEqual(batch.auto_filter.ref, "A5:W105")
+        self.assertEqual(batch.auto_filter.ref, "A5:Y105")
         for row in (6, 9, 105):
             self.assertIsNone(batch[f"I{row}"].value)
         vb = (ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig")

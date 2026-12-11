@@ -591,7 +591,7 @@ def build(source, output):
     for col, width in {"A": 26, "B": 15, "C": 17, "D": 19,
                        "E": 19, "F": 19, "G": 18, "H": 19,
                        "I": 21, "J": 24, "K": 50, "T": 26,
-                       "U": 23, "V": 25, "W": 19}.items():
+                       "U": 23, "V": 25, "W": 19, "X": 22, "Y": 24}.items():
         batch.column_dimensions[col].width = width
     # L:S numerical trace is included in the sort/filter range to prevent
     # a name/amount/trace mismatch when Excel sorts by surname.
@@ -599,10 +599,10 @@ def build(source, output):
         batch.column_dimensions[letter].hidden = True
     for line, note_text, height in (
         (1, "源泉徴収票｜一括計算（給与所得のみ・ワンストップ／確定申告の両方式）", 29),
-        (2, "確定申告なし・ワンストップ特例、前年の給与・保険料・扶養・住宅ローン控除可能額などが継続するとの仮定による参考額。所得控除は試算対象年の法令で再計算。T列は自己負担2千円以内の厳密参考、U～W列は指定寄附額の申告時負担試算です。", 47),
+        (2, "確定申告なし・ワンストップ特例、前年の給与・保険料・扶養・住宅ローン控除可能額などが継続するとの仮定による参考額。所得控除は試算対象年の法令で再計算。T列は千円単位で自己負担2千円以内となる最大参考額。U～Y列は寄附額・負担・税軽減と返礼品価値の損益分岐の試算です。初年度のU列は住宅控除前の通常参考額。", 47),
         (3, "原票の年分を確認してください。HOLD行は年分・控除内訳等が未確認の場合があります。住宅ローン残高の年次変動は考慮しない旨を該当者の備考に表示します。", 44),
     ):
-        batch.merge_cells(start_row=line, start_column=1, end_row=line, end_column=23)
+        batch.merge_cells(start_row=line, start_column=1, end_row=line, end_column=25)
         cell = batch.cell(row=line, column=1, value=note_text)
         cell.alignment = Alignment(wrap_text=True, vertical="center")
         batch.row_dimensions[line].height = height
@@ -651,10 +651,12 @@ def build(source, output):
         cell.font = Font(name="Yu Gothic", bold=True, color="FFFFFF")
         cell.alignment = Alignment(wrap_text=True, vertical="center")
     for letter, caption in (
-        ("T", "確定申告・自己負担2,000円以内の厳密参考額"),
+        ("T", "確定申告・自己負担2,000円以内の最大参考額（千円単位）"),
         ("U", "確定申告で試算する寄附額（円）"),
         ("V", "確定申告時の実質自己負担（仮・円）"),
         ("W", "自己負担2,000円超過分（仮・円）"),
+        ("X", "寄附による税負担軽減額（仮・円）"),
+        ("Y", "損益分岐の返礼品価値率（自己負担÷寄附額）"),
     ):
         batch[f"{letter}5"] = caption
         batch[f"{letter}5"].fill = PatternFill("solid", fgColor="163A56")
@@ -662,7 +664,7 @@ def build(source, output):
         batch[f"{letter}5"].alignment = Alignment(wrap_text=True, vertical="center")
     batch.row_dimensions[5].height = 34
     batch.freeze_panes = "C6"
-    batch.auto_filter.ref = "A5:W105"  # move trace with person on sort
+    batch.auto_filter.ref = "A5:Y105"  # move trace with person on sort
     batch.sheet_properties.pageSetUpPr.fitToPage = True
     batch.page_setup.fitToWidth = 1
     batch.page_setup.fitToHeight = 0
@@ -672,10 +674,10 @@ def build(source, output):
     batch.print_title_rows = "1:5"
     for row in range(6, 106):
         batch.row_dimensions[row].height = 21
-        for col in range(1, 24):
+        for col in range(1, 26):
             cell = batch.cell(row=row, column=col)
             cell.protection = Protection(locked=True)
-            if col in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23):
+            if col in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24):
                 cell.number_format = "#,##0;[Red](#,##0);-"
             if col == 11:
                 cell.alignment = Alignment(
@@ -685,6 +687,9 @@ def build(source, output):
         # A trial is evaluated by the offline EXE; do NOT infer the burden
         # from the strict limit T or extrapolate from a different donation.
         batch[f"W{row}"] = f'=IF(ISNUMBER(V{row}),MAX(0,V{row}-2000),"")'
+        batch[f"X{row}"] = f'=IF(AND(ISNUMBER(U{row}),ISNUMBER(V{row})),U{row}-V{row},"")'
+        batch[f"Y{row}"] = f'=IF(AND(ISNUMBER(U{row}),U{row}>0,ISNUMBER(V{row})),V{row}/U{row},"")'
+        batch[f"Y{row}"].number_format = "0.00%"
 
 
     # Batch source-detail editor. The G06 deduction total is derived only
@@ -723,7 +728,7 @@ def build(source, output):
         "一般扶養人数（16～18／23～69歳）", "特定扶養人数（19～22歳）",
         "老人扶養人数（同居老親等以外）", "同居老親等人数",
         "23歳未満扶養の生命保険特例（0/1）",
-        "申告時の試算寄附額（任意・千円単位、空欄はワンストップ参考額）",
+        "申告時の試算寄附額（任意・千円単位、空欄は初年度:通常参考額／以外:ワンストップ参考額）",
     )
     from openpyxl.utils import get_column_letter
     editor_cols = ("氏名", "原票番号") + edit_labels
@@ -816,7 +821,7 @@ def build(source, output):
         auto_report[f"B{row}"].alignment = Alignment(wrap_text=True, vertical="center")
         auto_report.row_dimensions[row].height = 78 if row == 23 else 30
     note(auto_report, 24, "特例控除上限は住宅ローン控除前の住民税所得割額を基準に計算。住宅ローン控除がある場合は、控除後の住民税額の余力も考慮します。")
-    note(auto_report, 25, "T列は自己負担2千円以内となる厳密な参考額。別途U列の試算寄附額に対する確定申告時の自己負担をV列に表示します。対象の住宅・扶養・自治体条件は個別確認が必要です。")
+    note(auto_report, 25, "T列は千円単位で自己負担2千円以内となる最大参考額。U列の試算寄附額に対する申告時の自己負担をV列に表示します。対象の住宅・扶養・自治体条件は個別確認が必要です。")
     note(auto_report, 26, "前年の源泉票は翌年の所得や1月1日住所を保証しません。適用法令・所得控除の個別照合が必要です。")
     note(auto_report, 27, "原票の受給者氏名をページ単位で表示。氏名を判読できない場合は必ず原票と照合。確定版レポートとは区別します。")
 

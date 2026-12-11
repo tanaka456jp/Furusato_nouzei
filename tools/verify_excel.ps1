@@ -510,9 +510,15 @@ try {
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop unavailable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year filing-only provisional'
         Assert-Value $batchSheet.Range('T6').Value2 2000 'Source bridge first-year strict filing reference'
-        Assert-Value $batchSheet.Range('U6').Value2 2000 'Source bridge first-year default filing trial'
-        Assert-Value $batchSheet.Range('V6').Value2 2000 'Source bridge first-year default trial burden'
-        Assert-Value $batchSheet.Range('W6').Value2 0 'Source bridge first-year default excess burden'
+        Assert-Value $batchSheet.Range('U6').Value2 85000 'Source bridge first-year ordinary reference trial'
+        Assert-Value $batchSheet.Range('V6').Value2 5475 'Source bridge first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 3475 'Source bridge first-year default excess burden'
+        Assert-Value $batchSheet.Range('X6').Value2 79525 'Source bridge first-year tax saving'
+        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (5475.0/85000.0)) -gt 0.0000001) {
+            throw 'BATCH_FIRST_YEAR_BREAK_EVEN_RATIO_MISMATCH'
+        }
+        Assert-Value ([string]$batchSheet.Range('X7').Value2) '' 'Source bridge other row has no trial saving'
+        Assert-Value ([string]$batchSheet.Range('Y7').Value2) '' 'Source bridge other row has no break-even ratio'
         Assert-Value $batchSheet.Range('B7').Value2 2 'First year second taxpayer retained'
         Remove-Item -LiteralPath $input,$output -Force
         QA-Stage 'batch-source-only-first-year-filing-pass'
@@ -606,9 +612,15 @@ try {
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop not applicable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year provisional filing'
         Assert-Value $batchSheet.Range('T6').Value2 2000 'Packaged reader first-year strict filing reference'
-        Assert-Value $batchSheet.Range('U6').Value2 2000 'Packaged reader first-year default filing trial'
-        Assert-Value $batchSheet.Range('V6').Value2 2000 'Packaged reader first-year default trial burden'
-        Assert-Value $batchSheet.Range('W6').Value2 0 'Packaged reader first-year default excess burden'
+        Assert-Value $batchSheet.Range('U6').Value2 87000 'Packaged reader first-year ordinary reference trial'
+        Assert-Value $batchSheet.Range('V6').Value2 2179 'Packaged reader first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 179 'Packaged reader first-year default excess burden'
+        Assert-Value $batchSheet.Range('X6').Value2 84821 'Packaged reader first-year tax saving'
+        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (2179.0/87000.0)) -gt 0.0000001) {
+            throw 'BATCH_FIRST_YEAR_BREAK_EVEN_RATIO_MISMATCH'
+        }
+        Assert-Value ([string]$batchSheet.Range('X7').Value2) '' 'Packaged reader other row has no trial saving'
+        Assert-Value ([string]$batchSheet.Range('Y7').Value2) '' 'Packaged reader other row has no break-even ratio'
         QA-Stage 'batch-first-year-filing-only-pass'
         QA-Stage 'batch-exe-scenario-and-hold-pass'
     }

@@ -118,7 +118,7 @@ def calculate_mortgage_filing_case(
         "resident_tax_saving": resident_paid_before - resident_paid_after,
         "total_tax_saving": savings,
         "estimated_personal_burden": max(0, donation - savings),
-        "within_2000_yen_reference": donation <= 2000 or savings + 1 >= donation-2000,
+        "within_2000_yen_reference": max(0, donation - savings) <= 2_000,
         "resident_income_levy": levy,
         "statutory_special_cap": base["special_20pct_cap"],
         "statutory_special_ratio": ratio,
@@ -130,12 +130,18 @@ def independent_mortgage_filing_ceiling(
     mortgage_possible, occupancy_year, personal_difference=50_000,
     municipality="standard", housing_class="ordinary_5pct",
 ):
-    """Safe-prefix reference at ¥1,000 intervals.
+    """Largest qualifying amount on the full ¥1,000 grid.
 
-    Search stops at the first failed step; unlike a binary search, this
-    does not assume monotonic success across tax-table rounding boundaries.
+    Rounding can cause a later candidate to qualify after an earlier failure.
+    No monotonicity assumption or one-yen tolerance is used. The contiguous
+    safe prefix is recorded separately; this is not an exact-yen guarantee.
     """
+    if type(salary_income) is not int or not 0 < salary_income <= 25_000_000:
+        raise ValueError("FILING_INCOME_OUTSIDE_SUPPORTED_SCOPE")
     ceiling = 0
+    prefix = 0
+    prefix_open = True
+    checked = 0
     last = None
     for amount in range(2_000, salary_income * 3 // 10 + 1, 1_000):
         probe = calculate_mortgage_filing_case(
@@ -147,15 +153,22 @@ def independent_mortgage_filing_ceiling(
             personal_difference=personal_difference,
             municipality=municipality, housing_class=housing_class)
         last = probe
-        if not probe["within_2000_yen_reference"]:
-            break
-        ceiling = amount
+        checked += 1
+        if probe["within_2000_yen_reference"]:
+            ceiling = amount
+            if prefix_open:
+                prefix = amount
+        else:
+            prefix_open = False
     if last is None:
         raise ValueError("NO_DONATION_CAP_REFERENCE")
     return {
         "scope": "SYNTHETIC_ONLY",
         "donation_limit": "NOT_VERIFIED",
         "tax_return_thousand_yen_reference": ceiling,
-        "stop_on_first_failure": True,
+        "stop_on_first_failure": False,
+        "safe_prefix_thousand_yen_reference": prefix,
+        "grid_candidates_checked": checked,
+        "grid_step_yen": 1_000,
         "statutory_special_cap": last["statutory_special_cap"],
     }
