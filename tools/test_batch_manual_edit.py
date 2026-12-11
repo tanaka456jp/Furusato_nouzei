@@ -1,0 +1,452 @@
+"""Synthetic-only local batch edit, no customer source files."""
+import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from audit_withholding_reconciliation import progressive_income_tax
+from batch_manual_edit import INPUT_COLUMNS, recalculate_file
+from bulk_salary_only import pack_editor_source, write_batch_bridge
+from recipient_name import encode
+
+
+def source(*, mortgage=False, insurance=0):
+    fields = {
+        "salary_gross": 7_000_000,
+        "salary_reference": 5_200_000,
+        "social_insurance": 1_000_000,
+        "income_tax_withheld": 284300,
+    }
+    if insurance:
+        fields["life_new"] = insurance
+        fields["income_tax_withheld"] = 243500  # replaced in test if needed
+    if mortgage:
+        fields.update({
+            "mortgage_credit": 278_500, "mortgage_possible_credit": 300_000,
+            "mortgage_occupancy_year": 2024, "mortgage_claim_count": 1,
+            "income_tax_withheld": 0,
+        })
+    return {"year": 2026, "format": "PDF_TEXT", "warnings": [],
+            "municipality_hint": {"class": "STANDARD"}, "fields": fields}
+
+
+def data_row(page, record):
+    packed = pack_editor_source(record, 2026)
+    return {"PAGE": page, "RECIPIENT_NAME_HEX": encode(
+        "山田 太郎" if page == 1 else "佐藤 花子"),
+        **packed}
+
+
+class BatchManualEditTests(unittest.TestCase):
+    def make_files(self, rows):
+        folder = TemporaryDirectory(prefix="synthetic_batch_edit_")
+        self.addCleanup(folder.cleanup)
+        input_file = Path(folder.name) / "edit.tsv"
+        output = Path(folder.name) / "out.tsv"
+        with input_file.open("w", encoding="ascii", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=INPUT_COLUMNS,
+                                    delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        return input_file, output
+
+    def test_both_tax_modes_and_derived_total_are_independent_per_person(self):
+        rows = [data_row(1, source()), data_row(2, source(mortgage=True))]
+        input_file, output = self.make_files(rows)
+        self.assertEqual(recalculate_file(input_file, output), 2)
+        with output.open(encoding="ascii", newline="") as stream:
+            out = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(out[0]["TOTAL_DEDUCTIONS"], "1670000")
+        self.assertEqual(out[1]["TOTAL_DEDUCTIONS"], "1670000")
+        self.assertEqual(out[0]["STATUS"], "PROVISIONAL", out[0])
+        self.assertEqual(out[0]["REFERENCE_LIMIT"], "109000")
+        self.assertEqual(out[0]["FILING_LIMIT"], "109000")
+        self.assertEqual(out[1]["STATUS"], "PROVISIONAL", out[1])
+        self.assertNotEqual(out[1]["FILING_LIMIT"], "")
+        self.assertNotEqual(out[0]["RECIPIENT_NAME_HEX"], out[1]["RECIPIENT_NAME_HEX"])
+        self.assertEqual(out[1]["EDIT_MORTGAGE_CLAIM_COUNT"], "1")
+
+    def test_first_year_manual_housing_filing_only(self):
+        from automatic_slip_reference import make_automatic_reference
+        from audit_mortgage_filing import independent_mortgage_filing_ceiling
+        item = source(mortgage=True)
+        item["fields"]["mortgage_occupancy_year"] = 2026
+        item["fields"].update(deductions_reference=1670000, basic_reference=670000)
+        self.assertEqual(make_automatic_reference(item, 2026)["status"], "HOLD")
+        inp, out = self.make_files([data_row(1, item), data_row(2, source())])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(rows[0]["STATUS"], "PROVISIONAL")
+        self.assertEqual(rows[0]["REASON"], "EDIT_FIRST_YEAR_FILING_ONLY")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        expected = independent_mortgage_filing_ceiling(year=2026, salary_income=5200000,
+            national_deductions=1670000, resident_deductions=1430000,
+            mortgage_possible=300000, occupancy_year=2026, municipality="standard")
+        self.assertEqual(int(rows[0]["FILING_LIMIT"]), expected["tax_return_thousand_yen_reference"])
+        self.assertEqual(rows[0]["FILING_LIMIT"], "41000")
+        self.assertEqual(rows[0]["FILING_TRIAL_DONATION"], "109000")
+        self.assertEqual(rows[0]["FILING_TRIAL_BURDEN"], "2300")
+        self.assertEqual(rows[0]["EDIT_TRIAL_DONATION"], "")
+        self.assertNotEqual(rows[1]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[1]["FILING_TRIAL_DONATION"], "")
+        # An explicit trial is preserved, even if it exceeds the strict cap.
+        from audit_mortgage_filing import calculate_mortgage_filing_case
+        edited = data_row(1, item)
+        edited["EDIT_TRIAL_DONATION"] = 3000
+        inp, out = self.make_files([edited, data_row(2, source())])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        expected_trial = calculate_mortgage_filing_case(
+            year=2026, salary_income=5200000, national_deductions=1670000,
+            resident_deductions=1430000, mortgage_possible=300000,
+            occupancy_year=2026, municipality="standard", donation=3000)
+        self.assertEqual(rows[0]["STATUS"], "PROVISIONAL")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[0]["FILING_LIMIT"], "41000")
+        self.assertEqual(rows[0]["FILING_TRIAL_DONATION"], "3000")
+        self.assertEqual(int(rows[0]["FILING_TRIAL_BURDEN"]),
+                         expected_trial["estimated_personal_burden"])
+        self.assertEqual(rows[0]["EDIT_TRIAL_DONATION"], "3000")
+        self.assertEqual(rows[1]["FILING_TRIAL_DONATION"], "")
+        del item["fields"]["mortgage_possible_credit"]
+        inp, out = self.make_files([data_row(1, item)])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            held = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(held["STATUS"], "HOLD")
+        self.assertEqual(held["REASON"], "EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+
+    def test_individual_trial_donation_recalculation_is_isolated(self):
+        first = data_row(1, source(mortgage=True))
+        first["EDIT_TRIAL_DONATION"] = 3_000
+        second = data_row(2, source())
+        input_file, output = self.make_files([first, second])
+        self.assertEqual(recalculate_file(input_file, output), 2)
+        with output.open(encoding="ascii", newline="") as stream:
+            results = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(results[0]["STATUS"], "PROVISIONAL")
+        self.assertEqual(results[0]["FILING_TRIAL_DONATION"], "3000")
+        self.assertEqual(results[0]["FILING_TRIAL_BURDEN"], "2000")
+        self.assertEqual(results[0]["EDIT_TRIAL_DONATION"], "3000")
+        self.assertEqual(results[1]["FILING_TRIAL_DONATION"], "")
+        self.assertEqual(results[1]["FILING_TRIAL_BURDEN"], "")
+        bad = data_row(1, source(mortgage=True))
+        bad["EDIT_TRIAL_DONATION"] = 2500
+        input_file, output = self.make_files([bad])
+        with self.assertRaisesRegex(ValueError, "TRIAL_DONATION_INVALID"):
+            recalculate_file(input_file, output)
+        self.assertFalse(output.exists())
+
+    def test_editing_social_insurance_derives_total_and_keeps_source_tax(self):
+        row = data_row(1, source())
+        row["EDIT_SOCIAL_INSURANCE"] = 1_100_000
+        input_file, output = self.make_files([row])
+        recalculate_file(input_file, output)
+        with output.open(encoding="ascii", newline="") as stream:
+            actual = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(actual["TOTAL_DEDUCTIONS"], "1770000")
+        self.assertEqual(actual["STATUS"], "PROVISIONAL")
+        self.assertNotEqual(actual["REFERENCE_LIMIT"], "")
+        self.assertNotEqual(actual["FILING_LIMIT"], "")
+        self.assertEqual(actual["REASON"], "EDIT_SCENARIO")
+        self.assertEqual(actual["SOURCE_TAX"], "284300")
+        self.assertEqual(actual["EDIT_INCOME_TAX_WITHHELD"], "284300")
+        self.assertEqual(actual["R_RESIDENT_DEDUCTIONS"], "1530000")
+        # The same source tax mismatch is still not accepted by the
+        # original withholding reconciliation, only by the editor scenario.
+        from audit_withholding_reconciliation import reconcile
+        self.assertEqual(reconcile(2026, {**source()["fields"],
+            "social_insurance": 1100000, "deductions_reference": 1770000})["source_tax"], "MISMATCH")
+
+    def test_social_edit_reallocates_housing_without_overwriting_original(self):
+        row = data_row(1, source(mortgage=True))
+        row["EDIT_SOCIAL_INSURANCE"] = 1100000
+        inp, out = self.make_files([row])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            actual = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(actual["STATUS"], "PROVISIONAL", actual["REASON"])
+        self.assertEqual(actual["REASON"], "EDIT_SCENARIO_HOUSING")
+        self.assertEqual(actual["SOURCE_TAX"], "0")
+        self.assertEqual(actual["EDIT_MORTGAGE_CREDIT"], "278500")
+        self.assertEqual(actual["EDIT_MORTGAGE_POSSIBLE_CREDIT"], "300000")
+        self.assertEqual(actual["TOTAL_DEDUCTIONS"], "1770000")
+        self.assertNotEqual(actual["REFERENCE_LIMIT"], "")
+        self.assertNotEqual(actual["FILING_LIMIT"], "")
+        from batch_manual_edit import evidence_from_edit, reconstruct_total, scenario_for_edit
+        evidence, target = evidence_from_edit({k: str(v) for k,v in row.items()})
+        reconstruct_total(evidence, target)
+        modeled = scenario_for_edit(evidence)["fields"]
+        self.assertEqual(modeled["mortgage_credit"], progressive_income_tax(3430000))
+        self.assertEqual(evidence["fields"]["mortgage_credit"], 278500)
+
+    def test_excel_synthetic_housing_scenario_numeric_expectations(self):
+        # Same synthetic inputs as the Excel COM test, independently fixed
+        # expected values rather than merely requiring a nonblank limit.
+        for social, general, total, one_stop, national_used, resident_used in (
+                (1000000, 0, 1670000, 109000, 278500, 21500),
+                (1100000, 0, 1770000, 106000, 258500, 41500),
+                (1100000, 1, 2150000, 85000, 207500, 92500),
+                (1000000, 1, 2050000, 87000, 217500, 82500)):
+            with self.subTest(social=social, general=general):
+                first = data_row(1, source(mortgage=True))
+                first["EDIT_SOCIAL_INSURANCE"] = social
+                first["EDIT_DEPENDENT_GENERAL_COUNT"] = general
+                first["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"] = 0
+                inp, out = self.make_files([first, data_row(2, source())])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(rows[0]["STATUS"], "PROVISIONAL", rows[0]["REASON"])
+                self.assertEqual(rows[0]["TOTAL_DEDUCTIONS"], str(total))
+                self.assertEqual(rows[0]["REFERENCE_LIMIT"], str(one_stop))
+                expected_cap = {(1000000,0):41000,(1100000,0):41000,
+                                (1100000,1):52000,(1000000,1):81000}
+                self.assertEqual(rows[0]["FILING_LIMIT"], str(expected_cap[social,general]))
+                self.assertEqual(rows[0]["SOURCE_TAX"], "0")
+                self.assertEqual(rows[0]["EDIT_MORTGAGE_CREDIT"], "278500")
+                self.assertEqual(rows[1]["SOURCE_TAX"], "284300")
+                self.assertEqual(rows[1]["STATUS"], "PROVISIONAL")
+                from batch_manual_edit import evidence_from_edit, reconstruct_total, scenario_for_edit
+                evidence, target = evidence_from_edit({k: str(v) for k, v in first.items()})
+                reconstruct_total(evidence, target)
+                scenario = scenario_for_edit(evidence)
+                self.assertEqual(scenario["fields"]["mortgage_credit"], national_used)
+                self.assertEqual(300000 - national_used, resident_used)
+                first["EDIT_MORTGAGE_CLAIM_COUNT"] = 2
+                inp, out = self.make_files([first, data_row(2, source())])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(rows[0]["STATUS"], "HOLD")
+                self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+                self.assertEqual(rows[0]["FILING_LIMIT"], "")
+                self.assertEqual(rows[1]["STATUS"], "PROVISIONAL")
+
+    def test_missing_housing_possible_and_fatal_source_warnings(self):
+        record = source(mortgage=True)
+        del record["fields"]["mortgage_possible_credit"]
+        first = data_row(1, record)
+        warning_record = source()
+        warning_record["warnings"] = ["CONFLICT_social_insurance"]
+        second = data_row(2, warning_record)
+        self.assertEqual(second["EDIT_WARNINGS"], "CONFLICT_SOCIAL_INSURANCE")
+        inp, out = self.make_files([first, second])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            results = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(results[0]["REASON"], "EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+        self.assertEqual(results[1]["REASON"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+        self.assertTrue(all(r["STATUS"] == "HOLD" and r["REFERENCE_LIMIT"] == "" for r in results))
+
+    def test_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow(self):
+        from bulk_salary_only import editor_warning_codes
+        self.assertEqual(editor_warning_codes(["INVALID_MULTIFORM_mortgage_claim_count",
+                                              "MULTIPAGE_SELECTED_PAGE_REVIEW"]),
+                         "INVALID_MULTIFORM_MORTGAGE_CLAIM_COUNT|MULTIPAGE_SELECTED_PAGE_REVIEW")
+        self.assertEqual(editor_warning_codes(["CONFLICT_a", "CONFLICT_A"]),
+                         "CONFLICT_A")
+        self.assertEqual(editor_warning_codes(["INVALID_" + "A"*55 + str(i)
+                                               for i in range(5)]),
+                         "INVALID_EDITOR_WARNING_OVERFLOW")
+        self.assertEqual(editor_warning_codes(["not a code"]),
+                         "INVALID_EDITOR_WARNING_METADATA")
+        self.assertEqual(editor_warning_codes([]), "")
+        self.assertEqual(editor_warning_codes(None), "INVALID_EDITOR_WARNING_METADATA")
+        for warning in ("INVALID_EDITOR_WARNING_OVERFLOW",
+                        "INVALID_EDITOR_WARNING_METADATA"):
+            record = source()
+            record["warnings"] = [warning]
+            inp, out = self.make_files([data_row(1, record)])
+            recalculate_file(inp, out)
+            with out.open(encoding="ascii", newline="") as stream:
+                result = next(csv.DictReader(stream, delimiter="\t"))
+            self.assertEqual(result["STATUS"], "HOLD")
+            self.assertEqual(result["REFERENCE_LIMIT"], "")
+
+    def test_mortgage_unverifiable_fields_do_not_reuse_other_mode_amount(self):
+        record = source(mortgage=True)
+        record["fields"]["mortgage_claim_count"] = 2
+        input_file, output = self.make_files([data_row(1, record)])
+        recalculate_file(input_file, output)
+        with output.open(encoding="ascii", newline="") as stream:
+            row = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(row["STATUS"], "HOLD")
+        self.assertEqual(row["REFERENCE_LIMIT"], "")
+        self.assertEqual(row["FILING_LIMIT"], "")
+        self.assertEqual(row["TOTAL_DEDUCTIONS"], "1670000")
+
+    def test_invalid_metadata_and_out_of_order_page_preserve_no_output(self):
+        row = data_row(2, source())
+        path, output = self.make_files([row])
+        with self.assertRaisesRegex(ValueError, "EDIT_PAGE_ORDER_INVALID"):
+            recalculate_file(path, output)
+        self.assertFalse(output.exists())
+        row = data_row(1, source())
+        row["EDIT_SOURCE_YEAR"] = "2027"
+        path, output = self.make_files([row])
+        with self.assertRaisesRegex(ValueError, "EDIT_YEAR_INVALID"):
+            recalculate_file(path, output)
+        self.assertFalse(output.exists())
+
+    def test_invalid_salary_and_spouse_edits_explain_hold(self):
+        first = data_row(1, source())
+        first["EDIT_SALARY_GROSS"] = 7_100_000
+        second = data_row(2, source())
+        second["EDIT_SPOUSE_DEDUCTION_REFERENCE"] = 380_000
+        input_file, output = self.make_files([first, second])
+        recalculate_file(input_file, output)
+        with output.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(rows[0]["STATUS"], "HOLD")
+        self.assertEqual(rows[0]["REASON"], "EDIT_SALARY_INCOME_MISMATCH")
+        self.assertEqual(rows[1]["STATUS"], "HOLD")
+        self.assertEqual(rows[1]["REASON"], "EDIT_SPOUSE_DEDUCTION_REVIEW")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[1]["FILING_LIMIT"], "")
+        self.assertEqual(rows[0]["RECIPIENT_NAME_HEX"], first["RECIPIENT_NAME_HEX"])
+        self.assertEqual(rows[1]["RECIPIENT_NAME_HEX"], second["RECIPIENT_NAME_HEX"])
+
+    def test_partial_failure_does_not_overwrite_previous_bridge(self):
+        """A later invalid person must never truncate an existing batch."""
+        folder = TemporaryDirectory(prefix="synthetic_batch_atomic_")
+        self.addCleanup(folder.cleanup)
+        output = Path(folder.name) / "overview.tsv"
+        original = b"PREVIOUS_VALID_BATCH_RETAINED\\n"
+        output.write_bytes(original)
+        good = {
+            "PAGE": 1, "YEAR": 2026, "SALARY_GROSS": 7_000_000,
+            "SALARY_INCOME": 5_200_000, "TOTAL_DEDUCTIONS": 1_670_000,
+            "SOURCE_TAX": 284_300, "SOCIAL_INSURANCE": 1_000_000,
+            "REFERENCE_LIMIT": 90_000, "STATUS": "PROVISIONAL",
+            "REASON": "SALARY_ONLY_HYPOTHESIS",
+        }
+        invalid = {**good, "PAGE": 2, "STATUS": "HOLD",
+                   "REASON": "SOURCE_REVIEW_REQUIRED"}
+        with self.assertRaisesRegex(ValueError, "HOLD_WITH_REFERENCE_LIMIT"):
+            write_batch_bridge([good, invalid], output)
+        self.assertEqual(output.read_bytes(), original)
+        self.assertEqual(sorted(p.name for p in Path(folder.name).iterdir()),
+                         ["overview.tsv"])
+
+
+    def test_family_category_rebuild_and_local_deduction_rates(self):
+        from batch_source_deductions import reviewed_family_details
+        values = {
+            "dependent_general_count": (380_000, 330_000, 50_000),
+            "dependent_special_count": (630_000, 450_000, 180_000),
+            "dependent_elderly_count": (480_000, 380_000, 100_000),
+            "dependent_cohabiting_elderly_count": (580_000, 450_000, 130_000),
+        }
+        for key, (income, resident, difference) in values.items():
+            with self.subTest(category=key):
+                item = source()
+                item["fields"][key] = 1
+                edited = data_row(1, item)
+                if key == "dependent_general_count":
+                    edited["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"] = "0"
+                inp, out = self.make_files([edited])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    row = next(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(row["TOTAL_DEDUCTIONS"], str(1_670_000 + income))
+                self.assertEqual(row["STATUS"], "PROVISIONAL", row["REASON"])
+                self.assertNotEqual(row["REFERENCE_LIMIT"], "")
+                self.assertEqual(row["REASON"], "EDIT_SCENARIO")
+                self.assertEqual(row["SOURCE_TAX"], "284300")
+                reviewed = reviewed_family_details(
+                    {key: 1, "under23_life_eligible_flag": 0
+                     if key == "dependent_general_count" else None}, 2026, 2026)
+                self.assertEqual(reviewed["resident"], resident)
+                self.assertEqual(reviewed["personal_difference"], 50_000 + difference)
+
+    def test_under23_new_life_requires_review_when_general_age_unknown(self):
+        item = source(insurance=120_000)
+        item["fields"]["dependent_general_count"] = 1
+        initial = data_row(1, item)
+        inp, out = self.make_files([initial])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            first = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(first["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
+        initial["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"] = "1"
+        confirmed_inp, confirmed_out = self.make_files([initial])
+        recalculate_file(confirmed_inp, confirmed_out)
+        with confirmed_out.open(encoding="ascii", newline="") as stream:
+            confirmed = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertNotEqual(confirmed["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
+        self.assertEqual(confirmed["TOTAL_DEDUCTIONS"], "2110000")
+
+    def test_invalid_family_count_does_not_affect_second_person(self):
+        first, second = data_row(1, source()), data_row(2, source())
+        first["EDIT_DEPENDENT_SPECIAL_COUNT"] = "31"
+        inp, out = self.make_files([first, second])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(rows[0]["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[1]["STATUS"], "PROVISIONAL")
+        self.assertEqual(rows[1]["TOTAL_DEDUCTIONS"], "1670000")
+
+    def test_explicit_zero_spouse_fields_do_not_create_false_hold(self):
+        item = data_row(1, source())
+        item["EDIT_SPOUSE_DEDUCTION_REFERENCE"] = "0"
+        item["EDIT_SPOUSE_INCOME_REFERENCE"] = "0"
+        item["EDIT_SPOUSE_ELIGIBILITY_FLAG"] = "0"
+        inp, out = self.make_files([item])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            row = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(row["TOTAL_DEDUCTIONS"], "1670000")
+        self.assertEqual(row["STATUS"], "PROVISIONAL", row["REASON"])
+        self.assertNotEqual(row["FILING_LIMIT"], "")
+
+    def test_under16_family_levy_exemption_prevents_false_limit(self):
+        example = source()
+        example["fields"] = {
+            "salary_gross": 2_600_000,
+            "salary_reference": 1_740_000,
+            "social_insurance": 200_000,
+            "income_tax_withheld": 25_500,
+            "under16_count": 3,
+        }
+        inp, out = self.make_files([data_row(1, example)])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            row = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(row["TOTAL_DEDUCTIONS"], "1240000")
+        self.assertEqual(row["REFERENCE_LIMIT"], "0")
+        self.assertEqual(row["STATUS"], "PROVISIONAL")
+        self.assertEqual(row["FILING_LIMIT"], "")
+
+    def test_spouse_edit_uses_distinct_resident_deduction(self):
+        record = source()
+        record["fields"].update({
+            "spouse_deduction_reference": 380_000,
+            "spouse_income_reference": 0,
+            "spouse_eligibility_flag": 1,
+            "income_tax_withheld": 222_000,
+        })
+        inp, out = self.make_files([data_row(1, record)])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            actual = next(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(actual["TOTAL_DEDUCTIONS"], "2050000")
+        self.assertEqual(actual["R_RESIDENT_DEDUCTIONS"], "1760000")
+        self.assertEqual(actual["STATUS"], "PROVISIONAL", actual["REASON"])
+
+    def test_formula_and_duplicate_columns_are_rejected(self):
+        row = data_row(1, source())
+        row["EDIT_SALARY_GROSS"] = "=1+2"
+        path, output = self.make_files([row])
+        with self.assertRaisesRegex(ValueError, "EDIT_NUMERIC_INVALID"):
+            recalculate_file(path, output)
+        self.assertFalse(output.exists())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
