@@ -2950,3 +2950,55 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  console.log(JSON.stringify({schema:"web-relief-conserved-whole-yen-envelope/v1",cases,invariant,ambiguous,
   hypotheticalRulesOnly:true,intermediateRoundingCertified:false,uiIntegrated:false,release:"HOLD"}));
 }
+
+// Signed filing balances: NTA 2025 guide boxes 50-53.
+// Use an independent BigInt remainder calculation for the positive side.
+{
+ const api=require("../src/family-tax.js");
+ const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+ const req={kind:"ordinary",filing:"return",tax};
+ const d=109000;
+ const trial=api.filingTrial(tax,d).calculation;
+ const a=trial.nationalBefore.total,b=trial.nationalAfter.total;
+ const rounded=n=>n>0n?n-n%100n:n;
+ function independent(t,w,p){
+  const f=rounded(BigInt(t)-BigInt(w)),z=rounded(f-BigInt(p));
+  return {taxYen:t,filingBalanceYen:Number(f),finalBalanceYen:Number(z),
+   payableYen:Number(z>0n?z:0n),refundYen:Number(z<0n?-z:0n),netAnnualPaidYen:Number(BigInt(w)+BigInt(p)+z)};
+ }
+ let checks=0;
+ for(const withheldYen of [0,b-101,b-100,b-99,b-1,b,b+1,a-1,a,a+1,a+99,a+100])
+ for(const advanceYen of [0,100,50000]){
+  const s={year:2026,withheldYen,advanceYen,reviewed:true,allPrepaymentsPaid:true};
+  const out=api.filingSettlementComparison(req,d,s);
+  assert.equal(out.status,"COMPONENTS_ONLY",out.reason);
+  assert.equal(out.donationLimitYen,null);assert.equal(out.release,"HOLD");
+  const c=out.calculation,A=independent(a,withheldYen,advanceYen),B=independent(b,withheldYen,advanceYen);
+  assert.deepEqual(c.before,A);assert.deepEqual(c.after,B);
+  assert.equal(c.nationalSavingYen,A.finalBalanceYen-B.finalBalanceYen);
+  assert.equal(c.selfPayYen,d-c.nationalSavingYen-trial.residentSavingYen);
+  assert.equal(c.uiIntegrated,false);
+  checks++;
+ }
+ // Concrete payable/refund boundary assertions.
+ const s={year:2026,withheldYen:0,advanceYen:0,reviewed:true,allPrepaymentsPaid:true};
+ const noPrepay=api.filingSettlementComparison(req,d,s).calculation;
+ assert.equal(noPrepay.before.payableYen%100,0);
+ assert.equal(noPrepay.after.payableYen%100,0);
+ const refund=api.filingSettlementComparison(req,d,{...s,withheldYen:a+1}).calculation;
+ assert.equal(refund.before.refundYen,1);
+ assert.equal(refund.after.refundYen,a+1-b);
+ const h={kind:"mortgage",filing:"return",tax,housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true}};
+ for(const withheldYen of [0,1,200000]){
+  const c=api.filingSettlementComparison(h,d,{...s,withheldYen}).calculation;
+  assert.equal(c.nationalSavingYen,0);assert.equal(c.selfPayYen,2300);
+  assert.equal(c.residentSavingYen,106700);
+ }
+ for(const bad of [{...s,year:2025},{...s,withheldYen:undefined},{...s,withheldYen:"0"},{...s,advanceYen:1},{...s,reviewed:false},{...s,allPrepaymentsPaid:false}]){
+  const out=api.filingSettlementComparison(req,d,bad);
+  assert.equal(out.status,"HOLD");assert.equal(out.donationLimitYen,null);
+ }
+ assert.equal(api.filingSettlementComparison({...req,filing:"one-stop"},d,s).status,"HOLD");
+ assert.equal(api.filingSettlementComparison(req,1,s).status,"HOLD");
+ console.log(JSON.stringify({schema:"web-filing-settlement-signed-balance/v1",checks,mortgageCases:3,uiIntegrated:false,release:"HOLD"}));
+}

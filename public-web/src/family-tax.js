@@ -579,6 +579,53 @@
    atReference:p.calculation.atPrefix,conservativePrefixYen:p.calculation.conservativePrefixYen,
    checked:grid.diagnostics.checked,unsupported:grid.diagnostics.unsupported}};
  }
+ // Node-only filing settlement diagnostic. Both alternatives are
+ // original returns using the same target-year verified withholding
+ // and notified advance tax; no unpaid withholding, arrears, amended
+ // returns, foreign credits, or other unmodelled tax items.
+ // NTA 2025 filing guide, printed page 28 (boxes 50-53):
+ // https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2025/pdf/001.pdf
+ // Positive balances are floored, negative balances retain whole yen.
+ function signedFilingBalance(n){return n>0?Math.floor(n/100)*100:n;}
+ function filingSettlementComparison(request,donation,settlement){
+  if(!request||request.filing!=="return"||!settlement||
+     settlement.reviewed!==true||settlement.allPrepaymentsPaid!==true||
+     ![2025,2026].includes(settlement.year)||
+     !valid(settlement.withheldYen,100000000)||!valid(settlement.advanceYen,100000000)||
+     settlement.advanceYen%100!==0)return hold("試算年の源泉徴収税額・予定納税額と納付状況を確認してください");
+  const {kind,tax}=request;
+  if(!tax||!["ordinary","high","mortgage"].includes(kind)||
+     (kind!=="mortgage"&&request.housing!==undefined))
+   return hold("確定申告精算の対象条件を確認してください");
+  const year=tax.adjustment?tax.adjustment.year:tax.year;
+  if(year!==settlement.year)return hold("精算対象年が一致しません");
+  const out=kind==="mortgage"?mortgageTrial({tax,housing:request.housing,filing:"return"},donation):
+   kind==="high"?highSalaryFilingTrial(tax,donation):filingTrial(tax,donation);
+  if(out.status!==(kind==="mortgage"?"COMPONENTS_ONLY":"ESTIMATE"))return out;
+  const c=out.calculation;
+  const beforeTax=kind==="mortgage"?c.before.nationalTaxYen:c.nationalBefore.total;
+  const afterTax=kind==="mortgage"?c.after.nationalTaxYen:c.nationalAfter.total;
+  if(!valid(beforeTax,100000000)||!valid(afterTax,beforeTax)||
+     c.nationalSavingYen!==beforeTax-afterTax||!valid(c.residentSavingYen,100000000)||
+     !valid(donation,100000000)||c.donationYen!==donation||
+     c.selfPayYen!==donation-c.nationalSavingYen-c.residentSavingYen)
+   return hold("精算前の税額差を照合できません");
+  function settle(taxYen){
+   const filingBalanceYen=signedFilingBalance(taxYen-settlement.withheldYen);
+   const finalBalanceYen=signedFilingBalance(filingBalanceYen-settlement.advanceYen);
+   return {taxYen,filingBalanceYen,finalBalanceYen,
+    payableYen:Math.max(0,finalBalanceYen),refundYen:Math.max(0,-finalBalanceYen),
+    netAnnualPaidYen:settlement.withheldYen+settlement.advanceYen+finalBalanceYen};
+  }
+  const before=settle(beforeTax),after=settle(afterTax);
+  const nationalSavingYen=before.netAnnualPaidYen-after.netAnnualPaidYen;
+  const selfPayYen=donation-nationalSavingYen-c.residentSavingYen;
+  return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+   year,donationYen:donation,before,after,nationalSavingYen,
+   preSettlementNationalSavingYen:c.nationalSavingYen,residentSavingYen:c.residentSavingYen,
+   selfPayYen,within2000:selfPayYen<=2000,excessOver2000Yen:Math.max(0,selfPayYen-2000),
+   scope:"TWO_ORIGINAL_RETURNS_SAME_PREPAYMENTS",uiIntegrated:false}};
+ }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
   if(ctx.status!=="COMPONENTS_ONLY")return ctx;
@@ -593,5 +640,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));
