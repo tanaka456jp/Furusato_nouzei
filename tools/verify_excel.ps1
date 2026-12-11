@@ -499,6 +499,7 @@ try {
         # blank one-stop amount and report generation for first-year filing.
         $batchEditor.Range('AC6').Value2 = 1
         $batchEditor.Range('AB6').Value2 = 2026
+        $batchEditor.Range('AI6').ClearContents() # Reproduce blank user-entered trial
         Assert-Value ([int]($excel.Run('TaxLawUpdater.ExportBatchEditsForTest'))) 2 'Excel export first-year filing'
         & python (Join-Path $PSScriptRoot 'withholding_reader.py') --input $input --output $output --batch-recalculate
         if ($LASTEXITCODE -ne 0) { throw 'BATCH_SOURCE_ONLY_FIRST_YEAR_RECALC_FAILED' }
@@ -508,7 +509,10 @@ try {
         }
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop unavailable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year filing-only provisional'
-        if ([string]$batchSheet.Range('T6').Value2 -eq '') { throw 'BATCH_SOURCE_ONLY_FIRST_YEAR_FILING_MISSING' }
+        Assert-Value $batchSheet.Range('T6').Value2 2000 'Source bridge first-year strict filing reference'
+        Assert-Value $batchSheet.Range('U6').Value2 2000 'Source bridge first-year default filing trial'
+        Assert-Value $batchSheet.Range('V6').Value2 2000 'Source bridge first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 0 'Source bridge first-year default excess burden'
         Assert-Value $batchSheet.Range('B7').Value2 2 'First year second taxpayer retained'
         Remove-Item -LiteralPath $input,$output -Force
         QA-Stage 'batch-source-only-first-year-filing-pass'
@@ -595,12 +599,16 @@ try {
         # Same-year new occupancy is a manual filing-only scenario.
         $batchEditor.Range('AC6').Value2 = 1
         $batchEditor.Range('AB6').Value2 = 2026
+        $batchEditor.Range('AI6').ClearContents() # Reproduce blank user-entered trial
         if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
             throw 'BATCH_FIRST_YEAR_RECALC_REJECTED'
         }
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop not applicable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year provisional filing'
-        if ([string]$batchSheet.Range('T6').Value2 -eq '') { throw 'BATCH_FIRST_YEAR_FILING_MISSING' }
+        Assert-Value $batchSheet.Range('T6').Value2 2000 'Packaged reader first-year strict filing reference'
+        Assert-Value $batchSheet.Range('U6').Value2 2000 'Packaged reader first-year default filing trial'
+        Assert-Value $batchSheet.Range('V6').Value2 2000 'Packaged reader first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 0 'Packaged reader first-year default excess burden'
         QA-Stage 'batch-first-year-filing-only-pass'
         QA-Stage 'batch-exe-scenario-and-hold-pass'
     }

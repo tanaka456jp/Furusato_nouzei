@@ -84,7 +84,32 @@ class BatchManualEditTests(unittest.TestCase):
             national_deductions=1670000, resident_deductions=1430000,
             mortgage_possible=300000, occupancy_year=2026, municipality="standard")
         self.assertEqual(int(rows[0]["FILING_LIMIT"]), expected["tax_return_thousand_yen_reference"])
+        self.assertEqual(rows[0]["FILING_LIMIT"], "2000")
+        self.assertEqual(rows[0]["FILING_TRIAL_DONATION"], "2000")
+        self.assertEqual(rows[0]["FILING_TRIAL_BURDEN"], "2000")
+        self.assertEqual(rows[0]["EDIT_TRIAL_DONATION"], "")
         self.assertNotEqual(rows[1]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[1]["FILING_TRIAL_DONATION"], "")
+        # An explicit trial is preserved, even if it exceeds the strict cap.
+        from audit_mortgage_filing import calculate_mortgage_filing_case
+        edited = data_row(1, item)
+        edited["EDIT_TRIAL_DONATION"] = 3000
+        inp, out = self.make_files([edited, data_row(2, source())])
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        expected_trial = calculate_mortgage_filing_case(
+            year=2026, salary_income=5200000, national_deductions=1670000,
+            resident_deductions=1430000, mortgage_possible=300000,
+            occupancy_year=2026, municipality="standard", donation=3000)
+        self.assertEqual(rows[0]["STATUS"], "PROVISIONAL")
+        self.assertEqual(rows[0]["REFERENCE_LIMIT"], "")
+        self.assertEqual(rows[0]["FILING_LIMIT"], "2000")
+        self.assertEqual(rows[0]["FILING_TRIAL_DONATION"], "3000")
+        self.assertEqual(int(rows[0]["FILING_TRIAL_BURDEN"]),
+                         expected_trial["estimated_personal_burden"])
+        self.assertEqual(rows[0]["EDIT_TRIAL_DONATION"], "3000")
+        self.assertEqual(rows[1]["FILING_TRIAL_DONATION"], "")
         del item["fields"]["mortgage_possible_credit"]
         inp, out = self.make_files([data_row(1, item)])
         recalculate_file(inp, out)

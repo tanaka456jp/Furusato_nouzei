@@ -135,34 +135,6 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         )["one_stop_effective_thousand_yen_reference"]
         scenarios.append((municipality, one_stop))
     selected_municipality, conservative = min(scenarios, key=lambda x: x[1])
-    # A selectable donation is an independent *comparison*, never a new
-    # strict-2,000-yen ceiling. Defaults to the conservative one-stop amount.
-    # No private document contents or identifying text are returned.
-    trial = (trial_donation if first_year else
-             None if conservative < 2_000 and trial_donation is None
-             else conservative if trial_donation is None else trial_donation)
-    if trial is not None and (type(trial) is not int or trial < 2_000 or
-            trial > salary_income * 3 // 10 or trial % 1_000):
-        raise MortgageBatchScopeError("FILING_TRIAL_DONATION_INVALID")
-    trial_burden = None
-    trial_total_saving = None
-    if trial is not None:
-      try:
-        compared = [calculate_mortgage_filing_case(
-            year=target_year, salary_income=salary_income,
-            national_deductions=national_deductions,
-            resident_deductions=resident_deductions,
-            mortgage_possible=possible, occupancy_year=occupancy,
-            donation=trial, personal_difference=d["personal_difference"],
-            municipality=place,
-        ) for place in municipalities]
-        # Unknown municipality is never optimistically assumed: use the
-        # highest possible burden across the two supported city splits.
-        trial_burden = max(x["estimated_personal_burden"] for x in compared)
-        trial_total_saving = trial - trial_burden
-      except (ValueError, TypeError):
-        pass
-
     higher_filing = None
     filing_limit = None
     # A tax-return comparator never alters the default one-stop number.
@@ -192,6 +164,36 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
         pass
     if first_year and filing_limit is None:
         raise MortgageBatchScopeError("MORTGAGE_FIRST_YEAR_FILING_REVIEW")
+    # The first-year filing-only path has no applicable one-stop amount.
+    # When the editor has no explicit trial, use the verified-model filing
+    # reference instead. A user-entered trial always takes precedence.
+    # Do not invent a donation if the available reference is below 2,000.
+    default_trial = filing_limit if first_year else conservative
+    trial = trial_donation
+    if trial is None and default_trial is not None and default_trial >= 2_000:
+        trial = default_trial
+    if trial is not None and (type(trial) is not int or trial < 2_000 or
+            trial > salary_income * 3 // 10 or trial % 1_000):
+        raise MortgageBatchScopeError("FILING_TRIAL_DONATION_INVALID")
+    trial_burden = None
+    trial_total_saving = None
+    if trial is not None:
+      try:
+        compared = [calculate_mortgage_filing_case(
+            year=target_year, salary_income=salary_income,
+            national_deductions=national_deductions,
+            resident_deductions=resident_deductions,
+            mortgage_possible=possible, occupancy_year=occupancy,
+            donation=trial, personal_difference=d["personal_difference"],
+            municipality=place,
+        ) for place in municipalities]
+        # Unknown municipality is never optimistically assumed: use the
+        # highest possible burden across the two supported city splits.
+        trial_burden = max(x["estimated_personal_burden"] for x in compared)
+        trial_total_saving = trial - trial_burden
+      except (ValueError, TypeError):
+        pass
+
     return {"one_stop_limit": None if first_year else conservative,
             "first_year_filing_only": first_year,
             "selected_municipality": selected_municipality,
