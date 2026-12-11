@@ -216,6 +216,12 @@
    const economics=core.outputEconomics(r);
    cell(tr,yen(economics?.savingYen),"batch-economics");
    cell(tr,economics?.breakEvenPercent??"—","batch-economics");
+   const giftCell=cell(tr,"","batch-trial-input");
+   const giftControl=formControl("input",{type:"text",inputMode:"numeric",maxLength:"2",autocomplete:"off",
+    "aria-label":"対象者 "+r.page+" の返礼品評価率（％）","data-row":String(i),"data-field":"giftRate"});
+   giftControl.value=r.giftRate;giftCell.appendChild(giftControl);
+   cell(tr,yen(economics?.giftValueYen),"batch-economics");
+   cell(tr,yen(economics?.netBenefitYen),"batch-economics");
    cell(tr,comparison?.trialStatus??"HOLD","batch-trial-status");
    const familyCell=cell(tr,"","batch-family-editor");
    const details=formControl("details");details.open=openFamilyRows.has(i)||Object.keys(r.familyCountHints||{}).length>0||r.spouseIncomeHint!==undefined;
@@ -513,7 +519,7 @@
   const idx=Number(ev.target?.dataset?.row);
   const key=ev.target?.dataset?.field;
   if(!Number.isSafeInteger(idx)||!rows[idx])return;
-  if(key==="label"||key==="trialInput"||key==="familySourceText"||key==="familyTargetText"||(core.PREMIUM_FIELDS.includes(key)||core.OTHER_FIELDS.includes(key)||core.MEDICAL_FIELDS.includes(key)||core.HIGH_FIELDS.includes(key)||core.MORTGAGE_FIELDS.includes(key))||monetary.includes(key)){
+  if(key==="label"||key==="trialInput"||key==="giftRate"||key==="familySourceText"||key==="familyTargetText"||(core.PREMIUM_FIELDS.includes(key)||core.OTHER_FIELDS.includes(key)||core.MEDICAL_FIELDS.includes(key)||core.HIGH_FIELDS.includes(key)||core.MORTGAGE_FIELDS.includes(key))||monetary.includes(key)){
    editLiveField(rows[idx],key,ev.target.value,body.children[idx]);
    if(key==="medicalNetPaidYen"&&/^[1-9][0-9]{0,11}$/.test(ev.target.value)&&Number(ev.target.value)<=100000000000){
     rows[idx].filing="return";body.children[idx].querySelector('[data-field="filing"]').value="return";
@@ -537,7 +543,7 @@
    return;
   }
   const amountField=monetary.includes(key);
-  if(key==="label"||key==="trialInput"||amountField){
+  if(key==="label"||key==="trialInput"||key==="giftRate"||amountField){
    core.edit(row,key,ev.target.value);
    // Keep the next input or confirmation button mounted when this input
    // loses focus. Only synchronize the changed field and its row state.

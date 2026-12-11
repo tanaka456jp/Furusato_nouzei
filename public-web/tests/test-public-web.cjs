@@ -109,6 +109,7 @@ for(const moduleName of ["other-deductions.js","medical-deductions.js","salary-a
  dom.window.eval(fs.readFileSync(path.join(out,moduleName),"utf8"));
 dom.window.eval(fs.readFileSync(path.join(out,"family-tax.js"),"utf8"));
 dom.window.eval(fs.readFileSync(path.join(out,"family-source.js"),"utf8"));
+dom.window.eval(fs.readFileSync(path.join(out,"batch-core.js"),"utf8"));
 dom.window.eval(app);
 const form=document.querySelector("#calculator"),view=document.querySelector("#result");
 function field(name){return form.elements.namedItem(name);}
@@ -1012,7 +1013,10 @@ for(const medical of [false,true]){
  assert.equal(values["2,000円超過額"],parityYen(row.comparison.trial.excess));
  const economics=parityBatch.outputEconomics(row);
  assert.equal(values["寄附による税負担軽減額（仮）"],parityYen(economics.savingYen));
- assert.equal(values["損益分岐の返礼品価値率"],economics.breakEvenPercent);
+ assert.equal(values["損益分岐率（返礼品価値に対する負担率）"],economics.breakEvenPercent);
+ assert.equal(values["返礼品評価率"],economics.giftRate+"%");
+ assert.equal(values["返礼品想定価値"],parityYen(economics.giftValueYen));
+ assert.equal(values["経済的メリット（仮）"],parityYen(economics.netBenefitYen));
  if(y!==sy){assert.match(view.textContent,/住宅ローン残高の変動は考慮していません/);assert.match(row.reason,/住宅ローン残高の変動は考慮していません/);}
  // Revoking the mortgage review must block both routes including CSV.
  field("mortgageReviewed").checked=false;rawSubmit();
@@ -1037,6 +1041,15 @@ for(const municipality of ["standard","designated"]){
  assert.equal(housingValues()["試算寄附額"],"109,000円");
  assert.equal(housingValues()["実質自己負担見込額"],"2,300円");
  assert.equal(housingValues()["寄附による税負担軽減額（仮）"],"106,700円");
+ assert.equal(housingValues()["損益分岐率（返礼品価値に対する負担率）"],"7.04%");
+ assert.equal(housingValues()["返礼品想定価値"],"32,700円");
+ assert.equal(housingValues()["経済的メリット（仮）"],"30,400円");
+ field("giftRate").value="20";rawSubmit();
+ assert.equal(housingValues()["返礼品想定価値"],"21,800円");
+ assert.equal(housingValues()["経済的メリット（仮）"],"19,500円");
+ field("giftRate").value="0";rawSubmit();
+ assert.equal(housingValues()["損益分岐率（返礼品価値に対する負担率）"],"—");
+ field("giftRate").value="30";rawSubmit();
  assert.equal(housingValues()["ワンストップ参考上限"],undefined);
  assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
  for(const [k,bad,good] of [["filing","one-stop","return"],["mortgageSourceApplied","0",""],["mortgageSourcePossible","300000",""],["mortgageMoveInYear","2025","2026"],["mortgageFirstYearPossible","300001","300000"],["mortgageCapClass","transitional7","standard5"],["medicalNetPaidYen","300000",""]]){

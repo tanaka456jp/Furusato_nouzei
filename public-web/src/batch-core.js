@@ -78,7 +78,7 @@
  function holdRow(page,reason){
   return {page,label:"",year:null,sourceYear:null,candidates:null,originalCandidates:null,sourceIndicators:{},deductionsOverrideActive:false,appliedDeductionsYen:null,sourceValid:false,
    confirmed:false,noExclusions:false,forecastReviewed:false,filing:"one-stop",municipality:"",calculatedMunicipality:null,calculatedFiling:null,residentLevyYen:null,calculationBasis:null,
-   trialInput:"",familySourceText:"",familyTargetText:"",familyReviewed:false,insuranceReviewed:false,otherSourceText:"",otherTargetText:"",otherReviewed:false,otherSummary:null,medicalNetPaidYen:"",medicalSummary:null,highReviewed:false,highSummary:null,mortgageReviewed:false,mortgageSummary:null,...Object.fromEntries(MORTGAGE_FIELDS.map(k=>[k,""])),...Object.fromEntries(HIGH_FIELDS.map(k=>[k,""])),...Object.fromEntries(PREMIUM_FIELDS.map(k=>[k,""])),originalYear:null,familySummary:null,insuranceSummary:null,comparison:null,calculatedSnapshot:null,status:"HOLD",donationLimitYen:null,reason:reason||"読取・確認待ち"};
+   trialInput:"",giftRate:"30",familySourceText:"",familyTargetText:"",familyReviewed:false,insuranceReviewed:false,otherSourceText:"",otherTargetText:"",otherReviewed:false,otherSummary:null,medicalNetPaidYen:"",medicalSummary:null,highReviewed:false,highSummary:null,mortgageReviewed:false,mortgageSummary:null,...Object.fromEntries(MORTGAGE_FIELDS.map(k=>[k,""])),...Object.fromEntries(HIGH_FIELDS.map(k=>[k,""])),...Object.fromEntries(PREMIUM_FIELDS.map(k=>[k,""])),originalYear:null,familySummary:null,insuranceSummary:null,comparison:null,calculatedSnapshot:null,status:"HOLD",donationLimitYen:null,reason:reason||"読取・確認待ち"};
  }
  function fromPage(page,review,targetYear){
   const row=holdRow(page,"原票の確認待ち");
@@ -178,7 +178,7 @@
  function snapshot(row){
   return JSON.stringify([row.page,row.sourcePage,row.sourceSlot,row.label,row.year,row.sourceYear,row.candidates,
     row.originalCandidates,row.nativeTwoUpSource,row.sameYearPremiumPrefill,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
-    row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,
+    row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,row.giftRate,
     row.originalYear,row.familySourceText,row.familyTargetText,row.familyReviewed,row.insuranceReviewed,row.otherReviewed,...OTHER_FIELDS.map(k=>row[k]),...MEDICAL_FIELDS.map(k=>row[k]),row.highReviewed,...HIGH_FIELDS.map(k=>row[k]),row.mortgageReviewed,...MORTGAGE_FIELDS.map(k=>row[k]),
     ...PREMIUM_FIELDS.map(k=>row[k])]);
  }
@@ -221,9 +221,9 @@
       }
     }
     row[key]=next;
-  }else if(key==="trialInput"){
-    row.trialInput=String(value??"").slice(0,12);
-    invalidate(row);row.reason="試算寄附額を変更しました。再試算してください";return row;
+  }else if(key==="trialInput"||key==="giftRate"){
+    row[key]=String(value??"").slice(0,key==="giftRate"?3:12);
+    invalidate(row);row.reason="寄附試算条件を変更しました。再試算してください";return row;
   }else if(key==="municipality"){
     row.municipality=["standard","designated"].includes(value)?value:"";
   }else if(key==="year"||key==="sourceYear"){
@@ -706,14 +706,24 @@
  function outputComparison(row){
   return canOutputEstimate(row)&&row.comparison?row.comparison:null;
  }
- // Never expose economics for a stale, held or invalid trial.
+ // Value is an assumption, not a tax calculation or promised return.
+ function trialEconomics(donation,selfPay,rateInput="30"){
+  if(!Number.isSafeInteger(donation)||donation<2000||!Number.isSafeInteger(selfPay))return null;
+  const savingYen=donation-selfPay;
+  if(!Number.isSafeInteger(savingYen))return null;
+  const giftRate=/^(0|[1-9][0-9]?)$/.test(String(rateInput))&&Number(rateInput)<=30?Number(rateInput):null;
+  if(giftRate===null)return {savingYen,giftRate:null,giftValueYen:null,breakEvenPercent:null,netBenefitYen:null};
+  // Whole-yen conservative estimate, exact integer arithmetic for ratio.
+  const value=BigInt(donation)*BigInt(giftRate);
+  const giftValueYen=Number(value/100n);
+  const numerator=BigInt(selfPay)*1000000n;
+  const rounded=value===0n?null:numerator>=0n?(numerator+value-1n)/value:numerator/value;
+  const breakEvenPercent=rounded===null?null:(Number(rounded)/100).toFixed(2)+"%";
+  return {savingYen,giftRate,giftValueYen,breakEvenPercent,netBenefitYen:giftValueYen-selfPay};
+ }
  function outputEconomics(row){
   const t=outputComparison(row)?.trial;
-  if(!Number.isSafeInteger(t?.donation)||t.donation<2000||!Number.isSafeInteger(t.selfPay))return null;
-  const saving=t.donation-t.selfPay;
-  if(!Number.isSafeInteger(saving))return null;
-  const breakEvenPercent=(Math.ceil(Math.max(0,t.selfPay)*10000/t.donation)/100).toFixed(2)+"%";
-  return {savingYen:saving,breakEvenPercent};
+  return trialEconomics(t?.donation,t?.selfPay,row.giftRate);
  }
  function pageLabel(row){
   const page=Number.isSafeInteger(row.sourcePage)&&row.sourcePage>=1?row.sourcePage:row.page;
@@ -724,7 +734,7 @@
    throw Error("BATCH_CSV_ROWS_INVALID");
   const header=["PDFページ","氏名","参照源泉票年分","試算対象年","給与支払金額",
    "給与所得控除後の金額","所得控除合計の入力値","所得控除合計の計算使用額","所得控除合計の入力区分","社会保険料等","手続き",
-   "寄附上限額の概算","状態","確認状況","課税自治体区分","住民税所得割（選択自治体）","寄附参考額の計算方式","ワンストップ参考上限","確定申告参考上限（千円刻み）","試算寄附額（入力・空欄は自動）","確定申告試算寄附額","確定申告自己負担見込額","2,000円超過額","任意寄附額試算状態","原票所得控除合計（家族照合済）","所得税家族控除","住民税家族控除","原票保険料控除合計（照合済）","所得税生命保険料控除","住民税生命保険料控除","所得税地震保険料控除","住民税地震保険料控除","23歳未満扶養親族の生命保険料特例","原票その他所得控除（掛金含む・照合済）","原票内書き掛金","所得税その他所得控除（掛金含む）","住民税その他所得控除（掛金含む）","試算内書き掛金","試算社会保険料（掛金除く）","医療費控除額（試算用・所得税／住民税）","補填後の医療費支払額","医療費控除の計算用足切額","原票基礎控除額（G46照合）","原票所得金額調整控除額（G47照合）","試算年基礎控除額","試算年所得金額調整控除額","試算年調整後給与所得","原票住宅ローン控除額（照合済）","試算住宅ローン控除可能額","寄附前所得税住宅ローン控除","寄附前住民税住宅ローン控除","寄附による税負担軽減額（仮）","損益分岐の返礼品価値率"];
+   "寄附上限額の概算","状態","確認状況","課税自治体区分","住民税所得割（選択自治体）","寄附参考額の計算方式","ワンストップ参考上限","確定申告参考上限（千円刻み）","試算寄附額（入力・空欄は自動）","確定申告試算寄附額","確定申告自己負担見込額","2,000円超過額","任意寄附額試算状態","原票所得控除合計（家族照合済）","所得税家族控除","住民税家族控除","原票保険料控除合計（照合済）","所得税生命保険料控除","住民税生命保険料控除","所得税地震保険料控除","住民税地震保険料控除","23歳未満扶養親族の生命保険料特例","原票その他所得控除（掛金含む・照合済）","原票内書き掛金","所得税その他所得控除（掛金含む）","住民税その他所得控除（掛金含む）","試算内書き掛金","試算社会保険料（掛金除く）","医療費控除額（試算用・所得税／住民税）","補填後の医療費支払額","医療費控除の計算用足切額","原票基礎控除額（G46照合）","原票所得金額調整控除額（G47照合）","試算年基礎控除額","試算年所得金額調整控除額","試算年調整後給与所得","原票住宅ローン控除額（照合済）","試算住宅ローン控除可能額","寄附前所得税住宅ローン控除","寄附前住民税住宅ローン控除","寄附による税負担軽減額（仮）","損益分岐率（返礼品価値に対する負担率）","返礼品評価率（％）","返礼品想定価値","経済的メリット（仮）"];
   const lines=[header.map(csvValue).join(",")];
   for(const r of rows){
    const v=r.sourceValid?r.candidates:null;
@@ -748,10 +758,10 @@
     accepted?r.insuranceSummary?.sourceTotal??"":"",accepted?r.insuranceSummary?.nationalLife??"":"",
     accepted?r.insuranceSummary?.residentLife??"":"",accepted?r.insuranceSummary?.nationalEarth??"":"",
     accepted?r.insuranceSummary?.residentEarth??"":"",accepted&&r.insuranceSummary?(r.insuranceSummary.enhanced?"適用":"対象外"):"",...["sourceTotal","sourceContribution","national","resident","contribution","socialOnly"].map(k=>accepted?r.otherSummary?.[k]??"":"") ,...MEDICAL_SUMMARY_KEYS.map(k=>accepted?r.medicalSummary?.[k]??"":"") ,...HIGH_SUMMARY_KEYS.map(k=>accepted?r.highSummary?.[k]??"":"") ,...MORTGAGE_SUMMARY_KEYS.map(k=>accepted?r.mortgageSummary?.[k]??"":""),
-    economics?.savingYen??"",economics?.breakEvenPercent??""].map(csvValue).join(","));
+    economics?.savingYen??"",economics?.breakEvenPercent??"",economics?.giftRate??"",economics?.giftValueYen??"",economics?.netBenefitYen??""].map(csvValue).join(","));
   }
   // UTF-8 BOM is an intentional local Excel compatibility aid.
   return "\ufeff"+lines.join("\r\n")+"\r\n";
  }
- return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,outputEconomics,invalidate,calculate,labelFor,pageLabel,csv});
+ return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,outputEconomics,trialEconomics,invalidate,calculate,labelFor,pageLabel,csv});
 }));

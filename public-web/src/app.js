@@ -24,17 +24,16 @@
   function yen(amount) {
     return Number(amount).toLocaleString("ja-JP") + "円";
   }
-  // Derived solely from the accepted trial, not from the reference ceiling.
-  // Round the break-even percentage UP to two decimals, never understate it.
-  function renderTrialEconomics(dl,t){
-    if(!Number.isSafeInteger(t?.donationYen)||t.donationYen<2000||
-       !Number.isSafeInteger(t.selfPayYen))return;
-    var saving=t.donationYen-t.selfPayYen;
-    if(!Number.isSafeInteger(saving))return;
-    var percent=(Math.ceil(Math.max(0,t.selfPayYen)*10000/t.donationYen)/100).toFixed(2)+"%";
-    add("dt",dl,"寄附による税負担軽減額（仮）");add("dd",dl,yen(saving));
-    add("dt",dl,"損益分岐の返礼品価値率");add("dd",dl,percent);
-    add("dt",dl,"比較の目安");add("dd",dl,"返礼品の本人評価額が自己負担を上回れば経済的メリットあり（他の費用・一時所得等を除く）");
+  // Use the same pure economics calculation for single and batch.
+  function renderTrialEconomics(dl,t,input){
+    const e=window.FurusatoBatchCore?.trialEconomics(t?.donationYen,t?.selfPayYen,input.giftRate);
+    if(!e)return;
+    add("dt",dl,"寄附による税負担軽減額（仮）");add("dd",dl,yen(e.savingYen));
+    add("dt",dl,"返礼品評価率");add("dd",dl,e.giftRate===null?"要確認":e.giftRate+"%");
+    add("dt",dl,"返礼品想定価値");add("dd",dl,e.giftValueYen===null?"—":yen(e.giftValueYen));
+    add("dt",dl,"損益分岐率（返礼品価値に対する負担率）");add("dd",dl,e.breakEvenPercent??"—");
+    add("dt",dl,"経済的メリット（仮）");add("dd",dl,e.netBenefitYen===null?"—":yen(e.netBenefitYen));
+    add("dt",dl,"比較の目安");add("dd",dl,"100%未満はメリットあり、100%は損益分岐、100%超はメリットなし（他の費用・一時所得等を除く）。評価率0%の場合、負担率は算出しません。");
   }
   var premiumKeys=["generalNew","generalOld","medicalNew","pensionNew","pensionOld","earthquake","longTermOld"];
   function readInsurance(prefix,reviewName){
@@ -56,6 +55,7 @@
       filing: get("filing").value,
       municipality: get("municipality").value,
       donationTrial: get("donationTrial").value.trim(),
+      giftRate: get("giftRate").value.trim(),
       incomeType: "salary",
       salaryGross: get("salaryGross").value.trim(),
       socialInsurance: get("socialInsurance").value.trim(),
@@ -683,7 +683,7 @@
        ["住民税所得割（寄附前）",mt.localBefore.reduce((x,y)=>x+y,0)],["住民税所得割（寄附後）",mt.localAfter.reduce((x,y)=>x+y.assessedYen,0)],
        ["所得税住宅ローン控除（寄附後）",mt.after.nationalHousingYen],["住民税住宅ローン控除（寄附後）",mt.after.residentHousingYen],
        ["実質自己負担見込額",mt.selfPayYen],["2,000円超過額",mt.excessOver2000Yen]].forEach(function(p){add("dt",mdl,p[0]);add("dd",mdl,yen(p[1]));});
-      renderTrialEconomics(mdl,mt);
+      renderTrialEconomics(mdl,mt,input);
     }else if(result.trial.status==="ESTIMATE"){
       var t=result.trial.calculation,tdl=add("dl",trial);
       [["試算寄附額",t.donationYen],["所得税（寄附前）",t.nationalBefore.incomeTax],
@@ -693,7 +693,7 @@
        ["住民税所得割（寄附後）",t.city.afterYen+t.prefecture.afterYen],
        ["実質自己負担見込額",t.selfPayYen],["2,000円超過額",t.excessOver2000Yen]]
        .forEach(function(p){add("dt",tdl,p[0]);add("dd",tdl,yen(p[1]));});
-      renderTrialEconomics(tdl,t);
+      renderTrialEconomics(tdl,t,input);
     }else add("p",trial,"任意寄附額の試算：HOLD");
     add("p",trial,(result.housing?.filingMethod==="FULL_GRID"?
       "確定申告の最大参考額は千円全件探索で合格した最大の寄附額です。これ以下の全額が2,000円以内とは限りません。":
@@ -828,7 +828,7 @@
            ["実質自己負担見込額",t.selfPayYen],
            ["2,000円超過額",t.excessOver2000Yen]]
             .forEach(function(pair){add("dt",trialDl,pair[0]);add("dd",trialDl,yen(pair[1]));});
-          renderTrialEconomics(trialDl,t);
+          renderTrialEconomics(trialDl,t,input);
         }else add("p",filingSection,"任意寄附額の試算：HOLD（"+trial.reason+"）");
         add("p",filingSection,"確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。住宅ローン控除等は未対応です。確定額ではありません。","muted");
       }else add("p",filingSection,"確定申告比較：HOLD");

@@ -615,10 +615,17 @@ assert.deepEqual(columns(mr).slice(47,51),["286500","500000","278500","97500"]);
 assert.equal(mr.donationLimitYen,mr.comparison.oneStop);
 const economics=batch.outputEconomics(mr),trial=mr.comparison.trial;
 assert.equal(economics.savingYen,trial.donation-trial.selfPay);
-assert.equal(economics.breakEvenPercent,(Math.ceil(Math.max(0,trial.selfPay)*10000/trial.donation)/100).toFixed(2)+"%");
-assert.deepEqual(columns(mr).slice(51),[String(economics.savingYen),economics.breakEvenPercent]);
+assert.equal(economics.breakEvenPercent,(Math.ceil(trial.selfPay*10000/(trial.donation*.3))/100).toFixed(2)+"%");
+assert.deepEqual(batch.trialEconomics(109000,2300,"30"),{savingYen:106700,giftRate:30,giftValueYen:32700,breakEvenPercent:"7.04%",netBenefitYen:30400});
+assert.equal(batch.trialEconomics(10000,3000,"30").breakEvenPercent,"100.00%");
+assert.equal(batch.trialEconomics(10000,3001,"30").breakEvenPercent,"100.04%");
+assert.equal(batch.trialEconomics(10000,3000,"0").breakEvenPercent,null);
+assert.equal(batch.trialEconomics(10000,3000,"31").netBenefitYen,null);
+assert.equal(batch.trialEconomics(10000,3000,"").giftRate,null);
+assert.equal(batch.trialEconomics(10000,-100,"30").breakEvenPercent,"-3.33%");
+assert.deepEqual(columns(mr).slice(51),[String(economics.savingYen),economics.breakEvenPercent,String(economics.giftRate),String(economics.giftValueYen),String(economics.netBenefitYen)]);
 assert.equal(batch.outputEconomics(c),null);
-assert.deepEqual(columns(c).slice(51),["",""]);
+assert.deepEqual(columns(c).slice(51),["","","","",""]);
 assert.ok(mr.comparison.filing<mr.comparison.oneStop);
 assert.equal(mr.comparison.filingMethod,"FULL_GRID");
 assert.match(mr.calculationBasis,/確定申告千円全件探索最大参考/);
@@ -641,7 +648,7 @@ for(const mutate of [r=>{r.mortgageReviewed=false;},r=>{r.mortgageSourceApplied=
  r=>{r.mortgageMoveInYear="2025";},r=>{r.mortgageCapClass="";},r=>{r.sourceIndicators.hasOtherIncome=true;}]){
  const r=mortgageFixture();runFamily(r);assert.equal(batch.canOutputEstimate(r),true);mutate(r);
  assert.equal(batch.canOutputEstimate(r),false);assert.deepEqual(columns(r).slice(47,51),Array(4).fill(""));
- assert.equal(batch.outputEconomics(r),null);assert.deepEqual(columns(r).slice(51),["",""]);
+ assert.equal(batch.outputEconomics(r),null);assert.deepEqual(columns(r).slice(51),["","","","",""]);
  runFamily(r);assert.equal(r.status,"HOLD",r.reason);assert.equal(r.donationLimitYen,null);
 }
 // Possible amount precision: valid explicit and inferred amount accepted,

@@ -292,7 +292,7 @@ function type(idx,key,value){
  assert.equal(mortgageFirst.children.length,d.querySelectorAll("#batchTable th").length);
  assert.match(mortgageFirst.querySelector(".batch-reason").textContent,/確申：全件探索最大/);
  const economicCells=[...mortgageFirst.querySelectorAll(".batch-economics")];
- assert.equal(economicCells.length,2);
+ assert.equal(economicCells.length,4);
  assert.match(economicCells[0].textContent,/円$/);
  assert.match(economicCells[1].textContent,/^\d+\.\d{2}%$/);
  choose(0,"mortgageSourceApplied").value="286499";win.dispatchEvent(new win.Event("beforeprint"));
