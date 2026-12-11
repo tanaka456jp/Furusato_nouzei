@@ -147,10 +147,45 @@ def independent_salary_ceiling(*, year, salary_income, resident_deductions,
             "resident_taxable_income":taxable,
             "resident_income_levy":levy,
             "resident_income_levy_parts":parts,
+            "resident_adjusted_unrounded_parts":tuple((gross-adjustment)*s for s in shares),
             "special_ratio":ratio,
             "special_20pct_cap":cap,
             "theoretical_ceiling":upper,
             "thousand_yen_reference":thousand}
+
+
+def filing_resident_assessment(*, base, housing_credit, donation_base):
+    """Separate final city/prefecture levies for standard tax rates.
+
+    Keep adjusted levy before final rounding. Apply the 20% special
+    limit per jurisdiction; ceil combined basic+special donation credit
+    to a yen. If alternative integer housing allocations change a bill,
+    fail closed. Sources: Oamishirasato STEP3/4 and Sagamihara tax
+    calculation. No nonstandard ordinance or relief.
+    """
+    if any(type(v) is not int or v < 0 for v in (housing_credit, donation_base)):
+        raise ValueError("INVALID_RESIDENT_FILING_CREDIT")
+    adjusted = base["resident_adjusted_unrounded_parts"]
+    total = sum(adjusted)
+    if total <= 0:
+        raise ValueError("NO_REMAINING_INCOME_LEVY")
+    assessed, credits = [], []
+    for part in adjusted:
+        share = part / total
+        housing = housing_credit * share
+        basic = Fraction(donation_base, 10) * share
+        special = min(part / 5, donation_base * base["special_ratio"] * share)
+        credit = basic + special
+        credit = -(-credit.numerator // credit.denominator)
+        def bill(h):
+            return max(0, int((part-h-credit)//100)*100)
+        lower = housing.numerator // housing.denominator
+        upper = -(-housing.numerator // housing.denominator)
+        if bill(lower) != bill(upper):
+            raise ValueError("RESIDENT_HOUSING_ALLOCATION_ROUNDING_UNVERIFIED")
+        assessed.append(bill(housing))
+        credits.append(credit)
+    return tuple(assessed), tuple(credits)
 
 
 # Reviewed minimum national/resident deduction anchors for separately

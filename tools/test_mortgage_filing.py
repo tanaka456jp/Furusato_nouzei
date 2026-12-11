@@ -28,23 +28,25 @@ class MortgageFilingTest(unittest.TestCase):
         self.assertEqual(nominal["resident_income_levy"], 374_500)
         self.assertEqual(nominal["resident_housing_before"], 0)
         self.assertEqual(nominal["resident_housing_after"], 0)
-        self.assertEqual(nominal["total_tax_saving"], 106_999)
-        self.assertFalse(nominal["within_2000_yen_reference"])
-        self.assertEqual(nominal["estimated_personal_burden"], 2_001)
+        self.assertEqual(nominal["total_tax_saving"], 107_049)
+        self.assertTrue(nominal["within_2000_yen_reference"])
+        self.assertEqual(nominal["estimated_personal_burden"], 1_951)
+        self.assertEqual(nominal["resident_tax_before_parts"], (224700,149800))
+        self.assertEqual(nominal["resident_tax_after_parts"], (173600,115700))
         above = self._case(100_000, 110_000)
-        self.assertEqual(above["estimated_personal_burden"], 2_246)
+        self.assertEqual(above["estimated_personal_burden"], 2_146)
         self.assertFalse(above["within_2000_yen_reference"])
         reference = independent_mortgage_filing_ceiling(
             **self.example, mortgage_possible=100_000)
         self.assertEqual(reference["tax_return_thousand_yen_reference"],
-                         107_000)
-        self.assertEqual(reference["safe_prefix_thousand_yen_reference"], 2_000)
+                         109_000)
+        self.assertEqual(reference["safe_prefix_thousand_yen_reference"], 109_000)
         self.assertFalse(reference["stop_on_first_failure"])
         self.assertEqual(reference["grid_candidates_checked"], 1559)
-        self.assertFalse(self._case(100_000, 3_000)["within_2000_yen_reference"])
+        self.assertTrue(self._case(100_000, 3_000)["within_2000_yen_reference"])
         self.assertTrue(self._case(100_000, 5_000)["within_2000_yen_reference"])
-        self.assertEqual(self._case(100_000, 107_000)["estimated_personal_burden"], 2_000)
-        self.assertFalse(self._case(100_000, 108_000)["within_2000_yen_reference"])
+        self.assertEqual(self._case(100_000, 107_000)["estimated_personal_burden"], 1_859)
+        self.assertTrue(self._case(100_000, 108_000)["within_2000_yen_reference"])
         self.assertEqual(reference["donation_limit"], "NOT_VERIFIED")
         self.assertEqual(reference["scope"], "SYNTHETIC_ONLY")
 
@@ -53,25 +55,25 @@ class MortgageFilingTest(unittest.TestCase):
         self.assertEqual(full["national_housing_applied_before"], 278_500)
         self.assertEqual(full["resident_housing_before"], 21_500)
         self.assertEqual(full["resident_housing_after"], 42_900)
-        self.assertEqual(full["resident_donation_applied"], 85_150)
-        self.assertEqual(full["total_tax_saving"], 106_550)
-        self.assertEqual(full["estimated_personal_burden"], 2_450)
+        self.assertEqual(full["resident_donation_applied"], 85_152)
+        self.assertEqual(full["total_tax_saving"], 106_700)
+        self.assertEqual(full["estimated_personal_burden"], 2_300)
         self.assertFalse(full["within_2000_yen_reference"])
         small = self._case(300_000, 3_000)
-        self.assertEqual(small["estimated_personal_burden"], 2_005)
-        self.assertFalse(small["within_2000_yen_reference"])
+        self.assertEqual(small["estimated_personal_burden"], 2_000)
+        self.assertTrue(small["within_2000_yen_reference"])
         reference = independent_mortgage_filing_ceiling(
             **self.example, mortgage_possible=300_000)
         # This is a conservative strict-2,000-yen *reference*, not a
         # judgment that a 109,000-yen donation is necessarily undesirable.
         self.assertEqual(reference["tax_return_thousand_yen_reference"],
-                         2_000)
+                         41_000)
 
     def test_housing_resident_cap_saturation(self):
         maxed = self._case(400_000, 109_000)
         self.assertEqual(maxed["resident_housing_before"], 97_500)
         self.assertEqual(maxed["resident_housing_after"], 97_500)
-        self.assertEqual(maxed["estimated_personal_burden"], 23_850)
+        self.assertEqual(maxed["estimated_personal_burden"], 23_800)
         self.assertFalse(maxed["within_2000_yen_reference"])
 
     def test_2022_5pct_and_7pct_require_explicit_class(self):
@@ -95,7 +97,21 @@ class MortgageFilingTest(unittest.TestCase):
         example = self._case(
             300_000, 3_000, occupancy_year=2026)
         self.assertEqual(example["resident_housing_before"], 21_500)
-        self.assertFalse(example["within_2000_yen_reference"])
+        self.assertTrue(example["within_2000_yen_reference"])
+
+    def test_zero_national_tax_final_resident_bills_are_hundred_yen(self):
+        for municipality in ("standard", "designated"):
+            for donation in (2000,3000,31000,41000,51000,109000):
+                with self.subTest(municipality=municipality, donation=donation):
+                    c = self._case(300000, donation, municipality=municipality)
+                    self.assertEqual(c["national_tax_saving"], 0)
+                    for amount in (*c["resident_tax_before_parts"], *c["resident_tax_after_parts"],
+                                   c["resident_tax_saving"], c["estimated_personal_burden"]):
+                        self.assertEqual(amount % 100, 0)
+                    self.assertEqual(c["resident_tax_saving"],
+                                     sum(c["resident_tax_before_parts"])-sum(c["resident_tax_after_parts"]))
+        self.assertEqual(self._case(300000,109000)["resident_tax_before_parts"], (211800,141200))
+        self.assertEqual(self._case(300000,109000)["resident_tax_after_parts"], (147800,98500))
 
     def test_invalid_source_and_donation_scope_fail_closed(self):
         for kwargs in (

@@ -5,7 +5,7 @@ and special credits at each candidate donation. No person's true eligibility
 is inferred. Sources: NTA No.1155 and Kyoto City donation tax-credit rules.
 """
 from fractions import Fraction
-from audit_salary_donation_limit import independent_salary_ceiling
+from audit_salary_donation_limit import independent_salary_ceiling, filing_resident_assessment
 from audit_withholding_reconciliation import progressive_income_tax
 
 
@@ -36,14 +36,15 @@ def calculate_salary_filing_case(*, year, salary_income, national_deductions,
     # Income-tax return uses exact-yen amounts, not withholding's 100-yen floor.
     national_saving = tax_before * 1021 // 1000 - tax_after * 1021 // 1000
     local_base = min(donation, salary_income * 3 // 10) - 2_000
-    resident_saving = min(
-        base["resident_income_levy"],
-        local_base // 10 + min(base["resident_income_levy"] // 5,
-                              int(Fraction(local_base) * base["special_ratio"])))
+    before, _ = filing_resident_assessment(base=base, housing_credit=0, donation_base=0)
+    after, _ = filing_resident_assessment(base=base, housing_credit=0, donation_base=local_base)
+    resident_saving = sum(before) - sum(after)
     total = national_saving + resident_saving
     return {"scope": "SYNTHETIC_ONLY", "donation_limit": "NOT_VERIFIED",
             "national_tax_saving": national_saving,
             "resident_tax_saving": resident_saving,
+            "resident_tax_before_parts": before,
+            "resident_tax_after_parts": after,
             "total_saving": total,
             "within_2000_yen_reference": total >= donation - 2_000}
 

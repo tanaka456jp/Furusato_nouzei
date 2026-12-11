@@ -152,16 +152,21 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
                 mortgage_possible=possible, occupancy_year=occupancy,
                 personal_difference=d["personal_difference"],
                 municipality=municipality
-            )["tax_return_thousand_yen_reference"]
+            )
             for municipality in municipalities
         ]
-        if len(set(filing)) == 1:
-            # Show the filing reference EVEN when it equals or is below
-            # one-stop. Disagreeing ordinary city-class scenarios remain
-            # blank rather than inventing a particular municipality.
-            filing_limit = filing[0]
-            if not first_year and filing_limit > max(v for _,v in scenarios) and filing_limit > 2000:
-                higher_filing = filing_limit
+        maxima = [f["tax_return_thousand_yen_reference"] for f in filing]
+        if len(filing) == 1:
+            filing_limit = maxima[0]
+        elif all("qualifying_grid" in f for f in filing):
+            # Nonmonotonic grid: min(maxima) need not pass both models.
+            common = set.intersection(*(set(f["qualifying_grid"]) for f in filing))
+            filing_limit = max(common, default=0)
+        elif len(set(maxima)) == 1:
+            filing_limit = maxima[0]
+        if (filing_limit is not None and not first_year and
+                filing_limit > max(v for _,v in scenarios) and filing_limit > 2000):
+            higher_filing = filing_limit
     except (ValueError, TypeError):
         pass
     if first_year and filing_limit is None:

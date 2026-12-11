@@ -1299,7 +1299,8 @@ def build(source, output):
         "B7": ("調整控除後の住民税所得割",
                f'=MAX(0,N({ref(RESIDENT,"B16")}))'),
         "B8": ("住宅控除後の住民税（寄附前）",
-               '=MAX(0,B7-B6)'),
+               '=SUM(MAX(0,ROUNDDOWN(ROUND(($B$17-$B$6)*$D$17/5,8),-2)),'
+               'MAX(0,ROUNDDOWN(ROUND(($B$17-$B$6)*(5-$D$17)/5,8),-2)))'),
         "B9": ("住宅ローン控除の住民税移行額上限",
                f'=IF(AND({ref(HOME,"B35")}=2022,'
                f'{ref(HOME,"D35")}="経過措置7%確認"),136500,97500)'),
@@ -1320,6 +1321,11 @@ def build(source, output):
         "B16": ("住民税の寄附額30%上限",
                 f'=ROUNDDOWN(MAX(0,N({ref(ENGINE,"D15")}))*0.3,0)'),
     }
+    # Keep the adjusted income levy before final rounding.
+    mortgage_filing["A17"] = "調整控除後所得割（端数処理前）"
+    mortgage_filing["B17"] = f'=MAX(0,ROUND(N({ref(RESIDENT,"B15")})-N({ref(RESIDENT,"B14")}),8))'
+    mortgage_filing["C17"] = "市町村民税按分（5分の）"
+    mortgage_filing["D17"] = f'=IF({designated_city},4,3)'
     for coordinate, (label, formula_value) in mortgage_fields.items():
         mortgage_filing[f"A{mortgage_filing[coordinate].row}"] = label
         mortgage_filing[coordinate] = formula_value
@@ -1351,15 +1357,20 @@ def build(source, output):
         m[f"M{row}"] = (
             f'=MIN($B$10,ROUNDDOWN('
             f'MAX(0,MIN(E{row},$B$16)-2000)*$B$11,0))')
-        m[f"N{row}"] = f'=MAX(0,$B$7-J{row}-L{row}-M{row})'
+        # Combined donation credit is rounded up per jurisdiction.
+        local_base = f'MAX(0,MIN(E{row},$B$16)-2000)'
+        local_credit = f'({local_base}*0.1+MIN($B$17/5,{local_base}*$B$11))'
+        m[f"N{row}"] = '=SUM(' + ','.join(
+            f'MAX(0,ROUNDDOWN(ROUND(($B$17-J{row})*{share}/5-'
+            f'ROUNDUP(ROUND({local_credit}*{share}/5,8),0),8),-2))'
+            for share in ('$D$17','(5-$D$17)')) + ')'
         m[f"O{row}"] = f'=$B$4+$B$8-K{row}-N{row}'
         m[f"P{row}"] = (
-            f'=IF(OR(E{row}<=2000,O{row}+1>=E{row}-2000),1,0)')
+            f'=IF(AND(E{row}<=$B$16,MAX(0,E{row}-O{row})<=2000),1,0)')
         m[f"Q{row}"] = f'=MAX(0,E{row}-O{row})'
 
-    # Conservative 1,000-yen bisection: 24 iterations cover the validated
-    # salary-only resident 30% donation cap. The independent Python oracle
-    # instead scans safe-prefix amounts and checks monotonicity regressions.
+    # Legacy bisection rows retained for diagnostics only. Final result
+    # scans the entire grid because rounding breaks monotonicity.
     for n in range(19, 43):
         if n == 19:
             mortgage_filing[f"B{n}"] = "=2"
@@ -1372,7 +1383,15 @@ def build(source, output):
         mortgage_filing[f"D{n}"] = f'=ROUNDUP((B{n}+C{n})/2,0)'
         mortgage_candidate(n, f'=D{n}*1000')
     mortgage_filing["A43"] = "最終合格寄附額（千円単位）"
-    mortgage_filing["B43"] = '=IF(P42=1,D42,B42)'
+    # 20m gross -> salary income <=18.05m -> 30% cap <=5.415m.
+    # Six million yen covers the entire supported ordinary salary scope.
+    for n in range(60, 6059):
+        mortgage_candidate(n, f'={n-58}*1000')
+        for col in "FGHIJKLMNO":
+            c = mortgage_filing[f"{col}{n}"]
+            c.value = f'=IF(E{n}<=$B$16,{c.value[1:]},0)'
+        mortgage_filing[f"R{n}"] = f'=IF(P{n}=1,E{n},0)'
+    mortgage_filing["B43"] = '=MAX(R60:R6058)/1000'
     mortgage_filing["A46"] = "確定申告・住宅控除後の寄附上限参照値"
     mortgage_filing["B46"] = (
         '=IF(OR(B7<=0,B10<=0,B16<2000),0,MAX(0,B43*1000))')
@@ -1418,6 +1437,7 @@ def build(source, output):
         f'N({ref(ADVANCED,"B27")})>0,'
         f'N({ref(INPUT,"B13")})>0,'
         f'N(B33)<>MIN(N(B34),N({ref(MORTGAGE_RETURN,"B3")})),'
+        'MOD(N(B34),100)<>0,'
         f'N({ref(MORTGAGE_RETURN,"B2")})<=0)'
     )
     status = [

@@ -24,8 +24,10 @@ class FilingModelTests(unittest.TestCase):
             donation=3_000)
         self.assertGreater(actual["national_tax_saving"], 0)
         self.assertGreater(actual["resident_tax_saving"], 0)
-        self.assertFalse(actual["within_2000_yen_reference"])
-        self.assertEqual(actual["total_saving"], 999)
+        self.assertTrue(actual["within_2000_yen_reference"])
+        self.assertEqual(actual["total_saving"], 1104)
+        self.assertEqual(actual["resident_tax_saving"], 900)
+        self.assertEqual(actual["national_tax_saving"], 204)
         self.assertEqual(actual["total_saving"],
                          actual["national_tax_saving"] + actual["resident_tax_saving"])
 
@@ -39,8 +41,8 @@ class FilingModelTests(unittest.TestCase):
             resident_deductions=1_430_000)
         self.assertEqual(result["filing_limit"],
                          independent["tax_return_thousand_yen_reference"])
-        self.assertEqual(independent["tax_return_thousand_yen_reference"], 107000)
-        self.assertEqual(independent["safe_prefix_thousand_yen_reference"], 2000)
+        self.assertEqual(independent["tax_return_thousand_yen_reference"], 109000)
+        self.assertEqual(independent["safe_prefix_thousand_yen_reference"], 109000)
         self.assertEqual(independent["grid_candidates_checked"], 1559)
         self.assertFalse(independent["stop_on_first_failure"])
         with patch("audit_salary_filing.independent_salary_filing_ceiling",

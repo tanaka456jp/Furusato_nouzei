@@ -10,7 +10,7 @@ Sources: NTA No.1155, city resident-tax housing-credit rules (2025/2026).
 """
 from fractions import Fraction
 
-from audit_salary_donation_limit import independent_salary_ceiling
+from audit_salary_donation_limit import independent_salary_ceiling, filing_resident_assessment
 from audit_withholding_reconciliation import progressive_income_tax
 
 
@@ -92,16 +92,14 @@ def calculate_mortgage_filing_case(
     national_paid_before = ((income_before - applied_before) * 1021) // 1000
     national_paid_after = ((income_after - applied_after) * 1021) // 1000
     resident_donation_base = min(donation, salary_income * 3 // 10) - 2000
-    resident_basic = resident_donation_base // 10
-    resident_special = min(
-        base["special_20pct_cap"],
-        Fraction(resident_donation_base) * ratio)
-    resident_special = int(resident_special)
-    resident_after_housing = max(0, levy - housing_after)
-    resident_donation_applied = min(
-        resident_after_housing, resident_basic + resident_special)
-    resident_paid_before = max(0, levy - housing_before)
-    resident_paid_after = resident_after_housing - resident_donation_applied
+    resident_before_parts, _ = filing_resident_assessment(
+        base=base, housing_credit=housing_before, donation_base=0)
+    resident_after_parts, credits = filing_resident_assessment(
+        base=base, housing_credit=housing_after, donation_base=resident_donation_base)
+    resident_paid_before = sum(resident_before_parts)
+    resident_paid_after = sum(resident_after_parts)
+    # Credit entitlement before final levy rounding, not the tax saving.
+    resident_donation_applied = sum(credits)
     savings = (national_paid_before - national_paid_after +
                resident_paid_before - resident_paid_after)
     return {
@@ -114,6 +112,10 @@ def calculate_mortgage_filing_case(
         "resident_housing_before": housing_before,
         "resident_housing_after": housing_after,
         "resident_donation_applied": resident_donation_applied,
+        "resident_tax_before_parts": resident_before_parts,
+        "resident_tax_after_parts": resident_after_parts,
+        "national_tax_before": national_paid_before,
+        "national_tax_after": national_paid_after,
         "national_tax_saving": national_paid_before - national_paid_after,
         "resident_tax_saving": resident_paid_before - resident_paid_after,
         "total_tax_saving": savings,
@@ -141,6 +143,7 @@ def independent_mortgage_filing_ceiling(
     ceiling = 0
     prefix = 0
     prefix_open = True
+    qualifying_grid = []
     checked = 0
     last = None
     for amount in range(2_000, salary_income * 3 // 10 + 1, 1_000):
@@ -156,6 +159,7 @@ def independent_mortgage_filing_ceiling(
         checked += 1
         if probe["within_2000_yen_reference"]:
             ceiling = amount
+            qualifying_grid.append(amount)
             if prefix_open:
                 prefix = amount
         else:
@@ -170,5 +174,6 @@ def independent_mortgage_filing_ceiling(
         "safe_prefix_thousand_yen_reference": prefix,
         "grid_candidates_checked": checked,
         "grid_step_yen": 1_000,
+        "qualifying_grid": tuple(qualifying_grid),
         "statutory_special_cap": last["statutory_special_cap"],
     }

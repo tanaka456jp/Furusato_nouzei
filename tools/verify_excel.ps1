@@ -458,10 +458,10 @@ try {
             throw ('BATCH_SOURCE_ONLY_EXCEL_IMPORT_REJECTED_CODE=' +
                    [long]($excel.Run('TaxLawUpdater.BatchLastInnerErrorForTest')))
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 2000 'Source bridge baseline'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 41000 'Source bridge baseline'
         Assert-Value $batchSheet.Range('U6').Value2 3000 'V6 independent trial donation preserved'
-        Assert-Value $batchSheet.Range('V6').Value2 2005 'V6 tax-return burden for 3000 yen'
-        Assert-Value $batchSheet.Range('W6').Value2 5 'V6 amount above 2000 yen shown separately'
+        Assert-Value $batchSheet.Range('V6').Value2 2000 'V6 tax-return burden for 3000 yen'
+        Assert-Value $batchSheet.Range('W6').Value2 0 'V6 amount above 2000 yen shown separately'
         Assert-Value ([string]$batchSheet.Range('U7').Value2) '' 'Other person has no trial'
         Assert-Value $batchSheet.Range('B7').Value2 2 'Excel source bridge second taxpayer preserved'
         Remove-Item -LiteralPath $input,$output -Force
@@ -472,7 +472,7 @@ try {
         if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
             throw 'BATCH_SOURCE_ONLY_SOCIAL_IMPORT_FAILED'
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 2000 'Source bridge social edit'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 41000 'Source bridge social edit'
         Remove-Item -LiteralPath $input,$output -Force
         $batchEditor.Range('AD6').Value2 = 1
         $batchEditor.Range('AH6').Value2 = 0
@@ -482,7 +482,7 @@ try {
         if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest', $output))) {
             throw 'BATCH_SOURCE_ONLY_FAMILY_IMPORT_FAILED'
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 2150000 85000 2000 'Source bridge family edit'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 2150000 85000 52000 'Source bridge family edit'
         Remove-Item -LiteralPath $input,$output -Force
         # Real unsupported scope must still fail closed, independently of
         # the deliberate allowance for stale printed withholding.
@@ -509,12 +509,12 @@ try {
         }
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop unavailable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year filing-only provisional'
-        Assert-Value $batchSheet.Range('T6').Value2 2000 'Source bridge first-year strict filing reference'
+        Assert-Value $batchSheet.Range('T6').Value2 52000 'Source bridge first-year strict filing reference'
         Assert-Value $batchSheet.Range('U6').Value2 85000 'Source bridge first-year ordinary reference trial'
-        Assert-Value $batchSheet.Range('V6').Value2 5475 'Source bridge first-year default trial burden'
-        Assert-Value $batchSheet.Range('W6').Value2 3475 'Source bridge first-year default excess burden'
-        Assert-Value $batchSheet.Range('X6').Value2 79525 'Source bridge first-year tax saving'
-        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (5475.0/85000.0)) -gt 0.0000001) {
+        Assert-Value $batchSheet.Range('V6').Value2 5300 'Source bridge first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 3300 'Source bridge first-year default excess burden'
+        Assert-Value $batchSheet.Range('X6').Value2 79700 'Source bridge first-year tax saving'
+        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (5300.0/85000.0)) -gt 0.0000001) {
             throw 'BATCH_FIRST_YEAR_BREAK_EVEN_RATIO_MISMATCH'
         }
         Assert-Value ([string]$batchSheet.Range('X7').Value2) '' 'Source bridge other row has no trial saving'
@@ -549,7 +549,7 @@ try {
                ' vba=' + $vbaCode + ' exe=' + $exeCode +
                ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 2000 'Packaged reader baseline'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1670000 109000 41000 'Packaged reader baseline'
         Assert-Value $batchSheet.Range('B7').Value2 2 'Other person page remains distinct'
         $batchEditor.Range('K6').Value2 = 1100000
         if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
@@ -559,7 +559,7 @@ try {
                    ' exe=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLastExitCodeForTest')) +
                     ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 2000 'Packaged reader social edit'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 1770000 106000 41000 'Packaged reader social edit'
         Assert-Value $batchSheet.Range('B7').Value2 2 'Second person not mixed by recalculation'
     }
     QA-Stage 'batch-v5-editable-input-import-pass'
@@ -596,7 +596,7 @@ try {
                    ' exe=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLastExitCodeForTest')) +
                     ' attempts=' + [long]($excel.Run('TaxLawUpdater.BatchRecalcLaunchAttemptsForTest')))
         }
-        Assert-EditedHousingScenario $batchSheet $batchEditor 2050000 87000 2000 'Packaged reader family edit'
+        Assert-EditedHousingScenario $batchSheet $batchEditor 2050000 87000 81000 'Packaged reader family edit'
         $batchEditor.Range('AC6').Value2 = 2
         if (-not [bool]($excel.Run('TaxLawUpdater.TryRecalculateBatchForTest'))) {
             throw 'BATCH_V6_UNSUPPORTED_CLAIMS_RECALC_REJECTED'
@@ -611,12 +611,12 @@ try {
         }
         Assert-Value ([string]$batchSheet.Range('I6').Value2) '' 'First year one-stop not applicable'
         Assert-Value ([string]$batchSheet.Range('J6').Value2) '参考額（仮）' 'First year provisional filing'
-        Assert-Value $batchSheet.Range('T6').Value2 2000 'Packaged reader first-year strict filing reference'
+        Assert-Value $batchSheet.Range('T6').Value2 81000 'Packaged reader first-year strict filing reference'
         Assert-Value $batchSheet.Range('U6').Value2 87000 'Packaged reader first-year ordinary reference trial'
-        Assert-Value $batchSheet.Range('V6').Value2 2179 'Packaged reader first-year default trial burden'
-        Assert-Value $batchSheet.Range('W6').Value2 179 'Packaged reader first-year default excess burden'
-        Assert-Value $batchSheet.Range('X6').Value2 84821 'Packaged reader first-year tax saving'
-        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (2179.0/87000.0)) -gt 0.0000001) {
+        Assert-Value $batchSheet.Range('V6').Value2 2100 'Packaged reader first-year default trial burden'
+        Assert-Value $batchSheet.Range('W6').Value2 100 'Packaged reader first-year default excess burden'
+        Assert-Value $batchSheet.Range('X6').Value2 84900 'Packaged reader first-year tax saving'
+        if ([Math]::Abs([double]$batchSheet.Range('Y6').Value2 - (2100.0/87000.0)) -gt 0.0000001) {
             throw 'BATCH_FIRST_YEAR_BREAK_EVEN_RATIO_MISMATCH'
         }
         Assert-Value ([string]$batchSheet.Range('X7').Value2) '' 'Packaged reader other row has no trial saving'
@@ -2210,14 +2210,14 @@ try {
     Assert-Value $homeSheet.Range('B28').Value2 '正常' 'Verified filing housing class'
     Assert-Value $homeSheet.Range('D8').Value2 374500 'Filing housing resident levy'
     Assert-Value $homeSheet.Range('B8').Value2 109000 'Filing low mortgage donation reference'
-    Assert-Value $mortgageFiling.Range('Q50').Value2 2001 'Filing low housing residual 109k donation burden'
+    Assert-Value $mortgageFiling.Range('Q50').Value2 1951 'Filing low housing residual 109k donation burden'
     $homeSheet.Range('B33').Value2 = 278500.0
     $homeSheet.Range('B34').Value2 = 300000.0
     $excel.Run('TaxLawUpdater.RecalculateCase')
     Assert-Value $homeSheet.Range('B28').Value2 '正常' 'Verified fully applied housing'
     Assert-Value $homeSheet.Range('B38').Value2 21500 'Housing resident transfer before donation'
-    Assert-Value $homeSheet.Range('B8').Value2 2000 'Filing high mortgage strict 2k reference'
-    Assert-Value $mortgageFiling.Range('Q50').Value2 2450 'Filing high housing 109k donation burden'
+    Assert-Value $homeSheet.Range('B8').Value2 41000 'Filing high mortgage strict reference'
+    Assert-Value $mortgageFiling.Range('Q50').Value2 2300 'Filing high housing 109k donation burden'
     $homeSheet.Range('B33').Value2 = 0.0
     $excel.Run('TaxLawUpdater.RecalculateCase')
     if ([string]$homeSheet.Range('B28').Value2 -notlike 'SAFE-TAX-035*' -or
@@ -2228,7 +2228,7 @@ try {
     $homeSheet.Range('B35').Value2 = 2026.0
     $excel.Run('TaxLawUpdater.RecalculateCase')
     Assert-Value $homeSheet.Range('B28').Value2 '正常' 'First-year housing tax-return accepted'
-    Assert-Value $homeSheet.Range('B8').Value2 2000 'First-year housing filing conservative reference'
+    Assert-Value $homeSheet.Range('B8').Value2 41000 'First-year housing filing grid reference'
     $homeSheet.Range('D24').Value2 = 'ワンストップ'
     $excel.Run('TaxLawUpdater.RecalculateCase')
     if ([string]$homeSheet.Range('B28').Value2 -notlike 'SAFE-TAX-033*' -or

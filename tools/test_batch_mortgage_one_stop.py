@@ -42,14 +42,14 @@ class MortgageBatchOneStopTest(unittest.TestCase):
 
     def test_trial_burden_keeps_strict_ceiling_separate(self):
         default = compare()
-        self.assertEqual(default["filing_limit"], 2_000)
+        self.assertEqual(default["filing_limit"], 41_000)
         self.assertEqual(default["filing_trial_donation"], default["one_stop_limit"])
         self.assertEqual(default["filing_trial_tax_saving"],
                          default["filing_trial_donation"] - default["filing_trial_burden"])
         small = compare(trial_donation=3_000)
-        self.assertEqual(small["filing_limit"], 2_000)
+        self.assertEqual(small["filing_limit"], 41_000)
         self.assertEqual(small["filing_trial_donation"], 3_000)
-        self.assertEqual(small["filing_trial_burden"], 2_005)
+        self.assertEqual(small["filing_trial_burden"], 2_000)
         self.assertEqual(small["one_stop_limit"], default["one_stop_limit"])
         for illegal in (0, 1999, 2500, -1000, True, 2_000_000):
             with self.subTest(illegal=illegal), self.assertRaisesRegex(
@@ -62,20 +62,21 @@ class MortgageBatchOneStopTest(unittest.TestCase):
         result = compare(evidence=data)
         self.assertTrue(result["first_year_filing_only"])
         self.assertIsNone(result["one_stop_limit"])
-        self.assertEqual(result["filing_limit"], 2000)
+        self.assertEqual(result["filing_limit"], 41000)
         self.assertEqual(result["filing_trial_donation"], 109000)
-        self.assertEqual(result["filing_trial_burden"], 2450)
-        self.assertEqual(result["filing_trial_tax_saving"], 106550)
+        self.assertEqual(result["filing_trial_burden"], 2300)
+        self.assertEqual(result["filing_trial_tax_saving"], 106700)
         edited = compare(evidence=data, trial_donation=3000)
-        self.assertEqual(edited["filing_limit"], 2000)
+        self.assertEqual(edited["filing_limit"], 41000)
         self.assertEqual(edited["filing_trial_donation"], 3000)
-        self.assertEqual(edited["filing_trial_burden"], 2005)
+        self.assertEqual(edited["filing_trial_burden"], 2000)
         for place in ("DESIGNATED", "UNCERTAIN"):
             with self.subTest(place=place):
                 result = compare(evidence=data, municipality_class=place)
                 self.assertIsNone(result["one_stop_limit"])
                 self.assertEqual(result["filing_trial_donation"], 109000)
-                self.assertEqual(result["filing_trial_burden"], 2450)
+                self.assertEqual(result["filing_trial_burden"], 2300)
+                self.assertEqual(result["filing_limit"], 31000)
 
     def test_no_tax_return_applies_to_same_source_year_only(self):
         with self.assertRaisesRegex(MortgageBatchScopeError, "TAX_YEAR_UNSUPPORTED"):
@@ -153,6 +154,14 @@ class MortgageBatchOneStopTest(unittest.TestCase):
                                  baseline["one_stop_limit"]}):
             equal = compare()
         self.assertIsNone(equal["filing_higher_limit"])
+
+    def test_unknown_municipality_intersects_nonmonotonic_grids(self):
+        with patch("batch_mortgage_one_stop.independent_mortgage_filing_ceiling",
+                   side_effect=[{"tax_return_thousand_yen_reference": 41000,
+                                 "qualifying_grid": (2000,3000,41000)},
+                                {"tax_return_thousand_yen_reference": 31000,
+                                 "qualifying_grid": (2000,3000,31000)}]):
+            self.assertEqual(compare(municipality_class="UNCERTAIN")["filing_limit"],3000)
 
     def test_unknown_municipality_needs_both_splits_to_agree(self):
         baseline = compare(municipality_class="UNCERTAIN")
