@@ -1052,7 +1052,7 @@ for(const municipality of ["standard","designated"]){
  field("giftRate").value="30";rawSubmit();
  assert.equal(housingValues()["ワンストップ参考上限"],undefined);
  assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
- for(const [k,bad,good] of [["filing","one-stop","return"],["mortgageSourceApplied","0",""],["mortgageSourcePossible","300000",""],["mortgageMoveInYear","2025","2026"],["mortgageFirstYearPossible","300001","300000"],["mortgageCapClass","transitional7","standard5"],["medicalNetPaidYen","300000",""]]){
+ for(const [k,bad,good] of [["filing","one-stop","return"],["mortgageSourceApplied","0",""],["mortgageSourcePossible","300000",""],["mortgageMoveInYear","2025","2026"],["mortgageFirstYearPossible","300001","300000"],["mortgageCapClass","transitional7","standard5"],["medicalNetPaidYen","invalid",""]]){
   field(k).value=bad;rawSubmit();assert.equal(view.className,"result hold",k+":"+view.textContent);
   assert.equal(view.querySelector(".amount"),null);field(k).value=good;
  }
@@ -1070,6 +1070,21 @@ for(const municipality of ["standard","designated"]){
  assert.equal(view.querySelector(".amount").textContent,parityYen(firstRow.donationLimitYen));
  assert.equal(housingValues()["実質自己負担見込額"],parityYen(firstRow.comparison.trial.selfPay));
  assert.equal(housingValues()["経済的メリット（仮）"],parityYen(parityBatch.outputEconomics(firstRow).netBenefitYen));
+ field("medicalNetPaidYen").value="300000";rawSubmit();
+ firstRow.medicalNetPaidYen="300000";
+ const calcCombined=()=>parityBatch.calculate(firstRow,w.FurusatoEngine,w.FurusatoEstimateGuard.canDisplayEstimate,w.FurusatoEstimateGuard.selectedReference,w.FurusatoResidentLevy,w.FurusatoFamilyTax,w.FurusatoFamilySource);
+ calcCombined();
+ assert.equal(view.className,"result",view.textContent);
+ assert.equal(parityBatch.canOutputEstimate(firstRow),true,firstRow.reason);
+ assert.equal(view.querySelector(".amount").textContent,parityYen(firstRow.donationLimitYen));
+ assert.equal(housingValues()["医療費控除額（試算用・所得税／住民税）"],"200,000円");
+ assert.equal(housingValues()["医療費控除反映・住宅控除なしの確定申告参考額"],parityYen(firstRow.comparison.trial.donation));
+ assert.equal(housingValues()["試算寄附額"],parityYen(firstRow.comparison.trial.donation));
+ assert.equal(housingValues()["実質自己負担見込額"],parityYen(firstRow.comparison.trial.selfPay));
+ assert.equal(housingValues()["ワンストップ参考上限"],undefined);
+ field("donationTrial").value="50000";rawSubmit();firstRow.trialInput="50000";calcCombined();
+ assert.equal(housingValues()["実質自己負担見込額"],parityYen(firstRow.comparison.trial.selfPay));
+ field("donationTrial").value="";field("medicalNetPaidYen").value="";
  assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
  form.dataset.ocrSourceIndicators="hasMortgage";
  rawSubmit();assert.equal(view.className,"result hold");

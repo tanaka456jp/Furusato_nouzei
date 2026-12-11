@@ -1617,11 +1617,12 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  console.log(JSON.stringify({schema:"web-mortgage-independent-rational-oracle/v1",trials,holds,excelCOM:false,release:"HOLD"}));
  // Cross-version anchors from Excel PR #5 54669bb4 static oracle.
  // Full grid uses the independent BigInt tax calculation, not the JS trial.
- const inp=[2026,5200000,1000000,670000,0];
  let gridCases=0;
+ for(const medicalNet of [0,300000])
  for(const municipality of ["standard","designated"])
  for(const possibleYen of [100000,300000]){
-  const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+  const inp=[2026,5200000,1000000,670000,medicalNet];
+  const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed",...(medicalNet?{medicalNetPaidYen:medicalNet}:{})};
   const housing={moveInYear:2026,capClass:"standard5",possibleYen,eligibilityReviewed:true};
   const request={tax,housing,filing:"return"};
   const result=ft.mortgageFilingGrid(request);
@@ -1649,7 +1650,7 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   assert.equal(selected.calculation.conservativePrefixYen,prefix);
   assert.equal(selected.calculation.atReference.donationYen,maximum);
   assert.ok(selected.calculation.atReference.within2000);
-  if(possibleYen===300000){
+  if(possibleYen===300000&&medicalNet===0){
    assert.equal(maximum,municipality==="standard"?41000:31000);
    const t=ft.mortgageTrial(request,109000).calculation;
    assert.equal(t.selfPayYen,2300);
@@ -1657,8 +1658,19 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
    assert.equal(t.nationalSavingYen,0);
    assert.ok([...t.localBefore,...t.localAfter.map(p=>p.assessedYen)].every(v=>v%100===0));
   }
+  if(medicalNet){
+   for(const d of [2000,3000,50000,100000,maximum]){
+    const expected=independentMortgage(inp,{...housing,municipality},"return",d);
+    const actual=ft.mortgageTrial(request,d);
+    assert.equal(actual.status,"COMPONENTS_ONLY");
+    assert.equal(actual.calculation.selfPayYen,expected[8]);
+    assert.equal(actual.calculation.residentSavingYen,expected[7]);
+    assert.equal(actual.calculation.nationalSavingYen,expected[6]);
+   }
+  }
   gridCases++;
  }
+ assert.equal(gridCases,8);
  assert.equal(ft.mortgageFilingGrid({filing:"one-stop"}).status,"HOLD");
  const incompleteRequest={tax:{year:2026,salaryIncome:2020000,socialInsurance:450000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"},housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true},filing:"return"};
  const incomplete=ft.mortgageFilingGrid(incompleteRequest);

@@ -617,11 +617,27 @@ for(const sy of [2025,2026])for(const municipality of ["standard","designated"])
  assert.equal(columns(r)[17],"");assert.equal(columns(r)[47],"");
  assert.match(r.calculationBasis,/初年度/);
  assert.equal(batch.outputEconomics(r).breakEvenPercent,"7.04%");
- for(const [key,bad] of [["filing","one-stop"],["mortgageSourceApplied","0"],["mortgageSourcePossible","300000"],["mortgageMoveInYear","2025"],["mortgageFirstYearPossible","300001"],["mortgageCapClass","transitional7"],["medicalNetPaidYen","300000"],["mortgageReviewed",false]]){
+ for(const [key,bad] of [["filing","one-stop"],["mortgageSourceApplied","0"],["mortgageSourcePossible","300000"],["mortgageMoveInYear","2025"],["mortgageFirstYearPossible","300001"],["mortgageCapClass","transitional7"],["medicalNetPaidYen","invalid"],["mortgageReviewed",false]]){
   const badRow=firstYearFixture(sy,municipality);runFamily(badRow);
   badRow[key]=bad;assert.equal(batch.canOutputEstimate(badRow),false);
   runFamily(badRow);assert.equal(badRow.status,"HOLD",key+":"+badRow.reason);assert.equal(columns(badRow)[11],"");
  }
+ const combined=firstYearFixture(sy,municipality);
+ combined.medicalNetPaidYen="300000";runFamily(combined);
+ const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed",medicalNetPaidYen:300000};
+ const req={tax,housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true},filing:"return"};
+ const reference=familyTax.mortgageFilingReference(req).calculation.referenceYen;
+ const ordinary=familyTax.filingPrefix(tax).donationLimitYen;
+ assert.equal(batch.canOutputEstimate(combined),true,combined.reason);
+ assert.equal(combined.donationLimitYen,reference);
+ assert.equal(combined.comparison.oneStop,null);
+ assert.equal(combined.medicalSummary.nationalDeductionYen,200000);
+ assert.equal(combined.comparison.trial.donation,ordinary);
+ assert.equal(combined.comparison.trial.selfPay,familyTax.mortgageTrial(req,ordinary).calculation.selfPayYen);
+ assert.equal(columns(combined)[17],"");assert.equal(columns(combined)[47],"");
+ combined.trialInput="50000";runFamily(combined);assert.equal(combined.comparison.trial.donation,50000);
+ assert.equal(combined.comparison.trial.selfPay,familyTax.mortgageTrial(req,50000).calculation.selfPayYen);
+ combined.filing="one-stop";assert.equal(batch.canOutputEstimate(combined),false);runFamily(combined);assert.equal(combined.status,"HOLD");
  const conflict=firstYearFixture(sy,municipality);conflict.sourceIndicators.hasMortgage=true;runFamily(conflict);
  assert.equal(conflict.status,"HOLD");
 }

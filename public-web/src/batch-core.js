@@ -366,8 +366,8 @@
      initialPossible=parseHighMoney(row.mortgageFirstYearPossible,600000);
      if(row.mortgageSourceApplied!==""||row.mortgageSourcePossible!==""||row.sourceIndicators?.hasMortgage||
         parseHighMoney(row.mortgageMoveInYear,2026)!==row.year||row.mortgageCapClass!=="standard5"||
-        initialPossible===null||initialPossible<100||initialPossible%100!==0||row.filing!=="return"||medicalActive(row)){
-      row.reason="初年度は原票の住宅控除2欄を空欄にし、試算年と同じ入居年、5％区分、100円単位の控除可能額、確定申告を確認してください。原票住宅控除・医療費控除との併用は個別確認が必要です。";return row;
+        initialPossible===null||initialPossible<100||initialPossible%100!==0||row.filing!=="return"){
+      row.reason="初年度は原票の住宅控除2欄を空欄にし、試算年と同じ入居年、5％区分、100円単位の控除可能額、確定申告を確認してください。原票住宅控除との併用は個別確認が必要です。";return row;
      }
     }else delete indicators.hasMortgage; // Separate continuing-credit reconciliation below.
    }
@@ -502,7 +502,7 @@
     comparison.filing=fc.referenceYen;
     comparison.filingMethod=fc.method;
     selectedLimit=row.filing==="return"?comparison.filing:comparison.oneStop;
-    const td=row.trialInput===""?(firstYear?one.donationLimitYen:selectedLimit):/^(0|[1-9][0-9]{0,11})$/.test(row.trialInput)?Number(row.trialInput):null;
+    const td=row.trialInput===""?(firstYear?(medical?prefix.donationLimitYen:one.donationLimitYen):selectedLimit):/^(0|[1-9][0-9]{0,11})$/.test(row.trialInput)?Number(row.trialInput):null;
     const ht=familyEngine.mortgageTrial(requestFor("return"),td),hc=ht.calculation;
     comparison.trial=null;comparison.trialStatus="HOLD";
     if(ht.status==="COMPONENTS_ONLY"&&hc?.donationYen===td&&safeAmount(hc.donationYen)&&
