@@ -211,6 +211,9 @@
    cell(tr,yen(comparison?.trial?.donation),"batch-comparison");
    cell(tr,yen(comparison?.trial?.selfPay),"batch-comparison");
    cell(tr,yen(comparison?.trial?.excess),"batch-comparison");
+   const economics=core.outputEconomics(r);
+   cell(tr,yen(economics?.savingYen),"batch-economics");
+   cell(tr,economics?.breakEvenPercent??"—","batch-economics");
    cell(tr,comparison?.trialStatus??"HOLD","batch-trial-status");
    const familyCell=cell(tr,"","batch-family-editor");
    const details=formControl("details");details.open=openFamilyRows.has(i)||Object.keys(r.familyCountHints||{}).length>0||r.spouseIncomeHint!==undefined;
@@ -447,7 +450,7 @@
   // and screenshots cannot retain an estimate for an edited recipient.
   const index=rows.indexOf(row),tr=body.children[index];
   if(tr){
-   const amounts=tr.querySelectorAll(".batch-result,.batch-deduction-applied,.batch-resident-levy,.batch-comparison,.batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result");
+   const amounts=tr.querySelectorAll(".batch-result,.batch-deduction-applied,.batch-resident-levy,.batch-comparison,.batch-economics,.batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result");
    const highDetails=tr.querySelector(".batch-high-editor details");if(highDetails)highDetails.hidden=!core.highActive(row);
    const reason=tr.querySelector(".batch-reason");
    amounts.forEach(el=>{el.textContent="—";refreshMobileEmpty(el);});

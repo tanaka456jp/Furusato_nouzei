@@ -1004,6 +1004,9 @@ for(const medical of [false,true]){
  assert.equal(values["寄附前住民税住宅ローン控除"],parityYen(row.mortgageSummary.residentHousingYen));
  assert.equal(values["実質自己負担見込額"],parityYen(row.comparison.trial.selfPay));
  assert.equal(values["2,000円超過額"],parityYen(row.comparison.trial.excess));
+ const economics=parityBatch.outputEconomics(row);
+ assert.equal(values["寄附による税負担軽減額（仮）"],parityYen(economics.savingYen));
+ assert.equal(values["損益分岐の返礼品価値率"],economics.breakEvenPercent);
  if(y!==sy){assert.match(view.textContent,/住宅ローン残高の変動は考慮していません/);assert.match(row.reason,/住宅ローン残高の変動は考慮していません/);}
  // Revoking the mortgage review must block both routes including CSV.
  field("mortgageReviewed").checked=false;rawSubmit();

@@ -290,9 +290,14 @@ function type(idx,key,value){
  assert.notEqual(mortgageFirst.querySelector(".batch-result").textContent,"—");
  assert.deepEqual([...mortgageFirst.querySelectorAll(".batch-mortgage-result")].map(x=>x.textContent),["286,500円","500,000円","278,500円","97,500円"]);
  assert.equal(mortgageFirst.children.length,d.querySelectorAll("#batchTable th").length);
+ const economicCells=[...mortgageFirst.querySelectorAll(".batch-economics")];
+ assert.equal(economicCells.length,2);
+ assert.match(economicCells[0].textContent,/円$/);
+ assert.match(economicCells[1].textContent,/^\d+\.\d{2}%$/);
  choose(0,"mortgageSourceApplied").value="286499";win.dispatchEvent(new win.Event("beforeprint"));
  assert.equal(d.querySelector("#batchRows tr .batch-result").textContent,"—");
  assert.ok([...d.querySelectorAll("#batchRows tr:first-child .batch-mortgage-result")].every(x=>x.textContent==="—"));
+ assert.ok([...d.querySelectorAll("#batchRows tr:first-child .batch-economics")].every(x=>x.textContent==="—"));
  // Partial original G26 and image grid: explicit action, no effect on other recipients.
  for(const [schema,reason] of [["furusato-positioned-gcodes/v1","CODE_G26_AMOUNT_UNVERIFIED"],["furusato-slip-grid-review/v1","GRID_SOCIAL_AMOUNT_UNVERIFIED"]]){
  reviews[0]={schema,year:2025,eligibleForManualTransfer:false,reasons:[reason],candidates:{salaryGross:7000000,salaryIncomeReference:5200000,deductionsReference:630000}};

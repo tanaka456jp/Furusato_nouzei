@@ -611,8 +611,14 @@ assert.equal(mr.mortgageSummary.nationalHousingYen,278500);
 assert.equal(mr.mortgageSummary.residentHousingYen,97500);
 assert.equal(mr.familyReviewed,false);
 assert.match(mr.reason,/残高の変動は考慮していません/);
-assert.deepEqual(columns(mr).slice(47),["286500","500000","278500","97500"]);
+assert.deepEqual(columns(mr).slice(47,51),["286500","500000","278500","97500"]);
 assert.equal(mr.donationLimitYen,mr.comparison.oneStop);
+const economics=batch.outputEconomics(mr),trial=mr.comparison.trial;
+assert.equal(economics.savingYen,trial.donation-trial.selfPay);
+assert.equal(economics.breakEvenPercent,(Math.ceil(Math.max(0,trial.selfPay)*10000/trial.donation)/100).toFixed(2)+"%");
+assert.deepEqual(columns(mr).slice(51),[String(economics.savingYen),economics.breakEvenPercent]);
+assert.equal(batch.outputEconomics(c),null);
+assert.deepEqual(columns(c).slice(51),["",""]);
 assert.ok(mr.comparison.filing<mr.comparison.oneStop);
 const blank=mortgageFixture("","10000");runFamily(blank);assert.equal(blank.status,"前年参考概算",blank.reason);
 assert.equal(blank.mortgageSummary.possibleYen,10000);
@@ -631,7 +637,8 @@ for(const mutate of [r=>{r.mortgageReviewed=false;},r=>{r.mortgageSourceApplied=
  r=>{r.mortgageSourcePossible="286500";},r=>{r.mortgageSourcePossible="";r.mortgageSourceApplied="400000";},
  r=>{r.mortgageMoveInYear="2025";},r=>{r.mortgageCapClass="";},r=>{r.sourceIndicators.hasOtherIncome=true;}]){
  const r=mortgageFixture();runFamily(r);assert.equal(batch.canOutputEstimate(r),true);mutate(r);
- assert.equal(batch.canOutputEstimate(r),false);assert.deepEqual(columns(r).slice(47),Array(4).fill(""));
+ assert.equal(batch.canOutputEstimate(r),false);assert.deepEqual(columns(r).slice(47,51),Array(4).fill(""));
+ assert.equal(batch.outputEconomics(r),null);assert.deepEqual(columns(r).slice(51),["",""]);
  runFamily(r);assert.equal(r.status,"HOLD",r.reason);assert.equal(r.donationLimitYen,null);
 }
 // Possible amount precision: valid explicit and inferred amount accepted,
@@ -654,7 +661,7 @@ for(const [possible,applied] of [["500001","286500"],["","10001"]]){
  const row=mortgageFixture(possible,applied);runFamily(row);
  assert.equal(row.status,"HOLD");assert.match(row.reason,/100円単位/);
  assert.equal(row.donationLimitYen,null);assert.equal(batch.canOutputEstimate(row),false);
- assert.equal(columns(row)[11],"");assert.deepEqual(columns(row).slice(47),Array(4).fill(""));
+ assert.equal(columns(row)[11],"");assert.deepEqual(columns(row).slice(47,51),Array(4).fill(""));
 }
 const mortgageMed=mortgageFixture();batch.edit(mortgageMed,"medicalNetPaidYen","300000");mortgageMed.filing="return";
  mortgageMed.confirmed=true;mortgageMed.noExclusions=true;mortgageMed.forecastReviewed=true;mortgageMed.mortgageReviewed=true;
