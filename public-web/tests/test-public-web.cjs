@@ -1061,6 +1061,15 @@ for(const municipality of ["standard","designated"]){
  field("deductionsReference").value="1670000";
  rawSubmit();assert.equal(view.className,"result",view.textContent);
  assert.equal(housingValues()["原票年の所得控除合計（照合済）"],"1,670,000円");
+ const firstRow=parityBatch.fromPage(1,{year:2026,eligibleForManualTransfer:true,sourceIndicators:{},candidates:{salaryGross:7000000,salaryIncomeReference:5200000,socialInsurance:1000000,deductionsReference:1670000}},2026);
+ for(const [k,v] of Object.entries({mortgageFirstYearPossible:"300000",mortgageMoveInYear:"2026",mortgageCapClass:"standard5"}))parityBatch.edit(firstRow,k,v);
+ Object.assign(firstRow,{municipality,filing:"return",confirmed:true,noExclusions:true,mortgageReviewed:true});
+ const w=dom.window;
+ parityBatch.calculate(firstRow,w.FurusatoEngine,w.FurusatoEstimateGuard.canDisplayEstimate,w.FurusatoEstimateGuard.selectedReference,w.FurusatoResidentLevy,w.FurusatoFamilyTax,w.FurusatoFamilySource);
+ assert.equal(parityBatch.canOutputEstimate(firstRow),true,firstRow.reason);
+ assert.equal(view.querySelector(".amount").textContent,parityYen(firstRow.donationLimitYen));
+ assert.equal(housingValues()["実質自己負担見込額"],parityYen(firstRow.comparison.trial.selfPay));
+ assert.equal(housingValues()["経済的メリット（仮）"],parityYen(parityBatch.outputEconomics(firstRow).netBenefitYen));
  assert.equal(housingValues()["原票住宅ローン控除額（照合済）"],undefined);
  form.dataset.ocrSourceIndicators="hasMortgage";
  rawSubmit();assert.equal(view.className,"result hold");

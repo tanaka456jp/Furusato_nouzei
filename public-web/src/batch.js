@@ -313,14 +313,14 @@
    const mortgageCell=cell(tr,"","batch-mortgage-editor");
    const mortgageDetails=formControl("details");mortgageDetails.open=openMortgageRows.has(i);
    mortgageDetails.appendChild(formControl("summary",{text:"住宅ローン控除（該当者のみ）"}));
-   mortgageDetails.appendChild(formControl("p",{text:"控除額（G29）と控除可能額（G36）は別項目です。G29が空欄なら0円と推定せず、年末調整の適用状況を確認してください。G29が正の金額でG36が原票上空欄の場合のみG36は入力不要です。G29が0円のケースは個別確認が必要です。前年の控除可能額を使用し、ローン残高の変動は考慮しません。"}));
-   for(const [key,title] of [["mortgageSourceApplied","原票の住宅借入金等特別控除額（円）"],["mortgageSourcePossible","原票の住宅借入金等特別控除可能額（円・原票空欄なら空欄）"],["mortgageMoveInYear","入居年（西暦）"],["mortgageCapClass","住民税の控除限度額区分"]]){
+   mortgageDetails.appendChild(formControl("p",{text:"控除額（G29）と控除可能額（G36）は別項目です。G29が空欄なら0円と推定せず、年末調整の適用状況を確認してください。G29が正の金額でG36が原票上空欄の場合のみG36は入力不要です。G29が0円のケースは個別確認が必要です。前年の控除可能額を使用し、ローン残高の変動は考慮しません。初年度は原票住宅控除2欄を空欄、専用欄に確認済み控除可能額、入居年＝試算年、5％区分、確定申告を選択してください。医療費控除との併用は未対応です。"}));
+   for(const [key,title] of [["mortgageSourceApplied","原票の住宅借入金等特別控除額（円）"],["mortgageSourcePossible","原票の住宅借入金等特別控除可能額（円・原票空欄なら空欄）"],["mortgageFirstYearPossible","初年度の控除可能額（円・初年度のみ）"],["mortgageMoveInYear","入居年（西暦）"],["mortgageCapClass","住民税の控除限度額区分"]]){
     const label=formControl("label",{text:title});
     const field=formControl(key==="mortgageCapClass"?"select":"input",{"data-row":String(i),"data-field":key,"aria-label":"対象者 "+r.page+" "+title,autocomplete:"off",...(key==="mortgageCapClass"?{}:{type:"text",inputmode:"numeric",maxlength:key==="mortgageMoveInYear"?"4":"6"})});
     if(key==="mortgageCapClass")for(const [value,text] of [["","選択"],["standard5","5％・97,500円"],["transitional7","7％・136,500円（経過措置）"]])field.appendChild(formControl("option",{value,text}));
     field.value=r[key];label.appendChild(field);mortgageDetails.appendChild(label);
    }
-   const mortgageReview=formControl("label",{text:" 原票記載・適用区分・控除期間内で継続適用・他の税額控除なしを確認済み"});
+   const mortgageReview=formControl("label",{text:" 原票記載（継続時）または初年度控除可能額・適用要件・他の税額控除なしを確認済み"});
    mortgageReview.prepend(formControl("input",{type:"checkbox","data-row":String(i),"data-field":"mortgageReviewed",checked:r.mortgageReviewed}));mortgageDetails.appendChild(mortgageReview);mortgageCell.appendChild(mortgageDetails);
    for(const key of core.MORTGAGE_SUMMARY_KEYS)cell(tr,isEstimate?yen(r.mortgageSummary?.[key]):"—","batch-mortgage-result");
    for(const select of tr.querySelectorAll("select:not([data-field=mortgageCapClass])")){

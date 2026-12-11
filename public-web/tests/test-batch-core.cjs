@@ -601,6 +601,30 @@ function mortgageFixture(possible="500000",applied="286500"){
  batch.edit(r,"mortgageMoveInYear","2021");batch.edit(r,"mortgageCapClass","standard5");
  r.confirmed=true;r.noExclusions=true;r.forecastReviewed=true;r.mortgageReviewed=true;return r;
 }
+function firstYearFixture(sy=2026,municipality="standard"){
+ const r=fixture(1,{year:sy,eligibleForManualTransfer:true,sourceIndicators:{},candidates:{salaryGross:7000000,salaryIncomeReference:5200000,socialInsurance:1000000,deductionsReference:sy===2025?1630000:1670000}},2026);
+ for(const [key,v] of Object.entries({mortgageFirstYearPossible:"300000",mortgageMoveInYear:"2026",mortgageCapClass:"standard5"}))batch.edit(r,key,v);
+ Object.assign(r,{municipality,filing:"return",confirmed:true,noExclusions:true,forecastReviewed:sy===2025,mortgageReviewed:true});return r;
+}
+for(const sy of [2025,2026])for(const municipality of ["standard","designated"]){
+ const r=firstYearFixture(sy,municipality);runFamily(r);
+ assert.equal(batch.canOutputEstimate(r),true,r.reason);
+ assert.equal(r.donationLimitYen,municipality==="standard"?41000:31000);
+ assert.equal(r.comparison.oneStop,null);
+ assert.deepEqual(r.comparison.trial,{donation:109000,selfPay:2300,excess:300});
+ assert.equal(r.mortgageSummary.sourceAppliedYen,null);
+ assert.equal(r.mortgageSummary.possibleYen,300000);
+ assert.equal(columns(r)[17],"");assert.equal(columns(r)[47],"");
+ assert.match(r.calculationBasis,/初年度/);
+ assert.equal(batch.outputEconomics(r).breakEvenPercent,"7.04%");
+ for(const [key,bad] of [["filing","one-stop"],["mortgageSourceApplied","0"],["mortgageSourcePossible","300000"],["mortgageMoveInYear","2025"],["mortgageFirstYearPossible","300001"],["mortgageCapClass","transitional7"],["medicalNetPaidYen","300000"],["mortgageReviewed",false]]){
+  const badRow=firstYearFixture(sy,municipality);runFamily(badRow);
+  badRow[key]=bad;assert.equal(batch.canOutputEstimate(badRow),false);
+  runFamily(badRow);assert.equal(badRow.status,"HOLD",key+":"+badRow.reason);assert.equal(columns(badRow)[11],"");
+ }
+ const conflict=firstYearFixture(sy,municipality);conflict.sourceIndicators.hasMortgage=true;runFamily(conflict);
+ assert.equal(conflict.status,"HOLD");
+}
 const mr=mortgageFixture();runFamily(mr);
 assert.equal(mr.status,"前年参考概算",mr.reason);assert.equal(batch.canOutputEstimate(mr),true);
 assert.equal(mr.sourceIndicators.hasMortgage,true);
