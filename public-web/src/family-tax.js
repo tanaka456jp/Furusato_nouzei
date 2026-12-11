@@ -14,11 +14,11 @@
   const deps=[require("./family-deductions.js"),require("./insurance-deductions.js"),require("./other-deductions.js"),require("./medical-deductions.js"),require("./salary-adjustment.js")];
   // Ordinary CommonJS loading (including dist) has no research dependency.
   // Explicit dependency injection is available only to Node test callers.
-  const api=factory(...deps);
+  const api=factory(...deps,null,true);
   module.exports=Object.freeze({...api,createResearchApi:research=>factory(...deps,research)});
  }
  else root.FurusatoFamilyTax=factory(root.FurusatoFamilyDeductions,root.FurusatoInsuranceDeductions,root.FurusatoOtherDeductions,root.FurusatoMedicalDeductions,root.FurusatoSalaryAdjustment);
-}(typeof window!=="undefined"?window:this,function(family,insurance,other,medical,salaryAdjustment,reliefResearch){
+}(typeof window!=="undefined"?window:this,function(family,insurance,other,medical,salaryAdjustment,reliefResearch,nodeDiagnostics=false){
  const valid=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
  const hold=reason=>({status:"HOLD",reason,calculation:null,donationLimitYen:null,release:"HOLD"});
  const floor1000=n=>Math.floor(Math.max(0,n)/1000)*1000;
@@ -496,7 +496,7 @@
     within2000:selfPay<=2000,excessOver2000Yen:Math.max(0,selfPay-2000),
     forecastNote:"前年の住宅ローン控除可能額を使用する場合、住宅ローン残高の変動は考慮していません。"}};
   }
-  return {status:"COMPONENTS_ONLY",trial,max:Math.min(c.incomeCapYen,research?c.roundedReferenceYen:ref.donationLimitYen)};
+  return {status:"COMPONENTS_ONLY",trial,incomeCap:c.incomeCapYen,max:Math.min(c.incomeCapYen,research?c.roundedReferenceYen:ref.donationLimitYen)};
  }
  function mortgageTrial(request,donation){
   const ctx=mortgageContext(request);
@@ -534,6 +534,29 @@
    conservativePrefixYen:last.donationYen,firstFailureYen:firstFailure,checked,
    stopOnFirstFailure:true,atPrefix:last,uiIntegrated:false}};
  }
+ // Node diagnostics only: exhaustive filing grid, without changing
+ // the currently reviewed browser prefix or unlocking a HOLD.
+ function mortgageFilingGrid(request){
+  if(request?.filing!=="return")return hold("確定申告の全件探索専用です");
+  const ctx=mortgageContext(request);
+  if(ctx.status!=="COMPONENTS_ONLY")return ctx;
+  let maximum=null,prefix=null,firstFailure=null,checked=0,unsupported=0;
+  for(let d=2000;d<=ctx.incomeCap;d+=1000){
+   const t=ctx.trial(d);checked++;
+   if(t.status!=="COMPONENTS_ONLY"){unsupported++;continue;}
+   if(t.calculation.within2000){
+    maximum=d;
+    if(firstFailure===null&&unsupported===0)prefix=d;
+   }else if(firstFailure===null)firstFailure=d;
+  }
+  // Do not present a maximum if even one candidate is unsupported.
+  if(unsupported||maximum===null)return {status:"HOLD",release:"HOLD",donationLimitYen:null,
+   reason:"全候補の併用税額を確認できません",calculation:null,diagnostics:{checked,unsupported}};
+  return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
+   calculation:{maximumReferenceYen:maximum,conservativePrefixYen:prefix,
+    firstFailureYen:firstFailure,checked,gridStepYen:1000,stopOnFirstFailure:false,
+    atMaximum:ctx.trial(maximum).calculation,uiIntegrated:false}};
+ }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
   if(ctx.status!=="COMPONENTS_ONLY")return ctx;
@@ -548,5 +571,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,reconcileMortgageSource,...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));

@@ -1615,6 +1615,47 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
   }
  }
  console.log(JSON.stringify({schema:"web-mortgage-independent-rational-oracle/v1",trials,holds,excelCOM:false,release:"HOLD"}));
+ // Cross-version anchors from Excel PR #5 54669bb4 static oracle.
+ // Full grid uses the independent BigInt tax calculation, not the JS trial.
+ const inp=[2026,5200000,1000000,670000,0];
+ let gridCases=0;
+ for(const municipality of ["standard","designated"])
+ for(const possibleYen of [100000,300000]){
+  const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+  const housing={moveInYear:2026,capClass:"standard5",possibleYen,eligibilityReviewed:true};
+  const request={tax,housing,filing:"return"};
+  const result=ft.mortgageFilingGrid(request);
+  let maximum=0,prefix=0,firstFailure=null;
+  for(let d=2000;d<=1560000;d+=1000){
+   const expected=independentMortgage(inp,{...housing,municipality},"return",d);
+   assert.ok(expected);
+   if(expected[8]<=2000){maximum=d;if(firstFailure===null)prefix=d;}
+   else if(firstFailure===null)firstFailure=d;
+  }
+  assert.equal(result.status,"COMPONENTS_ONLY",result.reason);
+  assert.equal(result.donationLimitYen,null);
+  assert.equal(result.release,"HOLD");
+  assert.equal(result.calculation.maximumReferenceYen,maximum);
+  assert.equal(result.calculation.conservativePrefixYen,prefix);
+  assert.equal(result.calculation.firstFailureYen,firstFailure);
+  assert.equal(result.calculation.checked,1559);
+  assert.equal(result.calculation.stopOnFirstFailure,false);
+  if(possibleYen===300000){
+   assert.equal(maximum,municipality==="standard"?41000:31000);
+   const t=ft.mortgageTrial(request,109000).calculation;
+   assert.equal(t.selfPayYen,2300);
+   assert.equal(t.residentSavingYen,106700);
+   assert.equal(t.nationalSavingYen,0);
+   assert.ok([...t.localBefore,...t.localAfter.map(p=>p.assessedYen)].every(v=>v%100===0));
+  }
+  gridCases++;
+ }
+ assert.equal(ft.mortgageFilingGrid({filing:"one-stop"}).status,"HOLD");
+ const incomplete=ft.mortgageFilingGrid({tax:{year:2026,salaryIncome:2020000,socialInsurance:450000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"},housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true},filing:"return"});
+ assert.equal(incomplete.status,"HOLD");
+ assert.equal(incomplete.donationLimitYen,null);
+ assert.ok(incomplete.diagnostics?.unsupported>0);
+ console.log(JSON.stringify({schema:"web-mortgage-full-grid-excel-rounding-anchors/v1",gridCases,candidatesPerCase:1559,uiIntegrated:false,excelCOM:false,release:"HOLD"}));
  }
 
 // Cross-version regression against successful Windows Excel assertions,
