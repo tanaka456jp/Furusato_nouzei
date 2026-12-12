@@ -251,3 +251,38 @@ console.log("PUBLIC_PDF_GCODES_EVERY_DIGIT_POSITION_SYNTHETIC_PASS");
   assert.equal(g.verifiedOptional(r,{...r,candidates:{...r.candidates,salaryGross:1}}).sourceWithheldHint,undefined);
   assert.equal(g.review(complete.map(x=>x.str==="7"&&x.transform[4]===141?{...x,str:"8"}:x)).optionalCandidates.sourceWithheldHint,undefined);
  }
+
+ // The printed G07 code must not block the empty upper slot. Verify
+ // both grouped and split code tokens, and a combined heading token.
+ {
+ const slot=(str,x,y,width=12)=>({str,transform:[1,0,0,1,x,y],width});
+ const bottom=[slot("G08",451.55,619.41),slot("源泉徴収税額",494.1,651.3,33)];
+ const upper=[slot("G07",462.54,635.35,9)];
+ const split=[slot("G",462.54,635.35,2.75),slot("0",465.29,635.35,2.76),slot("7",468.05,635.35,2.75)];
+ for(const base of [groupedFields,r8All]){
+  for(const top of [upper,split,[slot("内 G07",452.92,635.35,20.63)],[]]){
+   for(const [raw,expected] of [["987,600",987600],["0",0]]){
+    const all=[...base,...bottom,...top,slot(raw,raw==="0"?562.85:529.85,617.49,raw==="0"?11:44)];
+    const result=g.review(all);
+    assert.equal(result.eligibleForManualTransfer,true);
+    assert.equal(result.optionalCandidates.sourceWithheldHint,expected);
+    assert.equal(g.verifiedOptional(result,result).sourceWithheldHint,expected);
+    for(const item of [slot("123",540,633.43,20),slot("0",563,635.35,11),slot("不明",530,633.43,16)]){
+     assert.equal(g.review([...all,item]).optionalCandidates.sourceWithheldHint,undefined);
+    }
+   }
+  }
+  const all=[...base,...bottom,...upper,slot("123,400",529.85,617.49,44)];
+  assert.equal(g.review([...all,...upper]).optionalCandidates.sourceWithheldHint,undefined);
+  assert.equal(g.review([...all,slot("G07",462.54,627.56)]).optionalCandidates.sourceWithheldHint,undefined);
+  assert.equal(g.review(all.filter(p=>p.str!=="123,400")).optionalCandidates.sourceWithheldHint,undefined);
+ }
+ const r8=[...r8All,...bottom,...upper,slot("987,600",529.85,617.49,44)];
+ for(const missing of ["G30","G72","介護医療保険料の金額"]){
+  const bad=g.review(r8.filter(p=>p.str!==missing));
+  assert.equal(bad.optionalCandidates.sourceWithheldHint,undefined);
+ }
+ const ok=g.review(r8);
+ assert.equal(g.verifiedOptional({...ok,r8VerifiedLayout:false},ok).sourceWithheldHint,undefined);
+ console.log("PUBLIC_G08_R7_R8_PRINTED_G07_BLANK_UPPER_SLOT_PASS");
+ }

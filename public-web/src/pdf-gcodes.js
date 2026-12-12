@@ -213,15 +213,19 @@
    if(amount!==null&&amount>0)sourceIndicators[flag]=true;
   }
   const optionalCandidates={},r8=r8Layout(spans,year);
-  // G08 is the final withholding amount, not G07 (inner amount).
-  // Limit to the locally verified R7 geometry; R8 needs its own anchor
-  // verification. No missing/ambiguous amount is converted to zero.
-  if(year===2025){
+  // Both locally inspected R7/R8 layouts have the same G08 geometry.
+  // G07 is a printed upper-row code even when its amount is blank.
+  // Accept its exact position, but reject any upper-row amount/content,
+  // duplicate/misplaced code, or unverified R8 layout. Never infer zero.
+  if(year===2025||r8){
    const marks=anchors(spans,"G08"),ded=anchors(spans,"G06");
    const heading=spans.filter(s=>s.s==="源泉徴収税額");
-   if(marks.length===1&&ded.length===1&&heading.length===1&&anchors(spans,"G07").length===0){
+   const inner=anchors(spans,"G07");
+   if(marks.length===1&&ded.length===1&&heading.length===1&&inner.length<=1){
     const a=marks[0],d=ded[0],h=heading[0];
-    if(Math.abs(a.x-d.x-110.20)<=2&&Math.abs(a.y-d.y+8.15)<=2&&
+    const innerCodeOK=inner.length===0||(Math.abs(inner[0].x-a.x-10.99)<=2&&Math.abs(inner[0].y-a.y-15.94)<=2);
+    const innerContent=spans.some(s=>Math.abs(s.y-a.y-15.94)<=3.5&&s.x-a.x>=45&&s.x< a.x+125&&s.s.trim()!=="");
+    if(innerCodeOK&&!innerContent&&Math.abs(a.x-d.x-110.20)<=2&&Math.abs(a.y-d.y+8.15)<=2&&
        Math.abs(h.x-a.x-42.55)<=2&&Math.abs(h.y-a.y-31.89)<=2){
      const near=spans.filter(s=>Math.abs(s.y-a.y)<=3.5&&s.x-a.x>=45&&s.x-a.x<=125&&s.s.trim()!=="");
      if(near.every(s=>/^[0-9,]+$/.test(s.s)&&s.x+s.w<=a.x+125)){
@@ -316,7 +320,7 @@
   const withheld=coded.optionalCandidates?.sourceWithheldHint;
   // Do not transfer the new optional hint on partial or nonmatching
   // recognition; a separately verified original-year amount is required.
-  if(!partial&&coded.year===2025&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
+  if(!partial&&(coded.year===2025||r8)&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
    result.sourceWithheldHint=withheld;
   const spouse=coded.optionalCandidates?.sourceSpouseIncome;
   if(coded.year===2025&&coded.sourceIndicators?.hasSpouse===true&&Number.isSafeInteger(spouse)&&spouse>0&&spouse<=1330000)result.sourceSpouseIncome=spouse;

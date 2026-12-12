@@ -141,7 +141,7 @@
   // sourceValid, consent and estimate eligibility remain unchanged.
   const optionalReview=review.eligibleForManualTransfer===true||row.socialZeroEligible;
   const nativeTwoUp=review.schema==="furusato-two-up-native-review/v1";
-  if(review.eligibleForManualTransfer===true&&review.year===2025&&Number.isSafeInteger(review.optionalCandidates?.sourceWithheldHint)&&review.optionalCandidates.sourceWithheldHint>=0&&review.optionalCandidates.sourceWithheldHint<=100000000)
+  if(review.eligibleForManualTransfer===true&&(review.year===2025||(review.year===2026&&review.r8VerifiedLayout===true))&&Number.isSafeInteger(review.optionalCandidates?.sourceWithheldHint)&&review.optionalCandidates.sourceWithheldHint>=0&&review.optionalCandidates.sourceWithheldHint<=100000000)
    row.sourceWithheldHint=Object.freeze({year:review.year,amount:review.optionalCandidates.sourceWithheldHint});
   if(nativeTwoUp&&optionalReview)row.nativeTwoUpSource=true;
   const r8=review.year===2026&&(review.r8VerifiedLayout===true||nativeTwoUp);

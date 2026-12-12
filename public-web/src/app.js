@@ -1122,7 +1122,7 @@
   form.addEventListener("ocr-source-transferred",function(){
     const n=strictYen(form.dataset.ocrSourceWithheld),year=Number(form.dataset.ocrYear);
     const hint=document.getElementById("settlementSourceHint");
-    hint.textContent=year===2025&&n!==null&&n<=100000000?
+    hint.textContent=[2025,2026].includes(year)&&n!==null&&n<=100000000?
       "原票（"+year+"年分）の源泉徴収税額候補："+yen(n)+"。当年の精算額には自動転記しません。同年の場合も原票を確認して入力してください。":"";
   });
   form.addEventListener("ocr-source-transferred",function(){

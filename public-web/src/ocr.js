@@ -1150,7 +1150,7 @@
       if(window.FurusatoPdfGCodes?.verifiedOptional){
         const optional=window.FurusatoPdfGCodes.verifiedOptional(coded,result);
         result.optionalCandidates=optional;
-        result.r8VerifiedLayout=coded?.r8VerifiedLayout===true&&result.year===2026&&Object.keys(optional).some(k=>["sourceInsurance_generalNew","sourceInsurance_generalOld","sourceInsurance_medicalNew","mortgageSourcePossible","mortgageMoveInYear","familySpecialRelativeCount"].includes(k));
+        result.r8VerifiedLayout=coded?.r8VerifiedLayout===true&&result.year===2026&&Object.keys(optional).some(k=>["sourceInsurance_generalNew","sourceInsurance_generalOld","sourceInsurance_medicalNew","mortgageSourcePossible","mortgageMoveInYear","familySpecialRelativeCount","sourceWithheldHint"].includes(k));
       }
       if(includeRecipient&&extracted&&!extracted.emptyTextLayer&&
          window.FurusatoBatchName&&
@@ -1479,7 +1479,7 @@
     // audit evidence after the user changes forecast figures.
     form.dispatchEvent(new Event("family-source-reset"));
     const withheld=review.optionalCandidates?.sourceWithheldHint;
-    if(review.year===2025&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
+    if((review.year===2025||(review.year===2026&&review.r8VerifiedLayout===true))&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
       form.dataset.ocrSourceWithheld=String(withheld);
     // Prefill reviewed candidates only. Do not infer missing values as zero
     // or check a review checkbox; original and target conditions still need confirmation.

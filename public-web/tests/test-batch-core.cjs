@@ -1001,3 +1001,12 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
   const r=fixture(1,{...basic2025,optionalCandidates:{sourceWithheldHint:hint}},2026);
   assert.equal(r.sourceWithheldHint,undefined);
  }
+
+ // Verified R8 withholding hint: source-only, never auto-filled or
+ // exported. Unverified layout, missing value, and stale year are separate.
+ for(const [verified,n] of [[true,0],[true,123456],[false,123456]]){
+  const row=fixture(1,{...basic2026,r8VerifiedLayout:verified,optionalCandidates:{sourceWithheldHint:n}},2026);
+  assert.deepEqual(row.sourceWithheldHint,verified?{year:2026,amount:n}:undefined);
+  assert.equal(row.settlementWithheld,"");assert.equal(row.settlementReviewed,false);
+  assert.ok(columns(row).slice(56).every(v=>v===""));
+ }
