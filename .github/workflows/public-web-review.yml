@@ -370,6 +370,68 @@ jobs:
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
+  # Diagnostic comparison only. The mandatory webkit-browser job above
+  # retains its full smoke + same-browser suite and all hard assertions.
+  # Same package, runtime and fixture order; separate CI containers avoid
+  # smoke-test carryover. Never substitute either arm for normal acceptance.
+  webkit-format-lifetime-research:
+    name: Linux legacy WebKit format lifetime (${{ matrix.arm }}, SYNTHETIC RESEARCH ONLY)
+    if: github.event_name == 'pull_request' && github.repository == 'tanaka456jp/Furusato_nouzei'
+    needs: public-web
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --user 1001 --shm-size=1g
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [same-browser, fresh-browser]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install matching pinned Playwright
+        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact package and runtime
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+      - name: Compare fixed format suite without prior smoke test
+        env:
+          FORMAT_LIFETIME_ARM: ${{ matrix.arm }}
+          FURUSATO_BROWSER_CHANNEL: webkit
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
+        run: |
+          case "$FORMAT_LIFETIME_ARM" in
+            same-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=0 ;;
+            fresh-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=1 ;;
+            *) exit 1 ;;
+          esac
+          export FURUSATO_WEBKIT_EXPECTED_CORE_SHA256="$(sha256sum public-web/dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js | cut -d ' ' -f 1)"
+          echo "WEBKIT_FORMAT_LIFETIME_BEGIN $FORMAT_LIFETIME_ARM $GITHUB_SHA $FURUSATO_WEBKIT_EXPECTED_CORE_SHA256"
+          result=0
+          node public-web/tests/test-webkit-format-candidates.cjs || result=$?
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          echo "WEBKIT_FORMAT_LIFETIME_RESULT $FORMAT_LIFETIME_ARM $result"
+          exit "$result"
+      - name: Record memory boundary and research limitation
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+          echo 'Isolated format lifetime research only. Normal acceptance unchanged. NO DEPLOY. NO REAL SOURCES. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
   webkit-runtime-research:
     name: Linux newer WebKit runtime comparison (${{ matrix.suite }}, SYNTHETIC RESEARCH ONLY)
     needs: public-web
