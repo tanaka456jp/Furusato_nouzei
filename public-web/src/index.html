@@ -105,6 +105,16 @@
             </label>
           </div>
           <p id="deductionsOverrideStatus" class="deductions-override-status" role="status" aria-live="polite" hidden>⚠ 所得控除合計額を手入力上書き中。社会保険料・扶養・本人所得の変更に自動追随しません。空欄にすると通常計算に戻ります。未検証の控除額はHOLDします。</p>
+          <details class="conditions optional-panel" id="settlementPanel">
+            <summary>納付・還付額の参考比較（任意・確定申告のみ）</summary>
+            <p>試算対象年の源泉徴収税額と予定納税額を入力すると、両方の当初確定申告の精算額を比較します。前年の原票金額を自動転記しません。該当なしは0、確認できない場合は空欄のままにしてください。上限額・通常の経済性表示には反映しません。</p>
+            <div class="fields">
+              <label>精算対象年<select name="settlementYear"><option value="">選択</option><option value="2025">2025年</option><option value="2026">2026年</option></select></label>
+              <label>試算年の源泉徴収税額（円）<input name="settlementWithheld" type="text" inputmode="numeric" maxlength="9" autocomplete="off"></label>
+              <label>試算年の予定納税額（円）<input name="settlementAdvance" type="text" inputmode="numeric" maxlength="9" autocomplete="off"></label>
+            </div>
+            <label class="confirm"><input type="checkbox" name="settlementReviewed"> 試算対象年の金額と全額納付済み（該当なしを含む）、寄附前後とも同じ前払税額の当初確定申告であることを確認しました。</label>
+          </details>
           <fieldset class="conditions">
             <legend>追加の控除・所得がある場合</legend>
             <p>該当する項目だけチェックしてください。関連する入力欄が開きます。その他所得控除は下の詳細欄から入力できます。未対応条件では目安額を表示せず停止します。</p>

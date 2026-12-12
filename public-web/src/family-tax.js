@@ -602,12 +602,25 @@
   const out=kind==="mortgage"?mortgageTrial({tax,housing:request.housing,filing:"return"},donation):
    kind==="high"?highSalaryFilingTrial(tax,donation):filingTrial(tax,donation);
   if(out.status!==(kind==="mortgage"?"COMPONENTS_ONLY":"ESTIMATE"))return out;
+  return settlementFromAcceptedTrial(out,kind,year,donation,settlement);
+ }
+ // The browser adapter is used only after the existing estimate guard.
+ // The diagnostic does not approve source facts or change the main limit.
+ function settlementFromAcceptedTrial(out,kind,year,donation,settlement){
+  if(!settlement||settlement.reviewed!==true||settlement.allPrepaymentsPaid!==true||
+     ![2025,2026].includes(year)||settlement.year!==year||
+     !valid(settlement.withheldYen,100000000)||!valid(settlement.advanceYen,100000000)||
+     settlement.advanceYen%100!==0||
+     !["ordinary","high","mortgage"].includes(kind)||
+     out?.status!==(kind==="mortgage"?"COMPONENTS_ONLY":"ESTIMATE")||!out.calculation)
+   return hold("精算比較の対象年・確認済み税額を確認してください");
   const c=out.calculation;
-  const beforeTax=kind==="mortgage"?c.before.nationalTaxYen:c.nationalBefore.total;
-  const afterTax=kind==="mortgage"?c.after.nationalTaxYen:c.nationalAfter.total;
-  if(!valid(beforeTax,100000000)||!valid(afterTax,beforeTax)||
+  const beforeTax=kind==="mortgage"?c.before?.nationalTaxYen:c.nationalBefore?.total;
+  const afterTax=kind==="mortgage"?c.after?.nationalTaxYen:c.nationalAfter?.total;
+  if((kind==="mortgage"&&(c.filing!=="return"||c.year!==year))||
+     !valid(beforeTax,100000000)||!valid(afterTax,beforeTax)||
      c.nationalSavingYen!==beforeTax-afterTax||!valid(c.residentSavingYen,100000000)||
-     !valid(donation,100000000)||c.donationYen!==donation||
+     !valid(donation,100000000)||donation<2000||c.donationYen!==donation||
      c.selfPayYen!==donation-c.nationalSavingYen-c.residentSavingYen)
    return hold("精算前の税額差を照合できません");
   function settle(taxYen){
@@ -668,5 +681,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison,filingSettlementGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,settlementFromAcceptedTrial,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison,filingSettlementGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));

@@ -35,6 +35,30 @@
     add("dt",dl,"経済的メリット（仮）");add("dd",dl,e.netBenefitYen===null?"—":yen(e.netBenefitYen));
     add("dt",dl,"比較の目安");add("dd",dl,"100%未満はメリットあり、100%は損益分岐、100%超はメリットなし（他の費用・一時所得等を除く）。評価率0%の場合、負担率は算出しません。");
   }
+  // Supplement only: no change to the headline reference or existing
+  // economics. Use the exact already-accepted trial; do not infer prepayments.
+  function renderSettlement(parent,trial,kind,input){
+    if(!input.settlement)return;
+    const section=add("section",parent,undefined,"settlement-comparison");
+    add("h4",section,"所得税等の納付・還付を反映した参考比較（検証版）");
+    add("p",section,"寄附前後とも同一の確認済み源泉徴収税額・予定納税額で当初確定申告する仮定です。年末調整のみの場合とは異なります。主表示の上限・自己負担・経済性は従来の年税額基準です。令和8年分の最終申告様式照合は未完了です。","muted");
+    const raw=input.settlement;
+    if(input.filing!=="return"||raw.year!==input.year||raw.reviewed!==true||
+       strictYen(raw.withheld)===null||strictYen(raw.advance)===null){
+      add("p",section,"精算比較：HOLD（対象年・税額2欄・納付状況・確定申告を確認してください）");return;
+    }
+    const e=window.FurusatoFamilyTax?.settlementFromAcceptedTrial(trial,kind,Number(input.year),trial?.calculation?.donationYen,{
+      year:Number(raw.year),withheldYen:strictYen(raw.withheld),advanceYen:strictYen(raw.advance),reviewed:raw.reviewed,allPrepaymentsPaid:raw.reviewed});
+    if(e?.status!=="COMPONENTS_ONLY"){add("p",section,"精算比較：HOLD（確認済みの試算条件・納付額が必要です）");return;}
+    const c=e.calculation,dl=add("dl",section);
+    [["試算年の源泉徴収税額",strictYen(raw.withheld)],["試算年の予定納税額",strictYen(raw.advance)],
+     ["寄附前の納付額",c.before.payableYen],["寄附前の還付額",c.before.refundYen],
+     ["寄附後の納付額",c.after.payableYen],["寄附後の還付額",c.after.refundYen],
+     ["精算後の所得税等軽減額（仮）",c.nationalSavingYen],
+     ["精算後の住民税軽減額（仮）",c.residentSavingYen],
+     ["精算後の実質自己負担額（仮）",c.selfPayYen],
+     ["精算後の2,000円超過額（仮）",c.excessOver2000Yen]].forEach(p=>{add("dt",dl,p[0]);add("dd",dl,yen(p[1]));});
+  }
   var premiumKeys=["generalNew","generalOld","medicalNew","pensionNew","pensionOld","earthquake","longTermOld"];
   function readInsurance(prefix,reviewName){
     var premiums={};
@@ -70,6 +94,10 @@
       acknowledgedExclusions: get("acknowledgedExclusions").checked,
       forecastReviewed: get("forecastReviewed").checked
     };
+    var settlement={year:get("settlementYear").value,withheld:get("settlementWithheld").value.trim(),
+      advance:get("settlementAdvance").value.trim(),reviewed:get("settlementReviewed").checked===true};
+    if(settlement.year!==""||settlement.withheld!==""||settlement.advance!==""||settlement.reviewed)
+      input.settlement=settlement;
     if(form.dataset.ocrYear)input.sourceYear=form.dataset.ocrYear;
     if(form.dataset.ocrOriginalGross!==undefined){
       input.sourceOriginalGross=form.dataset.ocrOriginalGross;
@@ -698,6 +726,7 @@
        .forEach(function(p){add("dt",tdl,p[0]);add("dd",tdl,yen(p[1]));});
       renderTrialEconomics(tdl,t,input);
     }else add("p",trial,"任意寄附額の試算：HOLD");
+    renderSettlement(trial,result.trial,result.housing?"mortgage":c.salaryAdjustment?"high":"ordinary",input);
     add("p",trial,(result.housing?.filingMethod==="FULL_GRID"?
       "確定申告の最大参考額は千円全件探索で合格した最大の寄附額です。これ以下の全額が2,000円以内とは限りません。":
       "確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。")+
@@ -832,6 +861,7 @@
            ["2,000円超過額",t.excessOver2000Yen]]
             .forEach(function(pair){add("dt",trialDl,pair[0]);add("dd",trialDl,yen(pair[1]));});
           renderTrialEconomics(trialDl,t,input);
+          renderSettlement(filingSection,trial,"ordinary",input);
         }else add("p",filingSection,"任意寄附額の試算：HOLD（"+trial.reason+"）");
         add("p",filingSection,"確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。住宅ローン控除等は未対応です。確定額ではありません。","muted");
       }else add("p",filingSection,"確定申告比較：HOLD");
@@ -891,6 +921,8 @@
     var target=event.target;
     if(!target||target===conditionsConfirmation)return;
     var name=target.name;
+    if(["settlementYear","settlementWithheld","settlementAdvance","year","filing","salaryGross","socialInsurance"].includes(name))
+      form.elements.namedItem("settlementReviewed").checked=false;
     var familyChanged=target.hasAttribute("data-family")||["familySpouseAge","familySpouseIncome","sourceSpouseAge","sourceSpouseIncome"].includes(name);
     if(["familyReviewed","sourceFamilyReviewed","forecastReviewed","insuranceReviewed","sourceInsuranceReviewed","otherReviewed","sourceOtherReviewed","adjustmentReviewed","sourceAdjustmentReviewed","mortgageReviewed"].includes(name)){
       conditionsConfirmation.checked=false;return;
@@ -946,6 +978,8 @@
     document.getElementById("sourceFamilyCountHints").textContent="";
     document.getElementById("premiumCopyStatus").textContent="";
     form.elements.namedItem("medicalNetPaidYen").value="";
+    ["settlementYear","settlementWithheld","settlementAdvance"].forEach(name=>form.elements.namedItem(name).value="");
+    form.elements.namedItem("settlementReviewed").checked=false;
     ["mortgageSourceApplied","mortgageSourcePossible","mortgageFirstYearPossible","mortgageMoveInYear","mortgageCapClass"].forEach(function(name){form.elements.namedItem(name).value="";});
     sourceFamilyRows.replaceChildren();sourceAdjustmentRows.replaceChildren();
     ["sourceAdjustment_basic","sourceAdjustment_amount"].forEach(function(name){form.elements.namedItem(name).value="";});
@@ -1041,7 +1075,7 @@
     revokeFamily();revealRelevantPanels();note.textContent="原票年の年間保険料を試算年へコピーしました。変更があれば訂正し、再確認してください。";
   });
   // Presentation only: collapsing a panel never disables or clears its inputs.
-  var optionalPanelIds=["familyPanelFold","sourceFamilyPanelFold","targetInsurancePanelFold","targetOtherPanelFold","salaryAdjustmentPanelFold","sourceAdjustmentPanelFold","sourceOtherPanelFold","sourceInsurancePanelFold","mortgagePanel"];
+  var optionalPanelIds=["settlementPanel","familyPanelFold","sourceFamilyPanelFold","targetInsurancePanelFold","targetOtherPanelFold","salaryAdjustmentPanelFold","sourceAdjustmentPanelFold","sourceOtherPanelFold","sourceInsurancePanelFold","mortgagePanel"];
   function openOptional(id){document.getElementById(id).open=true;}
   function revealRelevantPanels(){
     var get=function(k){return form.elements.namedItem(k);};

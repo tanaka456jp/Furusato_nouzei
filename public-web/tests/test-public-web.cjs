@@ -1029,6 +1029,44 @@ for(const medical of [false,true]){
 }
 assert.equal(mortgageParityCases,72);
 form.reset();
+// Supplementary settlement display must not change the approved main reference.
+{
+ form.reset();
+ for(const [k,v] of Object.entries({year:"2026",municipality:"standard",filing:"return",salaryGross:"7000000",socialInsurance:"1000000",donationTrial:"109000"}))field(k).value=v;
+ field("acknowledgedExclusions").checked=true;rawSubmit();
+ assert.equal(view.className,"result",view.textContent);
+ const main=view.querySelector(".amount").textContent;
+ const before=housingValues()["実質自己負担見込額"];
+ assert.equal(view.querySelector(".settlement-comparison"),null);
+ field("settlementYear").value="2026";field("settlementWithheld").value="0";field("settlementAdvance").value="0";
+ rawSubmit();assert.match(view.querySelector(".settlement-comparison").textContent,/HOLD/);
+ field("settlementReviewed").checked=true;rawSubmit();
+ assert.equal(view.className,"result",view.textContent);
+ assert.equal(view.querySelector(".amount").textContent,main);
+ assert.equal(housingValues()["実質自己負担見込額"],before);
+ const vals=housingValues();
+ const req={kind:"ordinary",filing:"return",tax:{year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"}};
+ const local=require(path.join(out,"family-tax.js"));
+ const expected=local.filingSettlementComparison(req,109000,{year:2026,withheldYen:0,advanceYen:0,reviewed:true,allPrepaymentsPaid:true}).calculation;
+ assert.equal(vals["寄附前の納付額"],parityYen(expected.before.payableYen));
+ assert.equal(vals["寄附後の納付額"],parityYen(expected.after.payableYen));
+ assert.equal(vals["精算後の実質自己負担額（仮）"],parityYen(expected.selfPayYen));
+ for(const [k,bad,good] of [["settlementYear","2025","2026"],["settlementAdvance","1","0"],["settlementWithheld","","0"],["filing","one-stop","return"]]){
+  field(k).value=bad;rawSubmit();
+  assert.match(view.querySelector(".settlement-comparison").textContent,/HOLD/);
+  assert.equal(housingValues()["精算後の実質自己負担額（仮）"],undefined);
+  field(k).value=good;
+ }
+ field("settlementWithheld").value="300000";
+ field("settlementWithheld").dispatchEvent(new Event("input",{bubbles:true}));
+ assert.equal(field("settlementReviewed").checked,false);assert.equal(view.hidden,true);
+ field("settlementReviewed").checked=true;rawSubmit();
+ assert.ok(housingValues()["寄附後の還付額"]);
+ form.dispatchEvent(new Event("family-source-reset"));
+ for(const k of ["settlementYear","settlementWithheld","settlementAdvance"])assert.equal(field(k).value,"");
+ assert.equal(field("settlementReviewed").checked,false);assert.equal(view.hidden,true);
+ form.reset();
+}
 // First-year credit is target-year evidence, not a fabricated G29/G36.
 for(const municipality of ["standard","designated"]){
  form.reset();
@@ -1044,6 +1082,9 @@ for(const municipality of ["standard","designated"]){
  assert.equal(housingValues()["損益分岐率（返礼品価値に対する負担率）"],"7.04%");
  assert.equal(housingValues()["返礼品想定価値"],"32,700円");
  assert.equal(housingValues()["経済的メリット（仮）"],"30,400円");
+ field("settlementYear").value="2026";field("settlementWithheld").value="0";field("settlementAdvance").value="0";field("settlementReviewed").checked=true;
+ rawSubmit();assert.equal(housingValues()["精算後の実質自己負担額（仮）"],"2,300円");
+ field("settlementYear").value="";field("settlementWithheld").value="";field("settlementAdvance").value="";field("settlementReviewed").checked=false;
  field("giftRate").value="20";rawSubmit();
  assert.equal(housingValues()["返礼品想定価値"],"21,800円");
  assert.equal(housingValues()["経済的メリット（仮）"],"19,500円");
