@@ -1010,3 +1010,25 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
   assert.equal(row.settlementWithheld,"");assert.equal(row.settlementReviewed,false);
   assert.ok(columns(row).slice(56).every(v=>v===""));
  }
+
+ // Raster hints must not imply the digital R8 layout or populate settlement.
+ for(const original of [basic2025,basic2026]){
+  for(const amount of [0,123400]){
+   const y=original.year;
+   const review={...original,schema:"furusato-slip-separate-cell-review/v1",
+    r8VerifiedLayout:false,rasterWithheldHint:{year:y,amount}};
+   const row=fixture(1,review,2026);
+   assert.deepEqual(row.sourceWithheldHint,{year:y,amount});
+   assert.equal(row.settlementWithheld,"");assert.equal(row.settlementReviewed,false);
+   assert.ok(columns(row).slice(56).every(v=>v===""));
+   for(const invalid of [
+    {...review,eligibleForManualTransfer:false},
+    {...review,schema:"furusato-slip-grid-review/v1"},
+    {...review,rasterWithheldHint:{year:y===2025?2026:2025,amount}},
+    {...review,rasterWithheldHint:{year:y,amount:-1}},
+    {...review,rasterWithheldHint:{year:y,amount:100000001}},
+    {...review,rasterWithheldHint:{year:y,amount:"0"}}
+   ])assert.equal(fixture(1,invalid,2026).sourceWithheldHint,undefined);
+  }
+ }
+ console.log("RASTER_WITHHELD_BATCH_SOURCE_ONLY_PASS");
