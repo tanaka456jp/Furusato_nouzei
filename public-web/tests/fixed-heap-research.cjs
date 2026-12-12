@@ -1,0 +1,92 @@
+"use strict";
+// Disposable CI research only. The published build remains fixed 128 MiB.
+// Change only the memory section in BOTH embedded and standalone WASM,
+// update only those two manifest entries, restore even on failure.
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const {createHash}=require("node:crypto"),{spawnSync}=require("node:child_process");
+const {memorySection}=require("../scripts/fixed-ocr-memory.cjs");
+const digest=b=>createHash("sha256").update(b).digest("hex");
+const root=path.resolve(__dirname,"..");
+const binaryRel="dist/vendor/tesseract/core/tesseract-core-lstm.wasm";
+const loaderRel=binaryRel+".js";
+function variant(loader,wasm){
+ const m=memorySection(wasm);
+ assert.deepEqual([m.min,m.max],[2048,2048]);
+ assert.ok(WebAssembly.validate(wasm));
+ const matches=[...loader.matchAll(/AGFzbQEAAAA[A-Za-z0-9+/]+={0,2}/g)];
+ assert.equal(matches.length,1);
+ assert.ok(Buffer.from(matches[0][0],"base64").equals(wasm));
+ // memory section: one bounded non-shared memory, min=max=4096 pages.
+ const section=Buffer.from([5,6,1,1,128,32,128,32]);
+ const changed=Buffer.concat([wasm.subarray(0,m.start),section,wasm.subarray(m.end)]);
+ const n=memorySection(changed);
+ assert.deepEqual([n.min,n.max],[4096,4096]);
+ assert.ok(WebAssembly.validate(changed));
+ assert.ok(wasm.subarray(0,m.start).equals(changed.subarray(0,n.start)));
+ assert.ok(wasm.subarray(m.end).equals(changed.subarray(n.end)));
+ return {wasm:changed,loader:loader.replace(matches[0][0],changed.toString("base64"))};
+}
+function manifestFor(original,changes){
+ const m=JSON.parse(original);
+ assert.equal(m.schema,"furusato-mobile-synthetic-package/v1");
+ assert.equal(m.syntheticOnly,true);assert.equal(m.release,"HOLD");
+ for(const [rel,old,next] of changes){
+  const hits=m.files.filter(x=>x.path===rel);
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].size,old.length);assert.equal(hits[0].sha256,digest(old));
+  hits[0].size=next.length;hits[0].sha256=digest(next);
+ }
+ return JSON.stringify(m,null,2)+"\n";
+}
+function selfTest(){
+ const wasm=Buffer.from("0061736d010000000506010180108010","hex");
+ const loader="const b='"+wasm.toString("base64")+"';";
+ const out=variant(loader,wasm);
+ assert.deepEqual([memorySection(out.wasm).min,memorySection(out.wasm).max],[4096,4096]);
+ assert.throws(()=>variant(out.loader,out.wasm));
+ assert.throws(()=>variant(loader+" "+loader,wasm));
+ assert.throws(()=>variant(loader,out.wasm));
+ const m={schema:"furusato-mobile-synthetic-package/v1",syntheticOnly:true,release:"HOLD",files:[
+  {path:binaryRel,size:wasm.length,sha256:digest(wasm)},
+  {path:"other",size:1,sha256:"x"}]};
+ const updated=JSON.parse(manifestFor(JSON.stringify(m),[[binaryRel,wasm,out.wasm]]));
+ assert.equal(updated.files[0].sha256,digest(out.wasm));
+ assert.deepEqual(updated.files[1],m.files[1]);
+ assert.throws(()=>manifestFor(JSON.stringify(m),[[binaryRel,out.wasm,wasm]]));
+ console.log("FIXED_HEAP_RESEARCH_SELF_TEST_PASS");
+}
+function verify(){
+ const p=spawnSync(process.execPath,[path.join(root,"scripts/verify-mobile-package.cjs"),"--verify-ci"],{stdio:"inherit"});
+ assert.ifError(p.error);assert.equal(p.status,0);
+}
+function run(){
+ assert.equal(process.platform,"linux");assert.equal(process.env.GITHUB_ACTIONS,"true");
+ assert.equal(process.env.GITHUB_REPOSITORY,"tanaka456jp/Furusato_nouzei");
+ assert.equal(process.env.GITHUB_EVENT_NAME,"pull_request");
+ const arm=process.env.FORMAT_HEAP_ARM;
+ assert.ok(["fixed-128","fixed-256"].includes(arm));
+ verify();
+ const b=path.join(root,binaryRel),l=path.join(root,loaderRel),m=path.join(root,"MOBILE_QA_MANIFEST.json");
+ const wb=fs.readFileSync(b),lb=fs.readFileSync(l),mb=fs.readFileSync(m);
+ const candidate=variant(lb.toString("utf8"),wb);
+ const next=arm==="fixed-256"?[[binaryRel,wb,candidate.wasm],[loaderRel,lb,Buffer.from(candidate.loader)]]:[];
+ try{
+  if(next.length){
+   const manifest=manifestFor(mb.toString("utf8"),next);
+   for(const [rel,,value] of next)fs.writeFileSync(path.join(root,rel),value);
+   fs.writeFileSync(m,manifest);
+  }
+  verify();
+  const hash=digest(fs.readFileSync(l));
+  console.log(JSON.stringify({schema:"web-fixed-heap-research/v1",arm,initialMiB:arm==="fixed-256"?256:128,maximumMiB:arm==="fixed-256"?256:128,buildSha:process.env.GITHUB_SHA,loaderSha256:hash,release:"HOLD"}));
+  const p=spawnSync(process.execPath,[path.join(__dirname,"test-webkit-format-candidates.cjs")],{
+   stdio:"inherit",timeout:1200000,killSignal:"SIGKILL",
+   env:{...process.env,FURUSATO_BROWSER_CHANNEL:"webkit",FURUSATO_WEBKIT_FRESH_BROWSER:"0",FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH:"1",FURUSATO_WEBKIT_EXPECTED_CORE_SHA256:hash}});
+  assert.ifError(p.error);assert.equal(p.status,0,"Fixed heap research arm failed");
+ }finally{
+  if(next.length){fs.writeFileSync(b,wb);fs.writeFileSync(l,lb);fs.writeFileSync(m,mb);}
+  verify();
+ }
+}
+selfTest();
+if(process.argv[2]!=="--self-test")run();
