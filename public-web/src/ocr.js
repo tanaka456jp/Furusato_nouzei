@@ -510,17 +510,28 @@
     }
     var url=URL.createObjectURL(file);
     try{
-      image=await new Promise(function(resolve,reject){
-        var img=new Image();
-        img.onload=function(){resolve(img);};
-        img.onerror=function(){reject(Error("画像を表示できません。"));};
-        img.src=url;
+      image=new Image();
+      await new Promise(function(resolve,reject){
+        image.onload=function(){resolve();};
+        image.onerror=function(){reject(Error("画像を表示できません。"));};
+        image.src=url;
       });
       if(window.FurusatoImageHeader.verifyDecodedSize(
           imageInfo,image.naturalWidth,image.naturalHeight).status!=="ACCEPT")
         throw Error("IMAGE_HEADER_DECODED_DIMENSION_HOLD");
       return safeCanvas(image,image.naturalWidth,image.naturalHeight,file.type);
-    }finally{URL.revokeObjectURL(url);}
+    }finally{
+      // The native image fallback can retain its decoded backing image
+      // until GC. Detach it before the OCR worker allocates its heap.
+      // removeAttribute avoids assigning an empty URL (a possible request).
+      try{
+        if(image){
+          image.onload=null;
+          image.onerror=null;
+          image.removeAttribute("src");
+        }
+      }finally{URL.revokeObjectURL(url);}
+    }
   }
   async function openPdf(file,isStale,maxPages){
     var pageLimit=maxPages===undefined?1:maxPages;
