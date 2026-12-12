@@ -222,10 +222,13 @@
      width<750||height<400||width*height>10000000||
      !ArrayBuffer.isView(data)||data.BYTES_PER_ELEMENT!==1||data.length!==width*height*4)
    return gridHold();
-  const dark=(x,y)=>{
+  return planGridDark(width,height,(x,y)=>{
    const i=(y*width+x)*4;
    return data[i+3]===255&&data[i]<150&&data[i+1]<150&&data[i+2]<150;
-  };
+  });
+ }
+ // Identical geometry scan for raw pixels and the compact canvas mask.
+ function planGridDark(width,height,dark){
   const rows=[];
   for(let y=0;y<height;y++){
    let start=-1,bestL=0,bestR=-1;
@@ -342,7 +345,26 @@
   try{
    const ctx=canvas.getContext("2d",{willReadFrequently:true});
    if(!ctx)return gridHold();
-   return planGridPixels(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+   const width=canvas.width,height=canvas.height;
+   // Geometry uses only a boolean darkness predicate. Do not retain a
+   // full-page RGBA copy while the OCR worker and both canvases are alive.
+   // One bit per pixel, with bounded temporary RGBA stripes; same alpha
+   // and RGB thresholds, no resampling or recognition-dependent settings.
+   const mask=new Uint8Array(Math.ceil(width*height/8));
+   const stripeRows=Math.max(1,Math.min(256,Math.floor(1000000/width)));
+   for(let top=0;top<height;top+=stripeRows){
+    const rows=Math.min(stripeRows,height-top);
+    const data=ctx.getImageData(0,top,width,rows).data;
+    if(!ArrayBuffer.isView(data)||data.BYTES_PER_ELEMENT!==1||data.length!==width*rows*4)return gridHold();
+    for(let i=0,p=top*width;i<data.length;i+=4,p++){
+     if(data[i+3]===255&&data[i]<150&&data[i+1]<150&&data[i+2]<150)
+      mask[p>>>3]|=1<<(p&7);
+    }
+   }
+   return planGridDark(width,height,(x,y)=>{
+    const p=y*width+x;
+    return (mask[p>>>3]&(1<<(p&7)))!==0;
+   });
   }catch(_){return gridHold();}
  }
  // Diagnostic only. Never join separate digit strings or infer zero from
