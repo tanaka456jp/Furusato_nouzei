@@ -1,0 +1,50 @@
+name: Private benchmark toolkit (PUBLIC CODE ONLY)
+on:
+  push:
+    branches: ['feature/public-web-ads-20261109']
+    paths:
+      - 'public-web/quality/**'
+      - 'public-web/tests/test-private-records.cjs'
+      - 'public-web/docs/PRIVATE_BENCHMARK.md'
+      - '.github/workflows/private-benchmark-kit.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage exactly five public code and documentation files
+        shell: bash
+        run: |
+          set -euo pipefail
+          kit="$RUNNER_TEMP/furusato-private-toolkit"
+          mkdir "$kit"
+          for f in public-web/quality/private-records.cjs public-web/quality/score-private.cjs public-web/quality/verify-private-kit.cjs public-web/tests/test-private-records.cjs public-web/docs/PRIVATE_BENCHMARK.md; do
+            install -D -m 0644 "$f" "$kit/$f"
+          done
+          node "$kit/public-web/quality/verify-private-kit.cjs" --create "$GITHUB_SHA" "$GITHUB_RUN_ID"
+          node "$kit/public-web/quality/verify-private-kit.cjs" --verify
+          node "$kit/public-web/tests/test-private-records.cjs"
+          # Real staging negatives: extra file and altered content must fail.
+          touch "$kit/unexpected.txt"
+          if node "$kit/public-web/quality/verify-private-kit.cjs" --verify; then exit 1; fi
+          rm "$kit/unexpected.txt"
+          printf '\n# changed\n' >> "$kit/public-web/docs/PRIVATE_BENCHMARK.md"
+          if node "$kit/public-web/quality/verify-private-kit.cjs" --verify; then exit 1; fi
+          cp public-web/docs/PRIVATE_BENCHMARK.md "$kit/public-web/docs/PRIVATE_BENCHMARK.md"
+          node "$kit/public-web/quality/verify-private-kit.cjs" --verify
+      - name: Upload public-code-only local toolkit (NO DATA; NO DEPLOY)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_PRIVATE_BENCHMARK_TOOLKIT_${{ github.run_id }}
+          path: ${{ runner.temp }}/furusato-private-toolkit/
+          if-no-files-found: error
+          retention-days: 7
