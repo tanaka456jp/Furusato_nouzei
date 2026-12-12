@@ -188,6 +188,45 @@ assert.equal(region.planGridPixels(new Uint8Array(10),1000,1000).status,"HOLD");
 assert.equal(region.planGridPixels(new Uint8Array(10),1000000,1000000).status,"HOLD");
 assert.equal(region.planGridCanvas(null).status,"HOLD");
 
+ // Verify the production striped bitmask route against the original
+ // RGBA predicate, including stripe boundaries, non-byte-aligned width,
+ // transparency, threshold edges, multiple grids and invalid reads.
+ function stripedGrid(f,mutate){
+  const calls=[];
+  const canvas={width:f.w,height:f.h,getContext:()=>({getImageData(x,y,w,h){
+   assert.equal(x,0);assert.equal(w,f.w);
+   assert.ok(h<=256&&w*h<=1000000);
+   assert.equal(y,calls.reduce((n,c)=>n+c[1],0));
+   calls.push([y,h]);
+   const data=f.data.subarray(y*w*4,(y+h)*w*4);
+   return {data:mutate?mutate(data,y):data};
+  }})};
+  const result=region.planGridCanvas(canvas);
+  if(!mutate)assert.equal(calls.reduce((n,c)=>n+c[1],0),f.h);
+  return result;
+ }
+ for(const f of [
+  gridFixture(),gridFixture(.83,35,270),gridFixture(1.25,80,470),
+  gridFixture(1,55,350,true),gridFixture(1,55,350,false,true),
+  gridFixture(1,55,350,false,false,true),thickGrid,blank
+ ])assert.deepEqual(stripedGrid(f),gp(f));
+ const thresholds=gridFixture();
+ for(let i=0;i<thresholds.data.length;i+=4){
+  if(thresholds.data[i]===0){
+   thresholds.data[i]=149;thresholds.data[i+1]=149;thresholds.data[i+2]=149;
+  }
+ }
+ assert.equal(gp(thresholds).status,"LAYOUT_ONLY");
+ assert.deepEqual(stripedGrid(thresholds),gp(thresholds));
+ for(let i=0;i<thresholds.data.length;i+=4)
+  if(thresholds.data[i]===149)thresholds.data[i+3]=254;
+ assert.equal(gp(thresholds).status,"HOLD");
+ assert.deepEqual(stripedGrid(thresholds),gp(thresholds));
+ assert.equal(stripedGrid(gridFixture(),data=>data.subarray(1)).status,"HOLD");
+ assert.equal(stripedGrid(gridFixture(),()=>{throw Error("SYNTHETIC_READ_FAILURE");}).status,"HOLD");
+ console.log("RASTER_GRID_STRIPED_BITMASK_EQUIVALENCE_PASS");
+
+
 
 const digitReads=labels.map(([key,,n])=>({key,text:String(n)}));
 const gd=region.assessGridDigits(digitReads,digitReads);
