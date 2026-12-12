@@ -557,5 +557,56 @@
   return {schema:"furusato-slip-bilingual-review/v1",status:"REQUIRES_SOURCE_REVIEW",year:a.year,candidates,reasons:[],
    eligibleForManualTransfer:true,autoApproved:false,originalCompared:false,qualityScope:"INCOME_YEAR_AND_FOUR_AMOUNTS_ONLY"};
  }
- return {plan,assessRechecks,planSeparate,agreeSeparate,assessSeparate,planGridPixels,planGridCanvas,assessGridDigits,gridReadVariant,gridCropSize,assessGridHeader,assessGridRecovery,planBilingual,agreeBilingual,bilingualCropAmount,assessBilingual};
+ // Research-only optional withholding slot. Do not widen the four-field
+ // transfer contract or assert that a raster has a verified G08 code layout.
+ // A single amount in the rightmost cell must align with ALL three adjacent
+ // amount rows. Inner notes, codes and any extra text in the cell veto it.
+ function planWithheldCell(blocks,width,height,review){
+  const base=planSeparate(blocks,width,height,review);
+  if(base.status!=="READY")return fail("WITHHELD_BASE_UNVERIFIED");
+  const lines=lineRecords(blocks);
+  if(!lines)return fail("WITHHELD_GEOMETRY_UNAVAILABLE");
+  const center=b=>(b.x0+b.x1)/2;
+  const hits=lines.filter(l=>compact(l.str)==="源泉徴収税額");
+  const prev=lines.filter(l=>headings[2][1].test(compact(l.str)));
+  if(hits.length!==1||prev.length!==1)return fail("WITHHELD_HEADING_UNVERIFIED");
+  const mark=hits[0].bbox,gap=center(mark)-center(prev[0].bbox);
+  const left=center(mark)-gap/2,right=Math.min(width,center(mark)+gap/2);
+  const top=mark.y1,bottom=Math.min(height,top+Math.min(height*.065,(mark.y1-mark.y0)*3.5));
+  const cell=lines.filter(l=>l.bbox.y1>top&&l.bbox.y0<bottom&&l.bbox.x1>left&&l.bbox.x0<right);
+  if(cell.length!==1)return fail("WITHHELD_AMOUNT_NOT_UNIQUE");
+  const hit=cell[0],b=hit.bbox,n=yen(hit.str);
+  if(n===null||n>base.candidates.salaryGross||n>100000000||
+     b.x0<left||b.x1>right||b.y0<top||b.y1>bottom||b.x1-b.x0<8||b.y1-b.y0<6)
+   return fail("WITHHELD_AMOUNT_INVALID");
+  // The base rectangles have at most three pixels of padding. Require
+  // overlapping vertical bands to reject an upper-only inner amount.
+  const adjacent=base.rectangles.filter(x=>x.key!=="socialInsurance");
+  if(adjacent.length!==3||adjacent.some(x=>{
+   const overlap=Math.max(0,Math.min(x.top+x.height-3,b.y1)-Math.max(x.top+3,b.y0));
+   return overlap<.6*Math.max(x.height-6,b.y1-b.y0);
+  }))return fail("WITHHELD_AMOUNT_ROW_UNVERIFIED");
+  const x=Math.floor(Math.max(left,b.x0-3)),y=Math.floor(Math.max(top,b.y0-3));
+  const w=Math.ceil(Math.min(right,b.x1+3))-x,h=Math.ceil(Math.min(bottom,b.y1+3))-y;
+  if(w*h>100000||w<8||h<6)return fail("WITHHELD_CROP_INVALID");
+  return {status:"RESEARCH_READY",year:base.year,amount:n,
+   rectangle:{left:x,top:y,width:w,height:h},base,
+   eligibleForManualTransfer:false,autoApproved:false};
+ }
+ function assessWithheldCell(a,b,read){
+  const reject=()=>fail("WITHHELD_RECHECK_UNVERIFIED");
+  if(a?.status!=="RESEARCH_READY"||b?.status!=="RESEARCH_READY"||
+     a.year!==b.year||a.amount!==b.amount||
+     agreeSeparate(a.base,b.base).status!=="READY"||
+     !Number.isSafeInteger(a.amount)||a.amount<0||a.amount>100000000||
+     typeof read?.text!=="string"||yen(read.text)!==a.amount||
+     !Number.isFinite(read.confidence)||read.confidence<75||read.confidence>100)return reject();
+  const x=a.rectangle,y=b.rectangle;
+  const ix=Math.max(0,Math.min(x.left+x.width,y.left+y.width)-Math.max(x.left,y.left));
+  const iy=Math.max(0,Math.min(x.top+x.height,y.top+y.height)-Math.max(x.top,y.top));
+  if(ix*iy<.6*Math.max(x.width*x.height,y.width*y.height))return reject();
+  return {status:"RESEARCH_MATCH",year:a.year,amount:a.amount,
+   eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
+ }
+ return {planWithheldCell,assessWithheldCell,plan,assessRechecks,planSeparate,agreeSeparate,assessSeparate,planGridPixels,planGridCanvas,assessGridDigits,gridReadVariant,gridCropSize,assessGridHeader,assessGridRecovery,planBilingual,agreeBilingual,bilingualCropAmount,assessBilingual};
 }));
