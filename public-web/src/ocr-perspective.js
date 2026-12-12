@@ -112,7 +112,7 @@
  }
  function tryRectify(input){
   const fallback={status:"UNVERIFIED",canvas:null,autoApproved:false};
-  let sample=null,output=null;
+  let sample=null,output=null,success=false;
   try{
    if(!input||!Number.isFinite(input.width)||!Number.isFinite(input.height)||
       input.width<750||input.height<400||
@@ -144,26 +144,34 @@
    output.width=ow;output.height=oh;
    const ctx=output.getContext("2d",{willReadFrequently:true});
    if(!ctx)return fallback;
-   const pixels=ctx.createImageData(ow,oh),dest=pixels.data;
-   for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){
-    const p=map((x+.5)/ow,(y+.5)/oh);
-    const j=(y*ow+x)*4;
-    if(!p||p.x<0||p.y<0||p.x>=input.width-1||p.y>=input.height-1){
-     dest[j]=dest[j+1]=dest[j+2]=255;dest[j+3]=255;
-     continue;
+   // Keep the source snapshot for arbitrary projective sampling, but
+   // avoid a second full-page RGBA allocation. Every destination pixel
+   // uses the identical global coordinate and nearest-neighbor formula.
+   const stripeRows=Math.max(1,Math.min(256,Math.floor(1000000/ow)));
+   for(let top=0;top<oh;top+=stripeRows){
+    const rows=Math.min(stripeRows,oh-top);
+    const pixels=ctx.createImageData(ow,rows),dest=pixels.data;
+    for(let row=0;row<rows;row++)for(let x=0;x<ow;x++){
+     const p=map((x+.5)/ow,(top+row+.5)/oh);
+     const j=(row*ow+x)*4;
+     if(!p||p.x<0||p.y<0||p.x>=input.width-1||p.y>=input.height-1){
+      dest[j]=dest[j+1]=dest[j+2]=255;dest[j+3]=255;
+      continue;
+     }
+     const ix=Math.floor(p.x),iy=Math.floor(p.y);
+     const i=(iy*input.width+ix)*4;
+     // Nearest-neighbor avoids mixing adjacent fine digits.
+     dest[j]=src[i];dest[j+1]=src[i+1];dest[j+2]=src[i+2];dest[j+3]=255;
     }
-    const ix=Math.floor(p.x),iy=Math.floor(p.y);
-    const i=(iy*input.width+ix)*4;
-    // Nearest-neighbor avoids accidentally mixing adjacent fine digits
-    // across a high-contrast document grid or currency cell.
-    dest[j]=src[i];dest[j+1]=src[i+1];dest[j+2]=src[i+2];dest[j+3]=255;
+    ctx.putImageData(pixels,0,top);
    }
-   ctx.putImageData(pixels,0,0);
+   success=true;
    return {status:"APPLIED",canvas:output,autoApproved:false};
   }catch(_){
    return fallback;
   }finally{
    if(sample){sample.width=0;sample.height=0;}
+   if(output&&!success){output.width=0;output.height=0;}
    // No pixel arrays or source information are retained in module state.
   }
  }
