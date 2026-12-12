@@ -100,6 +100,7 @@ jobs:
         run: |
           node public-web/scripts/build.cjs
           node public-web/tests/test-fixed-ocr-memory.cjs
+          node public-web/tests/fixed-heap-research.cjs --self-test
           node public-web/tests/test-review-server.cjs
           node public-web/scripts/make-mobile-fixtures.cjs
           node public-web/tests/test-ocr-review.cjs
@@ -372,8 +373,10 @@ jobs:
 
   # Diagnostic comparison only. The mandatory webkit-browser job above
   # retains its full smoke + same-browser suite and all hard assertions.
-  # Same package, runtime and fixture order; separate CI containers avoid
-  # smoke-test carryover. Never substitute either arm for normal acceptance.
+  # Same runtime and fixture order; separate CI containers avoid smoke-test
+  # carryover. Fixed heap arms change only the memory declaration in a
+  # disposable package, restore afterward, and never publish modified assets.
+  # Never substitute research arms for normal acceptance.
   webkit-format-lifetime-research:
     name: Linux legacy WebKit format lifetime (${{ matrix.arm }}, SYNTHETIC RESEARCH ONLY)
     if: github.event_name == 'pull_request' && github.repository == 'tanaka456jp/Furusato_nouzei'
@@ -385,7 +388,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [same-browser, fresh-browser]
+        arm: [same-browser, fresh-browser, fixed-128, fixed-256]
     timeout-minutes: 30
     permissions:
       contents: read
@@ -417,6 +420,10 @@ jobs:
           case "$FORMAT_LIFETIME_ARM" in
             same-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=0 ;;
             fresh-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=1 ;;
+            fixed-128|fixed-256)
+              FORMAT_HEAP_ARM="$FORMAT_LIFETIME_ARM" node public-web/tests/fixed-heap-research.cjs
+              exit $?
+              ;;
             *) exit 1 ;;
           esac
           export FURUSATO_WEBKIT_EXPECTED_CORE_SHA256="$(sha256sum public-web/dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js | cut -d ' ' -f 1)"
