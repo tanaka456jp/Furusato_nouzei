@@ -360,9 +360,31 @@ async function main(){
    "所得控除の額の合計額 1,670,000円",
    "社会保険料等の金額 1,000,000円"
   ].join("\n");
+  // Observe actual PDF.js resource order on the same generated PDF.
+  await page.evaluate(async raw=>{
+   const pdfjs=await import("./vendor/pdf.mjs");
+   const task=pdfjs.getDocument({data:new Uint8Array(raw)});
+   const doc=await task.promise,one=await doc.getPage(1);
+   const tp=Object.getPrototypeOf(task),pp=Object.getPrototypeOf(one);
+   await task.destroy();
+   const destroy=tp.destroy,cleanup=pp.cleanup;
+   window.__pdfReleaseProbe={tp,pp,destroy,cleanup,events:[]};
+   tp.destroy=async function(){
+    const value=await destroy.apply(this,arguments);
+    window.__pdfReleaseProbe.events.push("destroyed");
+    return value;
+   };
+   pp.cleanup=function(){
+    const value=cleanup.apply(this,arguments);
+    window.__pdfReleaseProbe.events.push("cleanup");
+    return value;
+   };
+  },Array.from(sample));
   await page.evaluate(ocrText=>{
    window.__syntheticPdfOcrCalls=0;
-   Tesseract.createWorker=async()=>({
+   Tesseract.createWorker=async()=>{
+    window.__pdfReleaseProbe?.events.push("ocr-start");
+    return {
     recognize:async()=>{
      window.__syntheticPdfOcrCalls++;
      // Deliberately low page-wide confidence: identity/address text
@@ -370,7 +392,7 @@ async function main(){
      return {data:{text:ocrText,confidence:0}};
     },
     terminate:async()=>{}
-   });
+   };};
   },fixture);
   await page.locator("#slipFile").setInputFiles({
    name:"synthetic-image-only.pdf",mimeType:"application/pdf",buffer:sample
@@ -397,6 +419,16 @@ async function main(){
    transferable:!document.getElementById("slipTransfer").disabled,
    before:document.querySelector('[name="salaryGross"]').value
   }));
+  const releaseEvents=await page.evaluate(()=>{
+   const p=window.__pdfReleaseProbe;
+   p.tp.destroy=p.destroy;p.pp.cleanup=p.cleanup;
+   delete window.__pdfReleaseProbe;
+   return p.events;
+  });
+  assert.ok(releaseEvents.includes("cleanup"),"rendered page cleanup must occur");
+  assert.equal(releaseEvents.filter(e=>e==="destroyed").length,1,"single PDF worker destroyed exactly once");
+  assert.ok(releaseEvents.indexOf("cleanup")<releaseEvents.indexOf("ocr-start"));
+  assert.ok(releaseEvents.indexOf("destroyed")<releaseEvents.indexOf("ocr-start"),"single PDF worker must finish teardown before OCR");
   assert.equal(route.calls,2,"image-only PDF must take the two-pass OCR path");
   assert.equal(route.transferable,true,"mocked matching OCR still requires manual confirmation");
   assert.equal(route.before,"");
