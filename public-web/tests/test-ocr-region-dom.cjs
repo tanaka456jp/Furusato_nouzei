@@ -98,14 +98,27 @@ function tableBlocks(){
 win.FurusatoImageQuality={assessCanvas:()=>({status:"REVIEW"})};
 evaluate("ocr-perspective.js");
 const deskewModel=win.FurusatoPerspective;
-let deskewMock=false,faintMock=false,rawOverride=null,rawRead=false;
+let deskewMock=false,faintMock=false,rectifyMock=false,rawOverride=null,rawRead=false;
+let rawCanvas=null,correctedCanvas=null,rawLifetimeChecks=0;
 let withheldText="285,800円",withheldCrop=null,withheldSecond=null;
-win.FurusatoPerspective={tryRectify:()=>({status:"UNVERIFIED",canvas:null}),
+win.FurusatoPerspective={tryRectify:input=>{
+ rawCanvas=input;correctedCanvas=null;
+ if(!rectifyMock)return {status:"UNVERIFIED",canvas:null};
+ correctedCanvas=dom.createElement("canvas");correctedCanvas.width=1200;correctedCanvas.height=800;
+ return {status:"APPLIED",canvas:correctedCanvas};
+ },
  deskewConsistent:deskewModel.deskewConsistent,
  tryDeskew:()=>{if(!deskewMock)return {status:"UNVERIFIED",canvas:null};
  const canvas=dom.createElement("canvas");canvas.width=1200;canvas.height=800;return {status:"APPLIED",canvas};}};
 win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
  roiCalls=0;rawRead=false;encodedCanvases=[];
+ if(rectifyMock){
+  assert.equal(rawCanvas.width,0);assert.equal(rawCanvas.height,0);
+  assert.ok(correctedCanvas.width>0&&correctedCanvas.height>0);
+  rawLifetimeChecks++;
+ }else if(deskewMock||faintMock){
+  assert.ok(rawCanvas.width>0&&rawCanvas.height>0,"raw veto source must survive worker initialization");
+ }
  return {setParameters:async params=>{
   if(!gridMode){
    assert.equal(separateMode,false,"separate-cell mode must not change parameters");
@@ -120,7 +133,17 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
   assert.ok(_image instanceof win.Uint8Array);
   assert.equal(_image[0],137);
   calls++;
-  if((deskewMock||faintMock)&&!rawRead){rawRead=true;return {data:{text:rawOverride??full,confidence:95}};}
+  if((deskewMock||faintMock)&&!rawRead){
+   assert.equal(encodedCanvases.at(-1),rawCanvas);
+   assert.ok(rawCanvas.width>0&&rawCanvas.height>0,"raw veto must encode original pixels");
+   rawRead=true;return {data:{text:rawOverride??full,confidence:95}};
+  }
+  if((deskewMock||faintMock)&&rawRead&&output?.blocks){
+   assert.equal(rawCanvas.width,0);assert.equal(rawCanvas.height,0);
+   assert.notEqual(encodedCanvases.at(-1),rawCanvas);
+   assert.ok(encodedCanvases.at(-1).width>0&&encodedCanvases.at(-1).height>0);
+   rawLifetimeChecks++;
+  }
   if(gridMode){
    if(gridLabelMode&&gridReadIndex>=13){
     const idx=gridReadIndex++-13;
@@ -230,8 +253,17 @@ async function main(){
  assert.equal(transfer.disabled,true,"mismatched field reread must disable transfer");
  assert.match(dom.getElementById("slipReview").textContent,/HOLD|保留|停止/);
  assert.equal(dom.getElementById("slipReview").textContent.includes("1,970,000"),false);
+ // The separate rectification canvas needs no untouched-source OCR.
+ // Release only its superseded source before worker startup.
+ recheckWrong=false;rectifyMock=true;
+ file("rectified-source-lifetime.png");const rectifiedBefore=calls,lifetimeBefore=rawLifetimeChecks;await run();
+ assert.equal(calls-rectifiedBefore,6);assert.equal(rawLifetimeChecks-lifetimeBefore,1);
+ assert.equal(transfer.disabled,false);assert.equal(correctedCanvas.width,0);
+ assert.equal(form.elements.namedItem("salaryGross").value,"");
+ assert.equal(dom.getElementById("slipConfirm").checked,false);
+ rectifyMock=false;
  // A deskew candidate must agree with observed untouched-source evidence.
- recheckWrong=false;deskewMock=true;
+ deskewMock=true;
  for(const [raw,accepted] of [[full,true],[full.replace("7,000,000","7,100,000"),false],[full.replace("令和8年","令和7年"),false]]){
   rawOverride=raw;file("deskew.png");const start=calls;await run();
   assert.equal(calls-start,7);assert.equal(transfer.disabled,!accepted);
@@ -240,6 +272,7 @@ async function main(){
   assert.equal(dom.getElementById("result").hidden,true);
   if(!accepted)assert.equal(dom.getElementById("slipReview").textContent.includes("7,100,000"),false);
  }
+ assert.equal(rawLifetimeChecks-lifetimeBefore,4);
  deskewMock=false;rawOverride=null;
  // Faint normalization requires an untouched read too. Even when both
  // normalized passes and all four region reads agree, raw contradictions veto.
@@ -264,6 +297,7 @@ async function main(){
   assert.equal(dom.getElementById("result").hidden,true);
   if(!accepted)assert.equal(dom.getElementById("slipReview").textContent.includes("7,100,000"),false);
  }
+ assert.ok(rawLifetimeChecks-lifetimeBefore>4);
  faintMock=false;rawOverride=null;
  win.FurusatoImageQuality.assessCanvas=assess;
  delete win.FurusatoImageQuality.faintGray;
