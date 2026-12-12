@@ -86,3 +86,59 @@ assert.equal(model.deskewConsistent({...raw,observedCandidates:{salaryGross:7100
 assert.equal(model.deskewConsistent({...raw,reasons:["FIELD_DUPLICATE_salaryGross"]},candidate),false);
 assert.equal(model.deskewConsistent({...raw,observedCandidates:{socialInsurance:0}},{year:2026,candidates:{salaryGross:7000000}}),false);
 console.log("PUBLIC_OCR_FOUR_CORNER_PERSPECTIVE_SYNTHETIC_PASS; no OCR accuracy claim");
+
+ // Compare the striped output with the pre-change full-page mapping,
+ // using invented RGB gradients and the same detected synthetic corners.
+ const iw=1152,ih=896,source=new Uint8ClampedArray(iw*ih*4);
+ for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){
+  const i=(y*iw+x)*4;
+  source[i]=x%256;source[i+1]=y%256;source[i+2]=(x+y)%256;source[i+3]=255;
+ }
+ const scaled=q.corners.map(p=>({x:p.x*4,y:p.y*4}));
+ const mapping=model.homography(scaled);
+ const input={width:iw,height:ih,getContext:()=>({getImageData:()=>({data:source})})};
+ function testRectification(failure){
+  const canvases=[],writes=[];
+  const saved=global.document;
+  global.document={createElement(){
+   const index=canvases.length,canvas={width:0,height:0};
+   canvases.push(canvas);
+   canvas.getContext=()=>index===0?{drawImage(){},getImageData(){return {data:pixels};}}:failure==="context"?null:{
+    createImageData(w,h){
+     assert.equal(w,canvas.width);assert.ok(h<=256&&w*h<=1000000);
+     return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+    },
+    putImageData(image,x,top){
+     assert.equal(x,0);assert.equal(top,writes.reduce((n,w)=>n+w,0));
+     if(failure==="write"&&writes.length===1)throw Error("SYNTHETIC_WRITE_FAILURE");
+     writes.push(image.height);
+     for(let row=0;row<image.height;row++)for(let col=0;col<image.width;col++){
+      const p=mapping((col+.5)/canvas.width,(top+row+.5)/canvas.height);
+      const j=(row*image.width+col)*4;
+      const outside=!p||p.x<0||p.y<0||p.x>=iw-1||p.y>=ih-1;
+      const i=outside?0:(Math.floor(p.y)*iw+Math.floor(p.x))*4;
+      for(let k=0;k<3;k++){
+       if(image.data[j+k]!== (outside?255:source[i+k]))throw Error("PIXEL_MISMATCH");
+      }
+      if(image.data[j+3]!==255)throw Error("ALPHA_MISMATCH");
+     }
+    }
+   };
+   return canvas;
+  }};
+  try{
+   const result=model.tryRectify(input);
+   assert.equal(canvases.length,2);
+   assert.equal(canvases[0].width,0);assert.equal(canvases[0].height,0);
+   if(failure){
+    assert.equal(result.status,"UNVERIFIED");assert.equal(result.canvas,null);
+    assert.equal(canvases[1].width,0);assert.equal(canvases[1].height,0);
+   }else{
+    assert.equal(result.status,"APPLIED");assert.equal(result.canvas,canvases[1]);
+    assert.equal(writes.reduce((n,h)=>n+h,0),result.canvas.height);
+    assert.ok(writes.length>1);assert.equal(result.autoApproved,false);
+   }
+  }finally{if(saved===undefined)delete global.document;else global.document=saved;}
+ }
+ testRectification(null);testRectification("context");testRectification("write");
+ console.log("PERSPECTIVE_STRIPED_PIXEL_EQUIVALENCE_AND_FAILURE_CLEANUP_PASS");
