@@ -37,7 +37,7 @@
   }
   // Supplement only: no change to the headline reference or existing
   // economics. Use the exact already-accepted trial; do not infer prepayments.
-  function renderSettlement(parent,trial,kind,input){
+  function renderSettlement(parent,trial,kind,input,request){
     if(!input.settlement)return;
     const section=add("section",parent,undefined,"settlement-comparison");
     add("h4",section,"所得税等の納付・還付を反映した参考比較（検証版）");
@@ -51,6 +51,14 @@
       year:Number(raw.year),withheldYen:strictYen(raw.withheld),advanceYen:strictYen(raw.advance),reviewed:raw.reviewed,allPrepaymentsPaid:raw.reviewed});
     if(e?.status!=="COMPONENTS_ONLY"){add("p",section,"精算比較：HOLD（確認済みの試算条件・納付額が必要です）");return;}
     const c=e.calculation,dl=add("dl",section);
+    const grid=window.FurusatoFamilyTax?.settlementReference(request,{
+      year:Number(raw.year),withheldYen:strictYen(raw.withheld),advanceYen:strictYen(raw.advance),reviewed:true,allPrepaymentsPaid:true},trial);
+    if(grid?.status==="COMPONENTS_ONLY"){
+      const g=grid.calculation;
+      [["精算後の最大寄附参考額（千円刻み）",g.maximum],["精算後の連続合格参考額",g.prefix],["最大参考額での自己負担額（仮）",g.selfPay]].forEach(p=>{add("dt",dl,p[0]);add("dd",dl,yen(p[1]));});
+      add("dt",dl,"精算全件探索候補数");add("dd",dl,String(g.checked));
+      add("p",section,"最大参考額以下の全寄附額が自己負担2,000円以内とは限りません。連続合格参考額も千円刻みの範囲です。","muted");
+    }else add("p",section,"精算後の最大寄附参考額：HOLD（全候補を確認できません）");
     [["試算年の源泉徴収税額",strictYen(raw.withheld)],["試算年の予定納税額",strictYen(raw.advance)],
      ["寄附前の納付額",c.before.payableYen],["寄附前の還付額",c.before.refundYen],
      ["寄附後の納付額",c.after.payableYen],["寄附後の還付額",c.after.refundYen],
@@ -631,13 +639,15 @@
       var ht=engine.mortgageTrial(requestFor("return"),input.donationTrial===""?(firstYear?ordinaryReference:limit):strictYen(input.donationTrial));
       return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:oneLimit,filing:filingLimit,amount:limit,
         trial:ht,income:income,social:social,sourceReconciliation:original?.calculation??null,
+        ...(input.settlement?{settlementRequest:{kind:"mortgage",...requestFor("return")}}:{}),
         housing:{source:housingSource,baseline:baseline,forecast:!firstYear&&original.calculation.year!==year,
           firstYear:firstYear,possibleYen:housing.possibleYen,ordinaryReference:firstYear?ordinaryReference:null,
           filingMethod:hc.method,filingPrefix:hc.conservativePrefixYen}};
     }
     return {status:"ESTIMATE",familyMode:true,calculation:c,oneStop:result.donationLimitYen,
       filing:prefix.donationLimitYen,amount:input.filing==="return"?prefix.donationLimitYen:result.donationLimitYen,
-      trial:trial,income:income,social:social,sourceReconciliation:original?original.calculation:null};
+      trial:trial,income:income,social:social,sourceReconciliation:original?original.calculation:null,
+      ...(input.settlement?{settlementRequest:{kind:high?"high":"ordinary",filing:"return",tax:high?request:args}}:{})};
   }
   var printableInputSnapshot=null,printableResult=null;
   // Keep the target tax year distinct from the OCR reference year, even
@@ -733,7 +743,7 @@
        .forEach(function(p){add("dt",tdl,p[0]);add("dd",tdl,yen(p[1]));});
       renderTrialEconomics(tdl,t,input);
     }else add("p",trial,"任意寄附額の試算：HOLD");
-    renderSettlement(trial,result.trial,result.housing?"mortgage":c.salaryAdjustment?"high":"ordinary",input);
+    renderSettlement(trial,result.trial,result.housing?"mortgage":c.salaryAdjustment?"high":"ordinary",input,result.settlementRequest);
     add("p",trial,(result.housing?.filingMethod==="FULL_GRID"?
       "確定申告の最大参考額は千円全件探索で合格した最大の寄附額です。これ以下の全額が2,000円以内とは限りません。":
       "確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。")+
@@ -868,7 +878,8 @@
            ["2,000円超過額",t.excessOver2000Yen]]
             .forEach(function(pair){add("dt",trialDl,pair[0]);add("dd",trialDl,yen(pair[1]));});
           renderTrialEconomics(trialDl,t,input);
-          renderSettlement(filingSection,trial,"ordinary",input);
+          renderSettlement(filingSection,trial,"ordinary",input,{kind:"ordinary",filing:"return",tax:{
+            ...trialArgs,conditions:"salary-basic-social-family-only-reviewed",spouse:null,relatives:[]}});
         }else add("p",filingSection,"任意寄附額の試算：HOLD（"+trial.reason+"）");
         add("p",filingSection,"確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。住宅ローン控除等は未対応です。確定額ではありません。","muted");
       }else add("p",filingSection,"確定申告比較：HOLD");

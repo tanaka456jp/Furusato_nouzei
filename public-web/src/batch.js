@@ -25,7 +25,7 @@
  let rows=[],generation=0,running=false,computed=false;
  const headerCells=[...table.querySelectorAll("thead th")];
  headerCells.forEach((th,i)=>{th.id="batch-col-"+i;th.setAttribute("role","columnheader");});
- const optionalMobileResults=".batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result,.batch-settlement-result,.batch-settlement-status,.batch-settlement-economics";
+ const optionalMobileResults=".batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result,.batch-settlement-result,.batch-settlement-status,.batch-settlement-economics,.batch-settlement-reference";
  function refreshMobileEmpty(td){if(td.matches(optionalMobileResults))td.dataset.mobileEmpty=String(td.textContent==="—");}
  const monetary=["salaryGross","salaryIncomeReference",
   "deductionsReference","socialInsurance"];
@@ -344,6 +344,10 @@
    cell(tr,yen(se?.savingYen),"batch-settlement-economics");
    cell(tr,se?.breakEvenPercent??"—","batch-settlement-economics");
    cell(tr,yen(se?.netBenefitYen),"batch-settlement-economics");
+   const srResult=settlement?.reference;
+   cell(tr,srResult?.status??"—","batch-settlement-reference");
+   for(const key of ["maximum","prefix","selfPay"])cell(tr,yen(srResult?.values?.[key]),"batch-settlement-reference");
+   cell(tr,String(srResult?.values?.checked??"—"),"batch-settlement-reference");
    for(const select of tr.querySelectorAll("select:not([data-field=mortgageCapClass])")){
     const span=document.createElement("span");span.className="batch-print-value";
     span.textContent=select.selectedOptions[0]?.textContent??"未確認";select.parentNode.appendChild(span);
@@ -479,7 +483,7 @@
   // and screenshots cannot retain an estimate for an edited recipient.
   const index=rows.indexOf(row),tr=body.children[index];
   if(tr){
-   const amounts=tr.querySelectorAll(".batch-result,.batch-deduction-applied,.batch-resident-levy,.batch-comparison,.batch-economics,.batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result,.batch-settlement-result,.batch-settlement-status,.batch-settlement-economics");
+   const amounts=tr.querySelectorAll(".batch-result,.batch-deduction-applied,.batch-resident-levy,.batch-comparison,.batch-economics,.batch-family-result,.batch-insurance-result,.batch-other-result,.batch-medical-result,.batch-high-result,.batch-mortgage-result,.batch-settlement-result,.batch-settlement-status,.batch-settlement-economics,.batch-settlement-reference");
    const highDetails=tr.querySelector(".batch-high-editor details");if(highDetails)highDetails.hidden=!core.highActive(row);
    const reason=tr.querySelector(".batch-reason");
    amounts.forEach(el=>{el.textContent="—";refreshMobileEmpty(el);});

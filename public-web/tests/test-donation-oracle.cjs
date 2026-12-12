@@ -3053,3 +3053,16 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.equal(grids,4);assert.equal(candidates,6236);assert.equal(highChecks,48);
  console.log(JSON.stringify({schema:"web-filing-settlement-grid/v1",grids,candidates,highChecks,uiIntegrated:false,release:"HOLD"}));
 }
+
+// Browser-facing wrapper must reject mismatched accepted trials and preserve HOLD.
+{
+ const api=require('../src/family-tax.js');
+ const tax={year:2026,salaryIncome:5200000,socialInsurance:1000000,municipality:'standard',spouse:null,relatives:[],conditions:'salary-basic-social-family-only-reviewed'};
+ const req={kind:'ordinary',filing:'return',tax};
+ const s={year:2026,withheldYen:0,advanceYen:0,reviewed:true,allPrepaymentsPaid:true};
+ const t=api.filingTrial(tax,109000),g=api.filingSettlementGrid(req,s).calculation;
+ assert.deepEqual(api.settlementReference(req,s,t).calculation,{maximum:g.maximumReferenceYen,prefix:g.conservativePrefixYen,checked:g.checked,selfPay:g.atMaximum.selfPayYen});
+ assert.equal(api.settlementReference(req,s,api.filingTrial({...tax,socialInsurance:1100000},109000)).status,'HOLD');
+ assert.equal(api.settlementReference(req,{...s,reviewed:false},t).status,'HOLD');
+ assert.equal(api.settlementReference({...req,filing:'one-stop'},s,t).status,'HOLD');
+}

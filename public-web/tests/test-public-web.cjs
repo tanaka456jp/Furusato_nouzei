@@ -1051,6 +1051,10 @@ form.reset();
  assert.equal(vals["寄附前の納付額"],parityYen(expected.before.payableYen));
  assert.equal(vals["寄附後の納付額"],parityYen(expected.after.payableYen));
  assert.equal(vals["精算後の実質自己負担額（仮）"],parityYen(expected.selfPayYen));
+ const grid=local.filingSettlementGrid(req,{year:2026,withheldYen:0,advanceYen:0,reviewed:true,allPrepaymentsPaid:true}).calculation;
+ assert.equal(vals["精算後の最大寄附参考額（千円刻み）"],parityYen(grid.maximumReferenceYen));
+ assert.equal(vals["精算後の連続合格参考額"],parityYen(grid.conservativePrefixYen));
+ assert.equal(vals["精算全件探索候補数"],"1559");
  assert.equal(vals["精算後の税負担軽減額（仮）"],parityYen(109000-expected.selfPayYen));
  assert.equal(vals["精算後の損益分岐率（返礼品価値に対する負担率）"],(Math.ceil(expected.selfPayYen*10000/32700)/100).toFixed(2)+"%");
  assert.equal(vals["精算後の経済的メリット（仮）"],parityYen(32700-expected.selfPayYen));
@@ -1065,6 +1069,7 @@ form.reset();
   field(k).value=bad;rawSubmit();
   assert.match(view.querySelector(".settlement-comparison").textContent,/HOLD/);
   assert.equal(housingValues()["精算後の実質自己負担額（仮）"],undefined);
+  assert.equal(housingValues()["精算後の最大寄附参考額（千円刻み）"],undefined);
   field(k).value=good;
  }
  field("settlementWithheld").value="300000";
@@ -1097,6 +1102,7 @@ for(const municipality of ["standard","designated"]){
  assert.equal(housingValues()["精算後の税負担軽減額（仮）"],"106,700円");
  assert.equal(housingValues()["精算後の損益分岐率（返礼品価値に対する負担率）"],"7.04%");
  assert.equal(housingValues()["精算後の経済的メリット（仮）"],"30,400円");
+ assert.equal(housingValues()["精算後の最大寄附参考額（千円刻み）"],municipality==="standard"?"41,000円":"31,000円");
  field("settlementYear").value="";field("settlementWithheld").value="";field("settlementAdvance").value="";field("settlementReviewed").checked=false;
  field("giftRate").value="20";rawSubmit();
  assert.equal(housingValues()["返礼品想定価値"],"21,800円");

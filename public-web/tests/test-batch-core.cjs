@@ -970,7 +970,12 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
   assert.equal(se.savingYen,s.values.nationalSaving+s.values.residentSaving);
   assert.equal(se.netBenefitYen,32700-s.values.selfPay);
   assert.equal(se.breakEvenPercent,(Math.ceil(s.values.selfPay*10000/32700)/100).toFixed(2)+"%");
-  assert.deepEqual(columns(r).slice(56),["精算参考","2026","300000","0",...batch.SETTLEMENT_KEYS.map(k=>String(s.values[k])),String(se.savingYen),se.breakEvenPercent,String(se.netBenefitYen)]);
+  assert.deepEqual(columns(r).slice(56,71),["精算参考","2026","300000","0",...batch.SETTLEMENT_KEYS.map(k=>String(s.values[k])),String(se.savingYen),se.breakEvenPercent,String(se.netBenefitYen)]);
+  assert.equal(s.reference.status,"全件探索参考");
+  assert.ok(s.reference.values.maximum>=s.reference.values.prefix);
+  assert.ok(s.reference.values.selfPay<=2000);
+  assert.equal(s.reference.values.checked,1559);
+  assert.deepEqual(columns(r).slice(71),["全件探索参考",...["maximum","prefix","selfPay","checked"].map(k=>String(s.reference.values[k]))]);
   for(const rate of ["20","0","31",""]){
    batch.edit(r,"giftRate",rate);assert.equal(batch.outputSettlementEconomics(r),null);assert.ok(columns(r).slice(56).every(v=>v===""));
    runFamily(r);const e=batch.outputSettlementEconomics(r);assert.equal(e.savingYen,se.savingYen);

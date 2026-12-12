@@ -650,10 +650,14 @@
   const ctx=kind==="mortgage"?mortgageContext({tax,housing:request.housing,filing:"return"}):
    kind==="high"?highCore(tax,true):calculateCore(tax,true);
   const cap=kind==="mortgage"?ctx.incomeCap:ctx.calculation?.incomeCapYen;
-  if(!valid(cap,6000000)||cap<2000)return hold("精算全件探索の対象範囲を確認できません");
+  if(ctx.status!==(kind==="mortgage"?"COMPONENTS_ONLY":"ESTIMATE")||!valid(cap,6000000)||cap<2000)return hold("精算全件探索の対象範囲を確認できません");
+  // Reuse validated tax context, rather than recomputing family
+  // deductions thousands of times per recipient on mobile.
+  const income=kind==="high"?ctx.calculation.salaryAdjustment.salaryIncomeAfterAdjustmentYen:tax.salaryIncome;
+  const probe=d=>kind==="mortgage"?ctx.trial(d):trialFromCalculation(ctx.calculation,income,d);
   let maximum=null,prefix=null,firstFailure=null,unsupported=0,checked=0,atMaximum=null;
   for(let donation=2000;donation<=cap;donation+=1000){
-   const out=donation===2000?base:filingSettlementComparison(request,donation,settlement);
+   const out=donation===2000?base:settlementFromAcceptedTrial(probe(donation),kind,settlement.year,donation,settlement);
    checked++;
    if(out.status!=="COMPONENTS_ONLY"){unsupported++;continue;}
    const c=out.calculation;
@@ -666,6 +670,28 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
    maximumReferenceYen:maximum,conservativePrefixYen:prefix,firstFailureYen:firstFailure,
    checked,gridStepYen:1000,atMaximum,scope:"TWO_ORIGINAL_RETURNS_SAME_PREPAYMENTS",uiIntegrated:false}};
+ }
+ // Public supplement only: require agreement with the existing accepted
+ // trial, including both national balances and total local saving.
+ // A failed or incomplete grid does not replace the existing reference.
+ function settlementReference(request,settlement,acceptedTrial){
+  try{
+   const d=acceptedTrial?.calculation?.donationYen;
+   const a=settlementFromAcceptedTrial(acceptedTrial,request?.kind,settlement?.year,d,settlement);
+   const b=filingSettlementComparison(request,d,settlement);
+   if(a.status!=="COMPONENTS_ONLY"||b.status!=="COMPONENTS_ONLY"||
+      JSON.stringify(a.calculation)!==JSON.stringify(b.calculation))
+    return hold("精算全件探索の試算条件が一致しません");
+   const g=filingSettlementGrid(request,settlement),c=g.calculation;
+   if(g.status!=="COMPONENTS_ONLY"||!c||!valid(c.maximumReferenceYen,6000000)||
+      c.maximumReferenceYen<2000||c.maximumReferenceYen%1000!==0||
+      !valid(c.conservativePrefixYen,c.maximumReferenceYen)||c.conservativePrefixYen<2000||
+      c.conservativePrefixYen%1000!==0||c.atMaximum?.within2000!==true||
+      c.atMaximum.donationYen!==c.maximumReferenceYen||!Number.isSafeInteger(c.checked))
+    return hold("精算全件探索の最大額を確認できません");
+   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+    maximum:c.maximumReferenceYen,prefix:c.conservativePrefixYen,checked:c.checked,selfPay:c.atMaximum.selfPayYen}};
+  }catch(_){return hold("精算全件探索を完了できません");}
  }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
@@ -681,5 +707,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,settlementFromAcceptedTrial,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison,filingSettlementGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,settlementFromAcceptedTrial,settlementReference,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison,filingSettlementGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));
