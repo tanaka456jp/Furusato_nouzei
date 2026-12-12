@@ -213,6 +213,24 @@
    if(amount!==null&&amount>0)sourceIndicators[flag]=true;
   }
   const optionalCandidates={},r8=r8Layout(spans,year);
+  // G08 is the final withholding amount, not G07 (inner amount).
+  // Limit to the locally verified R7 geometry; R8 needs its own anchor
+  // verification. No missing/ambiguous amount is converted to zero.
+  if(year===2025){
+   const marks=anchors(spans,"G08"),ded=anchors(spans,"G06");
+   const heading=spans.filter(s=>s.s==="源泉徴収税額");
+   if(marks.length===1&&ded.length===1&&heading.length===1&&anchors(spans,"G07").length===0){
+    const a=marks[0],d=ded[0],h=heading[0];
+    if(Math.abs(a.x-d.x-110.20)<=2&&Math.abs(a.y-d.y+8.15)<=2&&
+       Math.abs(h.x-a.x-42.55)<=2&&Math.abs(h.y-a.y-31.89)<=2){
+     const near=spans.filter(s=>Math.abs(s.y-a.y)<=3.5&&s.x-a.x>=45&&s.x-a.x<=125&&s.s.trim()!=="");
+     if(near.every(s=>/^[0-9,]+$/.test(s.s)&&s.x+s.w<=a.x+125)){
+      const n=strictSlotAmount(spans,a);
+      if(n!==null&&n<=100000000)optionalCandidates.sourceWithheldHint=n;
+     }
+    }
+   }
+  }
   // G27/G28 are calculated income deductions, never annual premiums.
   // Keep only positive uniquely parsed evidence on verified form years.
   if(year===2025||r8)for(const [code,key,max,flag] of [["G27","sourceLifeDeductionHint",120000,"hasLifeInsurance"],["G28","sourceEarthDeductionHint",50000,"hasEarthquakeInsurance"]]){
@@ -295,6 +313,11 @@
   if(coded.year===2025||r8)for(const [key,max,flag] of [["sourceLifeDeductionHint",120000,"hasLifeInsurance"],["sourceEarthDeductionHint",50000,"hasEarthquakeInsurance"]]){
    const n=coded.optionalCandidates?.[key];if(Number.isSafeInteger(n)&&n>0&&n<=max&&coded.sourceIndicators?.[flag]===true)result[key]=n;
   }
+  const withheld=coded.optionalCandidates?.sourceWithheldHint;
+  // Do not transfer the new optional hint on partial or nonmatching
+  // recognition; a separately verified original-year amount is required.
+  if(!partial&&coded.year===2025&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
+   result.sourceWithheldHint=withheld;
   const spouse=coded.optionalCandidates?.sourceSpouseIncome;
   if(coded.year===2025&&coded.sourceIndicators?.hasSpouse===true&&Number.isSafeInteger(spouse)&&spouse>0&&spouse<=1330000)result.sourceSpouseIncome=spouse;
   const moveIn=coded.optionalCandidates?.mortgageMoveInYear;

@@ -224,3 +224,30 @@ for(const missing of ["G30","介護医療保険料の金額","G72"]){
 assert.deepEqual(g.verifiedOptional({...r8Review,r8VerifiedLayout:false},r8Review),{});
 assert.deepEqual(g.verifiedOptional(r8Review,{...r8Review,year:2025}),{});
 console.log("PUBLIC_PDF_GCODES_EVERY_DIGIT_POSITION_SYNTHETIC_PASS");
+
+ // G08 candidate is separate from the required four amounts. Use only
+ // synthetic numbers at the locally checked R7 heading/code positions.
+ {
+  const slot=(str,x,y,width=12)=>({str,transform:[1,0,0,1,x,y],width});
+  const marks=[slot("G08",451.55,619.41),slot("源泉徴収税額",494.1,651.3,33)];
+  const money=slot("123,456",530,617.49,35);
+  const complete=[...groupedFields,...marks,money];
+  const r=g.review(complete);
+  assert.equal(r.eligibleForManualTransfer,true);
+  assert.deepEqual(r.candidates,groupedResult.candidates);
+  assert.equal(r.optionalCandidates.sourceWithheldHint,123456);
+  assert.equal(g.verifiedOptional(r,r).sourceWithheldHint,123456);
+  const z=g.review([...groupedFields,...marks,slot("0",568,617.49,5)]);
+  assert.equal(z.optionalCandidates.sourceWithheldHint,0);
+  assert.equal(g.verifiedOptional(z,z).sourceWithheldHint,0);
+  for(const bad of [
+   [...groupedFields,...marks],complete.concat(slot("1",550,617.49,5)),
+   complete.concat(marks[0]),complete.concat(slot("G07",451.55,627.56)),
+   complete.filter(x=>x.str!=="源泉徴収税額"),
+   [...groupedFields,marks[0],slot("源泉徴収税額",495,660,33),money],
+   [...groupedFields,...marks,slot("1.234",530,617.49,35)]
+  ])assert.equal(g.review(bad).optionalCandidates.sourceWithheldHint,undefined);
+  assert.equal(g.verifiedOptional(r,{...r,year:2026}).sourceWithheldHint,undefined);
+  assert.equal(g.verifiedOptional(r,{...r,candidates:{...r.candidates,salaryGross:1}}).sourceWithheldHint,undefined);
+  assert.equal(g.review(complete.map(x=>x.str==="7"&&x.transform[4]===141?{...x,str:"8"}:x)).optionalCandidates.sourceWithheldHint,undefined);
+ }

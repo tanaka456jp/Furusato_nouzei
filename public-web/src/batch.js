@@ -327,6 +327,8 @@
    const settlementCell=cell(tr,"","batch-settlement-editor");
    const settlementDetails=formControl("details");settlementDetails.open=openSettlementRows.has(i);
    settlementDetails.appendChild(formControl("summary",{text:"納付・還付の参考比較（任意）"}));
+   if(r.sourceWithheldHint?.year===r.originalYear&&r.sourceYear===r.originalYear&&r.originalYear===2025)
+    settlementDetails.appendChild(formControl("p",{text:"原票（"+r.sourceWithheldHint.year+"年分）の源泉徴収税額候補："+yen(r.sourceWithheldHint.amount)+"。試算年の税額は原票を確認して別途入力してください。"}));
    settlementDetails.appendChild(formControl("p",{text:"確定申告のみ。試算年の金額を入力。該当なしは0、未確認は空欄。寄附前後とも同じ前払税額の当初確定申告で比較します。主表示・経済性は従来の年税額基準です。"}));
    for(const [key,title] of [["settlementYear","精算対象年（西暦）"],["settlementWithheld","試算年の源泉徴収税額"],["settlementAdvance","試算年の予定納税額"]]){
     const label=formControl("label",{text:title});

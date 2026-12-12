@@ -978,6 +978,8 @@
     document.getElementById("sourceFamilyCountHints").textContent="";
     document.getElementById("premiumCopyStatus").textContent="";
     form.elements.namedItem("medicalNetPaidYen").value="";
+    delete form.dataset.ocrSourceWithheld;
+    document.getElementById("settlementSourceHint").textContent="";
     ["settlementYear","settlementWithheld","settlementAdvance"].forEach(name=>form.elements.namedItem(name).value="");
     form.elements.namedItem("settlementReviewed").checked=false;
     ["mortgageSourceApplied","mortgageSourcePossible","mortgageFirstYearPossible","mortgageMoveInYear","mortgageCapClass"].forEach(function(name){form.elements.namedItem(name).value="";});
@@ -1100,6 +1102,12 @@
   });
   form.addEventListener("ocr-source-transferred",revealRelevantPanels);
   form.addEventListener("ocr-source-transferred",function(){
+    const n=strictYen(form.dataset.ocrSourceWithheld),year=Number(form.dataset.ocrYear);
+    const hint=document.getElementById("settlementSourceHint");
+    hint.textContent=year===2025&&n!==null&&n<=100000000?
+      "原票（"+year+"年分）の源泉徴収税額候補："+yen(n)+"。当年の精算額には自動転記しません。同年の場合も原票を確認して入力してください。":"";
+  });
+  form.addEventListener("ocr-source-transferred",function(){
     var insuranceNote=document.getElementById("sourceInsuranceDeductionHints");
     if(insuranceNote){
       insuranceNote.textContent="";
@@ -1180,6 +1188,8 @@
     form.classList.remove("deduction-override-active");
     if(overrideNotice)overrideNotice.hidden=true;
     delete form.dataset.ocrYear;
+    delete form.dataset.ocrSourceWithheld;
+    document.getElementById("settlementSourceHint").textContent="";
     delete form.dataset.ocrFamilyCountHints;delete form.dataset.ocrSpouseIncome;
     delete form.dataset.ocrInsuranceDeductionHints;
     var insuranceHintNote=document.getElementById("sourceInsuranceDeductionHints");if(insuranceHintNote)insuranceHintNote.textContent="";

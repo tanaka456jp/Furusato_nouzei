@@ -972,3 +972,16 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
   r.settlementReviewed=true;runFamily(r);assert.equal(batch.outputSettlement(r).status,"HOLD");
   assert.ok(columns(r).slice(57).every(v=>v===""));
  }
+
+ // Original withholding is review-only and never becomes a settlement
+ // input, even when the original year and target year match.
+ for(const y of [2025,2026]){
+  const r=fixture(1,{...basic2025,optionalCandidates:{sourceWithheldHint:123456}},y);
+  assert.deepEqual(r.sourceWithheldHint,{year:2025,amount:123456});
+  assert.equal(r.settlementWithheld,"");assert.equal(r.settlementReviewed,false);
+  assert.ok(columns(r).slice(56).every(v=>v===""));
+ }
+ for(const hint of [undefined,-1,100000001,"123456"]){
+  const r=fixture(1,{...basic2025,optionalCandidates:{sourceWithheldHint:hint}},2026);
+  assert.equal(r.sourceWithheldHint,undefined);
+ }
