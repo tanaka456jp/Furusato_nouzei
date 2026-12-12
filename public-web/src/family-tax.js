@@ -626,6 +626,34 @@
    selfPayYen,within2000:selfPayYen<=2000,excessOver2000Yen:Math.max(0,selfPayYen-2000),
    scope:"TWO_ORIGINAL_RETURNS_SAME_PREPAYMENTS",uiIntegrated:false}};
  }
+ // Node-only maximum search after original-return settlement. The
+ // existing browser references remain unchanged until source and form
+ // acceptance. Unsupported probes invalidate the maximum, not merely
+ // their individual candidate. Never substitute an unrounded reference.
+ function filingSettlementGrid(request,settlement){
+  const base=filingSettlementComparison(request,2000,settlement);
+  if(base.status!=="COMPONENTS_ONLY")return base;
+  const {kind,tax}=request;
+  const ctx=kind==="mortgage"?mortgageContext({tax,housing:request.housing,filing:"return"}):
+   kind==="high"?highCore(tax,true):calculateCore(tax,true);
+  const cap=kind==="mortgage"?ctx.incomeCap:ctx.calculation?.incomeCapYen;
+  if(!valid(cap,6000000)||cap<2000)return hold("精算全件探索の対象範囲を確認できません");
+  let maximum=null,prefix=null,firstFailure=null,unsupported=0,checked=0,atMaximum=null;
+  for(let donation=2000;donation<=cap;donation+=1000){
+   const out=donation===2000?base:filingSettlementComparison(request,donation,settlement);
+   checked++;
+   if(out.status!=="COMPONENTS_ONLY"){unsupported++;continue;}
+   const c=out.calculation;
+   if(c.within2000){
+    maximum=donation;atMaximum=c;
+    if(firstFailure===null&&unsupported===0)prefix=donation;
+   }else if(firstFailure===null)firstFailure=donation;
+  }
+  if(unsupported||maximum===null)return {...hold("精算全件探索の全候補を確認できません"),diagnostics:{checked,unsupported}};
+  return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,calculation:{
+   maximumReferenceYen:maximum,conservativePrefixYen:prefix,firstFailureYen:firstFailure,
+   checked,gridStepYen:1000,atMaximum,scope:"TWO_ORIGINAL_RETURNS_SAME_PREPAYMENTS",uiIntegrated:false}};
+ }
  function mortgagePrefix(request){
   const ctx=mortgageContext(request);
   if(ctx.status!=="COMPONENTS_ONLY")return ctx;
@@ -640,5 +668,5 @@
   return {status:"COMPONENTS_ONLY",release:"HOLD",donationLimitYen:null,
    calculation:{conservativePrefixYen:last,firstFailureYen:firstFailure,stopOnFirstFailure:true,atPrefix:ctx.trial(last).calculation}};
  }
- return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
+ return Object.freeze({calculate,calculateNoTax,classifyBasicNoTax,medicalFilingCalculation,filingTrial,filingPrefix,highSalaryCalculate,highSalaryMedicalFilingCalculation,highSalaryFilingTrial,highSalaryFilingPrefix,mortgageTrial,mortgagePrefix,mortgageFilingReference,reconcileMortgageSource,...(nodeDiagnostics?{mortgageFilingGrid,filingSettlementComparison,filingSettlementGrid}:{}),...(reliefResearch?{mortgageReliefResearchTrial,reliefResearchPrefix}: {})});
 }));

@@ -3002,3 +3002,54 @@ console.log(JSON.stringify({schema:"web-high-salary-tax-integration/v1",highCase
  assert.equal(api.filingSettlementComparison(req,1,s).status,"HOLD");
  console.log(JSON.stringify({schema:"web-filing-settlement-signed-balance/v1",checks,mortgageCases:3,uiIntegrated:false,release:"HOLD"}));
 }
+
+ // Additional settlement grid and high-income integration checks.
+{
+ const api=require("../src/family-tax.js");
+ const round=n=>n>0n?n-n%100n:n;
+ const balance=(t,w,p)=>round(round(BigInt(t)-BigInt(w))-BigInt(p));
+ let grids=0,candidates=0,highChecks=0;
+ for(const year of [2025,2026])for(const municipality of ["standard","designated"]){
+  const tax={year,salaryIncome:5200000,socialInsurance:1000000,municipality,spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+  const request={kind:"ordinary",filing:"return",tax};
+  const settlement={year,withheldYen:year===2025?0:280000,advanceYen:0,reviewed:true,allPrepaymentsPaid:true};
+  const result=api.filingSettlementGrid(request,settlement);
+  assert.equal(result.status,"COMPONENTS_ONLY",result.reason);
+  assert.equal(result.donationLimitYen,null);assert.equal(result.release,"HOLD");
+  let max=null,prefix=null,firstFailure=null,checked=0;
+  for(let d=2000;d<=1560000;d+=1000){
+   const t=api.filingTrial(tax,d).calculation;
+   const n=Number(balance(t.nationalBefore.total,settlement.withheldYen,0)-balance(t.nationalAfter.total,settlement.withheldYen,0));
+   if(d-n-t.residentSavingYen<=2000){max=d;if(firstFailure===null)prefix=d;}
+   else if(firstFailure===null)firstFailure=d;
+   checked++;
+  }
+  const c=result.calculation;
+  assert.deepEqual([c.maximumReferenceYen,c.conservativePrefixYen,c.firstFailureYen,c.checked],[max,prefix,firstFailure,checked]);
+  assert.equal(c.atMaximum.donationYen,max);assert.ok(c.atMaximum.within2000);assert.equal(c.uiIntegrated,false);
+  grids++;candidates+=checked;
+  const high={adjustment:{...adjBase,year,grossSalary:15000000,relatives:[]},tax:{...highTax,municipality,socialAndContributions:1800000}};
+  const highRequest={kind:"high",filing:"return",tax:high};
+  for(const d of [2000,100000,300000]){
+   const t=api.highSalaryFilingTrial(high,d);
+   assert.equal(t.status,"ESTIMATE",t.reason);
+   const {nationalBefore,nationalAfter,residentSavingYen}=t.calculation;
+   for(const withheldYen of [0,nationalAfter.total-1,nationalAfter.total+1,nationalBefore.total+1]){
+    const s={...settlement,withheldYen,advanceYen:50000};
+    const out=api.filingSettlementComparison(highRequest,d,s);
+    assert.equal(out.status,"COMPONENTS_ONLY",out.reason);
+    const n=Number(balance(nationalBefore.total,withheldYen,50000)-balance(nationalAfter.total,withheldYen,50000));
+    assert.equal(out.calculation.nationalSavingYen,n);
+    assert.equal(out.calculation.selfPayYen,d-n-residentSavingYen);
+    highChecks++;
+   }
+  }
+ }
+ const low={year:2026,salaryIncome:2020000,socialInsurance:450000,municipality:"standard",spouse:null,relatives:[],conditions:"salary-basic-social-family-only-reviewed"};
+ const s={year:2026,withheldYen:0,advanceYen:0,reviewed:true,allPrepaymentsPaid:true};
+ const incomplete=api.filingSettlementGrid({kind:"mortgage",filing:"return",tax:low,housing:{moveInYear:2026,capClass:"standard5",possibleYen:300000,eligibilityReviewed:true}},s);
+ assert.equal(incomplete.status,"HOLD");assert.equal(incomplete.donationLimitYen,null);assert.ok(incomplete.diagnostics?.unsupported>0);
+ assert.equal(api.filingSettlementGrid({kind:"ordinary",filing:"return",tax:low},{...s,reviewed:false}).status,"HOLD");
+ assert.equal(grids,4);assert.equal(candidates,6236);assert.equal(highChecks,48);
+ console.log(JSON.stringify({schema:"web-filing-settlement-grid/v1",grids,candidates,highChecks,uiIntegrated:false,release:"HOLD"}));
+}
