@@ -462,3 +462,47 @@ for(const year of [2025,2026]){
  }
 }
 console.log("RASTER_WITHHELD_CELL_RESEARCH_PASS; no product transfer or real OCR proof");
+
+ // Only the two correctly positioned printed codes may be ignored.
+ // They are not digital form authentication or a substitute for the amount.
+ for(const year of [2025,2026]){
+  const rv=sr.reviewText(tableText.replace("令和8年分",year===2025?"令和7年分":"令和8年分"));
+  const code=(text,x0,y0,x1,y1)=>({text,bbox:{x0,y0,x1,y1}});
+  const make=(amount,edit=()=>{})=>{
+   const b=tableBlocks(),l=b[0].paragraphs[0].lines;
+   l[7].text=amount;
+   l.push(code("G07",835,225,850,235),code("G08",825,243,840,253));
+   edit(l);
+   return region.planWithheldCell(b,1100,1000,rv);
+  };
+  for(const amount of ["0","123,400円"]){
+   const a=make(amount),b=make(amount);
+   assert.equal(a.status,"RESEARCH_READY");
+   assert.equal(a.codeBoxes.length,2);
+   const match=region.assessWithheldCell(a,b,{text:amount,confidence:95});
+   assert.equal(match.status,"RESEARCH_MATCH");
+   assert.equal(match.amount,sr.parseYen(amount));
+   assert.equal(match.eligibleForManualTransfer,false);
+   assert.equal(match.autoApproved,false);
+   for(const edit of [
+    l=>l.pop(), // missing lower code
+    l=>l.splice(-2,1), // missing upper code
+    l=>l.push({...l.at(-1)}),
+    l=>{l.at(-2).text="G07 100";},
+    l=>{l.at(-1).text="G0B";},
+    l=>{l.at(-2).bbox.y0=245;l.at(-2).bbox.y1=255;},
+    l=>{l.at(-1).bbox.y0=225;l.at(-1).bbox.y1=235;},
+    l=>{l.at(-1).bbox.x0=970;l.at(-1).bbox.x1=985;},
+    l=>l.push(code("500",920,225,955,235)),
+    l=>{l[7].text="";},
+    l=>{l[7].text="G08";}
+   ])assert.equal(make(amount,edit).status,"HOLD");
+   const shifted=make(amount,l=>{l.at(-1).bbox.x0+=10;l.at(-1).bbox.x1+=10;});
+   assert.equal(shifted.status,"RESEARCH_READY");
+   assert.equal(region.assessWithheldCell(a,shifted,{text:amount,confidence:95}).status,"HOLD");
+   const uncoded=make(amount,l=>l.splice(-2));
+   assert.equal(uncoded.status,"RESEARCH_READY");
+   assert.equal(region.assessWithheldCell(a,uncoded,{text:amount,confidence:95}).status,"HOLD");
+  }
+ }
+ console.log("RASTER_WITHHELD_PRINTED_CODE_PAIR_PASS; synthetic only");
