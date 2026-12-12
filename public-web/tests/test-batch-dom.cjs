@@ -308,11 +308,13 @@ function type(idx,key,value){
  assert.equal(first().querySelector(".batch-result").textContent,limit);
  assert.equal(first().querySelector(".batch-settlement-status").textContent,"精算参考");
  assert.equal(first().querySelectorAll(".batch-settlement-result").length,8);
+ const se=[...first().querySelectorAll(".batch-settlement-economics")];
+ assert.equal(se.length,3);assert.match(se[0].textContent,/円$/);assert.match(se[1].textContent,/^-?\d+\.\d{2}%$/);assert.match(se[2].textContent,/円$/);
  assert.ok([...first().querySelectorAll(".batch-settlement-result")].every(x=>x.textContent.endsWith("円")));
  assert.ok([...d.querySelectorAll("#batchRows tr:nth-child(2) .batch-settlement-result")].every(x=>x.textContent==="—"));
  choose(0,"settlementWithheld").value="0";win.dispatchEvent(new win.Event("beforeprint"));
  assert.equal(choose(0,"settlementReviewed").checked,false);
- assert.ok([...first().querySelectorAll(".batch-settlement-result")].every(x=>x.textContent==="—"));
+ assert.ok([...first().querySelectorAll(".batch-settlement-result,.batch-settlement-economics")].every(x=>x.textContent==="—"));
  assert.equal(d.getElementById("batchDownload").disabled,true);
  assert.equal(d.getElementById("batchPrint").disabled,true);
  change(0,"settlementReviewed",true);d.getElementById("batchCalculate").click();

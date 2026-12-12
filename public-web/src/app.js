@@ -58,6 +58,13 @@
      ["精算後の住民税軽減額（仮）",c.residentSavingYen],
      ["精算後の実質自己負担額（仮）",c.selfPayYen],
      ["精算後の2,000円超過額（仮）",c.excessOver2000Yen]].forEach(p=>{add("dt",dl,p[0]);add("dd",dl,yen(p[1]));});
+    const economics=window.FurusatoBatchCore?.trialEconomics(c.donationYen,c.selfPayYen,input.giftRate);
+    if(economics){
+      add("dt",dl,"精算後の税負担軽減額（仮）");add("dd",dl,yen(economics.savingYen));
+      add("dt",dl,"精算後の損益分岐率（返礼品価値に対する負担率）");add("dd",dl,economics.breakEvenPercent??"—");
+      add("dt",dl,"精算後の経済的メリット（仮）");add("dd",dl,economics.netBenefitYen===null?"—":yen(economics.netBenefitYen));
+      add("p",section,"上記の返礼品評価率・想定価値を共通使用します。評価率0%では負担率を表示しません。100%は損益分岐（表示丸めあり）です。","muted");
+    }
   }
   var premiumKeys=["generalNew","generalOld","medicalNew","pensionNew","pensionOld","earthquake","longTermOld"];
   function readInsurance(prefix,reviewName){

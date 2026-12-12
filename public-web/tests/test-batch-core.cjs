@@ -966,7 +966,18 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
   assert.equal(r.donationLimitYen,limit);assert.deepEqual(r.comparison.trial,oldTrial);
   const s=batch.outputSettlement(r);assert.equal(s.status,"精算参考");
   assert.equal(s.values.selfPay,109000-s.values.nationalSaving-s.values.residentSaving);
-  assert.deepEqual(columns(r).slice(56),["精算参考","2026","300000","0",...batch.SETTLEMENT_KEYS.map(k=>String(s.values[k]))]);
+  const se=batch.outputSettlementEconomics(r);
+  assert.equal(se.savingYen,s.values.nationalSaving+s.values.residentSaving);
+  assert.equal(se.netBenefitYen,32700-s.values.selfPay);
+  assert.equal(se.breakEvenPercent,(Math.ceil(s.values.selfPay*10000/32700)/100).toFixed(2)+"%");
+  assert.deepEqual(columns(r).slice(56),["精算参考","2026","300000","0",...batch.SETTLEMENT_KEYS.map(k=>String(s.values[k])),String(se.savingYen),se.breakEvenPercent,String(se.netBenefitYen)]);
+  for(const rate of ["20","0","31",""]){
+   batch.edit(r,"giftRate",rate);assert.equal(batch.outputSettlementEconomics(r),null);assert.ok(columns(r).slice(56).every(v=>v===""));
+   runFamily(r);const e=batch.outputSettlementEconomics(r);assert.equal(e.savingYen,se.savingYen);
+   if(rate==="20"){assert.equal(e.netBenefitYen,21800-s.values.selfPay);}
+   else {assert.equal(e.breakEvenPercent,null);assert.equal(e.netBenefitYen,rate==="0"?-s.values.selfPay:null);}
+  }
+  batch.edit(r,"giftRate","30");runFamily(r);
   r.settlementWithheld="0";assert.equal(batch.outputSettlement(r),null);assert.ok(columns(r).slice(56).every(v=>v===""));
   batch.edit(r,"settlementAdvance","1");assert.equal(r.settlementReviewed,false);
   r.settlementReviewed=true;runFamily(r);assert.equal(batch.outputSettlement(r).status,"HOLD");
