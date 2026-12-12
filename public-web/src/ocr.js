@@ -760,6 +760,10 @@
       const sameLinePlan=aReview.fullyExtracted&&typeof regions?.plan==="function"&&
         typeof regions?.assessRechecks==="function"
         ?regions.plan(a?.data?.blocks,original.width,original.height,aReview.candidates):null;
+      // Only the uncorrected image / empty text-layer route may offer a
+      // raster withholding candidate. Never infer a coded R8 layout.
+      const withheldA=allowGridRecovery&&!rectified&&!deskewed&&!faintBase&&
+        firstPlan?.status==="READY"&&regions?.planWithheldCell?.(a?.data?.blocks,original.width,original.height,aReview);
       a=null;
       // The second full-size canvas is only needed after the original read.
       // Avoid holding its backing store during worker startup or a first-pass
@@ -782,6 +786,8 @@
           window.FurusatoSlipReview.reviewText(b?.data?.text));
         const agreed=regions.agreeSeparate(firstPlan,second);
         if(agreed.status!=="READY")return compared;
+        const withheldB=withheldA?.status==="RESEARCH_READY"&&regions.planWithheldCell(
+          b?.data?.blocks,enhanced.width,enhanced.height,window.FurusatoSlipReview.reviewText(b?.data?.text));
         // The two page responses are no longer needed once the strict
         // geometry agreement has produced the bounded crop plan.
         a=null;b=null;
@@ -802,6 +808,24 @@
           }finally{crop.width=0;crop.height=0;}
         }
         const checked=regions.assessSeparate(values,agreed);
+        if(checked.eligibleForManualTransfer===true&&withheldA?.status==="RESEARCH_READY"&&
+           withheldB?.status==="RESEARCH_READY"&&withheldA.year===withheldB.year&&
+           withheldA.amount===withheldB.amount&&typeof regions.assessWithheldCell==="function"){
+          const region=withheldA.rectangle,crop=document.createElement("canvas");
+          try{
+            ensureCurrent();
+            crop.width=region.width*3;crop.height=region.height*3;
+            const ctx=crop.getContext("2d");
+            if(!ctx)throw Error("FIELD_REGION_CANVAS_UNAVAILABLE");
+            ctx.fillStyle="#fff";ctx.fillRect(0,0,crop.width,crop.height);
+            ctx.drawImage(original,region.left,region.top,region.width,region.height,0,0,crop.width,crop.height);
+            const rec=await recognizeAt(session,"SEPARATE_CROP",crop);
+            ensureCurrent();
+            const hint=regions.assessWithheldCell(withheldA,withheldB,{text:rec?.data?.text,confidence:rec?.data?.confidence});
+            if(hint.status==="RESEARCH_MATCH"&&hint.year===checked.year&&Number.isSafeInteger(hint.amount))
+              checked.rasterWithheldHint={year:hint.year,amount:hint.amount};
+          }finally{crop.width=0;crop.height=0;}
+        }
         return guarded(checked.eligibleForManualTransfer===true?checked:compared);
       }
       // If the original OCR returns exact positions for all four labels,
@@ -1231,6 +1255,12 @@
       [2025,2026].includes(selected)&&
       (referenceYear===selected||referenceYear===selected-1);
   }
+  function validRasterWithheld(r){
+    const h=r?.rasterWithheldHint;
+    return r?.schema==="furusato-slip-separate-cell-review/v1"&&r.eligibleForManualTransfer===true&&
+      [2025,2026].includes(r.year)&&h?.year===r.year&&Number.isSafeInteger(h.amount)&&
+      h.amount>=0&&h.amount<=100000000&&h.amount<=r.candidates?.salaryGross;
+  }
   function displayReview(r){
     // A pre-checked consent made during the asynchronous scan is invalid.
     acceptCheck.checked=false;
@@ -1336,6 +1366,11 @@
       if(Number.isSafeInteger(n)&&n>=0){
         const li=document.createElement("li");li.textContent=label+"："+(Object.prototype.hasOwnProperty.call(countLabels,key)?String(n)+"人":key==="mortgageMoveInYear"?String(n)+"年":n.toLocaleString("ja-JP")+"円")+"（原票照合候補）";ul.appendChild(li);
       }
+    }
+    if(validRasterWithheld(r)){
+      const li=document.createElement("li");
+      li.textContent="源泉徴収税額（画像・原票年）："+r.rasterWithheldHint.amount.toLocaleString("ja-JP")+"円（原票照合候補）";
+      ul.appendChild(li);
     }
     report.appendChild(ul);
     if(r.socialZeroManuallyConfirmed===true){const note=document.createElement("p");note.textContent="社会保険料等：原票空欄を手動確認して0円設定（自動読取ではありません）。";report.appendChild(note);}
@@ -1492,6 +1527,8 @@
     const withheld=review.optionalCandidates?.sourceWithheldHint;
     if((review.year===2025||(review.year===2026&&review.r8VerifiedLayout===true))&&Number.isSafeInteger(withheld)&&withheld>=0&&withheld<=100000000)
       form.dataset.ocrSourceWithheld=String(withheld);
+    else if(validRasterWithheld(review))
+      form.dataset.ocrSourceWithheld=String(review.rasterWithheldHint.amount);
     // Prefill reviewed candidates only. Do not infer missing values as zero
     // or check a review checkbox; original and target conditions still need confirmation.
     const high=review.candidates.salaryGross>8500000;
