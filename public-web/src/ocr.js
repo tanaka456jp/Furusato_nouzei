@@ -549,7 +549,7 @@
       isEvalSupported:false,useSystemFonts:false,stopAtErrors:true,
       maxImageSize:MAX_PDF_IMAGE_PIXELS});
     var session={task:task,renderTask:null,stopPromise:null,
-      textReader:null,textReaderCancelled:false};
+      textReader:null,textReaderCancelled:false,singlePageOnly:pageLimit===1};
     activePdfSession=session;
     try{
       var document=await task.promise;
@@ -1075,9 +1075,24 @@
   // page-by-page batch screening. Never assumes consecutive pages are the
   // same taxpayer; each page is isolated and must be reviewed independently.
   async function analyzePdfPage(page,pdfSession,isStale,includeRecipient,provided,half=false){
-    var canvas=null,result;
+    var canvas=null,result,pageReleased=false;
     function ensureCurrent(){
       if(isStale())throw Error("OCR_SOURCE_CANCELLED");
+    }
+    function releasePage(){
+      if(pageReleased||!page||typeof page.cleanup!=="function")return;
+      try{pageReleased=page.cleanup()!==false;}catch(_){}
+    }
+    async function releaseBeforeOcr(){
+      // The rendered canvas owns its pixels independently. Release PDF.js
+      // operator/image caches before allocating the OCR worker. Batch needs
+      // the document for later pages; single mode does not.
+      releasePage();
+      if(pdfSession.singlePageOnly===true){
+        await stopPdfSession(pdfSession);
+        pageReleased=true;
+      }
+      ensureCurrent();
     }
     try{
           var extracted=provided||await digitalPdfText(page,pdfSession,isStale);
@@ -1092,6 +1107,7 @@
             // This is the only fallback for EMPTY, not for malformed layers.
             canvas=await rasterizePdf(page,pdfSession,true);
             ensureCurrent();
+            await releaseBeforeOcr();
             result=await twoPass(canvas,isStale,true);
           }else{
           var digital=window.FurusatoSlipReview.reviewDigitalPdf(extracted.text);
@@ -1172,6 +1188,7 @@
           }else{
             canvas=await rasterizePdf(page,pdfSession);
             ensureCurrent();
+            await releaseBeforeOcr();
             result=await twoPass(canvas,isStale);
           }
           }
@@ -1196,9 +1213,7 @@
       return result;
     }finally{
       if(canvas){canvas.width=0;canvas.height=0;}
-      if(page&&typeof page.cleanup==="function"){
-        try{page.cleanup();}catch(_){}
-      }
+      releasePage();
     }
   }
   // The batch UI only receives vetted year/four-value candidates, never
