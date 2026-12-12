@@ -99,6 +99,7 @@ win.FurusatoImageQuality={assessCanvas:()=>({status:"REVIEW"})};
 evaluate("ocr-perspective.js");
 const deskewModel=win.FurusatoPerspective;
 let deskewMock=false,faintMock=false,rawOverride=null,rawRead=false;
+let withheldText="285,800円",withheldCrop=null,withheldSecond=null;
 win.FurusatoPerspective={tryRectify:()=>({status:"UNVERIFIED",canvas:null}),
  deskewConsistent:deskewModel.deskewConsistent,
  tryDeskew:()=>{if(!deskewMock)return {status:"UNVERIFIED",canvas:null};
@@ -140,12 +141,13 @@ win.Tesseract={OEM:{LSTM_ONLY:1},createWorker:async()=>{
    if(output?.blocks){
     const geometry=tableBlocks();
     if(separateConflict&&roiCalls===1)geometry[0].paragraphs[0].lines[4].text="7,100,000円";
+    geometry[0].paragraphs[0].lines[7].text=roiCalls===1&&withheldSecond!==null?withheldSecond:withheldText;
     roiCalls++;
     return {data:{text:tableText,blocks:geometry,confidence:95}};
    }
    const idx=roiCalls-2;roiCalls++;
    if(idx===0)assertEarlyRelease();
-   const value=lines[idx]?.[2];
+   const value=idx===4?(withheldCrop??withheldText):lines[idx]?.[2];
    return {data:{text:recheckWrong&&idx===2?"1,970,000円":value,confidence:94}};
   }
   if(output?.blocks)return {data:{text:full,confidence:95,get blocks(){
@@ -272,7 +274,8 @@ async function main(){
  await run();
  assert.equal(earlyReleaseChecks,2);
  checkEarlyRelease=false;
- assert.equal(calls-sepBefore,6);
+ assert.equal(calls-sepBefore,7);
+ assert.match(dom.getElementById("slipReview").textContent,/源泉徴収税額（画像・原票年）：285,800円/);
  assert.equal(transfer.disabled,false);
  assert.equal(form.elements.namedItem("salaryGross").value,"");
  assert.equal(dom.getElementById("slipConfirm").checked,false);
@@ -292,6 +295,33 @@ async function main(){
  assert.equal(calls-cropBefore,6);
  assert.equal(transfer.disabled,true);
  assert.equal(dom.getElementById("slipReview").textContent.includes("1,970,000"),false);
+ recheckWrong=false;
+ // Optional tax mismatch must not invalidate the four corroborated fields.
+ for(const [original,second,crop,want,reads] of [
+  ["0",null,null,"0",7],["123,400円",null,"123,401円",null,7],
+  ["123,400円","123,401円",null,null,6],["",null,null,null,6]
+ ]){
+  withheldText=original;withheldSecond=second;withheldCrop=crop;
+  file("synthetic-withheld.png");const before=calls;await run();
+  assert.equal(calls-before,reads);
+  assert.equal(transfer.disabled,false);
+  const report=dom.getElementById("slipReview").textContent;
+  assert.equal(report.includes("源泉徴収税額（画像・原票年）"),want!==null);
+  assert.equal(dom.getElementById("slipConfirm").checked,false);
+  if(want!==null){
+   dom.getElementById("slipConfirm").checked=true;
+   dom.getElementById("slipConfirm").dispatchEvent(new win.Event("change",{bubbles:true}));
+   transfer.click();
+   assert.equal(form.dataset.ocrSourceWithheld,want);
+   assert.equal(form.elements.namedItem("settlementWithheld").value,"");
+   assert.equal(form.elements.namedItem("settlementReviewed").checked,false);
+   assert.match(dom.getElementById("settlementSourceHint").textContent,/原票（2026年分）の源泉徴収税額候補/);
+  }
+  // A source change must clear the former candidate, even if the next
+  // optional amount is absent or rejected.
+  else assert.equal(form.dataset.ocrSourceWithheld,undefined);
+ }
+ withheldText="285,800円";withheldSecond=null;withheldCrop=null;
  // Mock only the positive geometry diagnosis. A matching ruled table
  // without verified monetary values must never be promoted to transfer.
  gridMode=true;separateMode=false;
