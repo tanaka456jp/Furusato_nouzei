@@ -702,6 +702,10 @@
           if(window.FurusatoImageQuality.assessCanvas(rectified).status!=="REVIEW")
             throw Error("RECTIFIED_IMAGE_QUALITY_HOLD");
           original=rectified;
+          // This route has no untouched-source OCR pass. The caller owns
+          // a disposable canvas, not the user's file or original preview.
+          // Retain it only if a correction implementation returns itself.
+          if(original!==image){image.width=0;image.height=0;}
         }
       }
       if(!rectified&&allowGridRecovery&&typeof window.FurusatoPerspective?.tryDeskew==="function"&&
@@ -741,6 +745,9 @@
         const untouched=await recognizeAt(session,"RAW_VETO",image);
         ensureCurrent();
         rawReview=window.FurusatoSlipReview.reviewText(untouched?.data?.text,true);
+        // From here on the veto uses only bounded observed tax fields.
+        // Never discard the raw pixels before the mandatory raw read.
+        if(original!==image){image.width=0;image.height=0;}
       }
       var a=await recognizeAt(session,"ORIGINAL",original,{}, {text:true,blocks:true});
       ensureCurrent();
