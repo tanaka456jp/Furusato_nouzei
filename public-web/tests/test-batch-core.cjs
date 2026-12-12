@@ -663,9 +663,9 @@ assert.equal(batch.trialEconomics(10000,3000,"0").breakEvenPercent,null);
 assert.equal(batch.trialEconomics(10000,3000,"31").netBenefitYen,null);
 assert.equal(batch.trialEconomics(10000,3000,"").giftRate,null);
 assert.equal(batch.trialEconomics(10000,-100,"30").breakEvenPercent,"-3.33%");
-assert.deepEqual(columns(mr).slice(51),[String(economics.savingYen),economics.breakEvenPercent,String(economics.giftRate),String(economics.giftValueYen),String(economics.netBenefitYen)]);
+assert.deepEqual(columns(mr).slice(51,56),[String(economics.savingYen),economics.breakEvenPercent,String(economics.giftRate),String(economics.giftValueYen),String(economics.netBenefitYen)]);
 assert.equal(batch.outputEconomics(c),null);
-assert.deepEqual(columns(c).slice(51),["","","","",""]);
+assert.deepEqual(columns(c).slice(51,56),["","","","",""]);
 assert.ok(mr.comparison.filing<mr.comparison.oneStop);
 assert.equal(mr.comparison.filingMethod,"FULL_GRID");
 assert.match(mr.calculationBasis,/確定申告千円全件探索最大参考/);
@@ -688,7 +688,7 @@ for(const mutate of [r=>{r.mortgageReviewed=false;},r=>{r.mortgageSourceApplied=
  r=>{r.mortgageMoveInYear="2025";},r=>{r.mortgageCapClass="";},r=>{r.sourceIndicators.hasOtherIncome=true;}]){
  const r=mortgageFixture();runFamily(r);assert.equal(batch.canOutputEstimate(r),true);mutate(r);
  assert.equal(batch.canOutputEstimate(r),false);assert.deepEqual(columns(r).slice(47,51),Array(4).fill(""));
- assert.equal(batch.outputEconomics(r),null);assert.deepEqual(columns(r).slice(51),["","","","",""]);
+ assert.equal(batch.outputEconomics(r),null);assert.deepEqual(columns(r).slice(51,56),["","","","",""]);
  runFamily(r);assert.equal(r.status,"HOLD",r.reason);assert.equal(r.donationLimitYen,null);
 }
 // Possible amount precision: valid explicit and inferred amount accepted,
@@ -950,3 +950,25 @@ console.log("PUBLIC_BATCH_PER_PAGE_LOCAL_SAFETY_SYNTHETIC_PASS; no private slips
  assert.equal(familySource.reconcile({...nativeSourceInput,nativeTwoUp:true,countHints:{familyUnder16Count:2}},win.FurusatoEngine).status,"HOLD");
  assert.equal(familySource.reconcile({...nativeSourceInput,nativeTwoUp:true,countHints:{familyOtherCount:1}},win.FurusatoEngine).status,"HOLD");
  console.log("PUBLIC_NATIVE_TWO_UP_R8_SOURCE_COUNT_RECONCILIATION_PASS");
+
+ // Optional settlement does not replace the main reference, and only
+ // confirmed, current results enter the newly appended CSV columns.
+ for(const r of [fixture(1,basic2026),firstYearFixture(2026,"standard")]){
+  Object.assign(r,{confirmed:true,noExclusions:true,filing:"return",trialInput:"109000"});
+  runFamily(r);
+  assert.equal(batch.canOutputEstimate(r),true,r.reason);
+  const limit=r.donationLimitYen,oldTrial={...r.comparison.trial};
+  for(const [key,val] of Object.entries({settlementYear:"2026",settlementWithheld:"300000",settlementAdvance:"0"}))batch.edit(r,key,val);
+  runFamily(r);assert.equal(batch.outputSettlement(r).status,"HOLD");
+  assert.ok(columns(r).slice(57).every(v=>v===""));
+  r.settlementReviewed=true;runFamily(r);
+  assert.equal(batch.canOutputEstimate(r),true,r.reason);
+  assert.equal(r.donationLimitYen,limit);assert.deepEqual(r.comparison.trial,oldTrial);
+  const s=batch.outputSettlement(r);assert.equal(s.status,"精算参考");
+  assert.equal(s.values.selfPay,109000-s.values.nationalSaving-s.values.residentSaving);
+  assert.deepEqual(columns(r).slice(56),["精算参考","2026","300000","0",...batch.SETTLEMENT_KEYS.map(k=>String(s.values[k]))]);
+  r.settlementWithheld="0";assert.equal(batch.outputSettlement(r),null);assert.ok(columns(r).slice(56).every(v=>v===""));
+  batch.edit(r,"settlementAdvance","1");assert.equal(r.settlementReviewed,false);
+  r.settlementReviewed=true;runFamily(r);assert.equal(batch.outputSettlement(r).status,"HOLD");
+  assert.ok(columns(r).slice(57).every(v=>v===""));
+ }

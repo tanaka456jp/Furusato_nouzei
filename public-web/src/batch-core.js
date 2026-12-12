@@ -28,6 +28,23 @@
   const raw=row.medicalNetPaidYen;
   return typeof raw==="string"&&/^[1-9][0-9]{0,11}$/.test(raw)&&Number(raw)<=100000000000?Number(raw):null;
  }
+ const SETTLEMENT_FIELDS=Object.freeze(["settlementYear","settlementWithheld","settlementAdvance"]);
+ const SETTLEMENT_KEYS=Object.freeze(["beforePayable","beforeRefund","afterPayable","afterRefund","nationalSaving","residentSaving","selfPay","excess"]);
+ function settlementActive(row){return row.settlementReviewed===true||SETTLEMENT_FIELDS.some(k=>row[k]!=="");}
+ function settlementFor(row,engine,trial,kind){
+  if(!settlementActive(row))return null;
+  const hold={status:"HOLD",values:null};
+  if(row.filing!=="return"||row.settlementYear!==String(row.year)||row.settlementReviewed!==true||
+     !/^(0|[1-9][0-9]{0,8})$/.test(row.settlementWithheld)||!/^(0|[1-9][0-9]{0,8})$/.test(row.settlementAdvance)||
+     typeof engine?.settlementFromAcceptedTrial!=="function")return hold;
+  const e=engine.settlementFromAcceptedTrial(trial,kind,row.year,trial?.calculation?.donationYen,{
+   year:row.year,withheldYen:Number(row.settlementWithheld),advanceYen:Number(row.settlementAdvance),reviewed:true,allPrepaymentsPaid:true});
+  if(e?.status!=="COMPONENTS_ONLY"||e.donationLimitYen!==null||e.release!=="HOLD")return hold;
+  const c=e.calculation;
+  return {status:"精算参考",values:{beforePayable:c.before.payableYen,beforeRefund:c.before.refundYen,
+   afterPayable:c.after.payableYen,afterRefund:c.after.refundYen,nationalSaving:c.nationalSavingYen,
+   residentSaving:c.residentSavingYen,selfPay:c.selfPayYen,excess:c.excessOver2000Yen}};
+ }
  const MORTGAGE_FIELDS=Object.freeze(["mortgageSourceApplied","mortgageSourcePossible","mortgageFirstYearPossible","mortgageMoveInYear","mortgageCapClass"]);
  const MORTGAGE_SUMMARY_KEYS=Object.freeze(["sourceAppliedYen","possibleYen","nationalHousingYen","residentHousingYen"]);
  function mortgageActive(row){return row.sourceIndicators?.hasMortgage===true||row.mortgageReviewed===true||MORTGAGE_FIELDS.some(k=>row[k]!=="");}
@@ -78,7 +95,7 @@
  function holdRow(page,reason){
   return {page,label:"",year:null,sourceYear:null,candidates:null,originalCandidates:null,sourceIndicators:{},deductionsOverrideActive:false,appliedDeductionsYen:null,sourceValid:false,
    confirmed:false,noExclusions:false,forecastReviewed:false,filing:"one-stop",municipality:"",calculatedMunicipality:null,calculatedFiling:null,residentLevyYen:null,calculationBasis:null,
-   trialInput:"",giftRate:"30",familySourceText:"",familyTargetText:"",familyReviewed:false,insuranceReviewed:false,otherSourceText:"",otherTargetText:"",otherReviewed:false,otherSummary:null,medicalNetPaidYen:"",medicalSummary:null,highReviewed:false,highSummary:null,mortgageReviewed:false,mortgageSummary:null,...Object.fromEntries(MORTGAGE_FIELDS.map(k=>[k,""])),...Object.fromEntries(HIGH_FIELDS.map(k=>[k,""])),...Object.fromEntries(PREMIUM_FIELDS.map(k=>[k,""])),originalYear:null,familySummary:null,insuranceSummary:null,comparison:null,calculatedSnapshot:null,status:"HOLD",donationLimitYen:null,reason:reason||"読取・確認待ち"};
+   trialInput:"",giftRate:"30",settlementReviewed:false,settlementSummary:null,...Object.fromEntries(SETTLEMENT_FIELDS.map(k=>[k,""])),familySourceText:"",familyTargetText:"",familyReviewed:false,insuranceReviewed:false,otherSourceText:"",otherTargetText:"",otherReviewed:false,otherSummary:null,medicalNetPaidYen:"",medicalSummary:null,highReviewed:false,highSummary:null,mortgageReviewed:false,mortgageSummary:null,...Object.fromEntries(MORTGAGE_FIELDS.map(k=>[k,""])),...Object.fromEntries(HIGH_FIELDS.map(k=>[k,""])),...Object.fromEntries(PREMIUM_FIELDS.map(k=>[k,""])),originalYear:null,familySummary:null,insuranceSummary:null,comparison:null,calculatedSnapshot:null,status:"HOLD",donationLimitYen:null,reason:reason||"読取・確認待ち"};
  }
  function fromPage(page,review,targetYear){
   const row=holdRow(page,"原票の確認待ち");
@@ -178,14 +195,14 @@
  function snapshot(row){
   return JSON.stringify([row.page,row.sourcePage,row.sourceSlot,row.label,row.year,row.sourceYear,row.candidates,
     row.originalCandidates,row.nativeTwoUpSource,row.sameYearPremiumPrefill,row.socialZeroEligible,row.socialZeroManuallyConfirmed,row.sourceIndicators,row.familyCountHints,row.spouseIncomeHint,row.insuranceDeductionHints,row.sourceValid,row.deductionsOverrideActive,
-    row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,row.giftRate,
+    row.confirmed,row.noExclusions,row.forecastReviewed,row.municipality,row.filing,row.trialInput,row.giftRate,row.settlementReviewed,...SETTLEMENT_FIELDS.map(k=>row[k]),
     row.originalYear,row.familySourceText,row.familyTargetText,row.familyReviewed,row.insuranceReviewed,row.otherReviewed,...OTHER_FIELDS.map(k=>row[k]),...MEDICAL_FIELDS.map(k=>row[k]),row.highReviewed,...HIGH_FIELDS.map(k=>row[k]),row.mortgageReviewed,...MORTGAGE_FIELDS.map(k=>row[k]),
     ...PREMIUM_FIELDS.map(k=>row[k])]);
  }
  function invalidate(row){
   row.status="HOLD";row.donationLimitYen=null;row.appliedDeductionsYen=null;
   row.calculatedMunicipality=null;row.calculatedFiling=null;row.residentLevyYen=null;row.calculationBasis=null;
-  row.comparison=null;row.familySummary=null;row.insuranceSummary=null;row.otherSummary=null;row.medicalSummary=null;row.highSummary=null;row.mortgageSummary=null;row.calculatedSnapshot=null;
+  row.comparison=null;row.settlementSummary=null;row.familySummary=null;row.insuranceSummary=null;row.otherSummary=null;row.medicalSummary=null;row.highSummary=null;row.mortgageSummary=null;row.calculatedSnapshot=null;
  }
  function edit(row,key,value){
   if(!row||typeof row!=="object")throw Error("BATCH_ROW_INVALID");
@@ -221,6 +238,9 @@
       }
     }
     row[key]=next;
+  }else if(SETTLEMENT_FIELDS.includes(key)){
+    row[key]=String(value??"").slice(0,9);row.settlementReviewed=false;
+    invalidate(row);row.reason="精算条件を変更しました。再試算してください";return row;
   }else if(key==="trialInput"||key==="giftRate"){
     row[key]=String(value??"").slice(0,key==="giftRate"?3:12);
     invalidate(row);row.reason="寄附試算条件を変更しました。再試算してください";return row;
@@ -241,7 +261,7 @@
     [2025,2026].includes(row.sourceYear)&&
     [2025,2026].includes(row.year)&&
     FIELDS.every(k=>safeAmount(row.candidates[k]));
-  row.confirmed=false;row.noExclusions=false;row.forecastReviewed=false;row.familyReviewed=false;row.insuranceReviewed=false;row.otherReviewed=false;row.highReviewed=false;row.mortgageReviewed=false;
+  row.confirmed=false;row.noExclusions=false;row.forecastReviewed=false;row.familyReviewed=false;row.insuranceReviewed=false;row.otherReviewed=false;row.highReviewed=false;row.mortgageReviewed=false;row.settlementReviewed=false;
   invalidate(row);
   row.reason="手入力を変更しました。原票と試算対象年の見込額・控除条件を再確認してください";
   return row;
@@ -479,6 +499,7 @@
     comparison.trial={donation:t.donationYen,selfPay:t.selfPayYen,excess:t.excessOver2000Yen};
     comparison.trialStatus="確定申告参考";
    }
+   let settlementTrial=trial,settlementKind=targetHigh?"high":"ordinary";
    let selectedLimit=row.filing==="return"?prefix.donationLimitYen:one.donationLimitYen;
    if(mortgage){
     // Mortgage filing uses the full grid only if every probe is supported.
@@ -504,6 +525,7 @@
     selectedLimit=row.filing==="return"?comparison.filing:comparison.oneStop;
     const td=row.trialInput===""?(firstYear?(medical?prefix.donationLimitYen:one.donationLimitYen):selectedLimit):/^(0|[1-9][0-9]{0,11})$/.test(row.trialInput)?Number(row.trialInput):null;
     const ht=familyEngine.mortgageTrial(requestFor("return"),td),hc=ht.calculation;
+    settlementTrial=ht;settlementKind="mortgage";
     comparison.trial=null;comparison.trialStatus="HOLD";
     if(ht.status==="COMPONENTS_ONLY"&&hc?.donationYen===td&&safeAmount(hc.donationYen)&&
        Number.isSafeInteger(hc.selfPayYen)&&safeAmount(hc.excessOver2000Yen)&&
@@ -529,6 +551,7 @@
    if(high)row.highSummary={sourceBasicYen:original.calculation.basicYen,sourceAdjustmentYen:sourceHigh?original.calculation.sourceAdjustmentYen:0,
     targetBasicYen:c.nationalBasicYen,targetAdjustmentYen:targetHigh?c.salaryAdjustment.salaryAdjustmentYen:0,targetSalaryIncomeYen:income};
    if(medical)row.medicalSummary=Object.fromEntries(MEDICAL_SUMMARY_KEYS.map(k=>[k,c.medical[k]]));
+   row.settlementSummary=settlementFor(row,familyEngine,comparison.trial?settlementTrial:null,settlementKind);
    row.comparison=comparison;row.appliedDeductionsYen=c.nationalDeductionsYen;
    row.donationLimitYen=selectedLimit;
    row.residentLevyYen=c.residentIncomeLevyYen;
@@ -647,8 +670,10 @@
       comparison.trial={donation:t.donationYen,selfPay:t.selfPayYen,excess:t.excessOver2000Yen};
       comparison.trialStatus="確定申告参考";
      }
+     row.settlementSummary=settlementFor(row,familyEngine,comparison.trial?trial:null,"ordinary");
     }
    }
+   if(!row.settlementSummary&&settlementActive(row))row.settlementSummary={status:"HOLD",values:null};
    row.comparison=comparison;
    row.calculatedSnapshot=snapshot(row);
    row.appliedDeductionsYen=basic+social;
@@ -733,6 +758,10 @@
   const t=outputComparison(row)?.trial;
   return trialEconomics(t?.donation,t?.selfPay,row.giftRate);
  }
+ function outputSettlement(row){
+  if(!canOutputEstimate(row)||!settlementActive(row))return null;
+  return row.settlementSummary??{status:"HOLD",values:null};
+ }
  function pageLabel(row){
   const page=Number.isSafeInteger(row.sourcePage)&&row.sourcePage>=1?row.sourcePage:row.page;
   return String(page)+(row.sourceSlot==="L"?"（左）":row.sourceSlot==="R"?"（右）":"");
@@ -742,13 +771,13 @@
    throw Error("BATCH_CSV_ROWS_INVALID");
   const header=["PDFページ","氏名","参照源泉票年分","試算対象年","給与支払金額",
    "給与所得控除後の金額","所得控除合計の入力値","所得控除合計の計算使用額","所得控除合計の入力区分","社会保険料等","手続き",
-   "寄附上限額の概算","状態","確認状況","課税自治体区分","住民税所得割（選択自治体）","寄附参考額の計算方式","ワンストップ参考上限","確定申告参考上限（千円刻み）","試算寄附額（入力・空欄は自動）","確定申告試算寄附額","確定申告自己負担見込額","2,000円超過額","任意寄附額試算状態","原票所得控除合計（家族照合済）","所得税家族控除","住民税家族控除","原票保険料控除合計（照合済）","所得税生命保険料控除","住民税生命保険料控除","所得税地震保険料控除","住民税地震保険料控除","23歳未満扶養親族の生命保険料特例","原票その他所得控除（掛金含む・照合済）","原票内書き掛金","所得税その他所得控除（掛金含む）","住民税その他所得控除（掛金含む）","試算内書き掛金","試算社会保険料（掛金除く）","医療費控除額（試算用・所得税／住民税）","補填後の医療費支払額","医療費控除の計算用足切額","原票基礎控除額（G46照合）","原票所得金額調整控除額（G47照合）","試算年基礎控除額","試算年所得金額調整控除額","試算年調整後給与所得","原票住宅ローン控除額（照合済）","試算住宅ローン控除可能額","寄附前所得税住宅ローン控除","寄附前住民税住宅ローン控除","寄附による税負担軽減額（仮）","損益分岐率（返礼品価値に対する負担率）","返礼品評価率（％）","返礼品想定価値","経済的メリット（仮）"];
+   "寄附上限額の概算","状態","確認状況","課税自治体区分","住民税所得割（選択自治体）","寄附参考額の計算方式","ワンストップ参考上限","確定申告参考上限（千円刻み）","試算寄附額（入力・空欄は自動）","確定申告試算寄附額","確定申告自己負担見込額","2,000円超過額","任意寄附額試算状態","原票所得控除合計（家族照合済）","所得税家族控除","住民税家族控除","原票保険料控除合計（照合済）","所得税生命保険料控除","住民税生命保険料控除","所得税地震保険料控除","住民税地震保険料控除","23歳未満扶養親族の生命保険料特例","原票その他所得控除（掛金含む・照合済）","原票内書き掛金","所得税その他所得控除（掛金含む）","住民税その他所得控除（掛金含む）","試算内書き掛金","試算社会保険料（掛金除く）","医療費控除額（試算用・所得税／住民税）","補填後の医療費支払額","医療費控除の計算用足切額","原票基礎控除額（G46照合）","原票所得金額調整控除額（G47照合）","試算年基礎控除額","試算年所得金額調整控除額","試算年調整後給与所得","原票住宅ローン控除額（照合済）","試算住宅ローン控除可能額","寄附前所得税住宅ローン控除","寄附前住民税住宅ローン控除","寄附による税負担軽減額（仮）","損益分岐率（返礼品価値に対する負担率）","返礼品評価率（％）","返礼品想定価値","経済的メリット（仮）","精算比較状態","精算対象年（確認済）","試算年源泉徴収税額（確認済）","試算年予定納税額（確認済）","寄附前納付額（精算参考）","寄附前還付額（精算参考）","寄附後納付額（精算参考）","寄附後還付額（精算参考）","精算後所得税等軽減額（仮）","精算後住民税軽減額（仮）","精算後実質自己負担額（仮）","精算後2,000円超過額（仮）"];
   const lines=[header.map(csvValue).join(",")];
   for(const r of rows){
    const v=r.sourceValid?r.candidates:null;
    const accepted=canOutputEstimate(r);
    const comparison=outputComparison(r);
-   const economics=outputEconomics(r);
+   const economics=outputEconomics(r),settlement=outputSettlement(r),sv=settlement?.values;
    lines.push([pageLabel(r),labelFor(r),r.sourceYear??"",r.year??"",
     v?.salaryGross??"",v?.salaryIncomeReference??"",
     v?.deductionsReference??"",
@@ -766,10 +795,10 @@
     accepted?r.insuranceSummary?.sourceTotal??"":"",accepted?r.insuranceSummary?.nationalLife??"":"",
     accepted?r.insuranceSummary?.residentLife??"":"",accepted?r.insuranceSummary?.nationalEarth??"":"",
     accepted?r.insuranceSummary?.residentEarth??"":"",accepted&&r.insuranceSummary?(r.insuranceSummary.enhanced?"適用":"対象外"):"",...["sourceTotal","sourceContribution","national","resident","contribution","socialOnly"].map(k=>accepted?r.otherSummary?.[k]??"":"") ,...MEDICAL_SUMMARY_KEYS.map(k=>accepted?r.medicalSummary?.[k]??"":"") ,...HIGH_SUMMARY_KEYS.map(k=>accepted?r.highSummary?.[k]??"":"") ,...MORTGAGE_SUMMARY_KEYS.map(k=>accepted?r.mortgageSummary?.[k]??"":""),
-    economics?.savingYen??"",economics?.breakEvenPercent??"",economics?.giftRate??"",economics?.giftValueYen??"",economics?.netBenefitYen??""].map(csvValue).join(","));
+    economics?.savingYen??"",economics?.breakEvenPercent??"",economics?.giftRate??"",economics?.giftValueYen??"",economics?.netBenefitYen??"",settlement?.status??"",sv?r.settlementYear:"",sv?r.settlementWithheld:"",sv?r.settlementAdvance:"",...SETTLEMENT_KEYS.map(k=>sv?.[k]??"")].map(csvValue).join(","));
   }
   // UTF-8 BOM is an intentional local Excel compatibility aid.
   return "\ufeff"+lines.join("\r\n")+"\r\n";
  }
- return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,outputEconomics,trialEconomics,invalidate,calculate,labelFor,pageLabel,csv});
+ return Object.freeze({FIELDS,MAX_ROWS,PREMIUM_FIELDS,PREMIUM_KEYS,OTHER_FIELDS,MEDICAL_FIELDS,MEDICAL_SUMMARY_KEYS,HIGH_FIELDS,HIGH_SUMMARY_KEYS,highActive,MORTGAGE_FIELDS,MORTGAGE_SUMMARY_KEYS,mortgageActive,copySourcePremiums,copySourceFamily,confirmBasic,canConfirmSocialZero,confirmSocialZero,fromPage,holdRow,edit,canEstimate,canOutputEstimate,canOutputNoTax,outputComparison,outputEconomics,outputSettlement,SETTLEMENT_FIELDS,SETTLEMENT_KEYS,trialEconomics,invalidate,calculate,labelFor,pageLabel,csv});
 }));
