@@ -477,7 +477,7 @@ async function main(mode="normal"){
  // Safari compatibility: some implementations expose createImageBitmap
  // but reject a JPEG or imageOrientation option. Native <img> decoding is
  // allowed, is local-only, and still goes through the same OCR/quality gates.
- let revoked=0,objectUrls=0;
+ let revoked=0,objectUrls=0,detached=0,failNativeDecode=false;
  const oldBitmap=win.createImageBitmap,oldImage=win.Image;
  const oldMakeUrl=win.URL.createObjectURL,oldRevokeUrl=win.URL.revokeObjectURL;
  win.createImageBitmap=async()=>{throw Error("SYNTHETIC_BITMAP_DECODE_REJECTED");};
@@ -487,7 +487,13 @@ async function main(mode="normal"){
    constructor(){this.naturalWidth=1200;this.naturalHeight=800;}
    set src(url){
      assert.match(url,/^blob:offline-synthetic-jpeg$/);
-     Promise.resolve().then(()=>this.onload());
+     Promise.resolve().then(()=>failNativeDecode?this.onerror():this.onload());
+   }
+   removeAttribute(name){
+     assert.equal(name,"src");
+     assert.equal(this.onload,null);
+     assert.equal(this.onerror,null);
+     detached++;
    }
  };
  try{
@@ -502,6 +508,31 @@ async function main(mode="normal"){
    assert.equal(transfer.disabled,false);
    assert.equal(objectUrls,1);
    assert.equal(revoked,1);
+   assert.equal(detached,1,"native decoded image must be detached");
+   assert.equal(networkAttempts,0);
+   // Native decode rejection must also detach handlers and revoke the blob
+   // URL without dispatching any OCR. Restore a successful source afterwards.
+   failNativeDecode=true;
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-safari-reject.jpg","image/jpeg",1024)]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   const beforeReject=recognized;
+   scan.click();
+   for(let i=0;i<100&&scan.disabled;i++)await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(scan.disabled,false);
+   assert.equal(recognized,beforeReject);
+   assert.equal(transfer.disabled,true);
+   assert.equal(detached,2);
+   assert.equal(revoked,2);
+   failNativeDecode=false;
+   Object.defineProperty(file,"files",{configurable:true,value:[syntheticRasterFile("synthetic-safari.jpg","image/jpeg",1024)]});
+   file.dispatchEvent(new win.Event("change",{bubbles:true}));
+   scan.click();
+   for(let i=0;i<100&&(scan.disabled||recognized<beforeReject+2);i++)
+     await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(recognized,beforeReject+2);
+   assert.equal(transfer.disabled,false);
+   assert.equal(detached,3);
+   assert.equal(revoked,3);
    assert.equal(networkAttempts,0);
  }finally{
    win.createImageBitmap=oldBitmap;
