@@ -557,10 +557,10 @@
   return {schema:"furusato-slip-bilingual-review/v1",status:"REQUIRES_SOURCE_REVIEW",year:a.year,candidates,reasons:[],
    eligibleForManualTransfer:true,autoApproved:false,originalCompared:false,qualityScope:"INCOME_YEAR_AND_FOUR_AMOUNTS_ONLY"};
  }
- // Research-only optional withholding slot. Do not widen the four-field
- // transfer contract or assert that a raster has a verified G08 code layout.
+ // Optional withholding slot, never a verified digital G-code layout.
  // A single amount in the rightmost cell must align with ALL three adjacent
- // amount rows. Inner notes, codes and any extra text in the cell veto it.
+ // amount rows. Only an exact, uniquely located G07/G08 code pair is allowed;
+ // any additional text or amount in the cell vetoes this optional hint.
  function planWithheldCell(blocks,width,height,review){
   const base=planSeparate(blocks,width,height,review);
   if(base.status!=="READY")return fail("WITHHELD_BASE_UNVERIFIED");
@@ -574,8 +574,12 @@
   const left=center(mark)-gap/2,right=Math.min(width,center(mark)+gap/2);
   const top=mark.y1,bottom=Math.min(height,top+Math.min(height*.065,(mark.y1-mark.y0)*3.5));
   const cell=lines.filter(l=>l.bbox.y1>top&&l.bbox.y0<bottom&&l.bbox.x1>left&&l.bbox.x0<right);
-  if(cell.length!==1)return fail("WITHHELD_AMOUNT_NOT_UNIQUE");
-  const hit=cell[0],b=hit.bbox,n=yen(hit.str);
+  const code7=cell.filter(l=>l.str==="G07"),code8=cell.filter(l=>l.str==="G08");
+  const coded=code7.length===1&&code8.length===1;
+  if((code7.length||code8.length)&&!coded)return fail("WITHHELD_CODE_PAIR_UNVERIFIED");
+  const contents=cell.filter(l=>l.str!=="G07"&&l.str!=="G08");
+  if(contents.length!==1)return fail("WITHHELD_AMOUNT_NOT_UNIQUE");
+  const hit=contents[0],b=hit.bbox,n=yen(hit.str);
   if(n===null||n>base.candidates.salaryGross||n>100000000||
      b.x0<left||b.x1>right||b.y0<top||b.y1>bottom||b.x1-b.x0<8||b.y1-b.y0<6)
    return fail("WITHHELD_AMOUNT_INVALID");
@@ -586,11 +590,25 @@
    const overlap=Math.max(0,Math.min(x.top+x.height-3,b.y1)-Math.max(x.top+3,b.y0));
    return overlap<.6*Math.max(x.height-6,b.y1-b.y0);
   }))return fail("WITHHELD_AMOUNT_ROW_UNVERIFIED");
+  let codeBoxes=null;
+  if(coded){
+   const u=code7[0].bbox,v=code8[0].bbox;
+   const codeOK=q=>q.x0>=left&&q.x1<=left+(right-left)*.35&&
+     q.x1<=b.x0-4&&q.y0>=top&&q.y1<=bottom&&
+     q.x1-q.x0>=4&&q.x1-q.x0<=gap*.15&&q.y1-q.y0>=4&&q.y1-q.y0<=b.y1-b.y0;
+   const lowerOverlap=Math.max(0,Math.min(v.y1,b.y1)-Math.max(v.y0,b.y0));
+   if(!codeOK(u)||!codeOK(v)||u.y1>v.y0||u.y1>b.y0||
+      lowerOverlap<.6*(v.y1-v.y0)||Math.abs(center(u)-center(v))>gap*.12||
+      v.y0-u.y0>Math.max(2*(b.y1-b.y0),mark.y1-mark.y0))
+    return fail("WITHHELD_CODE_GEOMETRY_UNVERIFIED");
+   const box=q=>({left:q.x0,top:q.y0,width:q.x1-q.x0,height:q.y1-q.y0});
+   codeBoxes=[box(u),box(v)];
+  }
   const x=Math.floor(Math.max(left,b.x0-3)),y=Math.floor(Math.max(top,b.y0-3));
   const w=Math.ceil(Math.min(right,b.x1+3))-x,h=Math.ceil(Math.min(bottom,b.y1+3))-y;
   if(w*h>100000||w<8||h<6)return fail("WITHHELD_CROP_INVALID");
   return {status:"RESEARCH_READY",year:base.year,amount:n,
-   rectangle:{left:x,top:y,width:w,height:h},base,
+   rectangle:{left:x,top:y,width:w,height:h},codeBoxes,base,
    eligibleForManualTransfer:false,autoApproved:false};
  }
  function assessWithheldCell(a,b,read){
@@ -601,10 +619,18 @@
      !Number.isSafeInteger(a.amount)||a.amount<0||a.amount>100000000||
      typeof read?.text!=="string"||yen(read.text)!==a.amount||
      !Number.isFinite(read.confidence)||read.confidence<75||read.confidence>100)return reject();
-  const x=a.rectangle,y=b.rectangle;
-  const ix=Math.max(0,Math.min(x.left+x.width,y.left+y.width)-Math.max(x.left,y.left));
-  const iy=Math.max(0,Math.min(x.top+x.height,y.top+y.height)-Math.max(x.top,y.top));
-  if(ix*iy<.6*Math.max(x.width*x.height,y.width*y.height))return reject();
+  const overlap=(x,y)=>{
+   if(!x||!y)return false;
+   const ix=Math.max(0,Math.min(x.left+x.width,y.left+y.width)-Math.max(x.left,y.left));
+   const iy=Math.max(0,Math.min(x.top+x.height,y.top+y.height)-Math.max(x.top,y.top));
+   return ix*iy>=.6*Math.max(x.width*x.height,y.width*y.height);
+  };
+  if(!overlap(a.rectangle,b.rectangle))return reject();
+  if(a.codeBoxes!==null||b.codeBoxes!==null){
+   if(!Array.isArray(a.codeBoxes)||!Array.isArray(b.codeBoxes)||
+      a.codeBoxes.length!==2||b.codeBoxes.length!==2||
+      a.codeBoxes.some((x,i)=>!overlap(x,b.codeBoxes[i])))return reject();
+  }
   return {status:"RESEARCH_MATCH",year:a.year,amount:a.amount,
    eligibleForManualTransfer:false,autoApproved:false,originalCompared:false};
  }
