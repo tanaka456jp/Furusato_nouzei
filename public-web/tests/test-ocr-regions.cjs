@@ -417,3 +417,48 @@ const conflict=JSON.parse(JSON.stringify(stacked));conflict.fields[0].raw="8,000
 assert.notEqual(region.assessBilingual(conflict,stacked,engReads,engReads).eligibleForManualTransfer,true);
 assert.notEqual(region.assessBilingual(stacked,{...stacked,year:2025},engReads,engReads).eligibleForManualTransfer,true);
 console.log("PUBLIC_BILINGUAL_RECOVERY_SYNTHETIC_CONTRACT_PASS; manual confirmation required");
+
+ 
+// Withheld tax research only. Existing four-field transfer is unchanged.
+// All amounts and geometry here are invented synthetic values.
+for(const year of [2025,2026]){
+ const rv=sr.reviewText(tableText.replace("令和8年分",year===2025?"令和7年分":"令和8年分"));
+ for(const value of ["0","123,400円"]){
+  const amount=sr.parseYen(value);
+  const make=(edit=()=>{})=>{
+   const b=tableBlocks();const l=b[0].paragraphs[0].lines;l[7].text=value;edit(l);
+   return region.planWithheldCell(b,1100,1000,rv);
+  };
+  const p=make();
+  assert.equal(p.status,"RESEARCH_READY");
+  assert.equal(p.year,year);assert.equal(p.amount,amount);
+  assert.equal(p.eligibleForManualTransfer,false);
+  const good=region.assessWithheldCell(p,make(),{text:value,confidence:90});
+  assert.equal(good.status,"RESEARCH_MATCH");assert.equal(good.amount,amount);
+  assert.equal(good.autoApproved,false);assert.equal(good.eligibleForManualTransfer,false);
+  assert.equal(good.originalCompared,false);
+  for(const edit of [
+   l=>l.splice(7,1), // blank does not imply zero
+   l=>{l[7].text="";},
+   l=>{l[7].text="12.340";},
+   l=>{l[7].text="-123";},
+   l=>{l[7].text="8,000,000";},
+   l=>{l[7].text="内 "+value;},
+   l=>l.push({...l[7]}),
+   l=>l.push({text:"内 500円",bbox:{x0:910,y0:225,x1:990,y1:235}}),
+   l=>l.push({text:"G07",bbox:{x0:910,y0:225,x1:930,y1:235}}),
+   l=>{l[7].bbox={x0:905,y0:225,x1:995,y1:234};},
+   l=>{l[7].bbox={x0:700,y0:240,x1:995,y1:260};}
+  ])assert.equal(make(edit).status,"HOLD");
+  for(const second of [
+   make(l=>{l[7].text="345,600円";}),
+   make(l=>{l[7].bbox={x0:855,y0:240,x1:890,y1:260};}),
+   make(l=>{l[4].text="7,100,000円";})
+  ])assert.equal(region.assessWithheldCell(p,second,{text:value,confidence:90}).status,"HOLD");
+  for(const bad of [{text:"345,600",confidence:90},{text:value,confidence:74.9},{text:value,confidence:101},{text:"",confidence:90}])
+   assert.equal(region.assessWithheldCell(p,p,bad).status,"HOLD");
+  const original=tableBlocks();original[0].paragraphs[0].lines[7].text=value;
+  assert.deepEqual(region.planSeparate(original,1100,1000,rv).candidates,expected);
+ }
+}
+console.log("RASTER_WITHHELD_CELL_RESEARCH_PASS; no product transfer or real OCR proof");
