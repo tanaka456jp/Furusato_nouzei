@@ -112,11 +112,11 @@
 @media(max-width:700px){.family-relative{grid-template-columns:1fr}}
 @media print{.family-panel{display:none!important}}
 
-:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor){min-width:270px!important;vertical-align:top!important}
-:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor) label{display:block;margin:6px 0;font-size:12px}
-:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor) textarea{display:block;width:100%;font:inherit;border:1px solid #9eaeb9;border-radius:6px;padding:6px;resize:vertical}
+:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor){min-width:270px!important;vertical-align:top!important}
+:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor) label{display:block;margin:6px 0;font-size:12px}
+:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor) textarea{display:block;width:100%;font:inherit;border:1px solid #9eaeb9;border-radius:6px;padding:6px;resize:vertical}
 .batch-family-result{text-align:right;font-variant-numeric:tabular-nums}
-@media print{:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor){display:none!important}}
+@media print{:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor){display:none!important}}
 
 /* Compact native disclosure panels: content remains in the form and in the tax audit. */
 .optional-panel{border:1px solid #dbe4e9;border-radius:10px;padding:10px 12px;margin:8px 0;min-width:0}
@@ -142,8 +142,8 @@
  .batch-table tbody td.batch-result{background:#f1f7fb;font-size:22px;font-weight:800;color:#0b5e91}
  .batch-table tbody td.batch-reason{background:#f6f9fa;font-size:12px}
  .batch-table tbody td[data-mobile-empty="true"]{display:none}
- .batch-table tbody td:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor){display:block;min-width:0!important}
- .batch-table tbody td:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor)::before{display:block;margin-bottom:8px}
+ .batch-table tbody td:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor){display:block;min-width:0!important}
+ .batch-table tbody td:is(.batch-family-editor,.batch-medical-editor,.batch-high-editor,.batch-mortgage-editor,.batch-settlement-editor)::before{display:block;margin-bottom:8px}
  .batch-table tbody td.batch-high-editor:has(details[hidden]){display:none}
  .batch-table tbody td details{min-width:0}
  .batch-table tbody td details>summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:650}

@@ -295,6 +295,28 @@ function type(idx,key,value){
  assert.equal(economicCells.length,4);
  assert.match(economicCells[0].textContent,/円$/);
  assert.match(economicCells[1].textContent,/^\d+\.\d{2}%$/);
+ // Confirm only the supplementary settlement on the same mortgage row.
+ change(0,"filing","return");
+ for(const key of ["confirmed","noExclusions","forecastReviewed","mortgageReviewed"])change(0,key,true);
+ change(0,"settlementYear","2026");change(0,"settlementWithheld","300000");change(0,"settlementAdvance","0");
+ d.getElementById("batchCalculate").click();
+ const first=()=>d.querySelector("#batchRows tr:first-child");
+ assert.equal(first().querySelector(".batch-settlement-status").textContent,"HOLD");
+ assert.ok([...first().querySelectorAll(".batch-settlement-result")].every(x=>x.textContent==="—"));
+ const limit=first().querySelector(".batch-result").textContent;assert.notEqual(limit,"—");
+ change(0,"settlementReviewed",true);d.getElementById("batchCalculate").click();
+ assert.equal(first().querySelector(".batch-result").textContent,limit);
+ assert.equal(first().querySelector(".batch-settlement-status").textContent,"精算参考");
+ assert.equal(first().querySelectorAll(".batch-settlement-result").length,8);
+ assert.ok([...first().querySelectorAll(".batch-settlement-result")].every(x=>x.textContent.endsWith("円")));
+ assert.ok([...d.querySelectorAll("#batchRows tr:nth-child(2) .batch-settlement-result")].every(x=>x.textContent==="—"));
+ choose(0,"settlementWithheld").value="0";win.dispatchEvent(new win.Event("beforeprint"));
+ assert.equal(choose(0,"settlementReviewed").checked,false);
+ assert.ok([...first().querySelectorAll(".batch-settlement-result")].every(x=>x.textContent==="—"));
+ assert.equal(d.getElementById("batchDownload").disabled,true);
+ assert.equal(d.getElementById("batchPrint").disabled,true);
+ change(0,"settlementReviewed",true);d.getElementById("batchCalculate").click();
+ assert.equal(first().querySelector(".batch-settlement-status").textContent,"精算参考");
  choose(0,"mortgageSourceApplied").value="286499";win.dispatchEvent(new win.Event("beforeprint"));
  assert.equal(d.querySelector("#batchRows tr .batch-result").textContent,"—");
  assert.ok([...d.querySelectorAll("#batchRows tr:first-child .batch-mortgage-result")].every(x=>x.textContent==="—"));
