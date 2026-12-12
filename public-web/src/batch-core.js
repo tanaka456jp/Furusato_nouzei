@@ -143,6 +143,11 @@
   const nativeTwoUp=review.schema==="furusato-two-up-native-review/v1";
   if(review.eligibleForManualTransfer===true&&(review.year===2025||(review.year===2026&&review.r8VerifiedLayout===true))&&Number.isSafeInteger(review.optionalCandidates?.sourceWithheldHint)&&review.optionalCandidates.sourceWithheldHint>=0&&review.optionalCandidates.sourceWithheldHint<=100000000)
    row.sourceWithheldHint=Object.freeze({year:review.year,amount:review.optionalCandidates.sourceWithheldHint});
+  else if(review.schema==="furusato-slip-separate-cell-review/v1"&&review.eligibleForManualTransfer===true&&
+    [2025,2026].includes(review.year)&&review.rasterWithheldHint?.year===review.year&&
+    Number.isSafeInteger(review.rasterWithheldHint.amount)&&review.rasterWithheldHint.amount>=0&&
+    review.rasterWithheldHint.amount<=100000000&&review.rasterWithheldHint.amount<=row.originalCandidates.salaryGross)
+   row.sourceWithheldHint=Object.freeze({year:review.year,amount:review.rasterWithheldHint.amount});
   if(nativeTwoUp&&optionalReview)row.nativeTwoUpSource=true;
   const r8=review.year===2026&&(review.r8VerifiedLayout===true||nativeTwoUp);
   if((review.year===2025||nativeTwoUp)&&optionalReview&&row.sourceIndicators.hasSpouse===true&&Number.isSafeInteger(review.optionalCandidates?.sourceSpouseIncome)&&review.optionalCandidates.sourceSpouseIncome>0&&review.optionalCandidates.sourceSpouseIncome<=1330000)row.spouseIncomeHint=review.optionalCandidates.sourceSpouseIncome;
