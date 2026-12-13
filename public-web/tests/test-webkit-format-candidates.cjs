@@ -229,7 +229,7 @@ async function main(){
    const memoryDetail=holdStage==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"?await page.locator("#slipReview").evaluate(el=>["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(el.dataset.ocrMemoryDetail)?el.dataset.ocrMemoryDetail:null):null;
    const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,memoryDetail,elapsedMs:Date.now()-started};
    (stress?stressResults:faint?faintResults:results).push(record);console.log(JSON.stringify(record));
-   if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory/v1",scope,generation,fixture:name,variant:record.variant,before:memoryBefore,after:caseMemory(),status,holdStage,holdPhase,release:"HOLD"}));
+   if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory/v1",scope,generation,fixture:name,variant:record.variant,before:memoryBefore,after:caseMemory(),status,holdStage,holdPhase,memoryDetail,release:"HOLD"}));
    assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);
    if(stress)assert.equal(status,truth?"EXACT_CANDIDATE":"HOLD","Repeated format regression: "+name);
    // Keep the same document sequence and hard assertions; wait even on HOLD.

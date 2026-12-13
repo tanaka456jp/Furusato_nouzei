@@ -397,6 +397,8 @@ jobs:
           - {arm: fixed-256, suite: format, fast: 'off'}
           - {arm: fixed-256, suite: mobile, fast: 'on'}
           - {arm: fixed-256, suite: mobile, fast: 'off'}
+          - {arm: fixed-256, suite: remote, fast: 'on'}
+          - {arm: fixed-256, suite: remote, fast: 'off'}
     timeout-minutes: 30
     permissions:
       contents: read
