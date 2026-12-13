@@ -37,7 +37,8 @@
  function readFailure(error){
   const code=error?.message,phase=error?.ocrPhase;
   return {stage:readStages.includes(code)?code:"BATCH_PAGE_READ",
-   phase:readPhases.includes(phase)?phase:null};
+   phase:readPhases.includes(phase)?phase:null,
+   memoryDetail:code==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"&&["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(error?.ocrMemoryDetail)?error.ocrMemoryDetail:null};
  }
  const engineFailureStages=new Set(["OCR_WORKER_INIT","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_TERMINATE","OCR_WORKER_TERMINATE_TIMEOUT","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT"]);
  function say(text){status.textContent=text;}
@@ -112,6 +113,7 @@
    if(r.readFailure){
     tr.dataset.readFailureStage=r.readFailure.stage;
     if(r.readFailure.phase)tr.dataset.readFailurePhase=r.readFailure.phase;
+    if(r.readFailure.memoryDetail)tr.dataset.readFailureMemoryDetail=r.readFailure.memoryDetail;
    }
    cell(tr,core.pageLabel(r));
    const label=cell(tr,"");

@@ -338,9 +338,12 @@ function type(idx,key,value){
  }
  // Page-specific reader errors retain no raw text and cannot become a
  // legitimate negative. Other pages stay available for manual confirmation.
- for(const [error,reviewFailure,expected,phase] of [
+ for(const [error,reviewFailure,expected,phase,detail] of [
   [Object.assign(Error("OCR_WORKER_RECOGNIZE"),{ocrPhase:"ORIGINAL"}),false,"OCR_WORKER_RECOGNIZE","ORIGINAL"],
   [Object.assign(Error("OCR_WORKER_RECOGNIZE_WASM_MEMORY"),{ocrPhase:"ORIGINAL"}),false,"OCR_WORKER_RECOGNIZE_WASM_MEMORY","ORIGINAL"],
+  ...["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].map(detail=>[Object.assign(Error("OCR_WORKER_RECOGNIZE_WASM_MEMORY"),{ocrPhase:"ORIGINAL",ocrMemoryDetail:detail}),false,"OCR_WORKER_RECOGNIZE_WASM_MEMORY","ORIGINAL",detail]),
+  [Object.assign(Error("OCR_WORKER_RECOGNIZE_WASM_MEMORY"),{ocrPhase:"ORIGINAL",ocrMemoryDetail:"PRIVATE_BATCH_SENTINEL"}),false,"OCR_WORKER_RECOGNIZE_WASM_MEMORY","ORIGINAL"],
+  [Object.assign(Error("OCR_WORKER_INIT"),{ocrPhase:"JPN_INIT_API",ocrMemoryDetail:"WASM_OOM"}),false,"OCR_WORKER_INIT","JPN_INIT_API"],
   [Object.assign(Error("OCR_WORKER_INIT"),{ocrPhase:"JPN_INIT_API"}),false,"OCR_WORKER_INIT","JPN_INIT_API"],
   [Object.assign(Error("PRIVATE_BATCH_SENTINEL"),{ocrPhase:"PRIVATE_PHASE_SENTINEL"}),false,"BATCH_PAGE_READ",undefined],
   [null,true,"BILINGUAL_RECHECK_FAILED",undefined]
@@ -352,6 +355,8 @@ function type(idx,key,value){
   assert.equal(rows.length,2);assert.equal(rows[0].dataset.readFailureStage,undefined);
   assert.equal(rows[1].dataset.readFailureStage,expected);
   assert.equal(rows[1].dataset.readFailurePhase,phase);
+  assert.equal(rows[1].dataset.readFailureMemoryDetail,detail);
+  assert.equal(rows[0].dataset.readFailureMemoryDetail,undefined);
   assert.match(rows[1].querySelector(".batch-reason").textContent,/読取不能：/);
   const completion=d.getElementById("batchStatus").textContent;
   assert.match(completion,/原票確認待ち[01]ページ、読取不能1ページ/);
@@ -369,6 +374,7 @@ function type(idx,key,value){
  d.getElementById("batchScan").click();
  for(let n=0;n<30&&d.getElementById("batchScan").disabled;n++)await new Promise(resolve=>setImmediate(resolve));
  assert.equal(d.querySelector("#batchRows tr:nth-child(2)").dataset.readFailureStage,undefined);
+ assert.equal(d.querySelector("#batchRows tr:nth-child(2)").dataset.readFailureMemoryDetail,undefined);
  assert.match(d.getElementById("batchStatus").textContent,/読取不能0ページ/);
  assert.doesNotMatch(d.getElementById("batchStatus").textContent,/端末内OCRに障害/);
  assert.equal(choose(1,"confirmed").disabled,false);

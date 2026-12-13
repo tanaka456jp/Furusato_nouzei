@@ -91,8 +91,7 @@
     // Classify known engine failures, never retain the string or pointer.
     // Browser-specific suffixes remain private; codes do not prove cause.
     if(typeof message==="string"){
-      if(/^(?:RuntimeError: |RangeError: |Error: )?(?:memory access out of bounds|out of bounds memory access|out of memory|Cannot enlarge memory arrays|Aborted\\(OOM\\))/i.test(message))
-        return "OCR_WORKER_RECOGNIZE_WASM_MEMORY";
+      if(recognitionMemoryDetail(error)!==null)return "OCR_WORKER_RECOGNIZE_WASM_MEMORY";
       if(/^(?:RuntimeError: )?(?:unreachable(?: instruction)?|null function or function signature mismatch|indirect call to null)/i.test(message))
         return "OCR_WORKER_RECOGNIZE_WASM_TRAP";
       if(/^[0-9]{1,10}$/.test(message))return "OCR_WORKER_RECOGNIZE_WASM_EXCEPTION";

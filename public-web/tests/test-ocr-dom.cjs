@@ -909,7 +909,7 @@ async function main(mode="normal"){
        assert.equal(transfer.disabled,true);assert.equal(check.disabled,true);
        assert.equal(field("salaryGross").value,"");
        const message=doc.getElementById("slipReview").textContent;
-       assert.ok(message.includes("処理区分："+code+"）"));
+       assert.ok(message.includes("処理区分："+code+"）"),"Expected fixed diagnostic "+code+" / "+(detail??"NONE"));
        assert.equal(doc.getElementById("slipReview").dataset.ocrMemoryDetail,detail);
        assert.doesNotMatch(doc.getElementById("slipReview").outerHTML,/PRIVATE_/);
        if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(code)){

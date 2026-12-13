@@ -98,3 +98,7 @@ for(const value of ["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"])
  assert.deepEqual(mobileMemoryEvent("MOBILE_QA_MEMORY_DETAIL 15 "+value),{event:"MEMORY_DETAIL",id:15,value});
 assert.equal(mobileMemoryEvent("MOBILE_QA_MEMORY_DETAIL 15 PRIVATE_SENTINEL"),null);
 console.log("MOBILE_MEMORY_DETAIL_ALLOWLIST_PASS");
+
+assert.deepEqual(mobileMemoryEvent("MOBILE_QA_BATCH_MEMORY_DETAIL 18 2 WASM_BOUNDS"),{event:"BATCH_MEMORY_DETAIL",id:18,page:2,value:"WASM_BOUNDS"});
+for(const s of ["MOBILE_QA_BATCH_MEMORY_DETAIL 18 3 WASM_OOM","MOBILE_QA_BATCH_MEMORY_DETAIL 19 1 WASM_OOM","MOBILE_QA_BATCH_MEMORY_DETAIL 7 1 PRIVATE_SENTINEL"])assert.equal(mobileMemoryEvent(s),null);
+console.log("BATCH_MEMORY_DETAIL_ALLOWLIST_PASS");
