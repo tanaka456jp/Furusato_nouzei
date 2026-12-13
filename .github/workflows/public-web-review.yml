@@ -378,7 +378,7 @@ jobs:
   # disposable package, restore afterward, and never publish modified assets.
   # Never substitute research arms for normal acceptance.
   webkit-format-lifetime-research:
-    name: Linux legacy WebKit format lifetime (${{ matrix.arm }}, SYNTHETIC RESEARCH ONLY)
+    name: Linux legacy WebKit fixed heap (${{ matrix.arm }}, ${{ matrix.suite }}, SYNTHETIC RESEARCH ONLY)
     if: github.event_name == 'pull_request' && github.repository == 'tanaka456jp/Furusato_nouzei'
     needs: public-web
     runs-on: ubuntu-24.04
@@ -388,7 +388,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [same-browser, fresh-browser, fixed-128, fixed-256]
+        arm: [fixed-128, fixed-256]
+        suite: [format, mobile, remote]
     timeout-minutes: 30
     permissions:
       contents: read
@@ -411,33 +412,16 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
           test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
-      - name: Compare fixed format suite without prior smoke test
+      - name: Compare fixed heap across all existing synthetic routes
         env:
-          FORMAT_LIFETIME_ARM: ${{ matrix.arm }}
-          FURUSATO_BROWSER_CHANNEL: webkit
-          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
-        run: |
-          case "$FORMAT_LIFETIME_ARM" in
-            same-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=0 ;;
-            fresh-browser) export FURUSATO_WEBKIT_FRESH_BROWSER=1 ;;
-            fixed-128|fixed-256)
-              FORMAT_HEAP_ARM="$FORMAT_LIFETIME_ARM" node public-web/tests/fixed-heap-research.cjs
-              exit $?
-              ;;
-            *) exit 1 ;;
-          esac
-          export FURUSATO_WEBKIT_EXPECTED_CORE_SHA256="$(sha256sum public-web/dist/vendor/tesseract/core/tesseract-core-lstm.wasm.js | cut -d ' ' -f 1)"
-          echo "WEBKIT_FORMAT_LIFETIME_BEGIN $FORMAT_LIFETIME_ARM $GITHUB_SHA $FURUSATO_WEBKIT_EXPECTED_CORE_SHA256"
-          result=0
-          node public-web/tests/test-webkit-format-candidates.cjs || result=$?
-          node public-web/scripts/verify-mobile-package.cjs --verify-ci
-          echo "WEBKIT_FORMAT_LIFETIME_RESULT $FORMAT_LIFETIME_ARM $result"
-          exit "$result"
+          FORMAT_HEAP_ARM: ${{ matrix.arm }}
+          FORMAT_HEAP_SUITE: ${{ matrix.suite }}
+        run: node public-web/tests/fixed-heap-research.cjs
       - name: Record memory boundary and research limitation
         if: always()
         run: |
           if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
-          echo 'Isolated format lifetime research only. Normal acceptance unchanged. NO DEPLOY. NO REAL SOURCES. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Isolated fixed heap research only. Normal acceptance unchanged. NO DEPLOY. NO REAL SOURCES. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
   webkit-runtime-research:
     name: Linux newer WebKit runtime comparison (${{ matrix.suite }}, SYNTHETIC RESEARCH ONLY)
