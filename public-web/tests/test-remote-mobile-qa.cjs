@@ -55,6 +55,15 @@ async function testRemote(){
   });
   await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
   const origin="http://127.0.0.1:"+server.address().port,url=origin+prefix;
+  const expectedCore=process.env.FURUSATO_WEBKIT_EXPECTED_CORE_SHA256;
+  if(expectedCore!==undefined){
+   assert.equal(process.platform,"linux");assert.match(expectedCore,/^[0-9a-f]{64}$/);
+   const response=await fetch(url+"vendor/tesseract/core/tesseract-core-lstm.wasm.js");
+   assert.equal(response.status,200);
+   const actual=crypto.createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");
+   assert.equal(actual,expectedCore,"Unexpected served remote OCR research loader");
+   console.log("WEB_REMOTE_RESEARCH_CORE_SHA256 "+actual);
+  }
   for(const n of ["about.html","privacy.html","terms.html","MOBILE_QA_MANIFEST.json","scripts/serve-review.cjs","__qa/qa-fixtures/01-electronic-not-slip.pdf"])assert.equal((await fetch(url+n)).status,404);
   assert.equal((await fetch(url,{method:"POST"})).status,405);
   // Exercise the static HTTPS preflight logic against the isolated local
