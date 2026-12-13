@@ -159,6 +159,9 @@
      if(/^OCR_WORKER_.*_TIMEOUT$/.test(stage))throw Error("OCR_TIMEOUT");
      if(/^OCR_WORKER_/.test(stage)||["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR","READ_ERROR","BILINGUAL_RECHECK_FAILED"].includes(stage)){
       console.info("MOBILE_QA_READ_FAILURE "+id+" "+stage);
+      const memoryDetail=$("slipReview").dataset.ocrMemoryDetail;
+      if(stage==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"&&["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(memoryDetail))
+       console.info("MOBILE_QA_MEMORY_DETAIL "+id+" "+memoryDetail);
       const phase=$("slipReview").dataset.ocrFailurePhase;
       if(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"].includes(phase))
        console.info("MOBILE_QA_READ_PHASE "+id+" "+phase);

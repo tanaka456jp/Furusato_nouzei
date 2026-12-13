@@ -881,7 +881,11 @@ async function main(mode="normal"){
     [Error("File could not be read! Code=4"),"OCR_WORKER_RECOGNIZE_FILE_READ"],
     [Object.assign(Error("PRIVATE_RUNTIME_SENTINEL"),{name:"RuntimeError"}),"OCR_WORKER_RECOGNIZE_RUNTIME"],
     ["RuntimeError: PRIVATE_RUNTIME_SENTINEL","OCR_WORKER_RECOGNIZE_RUNTIME"],
-    ["RuntimeError: memory access out of bounds PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY"],
+    ["RuntimeError: memory access out of bounds PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY","WASM_BOUNDS"],
+    [Error("out of bounds memory access PRIVATE_SENTINEL"),"OCR_WORKER_RECOGNIZE_WASM_MEMORY","WASM_BOUNDS"],
+    ["RuntimeError: out of memory PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY","WASM_OOM"],
+    ["Error: Aborted(OOM) PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY","WASM_OOM"],
+    ["Error: Cannot enlarge memory arrays PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_MEMORY","WASM_GROWTH_DENIED"],
     ["RuntimeError: unreachable PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_WASM_TRAP"],
     ["123456","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION"],
     [123456,"OCR_WORKER_RECOGNIZE_WASM_EXCEPTION"],
@@ -889,7 +893,7 @@ async function main(mode="normal"){
     ["RangeError: PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE_JS_RANGE"],
     ["Error attempting to read image. PRIVATE_SENTINEL","OCR_WORKER_RECOGNIZE"]
    ];
-   for(const [failure,code] of failures){
+   for(const [failure,code,detail] of failures){
      let stops=0;
      win.Tesseract.createWorker=async(_lang,_oem,options)=>{
        assert.equal(typeof options.errorHandler,"function");
@@ -906,6 +910,8 @@ async function main(mode="normal"){
        assert.equal(field("salaryGross").value,"");
        const message=doc.getElementById("slipReview").textContent;
        assert.ok(message.includes("処理区分："+code+"）"));
+       assert.equal(doc.getElementById("slipReview").dataset.ocrMemoryDetail,detail);
+       assert.doesNotMatch(doc.getElementById("slipReview").outerHTML,/PRIVATE_/);
        if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(code)){
          assert.match(message,/ページを再読み込み/);
          assert.doesNotMatch(message,/撮影し直す/);

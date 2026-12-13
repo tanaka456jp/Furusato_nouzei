@@ -226,7 +226,8 @@ async function main(){
     const allowed=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"];
     return allowed.includes(el.dataset.ocrFailurePhase)?el.dataset.ocrFailurePhase:null;
    }):null;
-   const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,elapsedMs:Date.now()-started};
+   const memoryDetail=holdStage==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"?await page.locator("#slipReview").evaluate(el=>["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(el.dataset.ocrMemoryDetail)?el.dataset.ocrMemoryDetail:null):null;
+   const record={fixture:name,variant:stress?"stress":faint?"faint-170":"original",expected:truth?"positive":"negative",required,status,holdStage,holdDetail,holdPhase,memoryDetail,elapsedMs:Date.now()-started};
    (stress?stressResults:faint?faintResults:results).push(record);console.log(JSON.stringify(record));
    if(memoryResearch)console.log(JSON.stringify({schema:"web-legacy-case-memory/v1",scope,generation,fixture:name,variant:record.variant,before:memoryBefore,after:caseMemory(),status,holdStage,holdPhase,release:"HOLD"}));
    assert.ok((holdStage===null||holdStage==="CANDIDATE_HOLD")&&holdDetail!=="BILINGUAL_RECHECK_FAILED","Reader failure is not successful negative recognition: "+name+" "+holdStage+" "+holdDetail);

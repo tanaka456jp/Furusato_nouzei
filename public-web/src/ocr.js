@@ -68,6 +68,15 @@
   }
   // Fixed internal failure classes only. Do not preserve worker exception
   // text, which may contain source data or browser-specific information.
+  const memoryDetails=Object.freeze(["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"]);
+  function recognitionMemoryDetail(error){
+    const message=typeof error==="string"?error:error?.message;
+    if(typeof message!=="string")return null;
+    if(/^(?:RuntimeError: |RangeError: |Error: )?(?:memory access out of bounds|out of bounds memory access)/i.test(message))return "WASM_BOUNDS";
+    if(/^(?:RuntimeError: |RangeError: |Error: )?Cannot enlarge memory arrays/i.test(message))return "WASM_GROWTH_DENIED";
+    if(/^(?:RuntimeError: |RangeError: |Error: )?(?:out of memory|Aborted\(OOM\))/i.test(message))return "WASM_OOM";
+    return null;
+  }
   function recognitionFailureCode(error){
     // v7 rejects with either Error or string. Match only the exact
     // documented internal errors, never retain or forward arbitrary text.
@@ -232,7 +241,14 @@
           if(ocrPoisonReason)throw Error(ocrPoisonReason);
         }
         return session.worker[method](...args);
-      }).then(resolve,error=>reject(Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):method==="reinitialize"?"OCR_WORKER_INIT":"OCR_WORKER_PARAMETERS")));
+      }).then(resolve,error=>{
+        const failure=Error(session.cancelled?"OCR_SOURCE_CANCELLED":method==="recognize"?recognitionFailureCode(error):method==="reinitialize"?"OCR_WORKER_INIT":"OCR_WORKER_PARAMETERS");
+        if(failure.message==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"){
+          const detail=recognitionMemoryDetail(error);
+          if(memoryDetails.includes(detail))failure.ocrMemoryDetail=detail;
+        }
+        reject(failure);
+      });
     }),method==="recognize"?"OCR_WORKER_RECOGNIZE_TIMEOUT":method==="reinitialize"?"OCR_WORKER_INIT_TIMEOUT":"OCR_WORKER_PARAMETERS_TIMEOUT",OCR_OPERATION_MS)
       .finally(()=>{session.interrupt=null;});
   }
@@ -247,6 +263,8 @@
         const failure=Error(error?.message==="OCR_WORKER_RECOGNIZE_TIMEOUT"?"OCR_WORKER_RECOGNIZE_TIMEOUT":
           ["OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE"].includes(error?.message)?error.message:"OCR_WORKER_RECOGNIZE");
         failure.ocrPhase=phase;
+        if(failure.message==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"&&memoryDetails.includes(error?.ocrMemoryDetail))
+          failure.ocrMemoryDetail=error.ocrMemoryDetail;
         session.recognitionFailure=failure;
         throw failure;
       }
@@ -269,6 +287,7 @@
   var ACCEPTED={"image/jpeg":true,"image/png":true,"image/webp":true,"application/pdf":true};
   function show(message){
     delete report.dataset.ocrFailurePhase;
+    delete report.dataset.ocrMemoryDetail;
     report.replaceChildren();
     var line=document.createElement("p");
     line.textContent=message;
@@ -313,6 +332,7 @@
     acceptCheck.checked=false;acceptCheck.disabled=true;
     acceptButton.disabled=true;
     delete report.dataset.ocrFailurePhase;
+    delete report.dataset.ocrMemoryDetail;
     report.replaceChildren();report.hidden=true;
     delete form.dataset.ocrYear;
     delete form.dataset.ocrOriginalGross;
@@ -1490,6 +1510,8 @@
           else if(["OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_RUNTIME"].includes(safeStage))blocked("OCRを完了できませんでした（処理区分："+safeStage+"）。端末内のOCR処理で障害が発生しました。ページを再読み込みして原票を選び直すか、電子PDF・手入力をご利用ください。入力原票は送信されません。");
           else blocked(hint?"OCRを完了できませんでした。"+hint+"入力原票は送信されません。":"OCRを完了できませんでした（処理区分："+safeStage+"）。入力原票は送信されません。画質・ページ構成を確認し、必要なら撮影し直すか手入力してください。");
           if(recognitionPhases.includes(error?.ocrPhase)||["JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"].includes(error?.ocrPhase))report.dataset.ocrFailurePhase=error.ocrPhase;
+          if(safeStage==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"&&memoryDetails.includes(error?.ocrMemoryDetail))
+            report.dataset.ocrMemoryDetail=error.ocrMemoryDetail;
         }
       }
     }finally{

@@ -2,7 +2,7 @@
 const fs=require("node:fs");
 // Fixed synthetic checkpoint telemetry only; never log arbitrary page messages.
 function mobileMemoryEvent(text){
- const match=/^MOBILE_QA_(BEGIN|CHECKPOINT|READ_FAILURE|READ_PHASE) ([0-9]{1,2})(?: ([A-Z_]+|[0-9]{1,2}))?$/.exec(text);
+ const match=/^MOBILE_QA_(BEGIN|CHECKPOINT|READ_FAILURE|READ_PHASE|MEMORY_DETAIL) ([0-9]{1,2})(?: ([A-Z_]+|[0-9]{1,2}))?$/.exec(text);
  const batch=/^MOBILE_QA_BATCH_READ_FAILURE (7|18) ([12]) ([A-Z_]+) ([A-Z_]+)$/.exec(text);
  if(!match&&!batch)return null;
  const codes=new Set(["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"]);
@@ -17,6 +17,7 @@ function mobileMemoryEvent(text){
  if(event==="CHECKPOINT"&&(!value||!/^\d{1,2}$/.test(value)))return null;
  if(event==="READ_FAILURE"&&!codes.has(value))return null;
  if(event==="READ_PHASE"&&!phases.has(value))return null;
+ if(event==="MEMORY_DETAIL"&&!["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(value))return null;
  return {event,id:Number(id),value:event==="CHECKPOINT"?Number(value):value??null};
 }
 function mobileMemory(){

@@ -25,3 +25,7 @@ Run 49052079560 stopped at obsolete 2048-page test expectation; corrected in 65d
 ### Repeated 256 MiB results, 2026-12-13
 
 49052640228 retry: normal remote passed; preserve original PAGE_CRASH. 49054262621 push: normal format and remote failed, mobile passed. 49054267385 PR: fixed-256 mobile crashed after 30 single and one batch, fixed-256 format failed original recognition, fixed-128 three routes passed; normal format failed. Newer WebKit nine arms passed. Capacity is insufficient as a sole explanation. Maintain 256 MiB provisional candidate, no release or gate change. Add isolated fixed-256 JSC fast-memory on/off arms for format and mobile with identical logging and actual effective-option checks, no modified package or flags in product. Browser research flags cannot establish physical Safari behavior. RELEASE=HOLD.
+
+### 2026-12-13 fast-memory comparison follow-up
+
+49065589611: all four fixed-256 format/mobile fast-memory on/off arms passed, effective JSC options verified. Ordinary remote failed in both PR and push (ORIGINAL, WASM_MEMORY), baseline fixed-256 mobile failed RAW_VETO. No evidence that disabling fast-memory solves the problem. Preserve 256 MiB and all failure gates. Distinguish bounds, OOM, and growth-denied error prefixes in single-slip diagnostics only; no raw messages or source data. The category is a reported runtime symptom, not proof of cause. Batch detail remains unchanged. RELEASE=HOLD.

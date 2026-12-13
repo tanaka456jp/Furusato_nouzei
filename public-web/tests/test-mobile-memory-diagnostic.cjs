@@ -93,3 +93,8 @@ observe("MOBILE_QA_BATCH_READ_FAILURE 18 1 OCR_WORKER_INIT JPN_INIT_API");
 assert.equal(progress.snapshot().lastReportedFailurePhase,"JPN_INIT_API");
 observe("MOBILE_QA_CHECKPOINT 2 1");assert.deepEqual(progress.snapshot(),{activeId:null,completedSingle:2,completedBatch:1,lastReportedFailurePhase:null});
 console.log("MOBILE_CRASH_PROGRESS_TRACKER_PASS");
+
+for(const value of ["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"])
+ assert.deepEqual(mobileMemoryEvent("MOBILE_QA_MEMORY_DETAIL 15 "+value),{event:"MEMORY_DETAIL",id:15,value});
+assert.equal(mobileMemoryEvent("MOBILE_QA_MEMORY_DETAIL 15 PRIVATE_SENTINEL"),null);
+console.log("MOBILE_MEMORY_DETAIL_ALLOWLIST_PASS");
