@@ -20,9 +20,12 @@ const memoryWasm=fs.readFileSync(path.join(out,"vendor/tesseract/core/tesseract-
 const memoryLoader=fs.readFileSync(path.join(out,"vendor/tesseract/core/tesseract-core-lstm.wasm.js"));
 const originalMemoryWasm=fs.readFileSync(path.join(root,"node_modules/tesseract.js-core/tesseract-core-lstm.wasm"));
 const declared=require("../scripts/fixed-ocr-memory.cjs").memorySection(memoryWasm);
-assert.deepEqual([declared.min,declared.max],[2048,2048]);
-assert.deepEqual(result.ocrMemory,{status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:128,maximumMiB:128,upstreamWasmSha256:digest(originalMemoryWasm),wasmSha256:digest(memoryWasm),loaderSha256:digest(memoryLoader),release:"HOLD"});
+assert.deepEqual([declared.min,declared.max],[4096,4096]);
+assert.deepEqual(result.ocrMemory,{status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:256,maximumMiB:256,upstreamWasmSha256:digest(originalMemoryWasm),wasmSha256:digest(memoryWasm),loaderSha256:digest(memoryLoader),release:"HOLD"});
 assert.notEqual(result.ocrMemory.upstreamWasmSha256,result.ocrMemory.wasmSha256);
+// Pin the exact successful 256 MiB research artifact independently of the builder.
+assert.equal(result.ocrMemory.loaderSha256,"c76226dd13f0b5edee48719c988b2d259b277bcbf6b3f6c10a3cbdc3033b87fa");
+assert.equal(result.ocrMemory.wasmSha256,"3490b1632515f1bfe2c7a46a37fe1283132cea422e959a5e46af0ebd3ca0c9cb");
 console.log("PUBLIC_OCR_FIXED_MEMORY_SINGLE_BUILD_REPORT_PASS");
 for(const name of ["index.html","style.css","app.js","about.html","privacy.html","terms.html",
  "engine.js","robots.txt","_headers", "ocr.js","batch.js","batch-name.js","batch-core.js","ocr-review.js","ocr-quality.js","ocr-layout.js","ocr-regions.js","ocr-image-header.js","pdf-compat.js","pdf-gcodes.js",
