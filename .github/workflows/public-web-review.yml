@@ -379,7 +379,7 @@ jobs:
   # disposable package, restore afterward, and never publish modified assets.
   # Never substitute research arms for normal acceptance.
   webkit-format-lifetime-research:
-    name: Linux legacy WebKit fixed heap (${{ matrix.arm }}, ${{ matrix.suite }}, SYNTHETIC RESEARCH ONLY)
+    name: Linux legacy WebKit fixed heap (${{ matrix.arm }}, ${{ matrix.suite }}, ${{ matrix.fast }}, SYNTHETIC RESEARCH ONLY)
     if: github.event_name == 'pull_request' && github.repository == 'tanaka456jp/Furusato_nouzei'
     needs: public-web
     runs-on: ubuntu-24.04
@@ -391,6 +391,12 @@ jobs:
       matrix:
         arm: [fixed-128, fixed-256]
         suite: [format, mobile, remote]
+        fast: [baseline]
+        include:
+          - {arm: fixed-256, suite: format, fast: 'on'}
+          - {arm: fixed-256, suite: format, fast: 'off'}
+          - {arm: fixed-256, suite: mobile, fast: 'on'}
+          - {arm: fixed-256, suite: mobile, fast: 'off'}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -417,6 +423,7 @@ jobs:
         env:
           FORMAT_HEAP_ARM: ${{ matrix.arm }}
           FORMAT_HEAP_SUITE: ${{ matrix.suite }}
+          FORMAT_HEAP_FAST_MEMORY: ${{ matrix.fast }}
         run: node public-web/tests/fixed-heap-research.cjs
       - name: Record memory boundary and research limitation
         if: always()

@@ -21,3 +21,7 @@ PR runs 49010995468 and 49049432291: fixed 256 MiB format passed twice; second r
 ### 256 MiB normal-build follow-up
 
 Run 49052079560 stopped at obsolete 2048-page test expectation; corrected in 65d26bea. Run 49052640228: static and Edge passed; normal old format and mobile passed, remote failed with PAGE_CRASH after checkpoint 6/0 during synthetic case 17 (no cgroup OOM kill; peak 1068924928 bytes). Independent fixed 256 arms passed all three routes, fixed 128 format and remote failed. Do not infer a complete fix or change the heap again from one crash. Capture only fixed synthetic active-case/checkpoint/last reported failure-phase on browser crashes. Re-run the exact failed job for repeat evidence; retain original failure. No production changes; physical acceptance and release HOLD.
+
+### Repeated 256 MiB results, 2026-12-13
+
+49052640228 retry: normal remote passed; preserve original PAGE_CRASH. 49054262621 push: normal format and remote failed, mobile passed. 49054267385 PR: fixed-256 mobile crashed after 30 single and one batch, fixed-256 format failed original recognition, fixed-128 three routes passed; normal format failed. Newer WebKit nine arms passed. Capacity is insufficient as a sole explanation. Maintain 256 MiB provisional candidate, no release or gate change. Add isolated fixed-256 JSC fast-memory on/off arms for format and mobile with identical logging and actual effective-option checks, no modified package or flags in product. Browser research flags cannot establish physical Safari behavior. RELEASE=HOLD.
