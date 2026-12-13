@@ -6,7 +6,7 @@ const {webkit}=require("../../gas/node_modules/playwright");
 const {build}=require("../scripts/build-remote-mobile-qa.cjs");
 const {audit}=require("../scripts/audit-remote-mobile-https.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
-const {mobileMemoryEvent,mobileMemory}=require("./mobile-memory-diagnostic.cjs");
+const {mobileMemoryEvent,mobileMemory,mobileProgress}=require("./mobile-memory-diagnostic.cjs");
 async function testRemote(){
  const parent=fs.mkdtempSync(path.join(os.tmpdir(),"furusato-remote-qa-")),site=path.join(parent,"site");
  let server,browser,intentionalClose=false;
@@ -98,12 +98,13 @@ async function testRemote(){
   page.on("crash",()=>console.error("REMOTE_WEBKIT_PAGE_CRASH"));
   const memoryResearch=process.platform==="linux"&&process.env.FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH==="1";
   if(memoryResearch){
-   const runtime=browser.version();
+   const runtime=browser.version(),progress=mobileProgress();
    page.on("console",msg=>{
     const event=mobileMemoryEvent(msg.text());
+    progress.observe(event);
     if(event)console.log(JSON.stringify({schema:"web-mobile-case-memory/v1",buildSha:process.env.GITHUB_SHA,runtime,route:"remote",...event,memory:mobileMemory(),release:"HOLD"}));
    });
-   page.on("crash",()=>console.log(JSON.stringify({schema:"web-mobile-case-interruption/v1",runtime,route:"remote",diagnostic:"PAGE_CRASH",memory:mobileMemory(),release:"HOLD"})));
+   page.on("crash",()=>console.log(JSON.stringify({schema:"web-mobile-case-interruption/v1",runtime,route:"remote",diagnostic:"PAGE_CRASH",buildSha:process.env.GITHUB_SHA,...progress.snapshot(),memory:mobileMemory(),release:"HOLD"})));
   }
   let navigations=0;
   page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});

@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
 const {webkit}=require("../../gas/node_modules/playwright");
 const {createReviewServer}=require("../scripts/serve-review.cjs");
 const {scoreAuto}=require("../quality/score-mobile-synthetic.cjs");
-const {mobileMemoryEvent,mobileMemory}=require("./mobile-memory-diagnostic.cjs");
+const {mobileMemoryEvent,mobileMemory,mobileProgress}=require("./mobile-memory-diagnostic.cjs");
 (async()=>{
  const root=path.resolve(__dirname,"../dist");
  const ordinary=createReviewServer({root,port:0});await ordinary.listen();
@@ -32,12 +32,13 @@ const {mobileMemoryEvent,mobileMemory}=require("./mobile-memory-diagnostic.cjs")
   const page=await context.newPage();
   const memoryResearch=process.platform==="linux"&&process.env.FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH==="1";
   if(memoryResearch){
-   const runtime=browser.version();
+   const runtime=browser.version(),progress=mobileProgress();
    page.on("console",msg=>{
     const event=mobileMemoryEvent(msg.text());
+    progress.observe(event);
     if(event)console.log(JSON.stringify({schema:"web-mobile-case-memory/v1",buildSha:process.env.GITHUB_SHA,runtime,...event,memory:mobileMemory(),release:"HOLD"}));
    });
-   page.on("crash",()=>console.log(JSON.stringify({schema:"web-mobile-case-interruption/v1",runtime,diagnostic:"PAGE_CRASH",memory:mobileMemory(),release:"HOLD"})));
+   page.on("crash",()=>console.log(JSON.stringify({schema:"web-mobile-case-interruption/v1",runtime,diagnostic:"PAGE_CRASH",buildSha:process.env.GITHUB_SHA,...progress.snapshot(),memory:mobileMemory(),release:"HOLD"})));
   }
   let navigations=0;
   page.on("framenavigated",frame=>{if(frame===page.mainFrame())navigations++;});

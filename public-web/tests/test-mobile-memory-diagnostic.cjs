@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
-const {mobileMemoryEvent}=require("./mobile-memory-diagnostic.cjs");
+const {mobileMemoryEvent,mobileProgress}=require("./mobile-memory-diagnostic.cjs");
 const cases=[
   [
     "MOBILE_QA_BEGIN 8",
@@ -77,3 +77,19 @@ const cases=[
 ];
 for(const [input,expected] of cases)assert.deepEqual(mobileMemoryEvent(input),expected);
 console.log("MOBILE_MEMORY_DIAGNOSTIC_SELF_TEST_PASS",cases.length);
+
+const progress=mobileProgress(),observe=s=>progress.observe(mobileMemoryEvent(s));
+assert.deepEqual(progress.snapshot(),{activeId:null,completedSingle:0,completedBatch:0,lastReportedFailurePhase:null});
+observe("MOBILE_QA_BEGIN 99");assert.equal(progress.snapshot().activeId,null);
+observe("MOBILE_QA_BEGIN 6");observe("MOBILE_QA_CHECKPOINT 30 2");assert.equal(progress.snapshot().activeId,6);
+observe("MOBILE_QA_READ_PHASE 8 ORIGINAL");assert.equal(progress.snapshot().lastReportedFailurePhase,null);
+observe("MOBILE_QA_READ_PHASE 6 ORIGINAL");assert.equal(progress.snapshot().lastReportedFailurePhase,"ORIGINAL");
+observe("MOBILE_QA_CHECKPOINT 1 0");
+assert.deepEqual(progress.snapshot(),{activeId:null,completedSingle:1,completedBatch:0,lastReportedFailurePhase:null});
+observe("MOBILE_QA_BEGIN 17");observe("PRIVATE_SENTINEL");
+assert.deepEqual(progress.snapshot(),{activeId:17,completedSingle:1,completedBatch:0,lastReportedFailurePhase:null});
+observe("MOBILE_QA_CHECKPOINT 2 0");observe("MOBILE_QA_BEGIN 18");
+observe("MOBILE_QA_BATCH_READ_FAILURE 18 1 OCR_WORKER_INIT JPN_INIT_API");
+assert.equal(progress.snapshot().lastReportedFailurePhase,"JPN_INIT_API");
+observe("MOBILE_QA_CHECKPOINT 2 1");assert.deepEqual(progress.snapshot(),{activeId:null,completedSingle:2,completedBatch:1,lastReportedFailurePhase:null});
+console.log("MOBILE_CRASH_PROGRESS_TRACKER_PASS");

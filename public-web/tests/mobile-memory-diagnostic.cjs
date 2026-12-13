@@ -25,4 +25,24 @@ function mobileMemory(){
  const oom=read("memory.events")?.match(/^oom_kill (\d+)$/m);
  return {currentBytes:n(read("memory.current")),cumulativePeakBytes:n(read("memory.peak")),oomKill:oom?Number(oom[1]):null};
 }
-module.exports={mobileMemoryEvent,mobileMemory};
+// Track only validated synthetic event codes and case counts. A crash may
+// occur between navigation and the next BEGIN; do not guess the next ID.
+function mobileProgress(){
+ let activeId=null,completedSingle=0,completedBatch=0,lastPhase=null;
+ const singles=new Set([6,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37]);
+ const batches=new Set([7,18]);
+ return {
+  observe(event){
+   if(!event)return;
+   if(event.event==="BEGIN"&&(singles.has(event.id)||batches.has(event.id))){
+    activeId=event.id;lastPhase=null;
+   }else if(event.event==="CHECKPOINT"&&Number.isInteger(event.id)&&Number.isInteger(event.value)&&event.id>=completedSingle&&event.id<=30&&event.value>=completedBatch&&event.value<=2&&
+     (event.id===completedSingle+1&&event.value===completedBatch&&singles.has(activeId)||event.id===completedSingle&&event.value===completedBatch+1&&batches.has(activeId))){
+    completedSingle=event.id;completedBatch=event.value;activeId=null;lastPhase=null;
+   }else if(event.event==="READ_PHASE"&&activeId!==null&&event.id===activeId)lastPhase=event.value;
+   else if(event.event==="BATCH_READ_FAILURE"&&activeId!==null&&event.id===activeId)lastPhase=event.phase==="NONE"?null:event.phase;
+  },
+  snapshot(){return {activeId,completedSingle,completedBatch,lastReportedFailurePhase:lastPhase};}
+ };
+}
+module.exports={mobileMemoryEvent,mobileMemory,mobileProgress};

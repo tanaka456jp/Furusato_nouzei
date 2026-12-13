@@ -19,6 +19,7 @@ on:
       - 'public-web/scripts/build.cjs'
       # Research-only edits must trigger the trusted push comparison when tagged.
       - 'public-web/tests/legacy-webkit-wasm-research.cjs'
+      - 'public-web/tests/mobile-memory-diagnostic.cjs'
       - 'public-web/package.json'
       - 'public-web/licenses/**'
   workflow_dispatch:
