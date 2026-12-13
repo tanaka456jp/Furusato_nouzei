@@ -253,10 +253,10 @@ async function main(){
   const rows=page.locator("#batchRows tr"),first=rows.first(),second=rows.nth(1);
   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["—","—"]);
   const readFailures=await rows.evaluateAll(elements=>elements.flatMap((row,i)=>{
-   const stage=row.dataset.readFailureStage,phase=row.dataset.readFailurePhase;
+   const stage=row.dataset.readFailureStage,phase=row.dataset.readFailurePhase,detail=row.dataset.readFailureMemoryDetail;
    const stages=["OCR_WORKER_INIT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_PARAMETERS","OCR_WORKER_TERMINATE","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT","BILINGUAL_RECHECK_FAILED","BATCH_PAGE_READ"],phases=["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"];
    return row.querySelector(".batch-reason")?.textContent.includes("読取不能：")
-    ?[{page:i+1,stage:stages.includes(stage)?stage:"BATCH_PAGE_READ",phase:phases.includes(phase)?phase:null}]:[];
+    ?[{page:i+1,stage:stages.includes(stage)?stage:"BATCH_PAGE_READ",phase:phases.includes(phase)?phase:null,memoryDetail:stage==="OCR_WORKER_RECOGNIZE_WASM_MEMORY"&&["WASM_BOUNDS","WASM_OOM","WASM_GROWTH_DENIED"].includes(detail)?detail:null}]:[];
   }));
   console.log(JSON.stringify({schema:"web-mixed-raster-read-failures/v1",fixture:18,readFailures}));
   assert.deepEqual(readFailures,[],"Reader failure is not successful negative batch recognition");
