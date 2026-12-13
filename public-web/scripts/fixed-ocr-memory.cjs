@@ -1,6 +1,6 @@
 "use strict";
 // Deterministic, fail-closed transform of the pinned upstream LSTM memory
-// declaration only. 2048 * 65536 bytes = 128 MiB. No browser flags or retry.
+// declaration only. 4096 * 65536 bytes = 256 MiB candidate. No browser flags or retry.
 const assert=require("node:assert/strict");
 function read(bytes,offset){
  let value=0;
@@ -42,10 +42,10 @@ function patchPair(loader,wasm){
  const m=memorySection(wasm);
  assert.deepEqual([m.min,m.max],[256,32768],"Unexpected upstream memory declaration");
  assert.ok(WebAssembly.validate(wasm),"Invalid upstream WASM");
- const body=Buffer.concat([Buffer.from([1,1]),encode(2048),encode(2048)]);
+ const body=Buffer.concat([Buffer.from([1,1]),encode(4096),encode(4096)]);
  const changed=Buffer.concat([wasm.subarray(0,m.start),Buffer.from([5]),encode(body.length),body,wasm.subarray(m.end)]);
  const n=memorySection(changed);
- assert.deepEqual([n.min,n.max],[2048,2048]);
+ assert.deepEqual([n.min,n.max],[4096,4096]);
  assert.ok(wasm.subarray(0,m.start).equals(changed.subarray(0,n.start)));
  assert.ok(wasm.subarray(m.end).equals(changed.subarray(n.end)));
  assert.ok(WebAssembly.validate(changed),"Invalid fixed WASM");

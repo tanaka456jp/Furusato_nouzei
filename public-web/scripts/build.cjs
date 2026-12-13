@@ -78,7 +78,7 @@ if(!cores.includes("tesseract-core-lstm.wasm.js")||!cores.includes("tesseract-co
  throw Error("OCR_WASM_CORE_INCOMPLETE");
 for(const name of cores)copy(path.join(coreSrc,name),
  path.join(vendor,"tesseract","core",name));
- // Owner-approved provisional fixed memory. Modify only the explicitly pinned
+ // 256 MiB provisional development candidate after the 128/256 comparison. Modify only the explicitly pinned
  // production LSTM core; keep npm inputs immutable and inline/standalone identical.
  const fixedMemory=require("./fixed-ocr-memory.cjs");
  const coreDir=path.join(vendor,"tesseract","core");
@@ -87,7 +87,7 @@ for(const name of cores)copy(path.join(coreSrc,name),
  const fixed=fixedMemory.patchPair(originalLoader,originalWasm);
  fs.writeFileSync(loader,fixed.loader,"utf8");fs.writeFileSync(binary,fixed.wasm);
  // Keep stdout a single JSON object for existing build consumers.
- const ocrMemory={status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:128,maximumMiB:128,
+ const ocrMemory={status:"OCR_FIXED_MEMORY_CANDIDATE",initialMiB:256,maximumMiB:256,
    upstreamWasmSha256:crypto.createHash("sha256").update(originalWasm).digest("hex"),
    wasmSha256:crypto.createHash("sha256").update(fixed.wasm).digest("hex"),
    loaderSha256:crypto.createHash("sha256").update(fixed.loader).digest("hex"),release:"HOLD"};
@@ -132,7 +132,7 @@ fs.writeFileSync(path.join(legal,"THIRD_PARTY_NOTICES.txt"),[
  "",
  ...notices.map(p=>p.name+" "+p.version+" "+p.license),
  "Sources: https://github.com/naptha/tesseract.js and https://github.com/mozilla/pdf.js",
- "Modified baseline LSTM WASM (Furusato candidate): only the nonshared memory declaration is changed to initial/maximum 128 MiB; inline and standalone bytes match.",
+ "Modified baseline LSTM WASM (Furusato candidate): only the nonshared memory declaration is changed to initial/maximum 256 MiB; inline and standalone bytes match.",
  "",
  "jpn.traineddata.gz and eng.traineddata.gz, 4.0.0_best_int, Apache-2.0",
  "Source: https://github.com/naptha/tessdata/tree/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_best_int",

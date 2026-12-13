@@ -1,5 +1,5 @@
 "use strict";
-// Disposable CI research only. The published build remains fixed 128 MiB.
+// Disposable CI research only. Development candidate is fixed 256 MiB; no deployment.
 // Change only the memory section in BOTH embedded and standalone WASM,
 // update only those two manifest entries, restore even on failure.
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
@@ -9,18 +9,21 @@ const digest=b=>createHash("sha256").update(b).digest("hex");
 const root=path.resolve(__dirname,"..");
 const binaryRel="dist/vendor/tesseract/core/tesseract-core-lstm.wasm";
 const loaderRel=binaryRel+".js";
-function variant(loader,wasm){
+function variant(loader,wasm,targetPages){
+ assert.ok([2048,4096].includes(targetPages));
  const m=memorySection(wasm);
- assert.deepEqual([m.min,m.max],[2048,2048]);
+ assert.ok([2048,4096].includes(m.min)&&m.min===m.max);
+ assert.notEqual(m.min,targetPages);
  assert.ok(WebAssembly.validate(wasm));
  const matches=[...loader.matchAll(/AGFzbQEAAAA[A-Za-z0-9+/]+={0,2}/g)];
  assert.equal(matches.length,1);
  assert.ok(Buffer.from(matches[0][0],"base64").equals(wasm));
- // memory section: one bounded non-shared memory, min=max=4096 pages.
- const section=Buffer.from([5,6,1,1,128,32,128,32]);
+ // One bounded non-shared memory; both supported limits use two-byte LEB128.
+ const high=targetPages/128;
+ const section=Buffer.from([5,6,1,1,128,high,128,high]);
  const changed=Buffer.concat([wasm.subarray(0,m.start),section,wasm.subarray(m.end)]);
  const n=memorySection(changed);
- assert.deepEqual([n.min,n.max],[4096,4096]);
+ assert.deepEqual([n.min,n.max],[targetPages,targetPages]);
  assert.ok(WebAssembly.validate(changed));
  assert.ok(wasm.subarray(0,m.start).equals(changed.subarray(0,n.start)));
  assert.ok(wasm.subarray(m.end).equals(changed.subarray(n.end)));
@@ -41,11 +44,14 @@ function manifestFor(original,changes){
 function selfTest(){
  const wasm=Buffer.from("0061736d010000000506010180108010","hex");
  const loader="const b='"+wasm.toString("base64")+"';";
- const out=variant(loader,wasm);
+ const out=variant(loader,wasm,4096);
+ const reversed=variant(out.loader,out.wasm,2048);
+ assert.ok(reversed.wasm.equals(wasm));assert.equal(reversed.loader,loader);
+ assert.throws(()=>variant(loader,wasm,8192));
  assert.deepEqual([memorySection(out.wasm).min,memorySection(out.wasm).max],[4096,4096]);
- assert.throws(()=>variant(out.loader,out.wasm));
- assert.throws(()=>variant(loader+" "+loader,wasm));
- assert.throws(()=>variant(loader,out.wasm));
+ assert.throws(()=>variant(out.loader,out.wasm,4096));
+ assert.throws(()=>variant(loader+" "+loader,wasm,4096));
+ assert.throws(()=>variant(loader,out.wasm,2048));
  const m={schema:"furusato-mobile-synthetic-package/v1",syntheticOnly:true,release:"HOLD",files:[
   {path:binaryRel,size:wasm.length,sha256:digest(wasm)},
   {path:"other",size:1,sha256:"x"}]};
@@ -75,8 +81,10 @@ function run(){
  verify();
  const b=path.join(root,binaryRel),l=path.join(root,loaderRel),m=path.join(root,"MOBILE_QA_MANIFEST.json");
  const wb=fs.readFileSync(b),lb=fs.readFileSync(l),mb=fs.readFileSync(m);
- const candidate=variant(lb.toString("utf8"),wb);
- const next=arm==="fixed-256"?[[binaryRel,wb,candidate.wasm],[loaderRel,lb,Buffer.from(candidate.loader)]]:[];
+ const source=memorySection(wb);
+ assert.deepEqual([source.min,source.max],[4096,4096]);
+ const candidate=variant(lb.toString("utf8"),wb,2048);
+ const next=arm==="fixed-128"?[[binaryRel,wb,candidate.wasm],[loaderRel,lb,Buffer.from(candidate.loader)]]:[];
  try{
   if(next.length){
    const manifest=manifestFor(mb.toString("utf8"),next);
