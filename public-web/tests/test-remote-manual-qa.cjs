@@ -112,6 +112,43 @@ async function run(site){
    await p.locator("#manualClearSingle").click();
    console.log("MANUAL_QA_M04_YEAR_AND_AMOUNT_INVALIDATION_PASS (hosted browser only)");
   }
+  if(!repeat){
+   // M05: exercise the real reader on a 20-page raster source, cancel
+   // while it is running, then read a different fixed electronic PDF.
+   const scan=p.locator("#batchScan"),status=p.locator("#batchStatus");
+   const rows=p.locator("#batchRows > tr");
+   async function loadBatch(name){
+    await p.locator("#manualBatch").selectOption({label:name});
+    await p.locator("#manualLoadBatch").click();
+    await p.waitForFunction(n=>document.querySelector("#batchPdf").files[0]?.name===n&&document.querySelector("#manualStatus").textContent.includes("選択済み"),name);
+   }
+   async function assertEmpty(){
+    assert.equal(await rows.count(),0);
+    assert.equal(await p.locator("#batchPdf").evaluate(e=>e.files.length),0);
+    assert.equal(await p.locator("#batchTable").isVisible(),false);
+    for(const id of ["batchCalculate","batchDownload","batchPrint"])assert.equal(await p.locator("#"+id).isDisabled(),true);
+   }
+   await loadBatch("04-batch-20-pages.pdf");
+   await scan.click();
+   await p.waitForFunction(()=>document.querySelector("#batchScan").disabled&&document.querySelector("#batchStatus").textContent.includes(" / 20 ページを確認中"),null,{timeout:30000});
+   await p.locator("#manualClearBatch").click();
+   await assertEmpty();
+   await p.waitForFunction(()=>!document.querySelector("#batchScan").disabled,null,{timeout:180000});
+   await assertEmpty();
+   assert.match(await status.textContent(),/一覧を消去/);
+   await loadBatch("07-positive-mixed-batch.pdf");
+   await scan.click();
+   await p.waitForFunction(()=>!document.querySelector("#batchScan").disabled&&document.querySelector("#batchStatus").textContent.includes("2ページの処理が終了"),null,{timeout:180000});
+   assert.equal(await rows.count(),2);
+   assert.match(await status.textContent(),/確認候補1ページ、原票確認待ち1ページ、読取不能0ページ/);
+   assert.equal(await rows.nth(0).locator('[data-field="salaryGross"]').inputValue(),"7000000");
+   assert.equal(await p.locator("#batchRows > tr[data-read-failure-stage]").count(),0);
+   assert.equal(await p.locator("#batchDownload").isDisabled(),true);
+   assert.equal(await p.locator("#batchPrint").isDisabled(),true);
+   await p.locator("#manualClearBatch").click();
+   await assertEmpty();
+   console.log("MANUAL_QA_M05_CANCEL_AND_ELECTRONIC_RETRY_PASS (hosted browser only)");
+  }
   if(repeat){
    // No mocked recognition, reload, or successful retry substitution.
    await p.evaluate(()=>{const orig=Tesseract.createWorker;window.__qaWorkerStarts=0;Tesseract.createWorker=function(...args){window.__qaWorkerStarts++;return orig.apply(this,args);};});

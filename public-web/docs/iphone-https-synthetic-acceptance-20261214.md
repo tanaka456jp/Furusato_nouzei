@@ -60,3 +60,7 @@ Private run 49278745053 job 151621308783 SUCCESS at 20:57 JST. Pinned existing v
 ### M04 hosted regression preparation
 
 Added electronic synthetic source checks: year change and change-back invalidate consent; amount edit before transfer blocks old candidate while retaining the manual amount; edit after valid transfer preserves original source year/gross and requires re-attestation. Uses existing product event handlers and fixed fixture, no tax logic changes, no external data. Hosted CI and physical M04 not yet verified; prior-year forecast and full calculation acceptance remain pending. Existing deployed manual preview unchanged. HOLD.
+
+### M05 hosted cancellation/retry regression
+
+Added real batch reader test with fixed 20-page raster fixture 04: cancel during page processing, wait for reader settlement, assert empty source/table and disabled calculate/export/print, then read fixed mixed two-page electronic fixture 07 with exactly one positive candidate and one content HOLD, no engine failure, and clear again. No OCR mocking, no retry substitution, no real slips. M03/M04 CI was still running when this test was added. Full 20-page completion, mixed raster fixture 18 retry and physical device M05 remain untested; new hosted CI not yet confirmed. Existing deployed preview unchanged; HOLD.
