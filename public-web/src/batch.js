@@ -14,6 +14,7 @@
  const download=document.getElementById("batchDownload");
  const print=document.getElementById("batchPrint");
  const status=document.getElementById("batchStatus");
+ const printHelp=document.getElementById("batchPrintHelp");
  const table=document.getElementById("batchTable");
  const body=document.getElementById("batchRows");
  const targetYear=document.querySelector('#calculator select[name="year"]');
@@ -64,6 +65,7 @@
   calculate.disabled=running||!rows.length;
   download.disabled=running||!rows.length||!computed;
   print.disabled=running||!rows.length||!computed;
+  if(print.disabled&&printHelp){printHelp.hidden=true;printHelp.textContent="";document.body.classList.remove("batch-print");}
  }
  function cell(tr,content,className){
   const td=document.createElement("td");
@@ -663,7 +665,8 @@
  print.addEventListener("click",()=>{
   if(!validOutput())return;
   document.body.classList.add("batch-print");
-  try{window.print();}catch(_){document.body.classList.remove("batch-print");}
+  if(printHelp){printHelp.hidden=false;printHelp.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、必要な入力・資料の選択と試算をやり直してください。PDF保存は印刷画面で行います。";}
+  try{window.print();}catch(_){document.body.classList.remove("batch-print");if(printHelp)printHelp.textContent="印刷画面を開けませんでした。標準ブラウザで再試算し、印刷をお試しください。";}
  });
  window.addEventListener("beforeprint",()=>{reconcileLiveInputs();});
  window.addEventListener("afterprint",()=>{

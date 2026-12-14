@@ -302,6 +302,7 @@ assert.equal(printBasis.open,true,"previously expanded details stay expanded");
 printBasis.open=false;
 view.querySelector("button").click();
 assert.equal(syntheticPrintCalls,1,"normal print remains available");
+assert.match(view.querySelector(".print-action-help").textContent,/表示されない場合/);
 const priorPrintButton=view.querySelector("button");
 field("salaryGross").value="7100000"; // intentionally no input event
 priorPrintButton.click();

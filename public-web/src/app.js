@@ -749,7 +749,7 @@
       "確定申告の参考上限は千円刻みで最初に自己負担2,000円を超えた手前までの額です。端数処理により、その後の寄附額で2,000円以内に戻る場合があります。")+
       "所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。","muted");
     var print=add("button",output,"この結果を印刷・PDF保存","secondary");print.type="button";
-    print.addEventListener("click",function(){if(checkPrintableSnapshot())window.print();});
+    print.addEventListener("click",requestResultPrint);
   }
   var overrideNotice=document.getElementById("deductionsOverrideStatus");
   function updateOverrideNotice(){
@@ -773,7 +773,7 @@
       add("p",output,"確認した試算条件では所得税・住民税所得割の課税所得がともに0円です。寄附による税負担の軽減は見込まれません。");
       add("p",output,"寄附自体は可能です。限度額の数値は表示しません。所得・控除条件が変わる場合は再試算してください。","muted");
       var noTaxPrint=add("button",output,"この判定を印刷・PDF保存","secondary");
-      noTaxPrint.type="button";noTaxPrint.addEventListener("click",function(){if(checkPrintableSnapshot())window.print();});
+      noTaxPrint.type="button";noTaxPrint.addEventListener("click",requestResultPrint);
       return;
     }
     var selected=selectedReference(result,input);
@@ -889,9 +889,16 @@
       String(result.version || "未検証"), "muted");
     var print = add("button", output, "この結果を印刷・PDF保存", "secondary");
     print.type = "button";
-    print.addEventListener("click", function () {
-      if(checkPrintableSnapshot())window.print();
-    });
+    print.addEventListener("click",requestResultPrint);
+  }
+  // Native printing can silently fail in embedded browser views.
+  // Report only the request. Do not navigate or send any data.
+  function requestResultPrint(){
+    if(!checkPrintableSnapshot())return;
+    var notice=output.querySelector(".print-action-help");
+    if(!notice){notice=add("p",output,"","print-action-help");notice.setAttribute("role","status");}
+    notice.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、再試算してから印刷してください。PDF保存は印刷画面で行います。";
+    try{window.print();}catch(_){notice.textContent="印刷画面を開けませんでした。標準ブラウザで再試算し、印刷をお試しください。";}
   }
   // Browsers and password/autofill managers can update .value without
   // dispatching input/change. Revalidate before BOTH the button and Ctrl+P.

@@ -157,6 +157,21 @@ async function main(){
   await page.locator('#calculator button[type="submit"]').click();
   assert.equal(await page.locator("#result .amount").textContent(),"51,000円");
 
+  // Regression: Japanese comparison labels must not collapse to a narrow strip.
+  const resultViewport=page.viewportSize();
+  await page.locator("#result details").first().evaluate(el=>{el.open=true;});
+  for(const width of [320,375,390,700]){
+   await page.setViewportSize({width,height:844});
+   const g=await page.evaluate(()=>{
+    const root=document.getElementById("result"),pairs=[...root.querySelectorAll("dl")].filter(dl=>dl.getClientRects().length>0);
+    return {count:pairs.length,fit:root.scrollWidth<=root.clientWidth+1,
+     stacked:pairs.every(dl=>[...dl.children].every(el=>el.getBoundingClientRect().width>=dl.clientWidth-2)),
+     visible:pairs.every(dl=>[...dl.children].every(el=>el.scrollWidth<=el.clientWidth+1))};
+   });
+   assert.ok(g.count>0&&g.fit&&g.stacked&&g.visible,JSON.stringify({width,...g}));
+  }
+  await page.setViewportSize(resultViewport);
+  console.log("PUBLIC_SINGLE_RESULT_MOBILE_STACKED_LAYOUT_PASS; hosted browser only");
   await page.locator('#familyRelatives [data-family="income"]').evaluate(el=>{el.value="850001";});
   await page.evaluate(()=>window.dispatchEvent(new Event("beforeprint")));
   assert.equal(await page.locator("#result").getAttribute("class"),"result hold");
@@ -208,6 +223,14 @@ async function main(){
    assert.equal(lines.length,3);assert.equal(lines[1][11],"109000");
    assert.equal(lines[2][11],"");assert.equal(lines[2][12],"HOLD");
    await download.delete();
+   // Actual browser history after actual CSV download; not iOS OS preview.
+   await page.goto(url+"?qa=after-csv",{waitUntil:"load",timeout:30000});
+   await page.goBack({waitUntil:"load",timeout:30000});
+   await page.waitForFunction(()=>location.search===""&&document.getElementById("batchRows").children.length===0&&document.getElementById("result").hidden,null,{timeout:15000});
+   assert.equal(await familyField("salaryGross").inputValue(),"");
+   assert.equal(await page.locator("#batchDownload").isDisabled(),true);
+   assert.equal(await page.locator("#batchPdf").evaluate(el=>el.files.length),0);
+   console.log("PUBLIC_ACTUAL_DOWNLOAD_THEN_HISTORY_BACK_CLEARED_PASS; hosted browser only");
    await page.locator("#batchClear").click();
    await page.locator('#calculator button[type="reset"]').click();
    console.log("PUBLIC_POSITIVE_REAL_PDF_AND_MIXED_CSV_PASS; synthetic only");
