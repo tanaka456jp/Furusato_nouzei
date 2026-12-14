@@ -56,3 +56,7 @@ Private dedicated QA runner completed run 49278745053 job 151619443108 SUCCESS, 
 ### Second consecutive PC2 physical automation and M03 preparation
 
 Private run 49278745053 job 151621308783 SUCCESS at 20:57 JST. Pinned existing v3 M01 3/3, before/after consent 3/3 each, M02 10/10, 86 verified assets, durations sum 93.059 seconds, repeat range 7.358–8.693 seconds. Two consecutive successful physical runs; earlier intermittent failures not considered fixed. Evidence retained only in private QA repo. No need to repeat identical M01/M02 while preparing expanded coverage. Review found a test-only selection race: old source remained selectable during asynchronous fixed fixture retrieval (including same-name reload). Invalidate prior product source before retrieval; add delayed fetch + clear smoke regression (not physical M03). New code CI pending; existing deployed v3 unchanged. M03 active-OCR swap, M04–M08 and runtime network verification pending. HOLD.
+
+### M04 hosted regression preparation
+
+Added electronic synthetic source checks: year change and change-back invalidate consent; amount edit before transfer blocks old candidate while retaining the manual amount; edit after valid transfer preserves original source year/gross and requires re-attestation. Uses existing product event handlers and fixed fixture, no tax logic changes, no external data. Hosted CI and physical M04 not yet verified; prior-year forecast and full calculation acceptance remain pending. Existing deployed manual preview unchanged. HOLD.

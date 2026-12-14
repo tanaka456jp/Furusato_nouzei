@@ -69,6 +69,49 @@ async function run(site){
     console.log("MANUAL_QA_M03_PENDING_FIXTURE_CLEAR_PASS");
    }finally{release();await p.unroute(delayed);}
   }
+  if(!repeat){
+   const year=p.locator('[name=year]'),gross=p.locator('[name=salaryGross]');
+   const form=p.locator("#calculator"),check=p.locator("#slipConfirm"),transfer=p.locator("#slipTransfer");
+   async function candidate(){
+    await p.locator("#manualClearSingle").click();
+    await year.selectOption("2026");
+    await p.locator("#manualSingle").selectOption({label:"06-positive-electronic.pdf"});
+    await p.locator("#manualLoadSingle").click();
+    await p.waitForFunction(()=>document.querySelector("#slipFile").files[0]?.name==="06-positive-electronic.pdf"&&document.querySelector("#manualStatus").textContent.includes("選択済み"));
+    await p.locator("#slipScan").click();
+    await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&!document.querySelector("#slipConfirm").disabled&&!document.querySelector("#slipReview").hidden,null,{timeout:30000});
+    await check.check();
+    assert.equal(await transfer.isEnabled(),true);
+   }
+   async function blocked(){
+    assert.equal(await check.isChecked(),false);
+    assert.equal(await transfer.isDisabled(),true);
+    assert.equal(await form.evaluate(e=>e.dataset.ocrReviewPending),"true");
+   }
+   await candidate();
+   await year.selectOption("2025");
+   await blocked();
+   assert.equal(await gross.inputValue(),"");
+   await year.selectOption("2026");
+   await blocked();
+   await candidate();
+   await p.locator("#manualChangeGross").click();
+   await blocked();
+   assert.equal(await gross.inputValue(),"7000001");
+   await candidate();
+   await transfer.click();
+   assert.equal(await gross.inputValue(),"7000000");
+   assert.equal(await form.evaluate(e=>e.dataset.ocrYear),"2026");
+   await p.locator("#manualChangeGross").click();
+   assert.equal(await gross.inputValue(),"7000001");
+   assert.equal(await form.evaluate(e=>e.dataset.ocrYear),"2026");
+   assert.equal(await form.evaluate(e=>e.dataset.ocrOriginalGross),"7000000");
+   assert.equal(await form.evaluate(e=>e.dataset.ocrManualReviewRequired),"true");
+   assert.equal(await p.locator('[name=correctedSourceReviewed]').isChecked(),false);
+   await blocked();
+   await p.locator("#manualClearSingle").click();
+   console.log("MANUAL_QA_M04_YEAR_AND_AMOUNT_INVALIDATION_PASS (hosted browser only)");
+  }
   if(repeat){
    // No mocked recognition, reload, or successful retry substitution.
    await p.evaluate(()=>{const orig=Tesseract.createWorker;window.__qaWorkerStarts=0;Tesseract.createWorker=function(...args){window.__qaWorkerStarts++;return orig.apply(this,args);};});
