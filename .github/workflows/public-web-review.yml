@@ -184,6 +184,7 @@ jobs:
       - name: Build and smoke-test separate manual synthetic QA (NO DEPLOY)
         run: |
           node --check public-web/quality/manual-remote.js
+          node public-web/quality/verify-pc2-iphone-receipt.cjs --self-test
           node public-web/scripts/build-remote-manual-qa.cjs "$RUNNER_TEMP/furusato-manual-qa"
           node public-web/tests/test-remote-manual-qa.cjs "$RUNNER_TEMP/furusato-manual-qa"
       - name: Upload manual remote synthetic candidate (NO DEPLOY)
