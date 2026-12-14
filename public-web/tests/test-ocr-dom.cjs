@@ -273,10 +273,13 @@ async function main(mode="normal"){
  const consentReview=doc.getElementById("slipReview");
  const originalCandidate=consentReview.textContent;
  assert.match(originalCandidate,/項目候補を抽出しました/);
+ const consentFields=["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"];
+ const beforeUnconsented=Object.fromEntries(consentFields.map(key=>[key,field(key).value]));
+ assert.equal(beforeUnconsented.salaryGross,"7100000","preserve prior deliberate manual edit");
  transfer.click();
  transfer.click();
- for(const key of ["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"])
-   assert.equal(field(key).value,"","unconsented transfer must not populate "+key);
+ for(const key of consentFields)
+   assert.equal(field(key).value,beforeUnconsented[key],"unconsented transfer must not change "+key);
  assert.equal(form.dataset.ocrYear,undefined);
  assert.equal(check.checked,false);
  assert.ok(consentReview.textContent.startsWith(originalCandidate),"all visible candidate text must survive the reminder");
