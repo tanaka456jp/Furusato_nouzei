@@ -145,9 +145,86 @@ async function run(site){
    assert.equal(await p.locator("#batchRows > tr[data-read-failure-stage]").count(),0);
    assert.equal(await p.locator("#batchDownload").isDisabled(),true);
    assert.equal(await p.locator("#batchPrint").isDisabled(),true);
+   // M08: actual browser CSV download of unconfirmed rows. HOLD is allowed
+   // as a review report, but no derived donation amounts may escape.
+   await p.locator("#batchCalculate").click();
+   assert.match(await status.textContent(),/概算 0件、控除余地なし 0件、HOLD 2件/);
+   const [file]=await Promise.all([p.waitForEvent("download"),p.locator("#batchDownload").click()]);
+   assert.equal(file.suggestedFilename(),"furusato_batch_review.csv");
+   assert.equal(await file.failure(),null);
+   const csv=fs.readFileSync(await file.path());
+   assert.deepEqual([...csv.subarray(0,3)],[239,187,191]);
+   const lines=csv.toString("utf8").slice(1).trimEnd().split("\r\n");
+   assert.equal(lines.length,3);
+   const cells=line=>{const fields=line.match(/"(?:[^"]|"")*"/g);assert.equal(fields.join(","),line);return fields.map(s=>s.slice(1,-1).replace(/""/g,'"'));};
+   const header=cells(lines[0]);
+   for(const line of lines.slice(1)){
+    const values=cells(line);assert.equal(values.length,header.length);
+    for(const name of ["寄附上限額の概算","ワンストップ参考上限","確定申告参考上限（千円刻み）"]){
+     assert.ok(header.includes(name));assert.equal(values[header.indexOf(name)],"");
+    }
+    assert.equal(values[header.indexOf("状態")],"HOLD");
+   }
+   // Observe the real button handler without opening a system print dialog.
+   await p.evaluate(()=>{window.__qaPrintCalls=0;window.print=()=>{window.__qaPrintCalls++;};});
+   await p.locator("#batchPrint").click();
+   assert.equal(await p.evaluate(()=>window.__qaPrintCalls),1);
+   assert.equal(await p.locator("body").evaluate(e=>e.classList.contains("batch-print")),true);
+   await p.evaluate(()=>window.dispatchEvent(new Event("afterprint")));
+   assert.equal(await p.locator("body").evaluate(e=>e.classList.contains("batch-print")),false);
+   console.log("MANUAL_QA_M08_HOLD_CSV_AND_PRINT_HANDLER_PASS (not OS print acceptance)");
+   // M06: exercise the persisted-page lifecycle with populated batch rows.
+   await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
+   await assertEmpty();
    await p.locator("#manualClearBatch").click();
    await assertEmpty();
    console.log("MANUAL_QA_M05_CANCEL_AND_ELECTRONIC_RETRY_PASS (hosted browser only)");
+  }
+  if(!repeat){
+   const gross=p.locator('[name=salaryGross]'),check=p.locator("#slipConfirm"),transfer=p.locator("#slipTransfer");
+   async function confirmedCandidate(){
+    await p.locator("#manualClearSingle").click();
+    await p.locator('[name=year]').selectOption("2026");
+    await p.locator("#manualSingle").selectOption({label:"06-positive-electronic.pdf"});
+    await p.locator("#manualLoadSingle").click();
+    await p.waitForFunction(()=>document.querySelector("#slipFile").files[0]?.name==="06-positive-electronic.pdf"&&document.querySelector("#manualStatus").textContent.includes("選択済み"));
+    await p.locator("#slipScan").click();
+    await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&!document.querySelector("#slipConfirm").disabled&&!document.querySelector("#slipReview").hidden,null,{timeout:30000});
+    await check.check();assert.equal(await transfer.isEnabled(),true);
+   }
+   async function assertFresh(){
+    assert.equal(await gross.inputValue(),"");
+    assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
+    assert.equal(await check.isChecked(),false);
+    assert.equal(await transfer.isDisabled(),true);
+    assert.equal(await p.locator("#slipReview").isVisible(),false);
+    assert.equal(await p.locator("#result").isVisible(),false);
+    assert.equal(await p.locator("#calculator").evaluate(e=>e.dataset.ocrYear),undefined);
+   }
+   await confirmedCandidate();
+   // M07: responsive viewport changes must preserve review state. This is
+   // not a physical rotation or a pinch-zoom test.
+   for(const viewport of [{width:844,height:390},{width:320,height:640},{width:390,height:844}]){
+    await p.setViewportSize(viewport);
+    for(const locator of [check,transfer]){
+     assert.equal(await locator.isVisible(),true);
+     const box=await locator.boundingBox();assert.ok(box&&box.width>0&&box.width<=viewport.width);
+    }
+    assert.equal(await check.isChecked(),true);assert.equal(await transfer.isEnabled(),true);
+    assert.equal(await gross.inputValue(),"");
+   }
+   console.log("MANUAL_QA_M07_VIEWPORT_REVIEW_STATE_PASS (hosted browser only)");
+   await transfer.click();assert.equal(await gross.inputValue(),"7000000");
+   await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true})));
+   await assertFresh();
+   await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
+   await assertFresh();
+   await confirmedCandidate();
+   await transfer.click();assert.equal(await gross.inputValue(),"7000000");
+   await p.reload();
+   await p.locator("#qaProduct").waitFor({state:"visible",timeout:15000});
+   await assertFresh();
+   console.log("MANUAL_QA_M06_LIFECYCLE_AND_RELOAD_PASS (synthetic lifecycle, not physical BFCache)");
   }
   if(repeat){
    // No mocked recognition, reload, or successful retry substitution.
