@@ -33,8 +33,14 @@
  function clear(index){generation[index]++;const input=inputs[index];input.value="";change(input);if(index===1)$("batchClear").click();}
  async function select(index){
   if(!ready)return;
-  const key=index?batch.value:single.value,entry=fixtureMap.get(key),token=++generation[index];
+  const key=index?batch.value:single.value,entry=fixtureMap.get(key);
   if(!entry)return;
+  // Invalidate the previous product source immediately, before asynchronous
+  // fetch/hash verification. Even selecting the same fixture must not expose
+  // the old candidate while the next file is being prepared.
+  clear(index);
+  const token=generation[index];
+  status.textContent="架空資料 "+key.slice(0,2)+" 準備中。";
   try{
    const res=await fetch("./"+entry.path,{cache:"no-store",redirect:"error"});
    if(!res.ok)throw Error();

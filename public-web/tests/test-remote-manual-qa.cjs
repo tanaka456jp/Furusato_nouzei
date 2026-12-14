@@ -37,6 +37,38 @@ async function run(site){
   await p.locator("#manualClearSingle").click();assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
   await p.locator("#slipFile").setInputFiles({name:"unapproved.txt",mimeType:"text/plain",buffer:Buffer.from("synthetic blocked")});
   assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
+  if(!repeat){
+   // Exercise a delayed fixed-fixture fetch, not a mocked OCR result.
+   // Old review/consent must disappear before the network completes.
+   let release,started,finished;
+   const gate=new Promise(r=>release=r),requestStarted=new Promise(r=>started=r),requestFinished=new Promise(r=>finished=r);
+   const delayed="**/__qa/qa-fixtures/08-positive-image.png";
+   await p.route(delayed,async route=>{started();try{await gate;await route.continue();}finally{finished();}});
+   try{
+    await p.locator("#manualSingle").selectOption({label:"06-positive-electronic.pdf"});
+    await p.locator("#manualLoadSingle").click();
+    await p.waitForFunction(()=>document.querySelector("#slipFile").files[0]?.name==="06-positive-electronic.pdf");
+    await p.locator("#slipScan").click();
+    await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&!document.querySelector("#slipReview").hidden&&document.querySelector("#slipReview p")?.textContent.startsWith("項目候補を抽出しました"),null,{timeout:30000});
+    await p.locator("#slipConfirm").check();
+    assert.equal(await p.locator("#slipTransfer").isEnabled(),true);
+    await p.locator("#manualSingle").selectOption({label:"08-positive-image.png"});
+    await p.locator("#manualLoadSingle").click();
+    await requestStarted;
+    assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
+    assert.equal(await p.locator("#slipConfirm").isChecked(),false);
+    assert.equal(await p.locator("#slipTransfer").isDisabled(),true);
+    assert.match(await p.locator("#manualStatus").textContent(),/準備中/);
+    await p.locator("#manualClearSingle").click();
+    release();await requestFinished;
+    // Wait for the previously delayed response and digest callback to settle.
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
+    assert.equal(await p.locator("#manualStatus").textContent(),"単票消去");
+    assert.equal(await p.locator("#slipTransfer").isDisabled(),true);
+    console.log("MANUAL_QA_M03_PENDING_FIXTURE_CLEAR_PASS");
+   }finally{release();await p.unroute(delayed);}
+  }
   if(repeat){
    // No mocked recognition, reload, or successful retry substitution.
    await p.evaluate(()=>{const orig=Tesseract.createWorker;window.__qaWorkerStarts=0;Tesseract.createWorker=function(...args){window.__qaWorkerStarts++;return orig.apply(this,args);};});
