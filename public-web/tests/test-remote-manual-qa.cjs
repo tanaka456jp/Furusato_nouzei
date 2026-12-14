@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),http=require("node:http"),crypto=require("node:crypto");
-const {chromium}=require("../../gas/node_modules/playwright");
+const {chromium,webkit}=require("../../gas/node_modules/playwright");
+const repeat=process.argv[3]==="--repeat-webkit";
 async function run(site){
  const m=JSON.parse(fs.readFileSync(path.join(site,"QA_SITE_MANIFEST.json"),"utf8"));
  assert.equal(m.schema,"furusato-remote-manual-synthetic-qa/v1");assert.equal(m.syntheticOnly,true);assert.equal(m.release,"HOLD");
@@ -20,7 +21,7 @@ async function run(site){
  let browser;
  try{
   await new Promise(r=>server.listen(0,"127.0.0.1",r));const origin="http://127.0.0.1:"+server.address().port+"/";
-  browser=await chromium.launch({headless:true});
+  browser=await (repeat?webkit:chromium).launch({headless:true});
   const nojs=await browser.newContext({javaScriptEnabled:false});const quiet=await nojs.newPage();await quiet.goto(origin);assert.equal(await quiet.locator("#qaProduct").isVisible(),false);await nojs.close();
   const context=await browser.newContext({viewport:{width:390,height:844}});let external=0;
   await context.route("**/*",r=>{const u=r.request().url();if(u.startsWith(origin)||u.startsWith("blob:")||u.startsWith("data:"))return r.continue();external++;return r.abort();});
@@ -36,6 +37,32 @@ async function run(site){
   await p.locator("#manualClearSingle").click();assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
   await p.locator("#slipFile").setInputFiles({name:"unapproved.txt",mimeType:"text/plain",buffer:Buffer.from("synthetic blocked")});
   assert.equal(await p.locator("#slipFile").evaluate(e=>e.files.length),0);
+  if(repeat){
+   // No mocked recognition, reload, or successful retry substitution.
+   await p.evaluate(()=>{const orig=Tesseract.createWorker;window.__qaWorkerStarts=0;Tesseract.createWorker=function(...args){window.__qaWorkerStarts++;return orig.apply(this,args);};});
+   let navigations=0;p.on("framenavigated",frame=>{if(frame===p.mainFrame())navigations++;});
+   const phaseCodes=new Set(["JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API","RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"]);
+   async function scan(name,positive,attempt){
+    await p.locator("#manualSingle").selectOption({label:name});
+    await p.locator("#manualLoadSingle").click();
+    await p.waitForFunction(n=>document.querySelector("#slipFile").files[0]?.name===n&&document.querySelector("#manualStatus").textContent.includes("選択済み"),name);
+    const before=await p.evaluate(()=>window.__qaWorkerStarts);
+    await p.locator("#slipScan").click();
+    await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&!document.querySelector("#slipReview").hidden,null,{timeout:180000});
+    const state=await p.evaluate(()=>{const r=document.querySelector("#slipReview"),s=r.querySelector("p")?.textContent||"";return {starts:window.__qaWorkerStarts,phase:r.dataset.ocrFailurePhase||null,failed:s.startsWith("OCRを完了できませんでした"),recognized:s.startsWith("項目候補を抽出しました"),held:s.startsWith("読み取りを保留しました"),confirmed:document.querySelector("#slipConfirm").checked,transferDisabled:document.querySelector("#slipTransfer").disabled,blank:["salaryGross","socialInsurance","salaryIncomeReference","deductionsReference"].every(k=>document.querySelector("#calculator").elements.namedItem(k).value==="")};});
+    console.log(JSON.stringify({schema:"manual-same-page-ocr/v1",id:Number(name.slice(0,2)),attempt,workerStarts:state.starts-before,phase:phaseCodes.has(state.phase)?state.phase:"NONE",readerFailed:state.failed,release:"HOLD"}));
+    assert.ok(state.starts>before,"Expected a real OCR worker start");
+    assert.equal(state.failed,false,"Reader failure is not content HOLD");
+    assert.equal(state.confirmed,false);assert.equal(state.blank,true);
+    assert.equal(state.recognized,positive);assert.equal(state.held,!positive);
+    if(!positive)assert.equal(state.transferDisabled,true);
+   }
+   await scan("08-positive-image.png",true,1);
+   await scan("17-bilingual-raster.pdf",true,1);
+   for(let n=1;n<=10;n++)await scan("03-photo-not-slip.png",false,n);
+   assert.equal(navigations,0);
+   console.log("MANUAL_M02_SAME_DOCUMENT_REAL_WORKER_10_PASS");
+  }
   assert.equal(external,0);
   await context.close();console.log("MANUAL_SYNTHETIC_QA_ISOLATION_SMOKE_PASS (not physical acceptance)");
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

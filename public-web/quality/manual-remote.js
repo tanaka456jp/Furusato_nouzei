@@ -60,6 +60,16 @@
  ];
  add("p","manualGuide","M01: 06/08/17を読取。M02: 03を10回。M03: 08読取中に06へ差替え／消去。M04: 19の年分と見込額確認、給与変更。M05: 04/07/18の一括・取消し。M06: 戻る／進む、タブ復帰。M07: 縦横回転・拡大。M08: CSV・印刷。未実施は合格としません。");
  document.body.prepend(ui);
+ const review=$("slipReview"),diag=document.createElement("p");
+ diag.id="manualOcrDiagnostic";diag.hidden=true;diag.setAttribute("role","status");review.after(diag);
+ const phases=new Set(["JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API","RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL"]);
+ const stages=new Set(["OCR_WORKER_INIT","OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE","OCR_WORKER_RECOGNIZE_IMAGE_READ","OCR_WORKER_RECOGNIZE_FILE_READ","OCR_WORKER_RECOGNIZE_RUNTIME","OCR_WORKER_RECOGNIZE_WASM_MEMORY","OCR_WORKER_RECOGNIZE_WASM_TRAP","OCR_WORKER_RECOGNIZE_WASM_EXCEPTION","OCR_WORKER_RECOGNIZE_JS_TYPE","OCR_WORKER_RECOGNIZE_JS_RANGE","OCR_WORKER_RECOGNIZE_ENCODE","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE","OCR_WORKER_TERMINATE_TIMEOUT"]);
+ function showDiagnostic(){
+  const stage=(review.querySelector("p")?.textContent||"").match(/処理区分：([A-Z_]+)）/)?.[1],phase=review.dataset.ocrFailurePhase;
+  const parts=[stages.has(stage)?stage:null,phases.has(phase)?phase:null].filter(Boolean);
+  diag.textContent=parts.length?"検証用診断： "+parts.join(" / "):"";diag.hidden=review.hidden||!parts.length;
+ }
+ new MutationObserver(showDiagnostic).observe(review,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","data-ocr-failure-phase"]});
  async function init(){
   try{
    const r=await fetch("./__qa/manual-fixtures.json",{cache:"no-store",redirect:"error"});if(!r.ok)throw Error();

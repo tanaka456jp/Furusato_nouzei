@@ -752,6 +752,15 @@ jobs:
         env:
           FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
         run: node public-web/tests/test-mobile-auto.cjs
+      - name: Download same-run manual synthetic QA candidate
+        if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_REMOTE_MANUAL_SYNTHETIC_QA_${{ github.run_id }}
+          path: ${{ runner.temp }}/manual-same-page
+      - name: Verify M02 same-document real OCR lifecycle (not iPhone)
+        if: ${{ !cancelled() }}
+        run: node public-web/tests/test-remote-manual-qa.cjs "$RUNNER_TEMP/manual-same-page" --repeat-webkit
       - name: Record final local container memory events
         if: always()
         run: |
