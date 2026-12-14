@@ -17,6 +17,9 @@ on:
       - '.github/workflows/public-web-review.yml'
       - 'public-web/src/**'
       - 'public-web/scripts/build.cjs'
+      # Consent/regression-only changes also require exact-head PC1 evidence.
+      - 'public-web/tests/test-ocr-dom.cjs'
+      - 'public-web/tests/test-ocr-browser-smoke.cjs'
       # Research-only edits must trigger the trusted push comparison when tagged.
       - 'public-web/tests/legacy-webkit-wasm-research.cjs'
       - 'public-web/tests/mobile-memory-diagnostic.cjs'
