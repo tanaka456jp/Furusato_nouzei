@@ -151,17 +151,8 @@ jobs:
             echo 'Unexpected advertising or analytics script detected'
             exit 1
           fi
-      # Short-lived full offline preview for production acceptance. This
-      # contains ONLY application assets, NEVER a user's tax slips, OCR data,
-      # account credentials, user-entered names or input values. No publish.
-      - name: Upload complete OFFLINE PREVIEW (NO DEPLOY; expires in 1 day)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Furusato_Public_Web_COMPLETE_OFFLINE_QA_${{ github.run_id }}
-          path: public-web/dist/
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
+      # Run acceptance before any artifact upload. A storage-quota failure
+      # must not prevent browser regression evidence from reaching the job log.
       - name: Create and verify synthetic mobile package manifest
         run: |
           node public-web/quality/score-mobile-synthetic.cjs --template "$GITHUB_SHA" "$GITHUB_RUN_ID" > public-web/MOBILE_QA_REPORT_TEMPLATE.json
@@ -173,25 +164,38 @@ jobs:
           if env -u GITHUB_SHA -u GITHUB_RUN_ID node public-web/scripts/verify-mobile-package.cjs --verify-ci; then exit 1; fi
       - name: Build isolated HTTPS-hostable synthetic-only candidate (NO DEPLOY)
         run: node public-web/scripts/build-remote-mobile-qa.cjs "$RUNNER_TEMP/furusato-remote-qa"
-      - name: Upload remote synthetic-only site (NO DEPLOY)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Furusato_REMOTE_SYNTHETIC_QA_${{ github.run_id }}
-          path: ${{ runner.temp }}/furusato-remote-qa/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 3
       - name: Build and smoke-test separate manual synthetic QA (NO DEPLOY)
         run: |
           node --check public-web/quality/manual-remote.js
           node public-web/quality/verify-pc2-iphone-receipt.cjs --self-test
           node public-web/scripts/build-remote-manual-qa.cjs "$RUNNER_TEMP/furusato-manual-qa"
           node public-web/tests/test-remote-manual-qa.cjs "$RUNNER_TEMP/furusato-manual-qa"
+      - name: Record hosted regression evidence before artifact transfer
+        run: echo 'HOSTED_MANUAL_QA_PASS; PHYSICAL_IPHONE_NOT_TESTED; RELEASE_HOLD'
       - name: Upload manual remote synthetic candidate (NO DEPLOY)
         uses: actions/upload-artifact@v4
         with:
           name: Furusato_REMOTE_MANUAL_SYNTHETIC_QA_${{ github.run_id }}
           path: ${{ runner.temp }}/furusato-manual-qa/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+      # Short-lived full offline preview for production acceptance. This
+      # contains ONLY application assets, NEVER a user's tax slips, OCR data,
+      # account credentials, user-entered names or input values. No publish.
+      - name: Upload complete OFFLINE PREVIEW (NO DEPLOY; expires in 1 day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_Public_Web_COMPLETE_OFFLINE_QA_${{ github.run_id }}
+          path: public-web/dist/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Upload remote synthetic-only site (NO DEPLOY)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_REMOTE_SYNTHETIC_QA_${{ github.run_id }}
+          path: ${{ runner.temp }}/furusato-remote-qa/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 3
