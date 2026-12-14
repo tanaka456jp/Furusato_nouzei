@@ -44,7 +44,10 @@
  // Yield after cleanup and before navigation, especially on mobile WebKit.
  // This is a mitigation hypothesis, not proof of a worker/heap leak.
  const RELEASE_SETTLE_MS=750;
- const FIXED_FAILURES=new Set(["OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED"]);
+ const TIMEOUT_STAGES=new Set(["OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]);
+ const TIMEOUT_PHASES=new Set(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"]);
+ const TIMEOUT_CODES=new Set(["OCR_HARNESS_TIMEOUT",...Array.from(TIMEOUT_STAGES).flatMap(stage=>[stage,...Array.from(TIMEOUT_PHASES,phase=>stage+":"+phase)])]);
+ const FIXED_FAILURES=new Set([...TIMEOUT_CODES,"OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED"]);
  function failureCode(error){return FIXED_FAILURES.has(error?.message)?error.message:"AUTOMATION_ERROR";}
  function requireCondition(value,code){if(!value)throw Error(code);}
  function diagnosticHold(){
@@ -74,7 +77,7 @@
  const blank=()=>keys.every(k=>form.elements.namedItem(k).value==="")&&!form.dataset.ocrYear&&$("result").hidden;
  async function waitDone(){
   const deadline=Date.now()+180000;
-  while($("slipScan").disabled||$("slipReview").hidden){if(Date.now()>deadline)throw Error("OCR_TIMEOUT");await pause(100);}
+  while($("slipScan").disabled||$("slipReview").hidden){if(Date.now()>deadline)throw Error("OCR_HARNESS_TIMEOUT");await pause(100);}
  }
  async function loadFixture(name,input=file){
   let res;
@@ -159,7 +162,10 @@
     // Inspect only fixed codes and never persist arbitrary exception text.
     if($("slipTransfer").disabled){
      const stage=diagnosticHold();
-     if(/^OCR_WORKER_.*_TIMEOUT$/.test(stage))throw Error("OCR_TIMEOUT");
+     if(TIMEOUT_STAGES.has(stage)){
+      const phase=$("slipReview").dataset.ocrFailurePhase;
+      throw Error(TIMEOUT_PHASES.has(phase)?stage+":"+phase:stage);
+     }
      if(/^OCR_WORKER_/.test(stage)||["PDF_OPEN","PDF_PAGE_READ","PDF_PAGE","IMAGE_DECODE","IMAGE_OCR","READ_ERROR","BILINGUAL_RECHECK_FAILED"].includes(stage)){
       console.info("MOBILE_QA_READ_FAILURE "+id+" "+stage);
       const memoryDetail=$("slipReview").dataset.ocrMemoryDetail;

@@ -100,6 +100,23 @@ const {mobileMemoryEvent,mobileMemory,mobileProgress}=require("./mobile-memory-d
    assert.equal(faultExternal,0);
    console.log("WEB_MOBILE_NEGATIVE_WORKER_FAILURE_NOT_HOLD_PASS");
   }finally{await faultContext.close();}
+  // Timeout stage must survive the JSON export, without retaining raw errors.
+  const timeoutContext=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+   await timeoutContext.route("**/*",route=>{const u=route.request().url();return u.startsWith(origin+"/")||u.startsWith("blob:")||u.startsWith("data:")?route.continue():route.abort();});
+   await timeoutContext.addInitScript(()=>{const original=window.setTimeout;window.setTimeout=function(fn,ms,...args){return original.call(this,fn,ms===45000?100:ms,...args);};});
+   const fault=await timeoutContext.newPage();
+   await fault.route("**/vendor/tesseract/tesseract.min.js",route=>route.fulfill({contentType:"application/javascript",body:'window.Tesseract={OEM:{LSTM_ONLY:1},createWorker:()=>new Promise(()=>{})};'}));
+   await fault.goto(origin+"/mobile-auto.html");
+   await fault.evaluate(({sha,run,rows})=>sessionStorage.setItem("furusato-synthetic-auto-checkpoint-v3",JSON.stringify({buildSha:sha,runId:run,phase:"READY",rows,batch:[]})),{sha:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,rows:result.rows.slice(0,5)});
+   await fault.reload();
+   await fault.locator("#autoSummary").waitFor({state:"visible",timeout:20000});
+   const failed=JSON.parse(await fault.locator("#autoSummary").textContent());
+   assert.equal(failed.status,"FAIL");assert.equal(failed.failedFixture,16);assert.equal(failed.completed,5);assert.equal(failed.negativeHold,0);
+   assert.equal(failed.reason,"OCR_WORKER_INIT_TIMEOUT:JPN_INIT_START");
+   assert.equal(scoreAuto(failed,process.env.GITHUB_SHA,process.env.GITHUB_RUN_ID).status,"FAIL");
+   console.log("WEB_MOBILE_TIMEOUT_STAGE_EXPORTED");
+  }finally{await timeoutContext.close();}
   // Keep the real positive electronic page, but inject a reader exception
   // on the negative page. The batch UI must fail closed; its HOLD alone
   // cannot qualify the mixed-document acceptance as a pass.

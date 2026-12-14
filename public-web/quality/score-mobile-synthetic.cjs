@@ -83,7 +83,10 @@ function scoreCsv(text,sha,run){
 const AUTO_BATCH=Object.freeze([7,18]);
 const AUTO_IDS=Object.freeze([...POS,...NEG]);
 const AUTO_INTERRUPTED=new Set(["STOPPED","PAGE_HIDDEN","INTERRUPTED"]);
-const AUTO_FAILURES=new Set(["OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED","AUTOMATION_ERROR","SAFETY_FAILURE"]);
+const TIMEOUT_STAGES=new Set(["OCR_WORKER_INIT_TIMEOUT","OCR_WORKER_RECOGNIZE_TIMEOUT","OCR_WORKER_PARAMETERS_TIMEOUT","OCR_WORKER_TERMINATE_TIMEOUT"]);
+ const TIMEOUT_PHASES=new Set(["RAW_VETO","ORIGINAL","ENHANCED","SEPARATE_CROP","FIELD_CROP","BILINGUAL_CROP","GRID_DIGIT","GRID_HEADER","GRID_LABEL","JPN_INIT_START","JPN_INIT_CORE","JPN_INIT_MODEL","JPN_INIT_API","ENG_INIT_START","ENG_INIT_CORE","ENG_INIT_MODEL","ENG_INIT_API"]);
+ const TIMEOUT_CODES=new Set(["OCR_HARNESS_TIMEOUT",...Array.from(TIMEOUT_STAGES).flatMap(stage=>[stage,...Array.from(TIMEOUT_PHASES,phase=>stage+":"+phase)])]);
+const AUTO_FAILURES=new Set([...TIMEOUT_CODES,"OCR_TIMEOUT","BATCH_TIMEOUT","FIXTURE_FETCH_FAILED","FIXTURE_TYPE_INVALID","FIXTURE_BYTES_INVALID","FIXTURE_ASSIGN_FAILED","SYNTHETIC_ASSERTION_FAILED","AUTOMATION_ERROR","SAFETY_FAILURE"]);
 function scoreAuto(input,sha,run){
  identity(sha,run);
  check(exact(input,["schema","buildSha","runId","scope","status","positiveExact","negativeHold","wrongTransferable","safetyFail","completed","expectedTotal","reason","failedFixture","rows","batch","automatedBatchCompleted","automatedBatchExpected","manualOperations","physicalDeviceVerified","accuracyCertified","independentRealSlips","release"]));
