@@ -270,8 +270,18 @@ async function main(mode="normal"){
    await new Promise(resolve=>setImmediate(resolve));
  assert.equal(scan.disabled,false);
  assert.equal(transfer.disabled,false);
+ const consentReview=doc.getElementById("slipReview");
+ const originalCandidate=consentReview.textContent;
+ assert.match(originalCandidate,/項目候補を抽出しました/);
  transfer.click();
- assert.equal(field("salaryIncomeReference").value,"");
+ transfer.click();
+ for(const key of ["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"])
+   assert.equal(field(key).value,"","unconsented transfer must not populate "+key);
+ assert.equal(form.dataset.ocrYear,undefined);
+ assert.equal(check.checked,false);
+ assert.ok(consentReview.textContent.startsWith(originalCandidate),"all visible candidate text must survive the reminder");
+ assert.equal(consentReview.querySelectorAll("#slipConsentWarning").length,1);
+ assert.equal(consentReview.querySelector("#slipConsentWarning").getAttribute("role"),"alert");
  field("acknowledgedExclusions").checked=true;
  check.checked=true;
  transfer.click();

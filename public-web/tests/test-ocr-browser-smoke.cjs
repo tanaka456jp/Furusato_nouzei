@@ -174,8 +174,15 @@ async function main(){
    await page.waitForFunction(()=>!document.getElementById("slipScan").disabled,null,{timeout:30000});
    assert.equal(await page.locator("#slipTransfer").isDisabled(),false);
    assert.equal(await familyField("salaryGross").inputValue(),"");
+   const beforeConsent=await page.locator("#slipReview").textContent();
+   assert.match(beforeConsent,/項目候補を抽出しました/);
    await page.locator("#slipTransfer").click();
-   assert.equal(await familyField("salaryGross").inputValue(),"");
+   await page.locator("#slipTransfer").click();
+   for(const key of ["salaryGross","salaryIncomeReference","deductionsReference","socialInsurance"])
+     assert.equal(await familyField(key).inputValue(),"");
+   assert.ok((await page.locator("#slipReview").textContent()).startsWith(beforeConsent));
+   assert.equal(await page.locator("#slipConsentWarning").count(),1);
+   assert.equal(await page.locator("#slipConfirm").isChecked(),false);
    await page.locator("#slipConfirm").check();
    await page.locator("#slipTransfer").click();
    assert.equal(await familyField("salaryGross").inputValue(),"7000000");

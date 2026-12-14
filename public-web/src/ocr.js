@@ -1539,13 +1539,24 @@
   });
   acceptButton.addEventListener("click",function(){
     if(!review?.eligibleForManualTransfer||acceptCheck.disabled||
-      !acceptCheck.checked||
       reviewGeneration!==generation||
       reviewManualRevision!==manualRevision||
       reviewFile!==(fileInput.files&&fileInput.files[0])||
       reviewYear!==Number(taxYear.value)||
       !isAllowedReferenceYear(review.year)){
       show("原票の4金額・年分と控除状況を確認してから反映してください。");return;
+    }
+    if(!acceptCheck.checked){
+      // A valid candidate must remain visible so consent can be informed.
+      // Never change source values or eligibility when showing this reminder.
+      if(!report.querySelector("#slipConsentWarning")){
+        const warning=document.createElement("p");
+        warning.id="slipConsentWarning";
+        warning.setAttribute("role","alert");
+        warning.textContent="原票の4金額・年分と控除状況を確認してから反映してください。";
+        report.appendChild(warning);
+      }
+      return;
     }
     var previousValues={};
     window.FurusatoSlipReview.FIELDS.forEach(function(field){
