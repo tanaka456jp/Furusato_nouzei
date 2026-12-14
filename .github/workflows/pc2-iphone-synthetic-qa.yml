@@ -1,0 +1,92 @@
+name: PC2 USB iPhone synthetic Safari QA (NO DEPLOY)
+on:
+  push:
+    branches: [feature/public-web-ads-20261109]
+    paths: ['.github/workflows/pc2-iphone-synthetic-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: furusato-pc2-iphone-synthetic
+  cancel-in-progress: false
+jobs:
+  pc2:
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[PC2-IPHONE-QA]'))
+    runs-on: [self-hosted, Windows, furusato-excel, pc2]
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Verify PC2 and fixed local kit, then run one bounded USB session
+        id: qa
+        env:
+          QA_RUNNER_NAME: ${{ runner.name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:QA_RUNNER_NAME -notmatch '(?i)(-Furusato-PC2$|^PC2-Furusato-Excel$)' -or [Environment]::MachineName -cne 'DESKTOP-MVV1FD4') {
+            throw 'PC2_IDENTITY_HOLD'
+          }
+          $pin = '68a8c2bc0c841d483ce84c05f85694384e9fe17c007a73a416f566185b6c4474'
+          $name = 'Furusato_PC2_iPhone_QA_Connection_Ready_v3.zip'
+          $source = Join-Path (Join-Path $env:USERPROFILE 'Downloads') $name
+          $out = Join-Path $env:RUNNER_TEMP ("furusato-iphone-receipt-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $out -ErrorAction Stop | Out-Null
+          $summary = Join-Path $out 'summary.json'
+          function Hold([string]$reason) {
+            @{schema='furusato-pc2-runner-summary/v1';status='HOLD';reason=$reason;release='HOLD';physicalDeviceIndependentlyAuthenticated=$false} | ConvertTo-Json -Compress | Set-Content -LiteralPath $summary -Encoding UTF8
+            throw $reason
+          }
+          if (!(Test-Path -LiteralPath $source -PathType Leaf)) { Hold 'PINNED_V3_ZIP_NOT_IN_DOWNLOADS' }
+          $work = Join-Path $env:RUNNER_TEMP ("furusato-iphone-work-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $work | Out-Null
+          try {
+            $zip = Join-Path $work 'kit.zip'
+            Copy-Item -LiteralPath $source -Destination $zip
+            if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin) { Hold 'KIT_HASH_MISMATCH' }
+            $kit = Join-Path $work 'kit'
+            Expand-Archive -LiteralPath $zip -DestinationPath $kit
+            $expected = @('CHECK_PC2_USB_ONLY.cmd','PC2_IPHONE_QA.py','QA_SITE_MANIFEST.json','README.txt','START_PC2_IPHONE_QA.cmd','VERIFY_PC2_RESULT.py')
+            $actual = @(Get-ChildItem -LiteralPath $kit -Force -Recurse | ForEach-Object {$_.Name})
+            if ($actual.Count -ne $expected.Count -or @(Compare-Object ($expected | Sort-Object) ($actual | Sort-Object)).Count -ne 0) { Hold 'KIT_INVENTORY_MISMATCH' }
+            $python = Get-Command python.exe -ErrorAction SilentlyContinue
+            if (!$python) { Hold 'PYTHON_NOT_FOUND' }
+            # No installation, pairing, credentials, device backup, or other project access.
+            # --once waits at most 30 minutes for a single already paired iPhone.
+            # Suppress raw output; only verified synthetic receipts or fixed reasons are uploaded.
+            $ErrorActionPreference = 'Continue'
+            & $python.Source -E -B (Join-Path $kit 'PC2_IPHONE_QA.py') --once *> (Join-Path $work 'local-only.log')
+            $rc = $LASTEXITCODE
+            $ErrorActionPreference = 'Stop'
+            $reports = @(Get-ChildItem -LiteralPath $kit -Filter 'PC2_IPHONE_QA_RESULT_*.json' -File)
+            if ($reports.Count -ne 1 -or $reports[0].Length -gt 65536) { Hold 'RECEIPT_MISSING_OR_INVALID' }
+            $report = $reports[0].FullName
+            if ($rc -ne 0) {
+              $r = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+              $allowedSteps = @('HOST_CHECK','ADAPTER_CHECK','WAIT_USB','PAIRING_CHECK','HTTPS_PREFLIGHT','WEBINSPECTOR_CONNECT','SAFARI_OPEN','AUTOMATION_SESSION','QA_NAVIGATION','M01_M02','COMPLETE')
+              $allowedReasons = @('PC2_REQUIRED','PYMOBILEDEVICE3_NOT_INSTALLED','ADAPTER_MISSING_OR_INCOMPATIBLE','ADAPTER_ASYNC_API_UNVERIFIED','ADAPTER_PAIRING_API_UNVERIFIED','ADAPTER_API_UNVERIFIED','USB_ENV_OVERRIDE_NOT_ALLOWED','USB_SERVICE_NOT_READY','MULTIPLE_USB_DEVICES','USB_CONNECTION_NOT_DETECTED','IPHONE_IDENTITY_NOT_VERIFIED','EXISTING_PAIRING_NOT_VERIFIED','OCR_OR_SAFETY_FAILURE','SCAN_TIMEOUT_OR_NAVIGATION','FIXTURE_LOAD_TIMEOUT','AUTOMATION_PAGE_OR_SCRIPT_UNVERIFIED','OWNER_CANCELLED','ALREADY_RUNNING','HTTPS_HASH_MISMATCH','MANUAL_PAGE_NOT_READY')
+              $step = if ($r.step -cin $allowedSteps) { $r.step } else {'UNKNOWN'}
+              $reason = if ($r.reason -cin $allowedReasons -or $r.reason -ceq ('FAILED_AT_'+$step)) { $r.reason } else {'DEVICE_TEST_HOLD'}
+              @{schema='furusato-pc2-runner-summary/v1';status='HOLD';step=$step;reason=$reason;release='HOLD';physicalDeviceIndependentlyAuthenticated=$false} | ConvertTo-Json -Compress | Set-Content -LiteralPath $summary -Encoding UTF8
+              throw 'PC2_SYNTHETIC_TEST_HOLD'
+            }
+            $ErrorActionPreference = 'Continue'
+            & $python.Source -E -B (Join-Path $kit 'VERIFY_PC2_RESULT.py') $report *> (Join-Path $work 'verify-local-only.log')
+            $verified = $LASTEXITCODE
+            $ErrorActionPreference = 'Stop'
+            if ($verified -ne 0) { Hold 'RECEIPT_VERIFICATION_FAILED' }
+            Copy-Item -LiteralPath $report -Destination (Join-Path $out 'verified-synthetic-receipt.json')
+            @{schema='furusato-pc2-runner-summary/v1';status='REPORTED_M01_M02_PASS';release='HOLD';physicalDeviceIndependentlyAuthenticated=$false} | ConvertTo-Json -Compress | Set-Content -LiteralPath $summary -Encoding UTF8
+            Write-Output 'PC2_M01_M02_RECEIPT_VERIFIED; RELEASE_HOLD'
+          } finally {
+            # Remove only the isolated runner-created work directory.
+            Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - name: Collect only sanitized synthetic result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Furusato_PC2_iPhone_QA_${{ github.run_id }}_${{ github.run_attempt }}
+          path: ${{ runner.temp }}/furusato-iphone-receipt-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: warn
+          retention-days: 3
