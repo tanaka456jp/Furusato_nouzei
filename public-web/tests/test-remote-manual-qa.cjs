@@ -68,6 +68,32 @@ async function run(site){
     assert.equal(await p.locator("#slipTransfer").isDisabled(),true);
     console.log("MANUAL_QA_M03_PENDING_FIXTURE_CLEAR_PASS");
    }finally{release();await p.unroute(delayed);}
+   // M03 extended: start the real image reader and replace its source
+   // before yielding back to the asynchronous decode/OCR continuation.
+   await p.locator("#manualSingle").selectOption({label:"08-positive-image.png"});
+   await p.locator("#manualLoadSingle").click();
+   await p.waitForFunction(()=>document.querySelector("#slipFile").files[0]?.name==="08-positive-image.png"&&document.querySelector("#manualStatus").textContent.includes("選択済み"));
+   await p.locator("#manualSingle").selectOption({label:"06-positive-electronic.pdf"});
+   await p.evaluate(()=>{
+    const scan=document.querySelector("#slipScan");
+    if(scan.disabled)throw Error("M03 reader was not ready");
+    scan.click();
+    if(!scan.disabled)throw Error("M03 real image read did not begin");
+    document.querySelector("#manualLoadSingle").click();
+    if(document.querySelector("#slipFile").files.length!==0||!document.querySelector("#slipTransfer").disabled)
+     throw Error("M03 stale source was still available");
+   });
+   await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&document.querySelector("#slipFile").files[0]?.name==="06-positive-electronic.pdf"&&document.querySelector("#manualStatus").textContent.includes("選択済み"),null,{timeout:180000});
+   assert.equal(await p.locator("#slipConfirm").isChecked(),false);
+   assert.equal(await p.locator("#slipTransfer").isDisabled(),true);
+   assert.equal(await p.locator('[name=salaryGross]').inputValue(),"");
+   await p.locator("#slipScan").click();
+   await p.waitForFunction(()=>!document.querySelector("#slipScan").disabled&&!document.querySelector("#slipConfirm").disabled&&document.querySelector("#slipReview p")?.textContent.startsWith("項目候補を抽出しました"),null,{timeout:30000});
+   await p.locator("#slipConfirm").check();
+   await p.locator("#slipTransfer").click();
+   assert.equal(await p.locator('[name=salaryGross]').inputValue(),"7000000");
+   await p.locator("#manualClearSingle").click();
+   console.log("MANUAL_QA_M03_ACTIVE_IMAGE_READ_REPLACEMENT_PASS (hosted browser only)");
   }
   if(!repeat){
    const year=p.locator('[name=year]'),gross=p.locator('[name=salaryGross]');
