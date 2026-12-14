@@ -342,9 +342,10 @@ jobs:
     # The packaged browsers and OS dependencies are baked into the official
     # Playwright image. The previous --with-deps installation downloaded
     # hundreds of apt packages and exhausted the 20-minute job window.
-    # Keep this image version equal to gas/package.json playwright 1.56.1.
+    # Exact full-gate parity PASS on 1.59.1 and 1.60.0: run 49325504124.
+    # Only this disposable WebKit job overrides Playwright; GAS lockfile unchanged.
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
       options: --user 1001 --shm-size=1g
     timeout-minutes: 30
     permissions:
@@ -357,7 +358,9 @@ jobs:
         with:
           node-version: '22'
       - name: Install isolated browser test dependency
-        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+        run: |
+          npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+          npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.60.0
       - name: Download same-run synthetic QA package
         uses: actions/download-artifact@v4
         with:
@@ -368,7 +371,7 @@ jobs:
           node public-web/scripts/verify-mobile-package.cjs --verify-ci
       - name: Verify matching preinstalled WebKit runtime (NO APT)
         run: |
-          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.60.0"
           test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
           node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
           echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
@@ -720,6 +723,195 @@ jobs:
     # The packaged browsers and OS dependencies are baked into the official
     # Playwright image. The previous --with-deps installation downloaded
     # hundreds of apt packages and exhausted the 20-minute job window.
+    # Exact full-gate parity PASS on 1.59.1 and 1.60.0: run 49325504124.
+    # Only this disposable WebKit job overrides Playwright; GAS lockfile unchanged.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: |
+          npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+          npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.60.0
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact synthetic package revision
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+      - name: Verify matching preinstalled WebKit runtime (NO APT)
+        run: |
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.60.0"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
+          echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record local container resource boundary
+        run: |
+          df -h /dev/shm
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Verify fixed mobile diagnostic event classification
+        run: node public-web/tests/test-mobile-memory-diagnostic.cjs
+      - name: Verify one-button mobile synthetic harness (not iPhone)
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-mobile-auto.cjs
+      - name: Download same-run manual synthetic QA candidate
+        if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_REMOTE_MANUAL_SYNTHETIC_QA_${{ github.run_id }}
+          path: ${{ runner.temp }}/manual-same-page
+      - name: Verify M02 same-document real OCR lifecycle (not iPhone)
+        if: ${{ !cancelled() }}
+        run: node public-web/tests/test-remote-manual-qa.cjs "$RUNNER_TEMP/manual-same-page" --repeat-webkit
+      - name: Record final local container memory events
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Record WebKit-only acceptance boundary
+        run: |
+          echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
+  webkit-remote-browser:
+    name: Linux WebKit isolated remote synthetic acceptance (NO DEPLOY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    # The packaged browsers and OS dependencies are baked into the official
+    # Playwright image. The previous --with-deps installation downloaded
+    # hundreds of apt packages and exhausted the 20-minute job window.
+    # Exact full-gate parity PASS on 1.59.1 and 1.60.0: run 49325504124.
+    # Only this disposable WebKit job overrides Playwright; GAS lockfile unchanged.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: |
+          npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+          npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.60.0
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact synthetic package revision
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+      - name: Verify matching preinstalled WebKit runtime (NO APT)
+        run: |
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.60.0"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
+          echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record isolated container resource boundary
+        run: |
+          df -h /dev/shm
+          for f in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.events; do
+            if test -r "$f"; then cat "$f"; fi
+          done
+      - name: Verify static hosting and complete one-button remote harness (not iPhone)
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-remote-mobile-qa.cjs
+      - name: Record final isolated container memory events
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Record WebKit-only acceptance boundary
+        run: |
+          echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
+  # Legacy 26.0 suites remain hard-failing compatibility checks. No continue-on-error.
+  # They do not suppress collection of PC1 diagnostics after equivalent current-runtime
+  # hosted gates pass. A legacy failure still fails the overall workflow; RELEASE=HOLD.
+  webkit-browser-legacy-compatibility:
+    name: Legacy WebKit 26.0 compatibility — Linux WebKit local OCR browser acceptance (SYNTHETIC ONLY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    # The packaged browsers and OS dependencies are baked into the official
+    # Playwright image. The previous --with-deps installation downloaded
+    # hundreds of apt packages and exhausted the 20-minute job window.
+    # Keep this image version equal to gas/package.json playwright 1.56.1.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+      - name: Download same-run synthetic QA package
+        uses: actions/download-artifact@v4
+        with:
+          name: Furusato_MOBILE_LOCAL_QA_${{ github.run_id }}
+          path: public-web
+      - name: Verify exact synthetic package revision
+        run: |
+          node public-web/scripts/verify-mobile-package.cjs --verify-ci
+      - name: Verify matching preinstalled WebKit runtime (NO APT)
+        run: |
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "1.56.1"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+          node -e 'const fs=require("node:fs"),path=require("node:path"),core=path.dirname(require.resolve("./gas/node_modules/playwright-core/package.json"));const b=JSON.parse(fs.readFileSync(path.join(core,"browsers.json"),"utf8")).browsers.find(x=>x.name==="webkit");if(!b||!/^\d+$/.test(b.revision))throw Error("WebKit revision unavailable");console.log(JSON.stringify({schema:"web-runtime-revision/v1",revision:b.revision,browserVersion:b.browserVersion,release:"HOLD"}))'
+          echo 'Playwright WebKit runtime available without apt-get.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record local container resource boundary
+        run: |
+          df -h /dev/shm
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Run local OCR/PDF privacy gates in WebKit (synthetic only)
+        env:
+          FURUSATO_BROWSER_CHANNEL: webkit
+        run: node public-web/tests/test-ocr-browser-smoke.cjs
+      - name: Compare real synthetic OCR candidates across formats (not iPhone)
+        env:
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
+        run: node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Record final local container memory events
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+      - name: Record WebKit-only acceptance boundary
+        run: |
+          echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
+
+
+  webkit-mobile-browser-legacy-compatibility:
+    name: Legacy WebKit 26.0 compatibility — Linux WebKit isolated local mobile harness (SYNTHETIC ONLY)
+    needs: public-web
+    runs-on: ubuntu-24.04
+    # The packaged browsers and OS dependencies are baked into the official
+    # Playwright image. The previous --with-deps installation downloaded
+    # hundreds of apt packages and exhausted the 20-minute job window.
     # Keep this image version equal to gas/package.json playwright 1.56.1.
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
@@ -778,8 +970,9 @@ jobs:
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
-  webkit-remote-browser:
-    name: Linux WebKit isolated remote synthetic acceptance (NO DEPLOY)
+
+  webkit-remote-browser-legacy-compatibility:
+    name: Legacy WebKit 26.0 compatibility — Linux WebKit isolated remote synthetic acceptance (NO DEPLOY)
     needs: public-web
     runs-on: ubuntu-24.04
     # The packaged browsers and OS dependencies are baked into the official
@@ -834,10 +1027,12 @@ jobs:
           echo 'Headless Linux WebKit synthetic tests passed. This is NOT iPhone Safari real-device acceptance.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No source documents. NO DEPLOY. NO ADS. RELEASE=HOLD.' >> "$GITHUB_STEP_SUMMARY"
 
+
   windows-physical-edge:
     name: Physical Windows Edge synthetic acceptance and screenshots (NO DEPLOY)
     if: github.event_name == 'push' && github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109'
-    # Require all hosted checks before occupying a private Windows runner.
+    # Require static, hosted Edge and all three full current WebKit gates before PC1.
+    # Legacy compatibility is a separate hard gate of the workflow; PC1 evidence is not release approval.
     needs: [public-web, windows-edge, webkit-browser, webkit-mobile-browser, webkit-remote-browser]
     # PC1 is the only required Windows device. Keep existing runner labels;
     # verify identity before recording acceptance. PRs never run on a private PC.
