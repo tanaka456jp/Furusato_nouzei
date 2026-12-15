@@ -94,6 +94,45 @@ def national_rounding_interval(c, donation, ordinary_remainder=None):
             "local_rounding":"NOT_MODELED",
             "certified_limit":None}
 
+def combined_rounding_interval(c, donation, municipality, ordinary_remainder=None):
+    """Restricted 2026 research; separate municipal and prefectural levy.
+    Assumes standard rates and no other credits or donations. The high
+    income scope has no adjustment credit. Annual national tax before
+    withholding settlement; local final income levy rounded down per part.
+    Not a production calculation or a certified maximum.
+    """
+    if municipality not in ("standard","designated"):
+        raise ValueError("MUNICIPALITY_REQUIRED")
+    r=benchmark(c,donation)
+    national=national_rounding_interval(c,donation,ordinary_remainder)
+    x=donation-2000
+    shares=(F(3,5),F(2,5)) if municipality=="standard" else (F(4,5),F(1,5))
+    def floor100(v): return int(v//100)*100
+    def ceil(v): return -(-v//1)
+    parts=[]
+    for share in shares:
+        gross=r["resident_levy_before"]*share
+        basic=F(x,10)*share
+        special=min(x*r["special_ratio"]*share,gross/5)
+        # Final income-levy rounding is equivalent to rounding the
+        # combined credit up to a yen when gross is integral.
+        assert gross.denominator==1
+        before=floor100(gross)
+        credit=ceil(basic+special)
+        after=floor100(max(F(0),gross-credit))
+        assert after==floor100(max(F(0),gross-basic-special))
+        parts.append({"before":before,"after":after,
+                      "special_cap":gross/5,"special_unrounded":special,
+                      "credit_rounded":credit,"saving":before-after})
+    local_saving=sum(p["saving"] for p in parts)
+    return {"status":"RESEARCH_ONLY_RELEASE_HOLD","local_parts":parts,
+            "local_saving":local_saving,
+            "national_saving_min":national["national_saving_min"],
+            "national_saving_max":national["national_saving_max"],
+            "cost_min":donation-local_saving-national["national_saving_max"],
+            "cost_max":donation-local_saving-national["national_saving_min"],
+            "certified_limit":None}
+
 if __name__=="__main__":
     import unittest
     class ResearchTests(unittest.TestCase):
@@ -133,6 +172,29 @@ if __name__=="__main__":
             for x in (-1,1000,True,"0",1.5):
                 with self.assertRaises(ValueError):
                     national_rounding_interval(self.c,2000,x)
+        def test_combined_rounding(self):
+            c=DirectCase(2026,5100000,51000000,5100000,51000000,57000000,0,True,True)
+            for muni,before,after in (
+                ("standard",[1836000,1224000],[1835700,1223800]),
+                ("designated",[2448000,612000],[2447600,611900])):
+                r=combined_rounding_interval(c,2501,muni)
+                self.assertEqual([p["before"] for p in r["local_parts"]],before)
+                self.assertEqual([p["after"] for p in r["local_parts"]],after)
+                self.assertEqual(r["local_saving"],500)
+                self.assertEqual((r["cost_min"],r["cost_max"]),(1797,2001))
+                self.assertIsNone(r["certified_limit"])
+        def test_local_cap_separate(self):
+            c=DirectCase(2026,5100000,51000000,5100000,51000000,57000000,0,True,True)
+            for muni,caps in (("standard",[367200,244800]),("designated",[489600,122400])):
+                r=combined_rounding_interval(c,1002000,muni,0)
+                self.assertEqual([p["special_cap"] for p in r["local_parts"]],caps)
+                self.assertEqual([p["special_unrounded"] for p in r["local_parts"]],caps)
+                self.assertEqual(r["local_saving"],712000)
+        def test_combined_scope(self):
+            for muni in ("unknown","",None):
+                with self.assertRaises(ValueError):
+                    combined_rounding_interval(self.c,2000,muni)
+            self.assertEqual(combined_rounding_interval(self.c,2000,"standard")["cost_max"],2000)
         def test_reject(self):
             from dataclasses import replace
             for c in (replace(self.c,year=2027),replace(self.c,total_income=25000000),

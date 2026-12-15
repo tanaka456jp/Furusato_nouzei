@@ -15,3 +15,6 @@ https://www.city.suzuka.lg.jp/kurashi/zei/1002013/1002022.html
 ## 端数研究・第2工程
 課税所得の千円未満切捨て前の総合課税の残余（0～999円）を任意入力とし、不明なら国税軽減額の最小・最大を算出する。復興特別所得税の1円未満切捨てもモデル化。源泉徴収精算後の納付額100円未満処理、住民税端数および実際の寄附上限は未実装。1000通りの残余を総当たりして両端による区間が一致するかを検証する。製品への接続はしない。
 国税庁 https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm および https://www.nta.go.jp/taxes/shiraberu/shinkoku/syotoku/r07.htm 、生駒市 https://www.city.ikoma.lg.jp/0000038868.html 。
+
+## 第3工程：住民税端数研究
+標準市町村3/5・2/5と標準指定都市4/5・1/5を分け、各所得割の20%特例上限、基本分・特例分、各最終所得割100円未満切捨てを仮定した研究モデル。国税端数不明時の自己負担区間を計算する。控除額合算の1円未満切上げと最終100円単位の等価性を検証。自治体差・他の控除・所得制限・納付額・最大額探索の独立検証は未完。正式限度額は常にnull。公的説明: https://www.city.matsudo.chiba.jp/kurashi/zeikin_top/kojiin/shikenminzei/kihu.html 、https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/zeigakukoujoR8.html 、https://www.city.hadano.kanagawa.jp/kurashi-kosodate/zeikin/1/7411.html （実装では取得しない）。
