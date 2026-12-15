@@ -79,6 +79,15 @@ jobs:
           python tools/test_recipient_name.py
           python tools/test_municipality_hint.py
           python tools/make_excel_open_probes.py Excel_open_probes --self-test
+      - name: Parse split Excel acceptance and runner bootstrap before physical job
+        shell: pwsh
+        run: |
+          foreach ($script in @('tools/test_separate_excel.ps1','tools/verify_excel.ps1','tools/resolve_excel_runner_python.ps1')) {
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script).Path,[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { throw ($script + ': ' + ($errors | Out-String)) }
+          }
+          Write-Output 'EXCEL_ACCEPTANCE_POWERSHELL_PARSE_PASS'
       - name: Parse shared-PC Windows PowerShell setup (static syntax)
         shell: pwsh
         run: |
