@@ -30,6 +30,15 @@ try {
   if ([string]$sheet.Range('B20').Value2 -cne '未提供（研究専用）') {throw 'SALARY_CERTIFIED_LIMIT_LEAK'}
   $count++
  }
+ # Last fixture has the verified enhanced general-life case.
+ $sheet.Range('D20').Value2=[string]'未確認'
+ $excel.CalculateFull()
+ if ([string]$sheet.Range('B19').Value2 -ne '') {throw 'SALARY_UNKNOWN_LIFE_EXCEPTION_NOT_BLOCKED'}
+ $sheet.Range('D20').Value2=[string]'対象'
+ $sheet.Range('D9').Value2=[double]0
+ $excel.CalculateFull()
+ if ([string]$sheet.Range('B19').Value2 -ne '') {throw 'SALARY_UNDER23_CONFLICT_NOT_BLOCKED'}
+ $sheet.Range('D20').Value2=[string]'対象外'
  $sheet.Range('D5').Value2=[double]31
  $excel.CalculateFull()
  foreach ($addr in @('B13','B14','B15','B16','B17','B18','B19')) {if ([string]$sheet.Range($addr).Value2 -ne '') {throw 'SALARY_STALE_OUTPUT'}}

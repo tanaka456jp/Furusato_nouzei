@@ -23,6 +23,8 @@ def salary_case(year,gross,social,municipality,confirmed,*,spouse='none',general
     d=verified_family_deductions(year=year,salary_income=income,social_insurance=social,
         spouse=spouse,general=general,special=special,elderly=elderly,
         cohabiting_elderly=cohabiting_elderly,under16=under16)
+    if under23_eligible is True and not (general or special or under16):
+        raise ValueError("UNDER23_FAMILY_CONFIRMATION_CONFLICT")
     insurance=premium_deductions(year=year,premiums={k:0 for k in PREMIUM_KEYS} if premiums is None else premiums,
         distinct_contracts=True,under23_eligible=under23_eligible)
     d["national_deductions"]+=insurance["national_life"]+insurance["national_earthquake"]
@@ -90,7 +92,7 @@ def build(path):
     dv=DataValidation(type="list",formula1='"未確認,対象外,対象"',showErrorMessage=True)
     s.add_data_validation(dv);dv.add(s["D20"])
     s["A12"]="入力状態"
-    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,OR(D20="対象外",D20="対象",SUM(D13:D14)=0),D20<>"対象")),IF(AND(B25>B35,B25>B26+B6+B32+B36+B38,B25>430000+B6+B33+B37+B39,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
+    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,AND(OR(D20="対象外",D20="対象",SUM(D13:D14)=0),OR(D20<>"対象",SUM(D5:D6,D9)>0)),D20<>"対象")),IF(AND(B25>B35,B25>B26+B6+B32+B36+B38,B25>430000+B6+B33+B37+B39,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
     s["A13"]="給与所得";s["A14"]="所得税の所得控除";s["A15"]="住民税の所得控除"
     s["A16"]="住民税の課税所得";s["A17"]="調整控除後所得割";s["A18"]="特例控除割合"
     s["A19"]="研究上の千円刻み候補";s["A20"]="正式限度額"
@@ -167,8 +169,10 @@ def self_test(path):
         def test_source_free_premiums(self):
             paid={k:0 for k in PREMIUM_KEYS};paid.update(new_life=73123,care=23579,earthquake=12345)
             for y,enhanced in ((2025,False),(2026,False),(2026,True)):
-                r=salary_case(y,7128000,831000,"standard",True,premiums=paid,under23_eligible=enhanced)
+                r=salary_case(y,7128000,831000,"standard",True,premiums=paid,under23_eligible=enhanced,under16=1 if enhanced else 0)
                 self.assertEqual(r["national_life"],(70071 if enhanced else 60071))
+            with self.assertRaises(ValueError):
+                salary_case(2026,7128000,831000,"standard",True,premiums=paid,under23_eligible=True)
         def test_gate(self):
             for args in ((2026,500000,0,"standard",True),(2026,9000000,0,"standard",True),(2026,5000000,0,"unknown",True),(2026,5000000,0,"standard",False),(2026,5000000,5000000,"standard",True),(2026,5000000,True,"standard",True)):
                 with self.assertRaises(ValueError):salary_case(*args)

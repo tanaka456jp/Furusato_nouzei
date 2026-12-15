@@ -60,9 +60,10 @@ def main():
                 for row in range(13,20):cells[f"D{row}"]=0
                 cells["D20"]="対象外"
                 salary_cases.append(dict(cells=cells,expected=expected))
-            for enhanced in ((False,True) if y==2026 else (False,False)):
+            for index,enhanced in enumerate((False,True) if y==2026 else (False,False)):
                 paid={k:0 for k in PREMIUM_KEYS}
                 paid.update(new_life=73123,old_life=37891,care=23579,new_pension=48901,old_pension=71234,earthquake=12345,old_long=9876)
+                if index==1 and y==2025:paid.update(old_life=84013,old_pension=50987,earthquake=77777)
                 r=salary_case(y,7128000,831000,m,True,premiums=paid,under23_eligible=enhanced,under16=1 if enhanced else 0)
                 cells=dict(B4=y,B5=7128000,B6=831000,B7="標準市町村" if m=="standard" else "標準指定都市",B8="照合済",D4="なし",D5=0,D6=0,D7=0,D8=0,D9=1 if enhanced else 0,D20="対象" if enhanced else "対象外")
                 for row,key in enumerate(PREMIUM_KEYS,13):cells[f"D{row}"]=paid[key]
