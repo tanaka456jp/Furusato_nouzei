@@ -217,22 +217,22 @@ if __name__=="__main__":
     import unittest
     class ResearchTests(unittest.TestCase):
         def setUp(self):
-            self.c=DirectCase(2026,3500000,160000000,3500000,160000000,163500000,0,True,True)
+            self.c=DirectCase(2026,4000000,125000000,4000000,125000000,129000000,0,True,True)
         def test_high_income_baseline(self):
             r=benchmark(self.c,2000)
-            self.assertEqual(r["resident_levy_before"],8350000)
-            self.assertEqual(r["special_cap"],1670000)
+            self.assertEqual(r["resident_levy_before"],6650000)
+            self.assertEqual(r["special_cap"],1330000)
             self.assertEqual(r["special_ratio"],F(6958,10000))
-            self.assertEqual(r["national_before_unrounded"],F(24272500*1021,1000))
+            self.assertEqual(r["national_before_unrounded"],F(19122500*1021,1000))
             self.assertEqual(r["trial_cost_unrounded"],2000)
         def test_crossing_rate_not_nominal_limit(self):
-            r=benchmark(self.c,202000)
+            r=benchmark(self.c,702000)
             self.assertEqual(r["trial_cost_unrounded"],2000)
-            r=benchmark(self.c,203000)
+            r=benchmark(self.c,703000)
             self.assertEqual(r["trial_cost_unrounded"],F(21021,10))
-            self.assertGreater(r["nominal_cap_formula_not_actual_limit"],2400000)
+            self.assertGreater(r["nominal_cap_formula_not_actual_limit"],1900000)
         def test_different_taxable_bases(self):
-            c=DirectCase(2026,3500000,160000000,3200000,160000000,164000000,0,True)
+            c=DirectCase(2026,4000000,125000000,3200000,125000000,130000000,0,True)
             self.assertEqual(benchmark(c,2000)["special_ratio"],F(7979,10000))
         def test_rounding_uncertainty(self):
             # Unrelated synthetic inputs; no real taxpayer records.
@@ -317,8 +317,8 @@ if __name__=="__main__":
                 with self.assertRaises(ValueError):
                     research_cross_bucket_grid(self.c,"standard",0,rem)
             r=research_cross_bucket_grid(self.c,"standard",0,0)
-            self.assertEqual(r["grid_upper"],49050000)
-            self.assertEqual(r["checked_count"],49049)
+            self.assertEqual(r["grid_upper"],38700000)
+            self.assertEqual(r["checked_count"],38699)
             self.assertGreaterEqual(r["last_passing_grid_point"],research_grid(self.c,"standard")["last_passing_grid_point"])
             self.assertIsNone(r["certified_limit"])
         def test_cross_scope(self):
@@ -333,10 +333,10 @@ if __name__=="__main__":
             for c in (replace(self.c,year=2027),replace(self.c,total_income=25000000),
                       replace(self.c,total_income=200000001),replace(self.c,resident_ordinary=3200000),
                       replace(self.c,standard_conditions_confirmed=False),
-                      replace(self.c,personal_difference=-1),replace(self.c,national_ordinary=3500001)):
+                      replace(self.c,personal_difference=-1),replace(self.c,national_ordinary=4000001)):
                 with self.subTest(c=c),self.assertRaises(ValueError):
                     benchmark(c,2000)
-            for d in (1999,3502001,True):
+            for d in (1999,4002001,True):
                 with self.subTest(d=d),self.assertRaises(ValueError):
                     benchmark(self.c,d)
     unittest.main()
