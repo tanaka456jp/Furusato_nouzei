@@ -167,6 +167,37 @@ def research_grid(c, municipality):
             "checked_count":(upper-2000)//1000+1,"last_passing_grid_point":best,
             "boundary_passes":best==upper,"certified_limit":None}
 
+def research_cross_bucket_trial(c, donation, municipality, ordinary_remainder, land_remainder):
+    """Research only: explicit zero pre-rounding remainders, general long land.
+    Preserve the original resident special-credit rate basis. No other
+    income, special deductions, credits, donations or loss carryovers.
+    """
+    b=benchmark(c,2000)
+    if municipality not in ("standard","designated"):
+        raise ValueError("MUNICIPALITY_REQUIRED")
+    if any(type(x) is not int or x!=0 for x in (ordinary_remainder,land_remainder)):
+        raise ValueError("EXACT_ZERO_REMAINDERS_REQUIRED")
+    if (type(donation) is not int or donation<2000 or donation%1000 or
+        donation*10>c.total_income*3 or donation-2000>c.national_ordinary+c.national_long_land):
+        raise ValueError("CROSS_TRIAL_SCOPE")
+    x=donation-2000
+    ordinary_applied=min(x,c.national_ordinary)
+    land_applied=x-ordinary_applied
+    def annual(n,l):
+        principal=rate_and_tax(n)[1]+F(l*15,100)
+        assert principal.denominator==1
+        return int(principal)+int(principal)*21//1000
+    saving=annual(c.national_ordinary,c.national_long_land)-annual(c.national_ordinary-ordinary_applied,c.national_long_land-land_applied)
+    shares=(F(3,5),F(2,5)) if municipality=="standard" else (F(4,5),F(1,5))
+    local=0
+    for share in shares:
+        gross=b["resident_levy_before"]*share
+        credit=F(x,10)*share+min(x*b["special_ratio"]*share,gross/5)
+        local+=int(gross//100-max(F(0),gross-credit)//100)*100
+    return {"status":"RESEARCH_ONLY_RELEASE_HOLD","ordinary_applied":ordinary_applied,
+            "land_applied":land_applied,"national_saving":saving,"local_saving":local,
+            "cost":donation-saving-local,"certified_limit":None}
+
 if __name__=="__main__":
     import unittest
     class ResearchTests(unittest.TestCase):
@@ -244,6 +275,25 @@ if __name__=="__main__":
             self.assertTrue(r["boundary_passes"])
             self.assertEqual(r["last_passing_grid_point"],3000)
             self.assertIsNone(r["certified_limit"])
+        def test_cross_bucket_allocation(self):
+            c=DirectCase(2026,100000,50000000,100000,50000000,52000000,0,True,True)
+            for d,a,l in ((101000,99000,0),(102000,100000,0),(103000,100000,1000)):
+                r=research_cross_bucket_trial(c,d,"standard",0,0)
+                self.assertEqual((r["ordinary_applied"],r["land_applied"]),(a,l))
+                self.assertIsNone(r["certified_limit"])
+                if l==0:
+                    q=combined_rounding_interval(c,d,"standard",0)
+                    self.assertEqual(r["cost"],q["cost_max"])
+            before=research_cross_bucket_trial(c,102000,"standard",0,0)
+            after=research_cross_bucket_trial(c,103000,"standard",0,0)
+            self.assertIn(after["national_saving"]-before["national_saving"],(153,154))
+        def test_cross_scope(self):
+            for rem in (None,1,999,True):
+                with self.assertRaises(ValueError):
+                    research_cross_bucket_trial(self.c,2000,"standard",0,rem)
+            for d in (1999,2001,True,50000000):
+                with self.assertRaises(ValueError):
+                    research_cross_bucket_trial(self.c,d,"standard",0,0)
         def test_reject(self):
             from dataclasses import replace
             for c in (replace(self.c,year=2027),replace(self.c,total_income=25000000),

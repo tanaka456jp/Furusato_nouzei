@@ -45,5 +45,24 @@ function researchGrid(v,municipality,trialDonation=null){
  for(let d=2000;d<=upper;d+=1000)if(trial(d).cost<=2000)best=d;
  return {status:"RESEARCH_ONLY_RELEASE_HOLD",grid_upper:upper,checked_count:(upper-2000)/1000+1,last_passing_grid_point:best,boundary_passes:best===upper,certified_limit:null};
 }
-if(typeof module==="object")module.exports={validate,researchGrid};
+// Separate opt-in research helper. Never called by the UI or product.
+function crossBucketTrial(v,municipality,donation,ordinaryRemainder,landRemainder){
+ const checked=validate(v);
+ const fail=reason=>({status:"HOLD",reason,limit:null});
+ if(checked.status!=="RESEARCH_INPUT_READY")return checked;
+ if(!["standard","designated"].includes(municipality))return fail("MUNICIPALITY_REQUIRED");
+ if(ordinaryRemainder!==0||landRemainder!==0||(v.remainder!==null&&v.remainder!==0))return fail("EXACT_ZERO_REMAINDERS_REQUIRED");
+ const n=v.nationalOrdinary,l=v.nationalLong,r=checked.residentOrdinary,rl=checked.residentLong,x=donation-2000;
+ if(!Number.isSafeInteger(donation)||donation<2000||donation%1000!==0||donation*10>v.totalIncome*3||x>n+l)return fail("CROSS_TRIAL_SCOPE");
+ const oa=Math.min(n,x),la=x-oa;
+ const annual=(n,l)=>{const [,rate,offset]=bracket(n);const p=n*rate/100-offset+l*15/100;return p+Math.floor(p*21/1000);};
+ const national=annual(n,l)-annual(n-oa,l-la),levy=r/10+rl/20,ratio=90000-1021*bracket(r-v.personalDifference)[1];
+ let local=0;
+ for(const share of municipality==="standard"?[3,2]:[4,1]){
+  const gross=levy*share/5,credit=x*10000*share+Math.min(x*ratio*share,gross*100000);
+  local+=(Math.floor(gross/100)-Math.floor(Math.max(0,gross*500000-credit)/50000000))*100;
+ }
+ return {status:"RESEARCH_ONLY_RELEASE_HOLD",ordinary_applied:oa,land_applied:la,national_saving:national,local_saving:local,cost:donation-national-local,certified_limit:null};
+}
+if(typeof module==="object")module.exports={validate,researchGrid,crossBucketTrial};
 else window.DirectTaxableResearch=Object.freeze({validate,researchGrid});
