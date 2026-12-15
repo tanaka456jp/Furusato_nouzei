@@ -1,0 +1,19 @@
+{
+  "schema": "furusato-preview-portability-evidence/v1",
+  "sourceBuildSha": "b43b1302c2c3212e68312dc624aff6bc3c2bbcce",
+  "sourceRunId": "49473602813",
+  "portabilityRunId": 49527176701,
+  "jobId": 152481677606,
+  "manifestSha256": "e700ee0c4062049b8d7fa575ba3cc2e62f72f2725b3e1f24b01a123b7c968315",
+  "manifestEntries": 89,
+  "totalFiles": 90,
+  "maximumAssetBytes": 4751193,
+  "manifestAssetBytes": 41498039,
+  "fixtureCount": 37,
+  "staticHeaderParity": true,
+  "documentedDragDropSizeLimitsPass": true,
+  "syntheticOnly": true,
+  "deployed": false,
+  "accountEligibilityVerified": false,
+  "release": "HOLD"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "webkit-full-parity-result/v1",
+  "sourceSha": "025fe50c6b73684a73777ce885fdad83a8a55a25",
+  "sourceRunId": 49313456036,
+  "parityRunId": 49325504124,
+  "versions": [
+    {
+      "version": "1.59.1",
+      "jobId": 151780117071,
+      "manifestEntries": 89,
+      "smoke": "PASS",
+      "formatPositive": 14,
+      "formatNegative": 16,
+      "localMobilePositive": 14,
+      "localMobileNegative": 16,
+      "sameDocumentTen": "PASS",
+      "remotePositive": 14,
+      "remoteNegative": 16,
+      "remoteBatch": 2,
+      "externalRequests": 0
+    },
+    {
+      "version": "1.60.0",
+      "jobId": 151780117729,
+      "manifestEntries": 89,
+      "smoke": "PASS",
+      "formatPositive": 14,
+      "formatNegative": 16,
+      "localMobilePositive": 14,
+      "localMobileNegative": 16,
+      "sameDocumentTen": "PASS",
+      "remotePositive": 14,
+      "remoteNegative": 16,
+      "remoteBatch": 2,
+      "externalRequests": 0
+    }
+  ],
+  "decision": "Use 1.60.0 in disposable current WebKit CI jobs; preserve identical original 1.56.1 jobs as hard compatibility checks. PC1 diagnostic scheduling depends on current hosted full gates, no release relaxation. No product code or GAS lockfile change.",
+  "release": "HOLD"
+}

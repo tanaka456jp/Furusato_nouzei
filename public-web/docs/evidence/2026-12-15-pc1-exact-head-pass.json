@@ -1,0 +1,17 @@
+{
+  "schema": "furusato-pc1-exact-head-acceptance/v1",
+  "sourceSha": "9be264de527f7ce5a17e1b6cb866559d663b3d72",
+  "runId": 49445718214,
+  "jobId": 152209819673,
+  "jobConclusion": "success",
+  "observed": [
+    "PC1_EXACT_HEAD_SYNTHETIC_RECEIPT_PASS",
+    "WINDOWS_EDGE_SYNTHETIC_SCREENSHOT_ACCEPTANCE_PASS",
+    "PUBLIC_LOCAL_PDF_REAL_DOWNLOAD_AND_RENDER_PASS",
+    "PUBLIC_CSV_NATIVE_SHARE_HANDOFF_AND_CANCEL_FALLBACK_PASS",
+    "PUBLIC_ACTUAL_DOWNLOAD_THEN_HISTORY_BACK_CLEARED_PASS",
+    "SYNTHETIC_BATCH_20_AND_CANCEL_PASS"
+  ],
+  "scope": "Synthetic only; latest tested build. Native OS share mocked; iPhone latest native acceptance, real source and human visual remain HOLD. Legacy WebKit job 152207314616 failed. No deployment or paid changes.",
+  "release": "HOLD"
+}

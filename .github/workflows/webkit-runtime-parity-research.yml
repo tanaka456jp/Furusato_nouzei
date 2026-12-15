@@ -1,0 +1,80 @@
+name: WebKit runtime full gate parity (RESEARCH ONLY)
+on:
+  push:
+    branches: ['feature/public-web-ads-20261109']
+    paths: ['.github/workflows/webkit-runtime-parity-research.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  parity:
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/feature/public-web-ads-20261109' && startsWith(github.event.head_commit.message, '[WEBKIT-PARITY]')
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v${{ matrix.version }}-noble
+      options: --user 1001 --shm-size=1g
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.59.1', '1.60.0']
+    env:
+      SOURCE_SHA: 025fe50c6b73684a73777ce885fdad83a8a55a25
+      SOURCE_RUN: '49313456036'
+      PW_VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 025fe50c6b73684a73777ce885fdad83a8a55a25
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install matching browser dependency in disposable checkout
+        run: |
+          npm ci --prefix gas --ignore-scripts --no-audit --no-fund
+          npm install --prefix gas --no-save --package-lock=false --ignore-scripts --no-audit --no-fund "playwright@$PW_VERSION"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(node -p 'require("./gas/node_modules/playwright/package.json").version')" = "$PW_VERSION"
+          test -f "$(node -p 'require("./gas/node_modules/playwright").webkit.executablePath()')"
+      - name: Download original exact-run local package
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49313456036'
+          name: Furusato_MOBILE_LOCAL_QA_49313456036
+          path: public-web
+      - name: Download original exact-run manual package
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49313456036'
+          name: Furusato_REMOTE_MANUAL_SYNTHETIC_QA_49313456036
+          path: ${{ runner.temp }}/manual-parity
+      - name: Verify source package identity and full inventory before browser tests
+        run: |
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/scripts/verify-mobile-package.cjs --verify-ci
+          node -e 'const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto");const root=fs.realpathSync(path.join(process.env.RUNNER_TEMP,"manual-parity"));const m=JSON.parse(fs.readFileSync(path.join(root,"QA_SITE_MANIFEST.json"),"utf8"));assert.equal(m.sourceBuildSha,process.env.SOURCE_SHA);assert.equal(String(m.sourceRunId),process.env.SOURCE_RUN);assert.equal(m.syntheticOnly,true);assert.equal(m.release,"HOLD");assert.equal(m.files.length,89);const seen=new Set();for(const f of m.files){assert.match(f.path,/^[A-Za-z0-9_.\/-]+$/);assert.ok(f.path.split("/").every(p=>p&&p!=="."&&p!==".."));assert.ok(!seen.has(f.path));seen.add(f.path);const p=fs.realpathSync(path.join(root,f.path));assert.ok(p.startsWith(root+path.sep));assert.ok(fs.statSync(p).isFile());const b=fs.readFileSync(p);assert.equal(b.length,f.size);assert.equal(crypto.createHash("sha256").update(b).digest("hex"),f.sha256)}console.log("EXACT_MANUAL_MANIFEST_89_PASS")'
+      - name: Run full original local OCR and privacy smoke
+        env:
+          FURUSATO_BROWSER_CHANNEL: webkit
+        run: GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/tests/test-ocr-browser-smoke.cjs
+      - name: Run original same-container format matrix after smoke
+        env:
+          FURUSATO_WEBKIT_CASE_MEMORY_RESEARCH: '1'
+        run: GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/tests/test-webkit-format-candidates.cjs
+      - name: Run original local mobile and same-document worker lifecycle
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: |
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/tests/test-mobile-auto.cjs
+          GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/tests/test-remote-manual-qa.cjs "$RUNNER_TEMP/manual-parity" --repeat-webkit
+      - name: Run original remote static hosting suite
+        env:
+          FURUSATO_WEBKIT_MOBILE_MEMORY_RESEARCH: '1'
+        run: GITHUB_SHA="$SOURCE_SHA" GITHUB_RUN_ID="$SOURCE_RUN" node public-web/tests/test-remote-mobile-qa.cjs
+      - name: Preserve research scope
+        if: always()
+        run: |
+          if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+          echo "Source $SOURCE_SHA / $SOURCE_RUN; runtime $PW_VERSION; original mandatory gates unchanged. No real documents, deployment, paid upgrade, or physical device acceptance. RELEASE=HOLD." >> "$GITHUB_STEP_SUMMARY"

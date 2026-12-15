@@ -1,0 +1,78 @@
+{
+  "schema": "web-runtime-parity-research-basis/v1",
+  "sourceSha": "025fe50c6b73684a73777ce885fdad83a8a55a25",
+  "sourceRunId": 49313456036,
+  "legacyRuntime": "Playwright 1.56.1 / WebKit 26.0",
+  "legacyFailures": [
+    {
+      "jobId": 151738753800,
+      "fixture": 31,
+      "reason": "OCR_WORKER_RECOGNIZE_WASM_MEMORY",
+      "detail": "WASM_BOUNDS",
+      "oomKill": 0
+    },
+    {
+      "jobId": 151738753855,
+      "fixture": 29,
+      "reason": "OCR_WORKER_INIT"
+    }
+  ],
+  "research": [
+    {
+      "version": "1.59.1",
+      "webkit": "26.4",
+      "revision": "2272",
+      "jobs": [
+        151738753814,
+        151738753860,
+        151738754092
+      ],
+      "formatPositive": 14,
+      "formatNegative": 16,
+      "mobilePositive": 14,
+      "mobileNegative": 16,
+      "remotePositive": 14,
+      "remoteNegative": 16,
+      "remoteBatch": 2,
+      "externalRequests": 0
+    },
+    {
+      "version": "1.60.0",
+      "webkit": "26.4",
+      "revision": "2287",
+      "jobs": [
+        151738753892,
+        151738754200,
+        151738753823
+      ],
+      "formatPositive": 14,
+      "formatNegative": 16,
+      "mobilePositive": 14,
+      "mobileNegative": 16,
+      "remotePositive": 14,
+      "remoteNegative": 16,
+      "remoteBatch": 2,
+      "externalRequests": 0
+    },
+    {
+      "version": "1.64.1",
+      "webkit": "27.2",
+      "revision": "2370",
+      "jobs": [
+        151738753901,
+        151738754015,
+        151738753889
+      ],
+      "formatPositive": 14,
+      "formatNegative": 16,
+      "mobilePositive": 14,
+      "mobileNegative": 16,
+      "remotePositive": 14,
+      "remoteNegative": 16,
+      "remoteBatch": 2,
+      "externalRequests": 0
+    }
+  ],
+  "scope": "All nine research jobs passed; full smoke and same-document parity still required; legacy gate remains mandatory. Runtime causality not proven.",
+  "release": "HOLD"
+}

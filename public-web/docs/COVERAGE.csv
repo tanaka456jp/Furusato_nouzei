@@ -1,0 +1,18 @@
+id,screen_or_workflow,condition,expected,observed,environment,build_sha,evidence,result
+WEB-01,基本情報と追加控除,未確認と非対応条件,限度額は空欄,HOLD表示と金額非表示,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,invalid-source-hold.png / 15819975685,PASS
+WEB-02,単票の試算結果と根拠,2026年・標準市町村の通常例,年分を明示し109000円,実画面で2026年・2027年度と109000円,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,16-current-year-result.png / 15819975685,PASS
+WEB-03,単票OCR,電子PDF・スキャンPDF・PNG・JPEG,照合前は転記不可で一致後に候補確認,実画面と候補結果JSONで確認,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,result.json / 15819975685,PASS
+WEB-04,単票OCR,転記できない不整合資料,候補の表示と転記を保留,ピリオド印字の異常例で照合・転記操作無効,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,25-jpeg-product-hold.png / 15819975685,PASS
+WEB-05,前年原票の翌年試算,2025年の原票から2026年の見込,原票年と対象年と住民税年度を分けて表示,360pxで2025年・2026年・2027年度と57000円,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,19-forecast-confirmed-360.png / 15819975685,PASS
+WEB-06,家族・保険料・その他控除の詳細,追加条件の明細と入力不整合,未確認はHOLDで有効分のみ計算,既存の独立税額とDOM回帰を実行,ローカルNode合成,e2c294b83e07bbe7195cf2e793c08b7455b2bd45,test-donation-oracle.cjs / test-public-web.cjs,PASS
+WEB-07,医療費・住宅控除の詳細,申告ルート・端数・原票の控除額,範囲内だけ試算し不明条件はHOLD,独立合成と医療費表示例を確認。法令の中間端数は判定書に留保,ローカルNode合成とPC① Edge合成,e2c294b83e07bbe7195cf2e793c08b7455b2bd45,TAX_FINAL_ACCEPTANCE.md,HOLD
+WEB-08,一括OCRとCSV,混在する正常行・異常行,正常行のみ概算額と異常行のCSV空欄,画面に109000円とHOLD。CSVアサーションが合格,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,18-raster-batch-rows.png / 144876254979,PASS
+WEB-09,一括OCRの取消・再開,20ページの負例と正常PDFへの復帰,20行HOLD・取消可能・再開で状態分離,結果JSONで20行HOLDと3回取消・復帰を確認,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,result.json / 15819975685,PASS
+WEB-10,印刷・PDF保存,通常結果と前年原票の結果,印刷用画面に根拠を含める,合成印刷CSSを確認。物理印刷とiPhone保存は未確認,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,19-forecast-print-css.png / 15819975685,HOLD
+WEB-11,表示幅・アクセシビリティ,狭幅・通常幅・拡大・キー操作,確認と出力が見切れず操作できる,360px結果と一括画面を確認。実機iPhone回転・拡大・キーボードは受入継続,PC① Edge合成,1cda0d34512e3abe7249aa2ab65b54302b455e8b,layout-360.png / 19-forecast-confirmed-360.png / 15819975685,HOLD
+WEB-12,説明・規約・プライバシー,対象条件と連絡先・配信ログ,3ページの内容が製品と運用実態に一致,既存ページのDOM回帰。正式運営者と規約適用日は未確定,ローカルNode合成,e2c294b83e07bbe7195cf2e793c08b7455b2bd45,RELEASE_ACCEPTANCE.md,HOLD
+WEB-13,ローカルモバイル合成自動検証,旧WebKitで固定30単票・2一括,正常HOLDと読み取り失敗は不合格,基準PRで固定16のENHANCED段階が失敗,Linux旧WebKit合成,033731cac7ae26ec92a3fe5f13ea70704d4e09c7,47305186743 / 144947270424,FAIL
+WEB-14,HTTPSのiPhone合成試験,既存配信で自動検証と手動操作,実端末で全対象と保存を確認,既存自動結果は30単票・2一括。端末証明と手動操作は未受入,利用者提出結果とHTTPS静的GET,53feddb7cd04a93d404f04702cd59f9e9b4e601d,MOBILE_QA.md / 46587919196,HOLD
+WEB-15,実原票の認識評価,6区分の独立評価,各Wilson 95%下限99.5%以上と誤転記0件,測定結果未受入,承認済みローカル保護環境のみ,,PRIVATE_BENCHMARK.md,HOLD
+WEB-16,公開先と非公開経路,HTTPS・ヘッダー・不要な経路・停止復旧,正式ホストで承認済み包材を確認,正式ホスト未受入,本番,,RELEASE_RUNBOOK.md,HOLD
+WEB-17,Android物理端末,所有者指示の試験省略,NOT_TESTEDを維持,未試験,Android,,MOBILE_QA.md,N/A

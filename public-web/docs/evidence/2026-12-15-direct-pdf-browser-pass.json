@@ -1,0 +1,22 @@
+{
+  "schema": "furusato-pdf-browser-acceptance/v1",
+  "buildSha": "39aa24063a2085fe34b1cbf67384b3ac73923c62",
+  "runId": 49442415344,
+  "jobIds": {
+    "edge": 152194922511,
+    "chromium": 152194922945,
+    "webkit": 152195772886
+  },
+  "results": {
+    "singlePdfA4AllPages": "PASS",
+    "batchPdfA4AllPages": "PASS_CHROMIUM",
+    "acceptedAndHoldDrawnText": "PASS_CHROMIUM",
+    "mockShareRejection": "PASS",
+    "downloadHistoryBack": "PASS_HOSTED_CHROMIUM",
+    "nativeIosSave": "NOT_TESTED",
+    "nativePrint": "FAIL_OWNER_OLD_BUILD",
+    "nativeBackCrash": "UNRESOLVED"
+  },
+  "legacyWebkit": "OCR_WORKER_INIT and WASM_BOUNDS persist; no gate relaxation",
+  "release": "HOLD"
+}
