@@ -177,14 +177,21 @@ async function main(){
    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
    Object.defineProperty(navigator,"share",{configurable:true,value:payload=>{
     window.__syntheticShareProof={count:payload.files.length,name:payload.files[0].name,type:payload.files[0].type};
-    return Promise.reject(new Error("synthetic share failure"));
+    window.__syntheticPdfShareCalls=(window.__syntheticPdfShareCalls||0)+1;
+    return new Promise((resolve,reject)=>{window.__rejectSyntheticPdf=()=>reject(new Error("synthetic share failure"));});
    }});
    window.__pdfPrintCalls=0;
    window.__pdfOriginalPrint=window.print;
    window.print=()=>window.__pdfPrintCalls++;
   });
   await page.locator("#result [data-direct-pdf]").click();
+  await page.waitForFunction(()=>window.__syntheticPdfShareCalls===1);
+  await page.locator("#result [data-direct-pdf]").click();
+  assert.equal(await page.evaluate(()=>window.__syntheticPdfShareCalls),1,"pending share must not launch twice");
+  await page.evaluate(()=>window.__rejectSyntheticPdf());
   await page.waitForFunction(()=>document.querySelector("#result [data-direct-pdf]")?.dataset.pdfDownloadFallback==="true");
+  await page.evaluate(()=>{delete window.__rejectSyntheticPdf;delete window.__syntheticPdfShareCalls;});
+  console.log("PUBLIC_PDF_PENDING_SHARE_DUPLICATE_GUARD_PASS; mocked native share");
   assert.deepEqual(await page.evaluate(()=>window.__syntheticShareProof),{count:1,name:"furusato_result.pdf",type:"application/pdf"});
   console.log("PUBLIC_PDF_SHARE_REJECTION_FALLBACK_PASS; mocked share only");
   const pdfDownloadEvent=page.waitForEvent("download");

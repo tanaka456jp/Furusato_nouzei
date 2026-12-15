@@ -715,7 +715,9 @@
    if(c?.trial)lines.push("試算寄附額："+yen(c.trial.donation)+"　自己負担見込："+yen(c.trial.selfPay));
    if(row.deductionsOverrideActive)lines.push("所得控除合計の手入力上書きあり（自動追随なし）");
   }
-  window.FurusatoLocalPdf.offer(lines,"furusato_batch_result.pdf",directPdf,printHelp);
+  const pdfEpoch=shareEpoch;
+  window.FurusatoLocalPdf.offer(lines,"furusato_batch_result.pdf",directPdf,printHelp,
+   ()=>directPdf.isConnected&&printHelp.isConnected&&pdfEpoch===shareEpoch&&validOutput());
  });
  window.addEventListener("beforeprint",()=>{reconcileLiveInputs();});
  window.addEventListener("afterprint",()=>{

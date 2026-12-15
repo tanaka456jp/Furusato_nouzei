@@ -958,7 +958,11 @@
       return new Blob(parts,{type:"application/pdf"});
     }finally{canvas.width=0;canvas.height=0;}
   }
-  function offerPdf(lines,filename,button,notice){
+  // A native share sheet is asynchronous; do not launch a second one
+  // or let a late callback overwrite the status of an invalidated result.
+  const pendingPdfShares=new WeakSet();
+  function offerPdf(lines,filename,button,notice,isCurrent=()=>button.isConnected&&notice.isConnected){
+    if(pendingPdfShares.has(button))return;
     notice.hidden=false;
     try{
       const blob=localPdf(lines);
@@ -967,7 +971,10 @@
         let shareable=false;
         try{shareable=navigator.canShare(payload);}catch(_){}
         if(shareable){
+          pendingPdfShares.add(button);
+          const finish=()=>{pendingPdfShares.delete(button);return isCurrent();};
           const failed=error=>{
+            if(!finish())return;
             if(error?.name==="AbortError"){notice.textContent="PDFの保存操作を中止しました。";return;}
             button.dataset.pdfDownloadFallback="true";
             notice.textContent="共有画面を開けませんでした。もう一度PDF保存を押すとダウンロードを要求します。";
@@ -975,6 +982,7 @@
           notice.textContent="PDFを端末内で作成しました。共有画面で「ファイルに保存」等を選択してください。";
           try{
             Promise.resolve(navigator.share(payload)).then(()=>{
+              if(!finish())return;
               notice.textContent="共有操作が終了しました。PDFが保存されたか端末で確認してください。";
             },failed);
           }catch(error){failed(error);}
