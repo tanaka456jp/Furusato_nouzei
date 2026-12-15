@@ -12,5 +12,31 @@ function validate(v){
  if(v.remainder!==null&&(!integer(v.remainder)||v.remainder<0||v.remainder>999))return fail("REMAINDER");
  return {status:"RESEARCH_INPUT_READY",residentOrdinary:r[0],residentLong:r[1],limit:null};
 }
-if(typeof module==="object")module.exports={validate};
-else window.DirectTaxableResearch=Object.freeze({validate});
+// Integer arithmetic with bounded inputs: all intermediate values
+// remain below Number.MAX_SAFE_INTEGER. Same restricted model as Python.
+const brackets=[[1950000,5,0],[3300000,10,97500],[6950000,20,427500],[9000000,23,636000],[18000000,33,1536000],[40000000,40,2796000],[Infinity,45,4796000]];
+function bracket(x){return brackets.find(b=>x<=b[0]);}
+function researchGrid(v,municipality){
+ const checked=validate(v);
+ if(checked.status!=="RESEARCH_INPUT_READY")return checked;
+ if(!["standard","designated"].includes(municipality))return {status:"HOLD",reason:"MUNICIPALITY_REQUIRED",limit:null};
+ const n=v.nationalOrdinary,land=v.nationalLong,r=checked.residentOrdinary,rl=checked.residentLong;
+ const levy=r/10+rl/20,ratio=90000-1021*bracket(r-v.personalDifference)[1];
+ const shares=municipality==="standard"?[3,2]:[4,1];
+ const annual=amount=>{const [,rate,offset]=bracket(amount);const p=amount*rate/100-offset+land*15/100;return p+Math.floor(p*21/1000);};
+ const initial=annual(n),upper=Math.floor(Math.min(n+2000,Math.floor(v.totalIncome*3/10))/1000)*1000;
+ let best=null;
+ for(let d=2000;d<=upper;d+=1000){
+  const x=d-2000;
+  let local=0;
+  for(const share of shares){
+   const gross=levy*share/5;
+   const credit=x*10000*share+Math.min(x*ratio*share,gross*100000);
+   local+=(Math.floor(gross/100)-Math.floor(Math.max(0,gross*500000-credit)/50000000))*100;
+  }
+  if(d-(initial-annual(n-x))-local<=2000)best=d;
+ }
+ return {status:"RESEARCH_ONLY_RELEASE_HOLD",grid_upper:upper,checked_count:(upper-2000)/1000+1,last_passing_grid_point:best,boundary_passes:best===upper,certified_limit:null};
+}
+if(typeof module==="object")module.exports={validate,researchGrid};
+else window.DirectTaxableResearch=Object.freeze({validate,researchGrid});

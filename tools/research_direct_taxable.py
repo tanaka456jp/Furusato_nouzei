@@ -133,6 +133,40 @@ def combined_rounding_interval(c, donation, municipality, ordinary_remainder=Non
             "cost_max":donation-local_saving-national["national_saving_min"],
             "certified_limit":None}
 
+def research_grid(c, municipality):
+    """Exhaustive 1,000-yen candidates within the ordinary-only scope.
+    Not an all-yen or cross-bucket maximum. No production ceiling.
+    The x=donation-2000 grid is divisible by 1000, so the ordinary
+    pre-rounding remainder does not change national savings.
+    """
+    b=benchmark(c,2000)
+    if municipality not in ("standard","designated"):
+        raise ValueError("MUNICIPALITY_REQUIRED")
+    upper=min(c.national_ordinary+2000,c.total_income*3//10)//1000*1000
+    shares=(3,2) if municipality=="standard" else (4,1)
+    levy=int(b["resident_levy_before"])
+    ratio=int(b["special_ratio"]*100000)
+    def annual(amount):
+        principal=int(rate_and_tax(amount)[1])+c.national_long_land*15//100
+        return principal+principal*21//1000
+    initial=annual(c.national_ordinary)
+    def cost(d):
+        x=d-2000
+        local=0
+        for share in shares:
+            gross=levy*share//5
+            # Basic + capped special in units of 1/500000 yen.
+            credit_num=x*10000*share+min(x*ratio*share,gross*100000)
+            local+=(gross//100-max(0,gross*500000-credit_num)//50000000)*100
+        return d-(initial-annual(c.national_ordinary-x))-local
+    best=None
+    for d in range(2000,upper+1,1000):
+        if cost(d)<=2000:
+            best=d
+    return {"status":"RESEARCH_ONLY_RELEASE_HOLD","grid_upper":upper,
+            "checked_count":(upper-2000)//1000+1,"last_passing_grid_point":best,
+            "boundary_passes":best==upper,"certified_limit":None}
+
 if __name__=="__main__":
     import unittest
     class ResearchTests(unittest.TestCase):
@@ -195,6 +229,21 @@ if __name__=="__main__":
                 with self.assertRaises(ValueError):
                     combined_rounding_interval(self.c,2000,muni)
             self.assertEqual(combined_rounding_interval(self.c,2000,"standard")["cost_max"],2000)
+        def test_grid_full_scan_matches_fraction_model(self):
+            c=DirectCase(2026,3400000,47000000,3400000,47000000,52000000,0,True,True)
+            for muni in ("standard","designated"):
+                r=research_grid(c,muni)
+                expected=max(d for d in range(2000,r["grid_upper"]+1,1000)
+                             if combined_rounding_interval(c,d,muni)["cost_max"]<=2000)
+                self.assertEqual(r["last_passing_grid_point"],expected)
+                self.assertEqual(r["checked_count"],3401)
+                self.assertIsNone(r["certified_limit"])
+        def test_grid_boundary_is_not_a_limit(self):
+            c=DirectCase(2026,1000,50000000,1000,50000000,51000000,0,True,True)
+            r=research_grid(c,"standard")
+            self.assertTrue(r["boundary_passes"])
+            self.assertEqual(r["last_passing_grid_point"],3000)
+            self.assertIsNone(r["certified_limit"])
         def test_reject(self):
             from dataclasses import replace
             for c in (replace(self.c,year=2027),replace(self.c,total_income=25000000),
