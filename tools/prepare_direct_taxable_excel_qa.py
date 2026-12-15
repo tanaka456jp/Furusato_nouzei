@@ -2,7 +2,7 @@
 import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
-from research_direct_taxable import DirectCase,research_cross_bucket_trial
+from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
 def main():
     root=Path(sys.argv[1])
@@ -20,6 +20,11 @@ def main():
     ]:
         c=DirectCase(2026,n,l,r,rl,total,pd,True,same)
         for muni in ("standard","designated"):
+            full=research_cross_bucket_grid(c,muni,0,0)
+            ordinary=research_grid(c,muni)
+            def grid_expected(g,scope):
+                return {"B52":scope,"B53":g["grid_upper"],"B54":g["checked_count"],
+                    "B55":g["last_passing_grid_point"],"B57":None if g["boundary_passes"] else g["last_passing_grid_point"]}
             upper=total*3//10//1000*1000
             # Keep distinct trials even when the donation-income bound
             # is reached before the ordinary-to-land crossover.
@@ -31,7 +36,8 @@ def main():
                     "B26":"標準市町村" if muni=="standard" else "標準指定都市","B27":d}
                 expected=dict(B29=result["national_saving"],B30=result["local_saving"],B31=result["cost"],
                               B48=result["ordinary_applied"],B49=result["land_applied"])
-                cases.append(dict(cells=cells,expected=expected))
+                cases.append(dict(cells=cells,expected=expected,grid=grid_expected(full,"総合＋一般長期"),
+                                  ordinaryGrid=grid_expected(ordinary,"総合課税内のみ")))
     assert len(cases)==30
     manifest={"schema":"direct-taxable-excel-research/v1","sourceSha":os.environ["GITHUB_SHA"],
         "runId":os.environ["GITHUB_RUN_ID"],"bookSha256":hashlib.sha256(book.read_bytes()).hexdigest(),

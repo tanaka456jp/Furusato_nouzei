@@ -19,7 +19,20 @@ try {
     $screen=$book.Worksheets.Item(1)
     if ($screen.Name -cne '課税所得入力・研究') { throw 'RESEARCH_SHEET_MISMATCH' }
     $excel.Calculation=-4105
-    $count=0; $crossCount=0
+    $count=0; $crossCount=0; $gridCount=0; $fallbackCount=0
+    function Assert-ResearchGrid($sheet,$expected,$caseIndex) {
+        foreach ($addr in @('B52','B53','B54','B55','B57')) {
+            $actual=$sheet.Range($addr).Value2
+            $wanted=$expected.PSObject.Properties[$addr].Value
+            if ($null -eq $wanted) {
+                if ([string]$actual -ne '') { throw ('GRID_RESULT_NOT_SUPPRESSED case=' + $caseIndex + ' field=' + $addr) }
+            } elseif ($wanted -is [string]) {
+                if ([string]$actual -cne $wanted) { throw ('GRID_SCOPE_MISMATCH case=' + $caseIndex + ' field=' + $addr) }
+            } elseif ($null -eq $actual -or $actual -is [string] -or [double]$actual -ne [double]$wanted) {
+                throw ('GRID_NUMERIC_MISMATCH case=' + $caseIndex + ' field=' + $addr)
+            }
+        }
+    }
     $inputs=@('B4','B5','B9','B10','C9','C10','B14','B15','B16','B17','B19','B26','B27')
     foreach ($case in $proof.cases) {
         foreach ($addr in $inputs) {
@@ -37,18 +50,28 @@ try {
             if ($null -eq $value -or $value -is [string] -or [double]$value -ne [double]$expected) { throw ('RESEARCH_NUMERIC_MISMATCH case=' + $count + ' field=' + $addr) }
         }
         if ([string]$screen.Range('B23').Value2 -cne '未提供（研究専用）') { throw 'CERTIFIED_LIMIT_LEAK' }
+        Assert-ResearchGrid $screen $case.grid $count
+        $gridCount++
         if ($case.expected.B49 -gt 0) {
             $crossCount++
             [void]$screen.Range('B19').ClearContents()
             $excel.CalculateFull()
             if ([string]$screen.Range('B28').Value2 -ceq '研究試算可能') { throw 'MISSING_REMAINDER_NOT_BLOCKED' }
+            Assert-ResearchGrid $screen $case.ordinaryGrid $count
+            $fallbackCount++
             foreach ($addr in @('B29','B30','B31','B48','B49')) {
                 if ([string]$screen.Range($addr).Value2 -ne '') { throw 'STALE_RESEARCH_RESULT' }
             }
         }
         $count++
     }
-    if ($count -ne 30 -or $crossCount -lt 1) { throw 'RESEARCH_COVERAGE' }
+    if ($count -ne 30 -or $crossCount -lt 1 -or $gridCount -ne 30 -or $fallbackCount -ne $crossCount) { throw 'RESEARCH_COVERAGE' }
+    [void]$screen.Range('B14').ClearContents()
+    $excel.CalculateFull()
+    foreach ($addr in @('B53','B54','B55','B57')) {
+        if ([string]$screen.Range($addr).Value2 -ne '') { throw 'STALE_GRID_OUTPUT' }
+    }
+    Write-Output ("DIRECT_TAXABLE_PC1_REAL_EXCEL_GRID_PARITY_PASS cases=" + $gridCount + " fallback=" + $fallbackCount + " synthetic only; release HOLD")
     Write-Output ("DIRECT_TAXABLE_PC1_REAL_EXCEL_TRIAL_PARITY_PASS cases=" + $count + " cross=" + $crossCount + " synthetic only; release HOLD")
 } finally {
     if ($screen) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($screen) }

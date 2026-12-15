@@ -1,5 +1,5 @@
 """Standalone Excel input prototype; NEVER imported by production builder.
-No source documents, macros or certified donation ceiling. Trial only.
+No source documents, macros or certified donation ceiling. Research trials and grid only.
 """
 from pathlib import Path
 import sys
@@ -42,7 +42,7 @@ def build(path):
         dv.errorTitle="入力を確認";dv.error="選択肢または指定範囲の整数を入力してください。"
         s.add_data_validation(dv);dv.add(c)
     banner(1,"ふるさと納税 | 課税所得直接入力（研究専用・HOLD）")
-    note(2,"製品版とは独立した研究画面。任意寄附額の税額差だけ試算します。正式限度額は算出しません。架空データのみ。",36)
+    note(2,"製品版とは独立した研究画面。任意寄附額・千円刻みの候補探索のみ。正式限度額は未提供。架空データのみ。",36)
     s["A4"]="対象年";input_cell("B4",2026,maximum=2026)
     s["A5"]="所得税・住民税を同額にする";input_cell("B5","未選択",("未選択","同額","別額"))
     banner(7,"1 | 寄附金控除前の課税所得（千円単位）")
@@ -137,6 +137,51 @@ def build(path):
         if row<32:s[f"B{row}"].number_format='#,##0'
         s.row_dimensions[row].height=28
     note(33,"千円刻み。長期譲渡への控除配分は国税の両区分の千円未満残余が明示的に0の場合のみ。正式限度額は未提供。",36)
+    # B52:B57 is an independent research scan, not the trial gate.
+    # Modern Excel LET/SEQUENCE calculates one bounded array, not 60,000
+    # separately stored rows. Unsupported formula engines fail closed.
+    banner(51,"5 | 千円刻みの研究探索（正式限度額ではない）")
+    for row,label in ((52,"探索範囲"),(53,"探索終端（円）"),(54,"候補数"),(55,"最終合格候補（研究）"),(56,"研究探索状態"),(57,"探索結果の表示")):
+        s[f"A{row}"]=label
+        s[f"A{row}"].alignment=Alignment(wrap_text=True,vertical="center")
+        s[f"B{row}"].alignment=Alignment(wrap_text=True,vertical="center")
+        s[f"B{row}"].fill=PatternFill("solid",fgColor="EAF3EA")
+        s.row_dimensions[row].height=32
+    s["B52"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究範囲のみ）",OR(B26="標準市町村",B26="標準指定都市")),IF(AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0),"総合＋一般長期","総合課税内のみ"),""),"")'
+    s["B53"]='=IF(B52="","",INT(MIN(B9+IF(B52="総合＋一般長期",B10,0)+2000,INT(B14*3/10))/1000)*1000)'
+    s["B54"]='=IF(ISNUMBER(B53),(B53-2000)/1000+1,"")'
+    # All arithmetic uses integer quantities except the final division
+    # immediately followed by INT. Use IF rather than MIN/MAX to preserve
+    # element-wise array semantics at each candidate.
+    terms=[
+        ("don","_xlfn.SEQUENCE(B54,1,2000,1000)"),
+        ("ded","don-2000"),
+        ("ordapp","IF(ded<B9,ded,B9)"),
+        ("postOrd","B9-ordapp"),
+        ("postLand","B10-(ded-ordapp)"),
+        ("beforeTax",principal("B9")),
+        ("afterTax",principal("postOrd","postLand")),
+        ("nationalSave","beforeTax+INT(beforeTax*21/1000)-afterTax-INT(afterTax*21/1000)"),
+        ("levy","D9/10+D10/20"),
+        ("ratio","90000-1021*"+bracket_rate("(D9-B15)")),
+        ("cityShare",'IF(B26="標準市町村",3,4)'),
+        ("prefShare","5-cityShare"),
+    ]
+    for prefix,share in (("city","cityShare"),("pref","prefShare")):
+        gross=prefix+"Gross"; spec=prefix+"Spec"; cap=prefix+"Cap"
+        credit=prefix+"Credit"; remain=prefix+"Remain"; save=prefix+"Save"
+        terms.extend([(gross,f"levy*{share}/5"),(spec,f"ded*ratio*{share}"),
+            (cap,f"{gross}*100000"),
+            (credit,f"ded*10000*{share}+IF({spec}<{cap},{spec},{cap})"),
+            (remain,f"{gross}*500000-{credit}"),
+            (save,f"(INT({gross}/100)-INT(IF({remain}>0,{remain},0)/50000000))*100")])
+    terms.append(("netCost","don-nationalSave-citySave-prefSave"))
+    args=",".join(item for pair in terms for item in pair)
+    s["B55"]='=IFERROR(IF(AND(ISNUMBER(B54),B54>=1,B54<=60000),_xlfn.LET('+args+',MAX(IF(netCost<=2000,don,0))),""),"探索未対応・HOLD")'
+    s["B56"]='=IF(B52="","入力待ち",IF(NOT(ISNUMBER(B55)),"探索未対応・HOLD",IF(B55=B53,"探索終端でも合格・HOLD","研究候補のみ・HOLD")))'
+    s["B57"]='=IF(AND(ISNUMBER(B55),ISNUMBER(B53),B55<B53,B55>=2000),B55,"")'
+    for row in (53,54,55,57):s[f"B{row}"].number_format='#,##0'
+    note(58,"ExcelのLET・SEQUENCE対応が必要です。探索終端でも合格した場合は最大額未確定。研究候補は安全な寄附額を保証しません。",40)
     s.freeze_panes="B9"
     s.protection.sheet=True
     s.print_area="A1:D33"
@@ -162,6 +207,11 @@ def verify(path):
     assert "AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0)" in s["B28"].value
     assert "B10-B49" in s["B38"].value
     assert not s["B19"].protection.locked
+    assert "_xlfn.LET(" in s["B55"].value and "_xlfn.SEQUENCE(" in s["B55"].value
+    assert "B54<=60000" in s["B55"].value
+    assert "B55<B53" in s["B57"].value
+    assert "ISNUMBER(B16)" in s["B52"].value and "ISNUMBER(B19)" in s["B52"].value
+    assert all(s[f"B{row}"].protection.locked for row in range(52,58))
     assert not wb._external_links
     print("DIRECT_TAXABLE_EXCEL_INPUT_PROTOTYPE_STRUCTURE_PASS; not Excel recalculation")
 
