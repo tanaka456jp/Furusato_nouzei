@@ -21,3 +21,4 @@ jobs:
       - run: python tools/research_direct_input_screen.py "$RUNNER_TEMP/direct-input-research.xlsx"
       - run: node research-ui/direct-taxable/test-direct-input.cjs
       - run: python tools/test_research_grid_parity.py
+      - run: node research-ui/direct-taxable/test-cross-ui.cjs

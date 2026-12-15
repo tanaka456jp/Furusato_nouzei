@@ -61,6 +61,10 @@ def build(path):
         input_cell(f"B{row}",maximum=999 if row==16 else 200000000)
     s["A17"]="標準条件の確認";input_cell("B17","未確認",("未確認","照合済"))
     note(18,"2026年、一般長期譲渡＋総合課税、所得合計2,500万円超～2億円、標準税率、特殊控除・他所得・他寄附なしの研究範囲。",36)
+    s["A19"]="所得税・長期譲渡の端数（配分時必須）"
+    input_cell("B19",maximum=999)
+    s["A19"].alignment=Alignment(wrap_text=True,vertical="center")
+    s.row_dimensions[19].height=34
     banner(20,"3 | 入力状態")
     s["A21"]="入力チェック"
     s.merge_cells("B21:D21")
@@ -84,7 +88,7 @@ def build(path):
     s["A27"]="寄附額（円）";input_cell("B27",maximum=60000000)
     s["A28"]="研究試算の状態"
     s.merge_cells("B28:D28")
-    s["B28"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究範囲のみ）",OR(B26="標準市町村",B26="標準指定都市"),ISNUMBER(B27),B27>=2000,MOD(B27,1000)=0,B27-2000<=B9,B27*10<=B14*3),"研究試算可能","研究条件外・未入力"),"入力エラー")'
+    s["B28"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究範囲のみ）",OR(B26="標準市町村",B26="標準指定都市"),ISNUMBER(B27),B27>=2000,MOD(B27,1000)=0,B27*10<=B14*3,B27-2000<=B9+B10,OR(B27-2000<=B9,AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0))),"研究試算可能","研究条件外・未入力"),"入力エラー")'
     s["B28"].alignment=Alignment(wrap_text=True)
     gate='$B$28="研究試算可能"'
     def guarded(expr):
@@ -94,18 +98,18 @@ def build(path):
         for cap,rate in reversed(((1950000,5),(3300000,10),(6950000,20),(9000000,23),(18000000,33),(40000000,40))):
             result=f"IF({amount}<={cap},{rate},{result})"
         return result
-    def principal(amount):
+    def principal(amount,land="B10"):
         result=f"{amount}*45/100-4796000"
         for cap,rate,offset in reversed(((1950000,5,0),(3300000,10,97500),(6950000,20,427500),(9000000,23,636000),(18000000,33,1536000),(40000000,40,2796000))):
             result=f"IF({amount}<={cap},{amount}*{rate}/100-{offset},{result})"
-        return result+"+B10*15/100"
+        return result+f"+{land}*15/100"
     # Explicit intermediate audit cells, protected and visible on a
     # separate section, so reviewers can trace every rounding step.
     banner(35,"研究計算根拠（税額控除・端数条件限定）")
     rows={
        36:("控除対象寄附額","B27-2000"),
        37:("所得税本税・寄附前",principal("B9")),
-       38:("所得税本税・寄附後",principal("(B9-B36)")),
+       38:("所得税本税・寄附後",principal("(B9-B48)","(B10-B49)")),
        39:("住民税所得割・合算","D9/10+D10/20"),
        40:("特例控除割合・10万倍","90000-1021*"+bracket_rate("(D9-B15)")),
        41:("市民税の配分・5分率",'IF(B26="標準市町村",3,4)'),
@@ -115,6 +119,8 @@ def build(path):
        45:("県民税控除・50万倍","B36*10000*(5-B41)+MIN(B36*B40*(5-B41),B43*100000)"),
        46:("市民税軽減額","(INT(B42/100)-INT(MAX(0,B42*500000-B44)/50000000))*100"),
        47:("県民税軽減額","(INT(B43/100)-INT(MAX(0,B43*500000-B45)/50000000))*100"),
+       48:("総合課税への寄附金控除","MIN(B36,B9)"),
+       49:("一般長期譲渡への寄附金控除","B36-B48"),
     }
     for row,(label,expr) in rows.items():
         s[f"A{row}"]=label
@@ -130,7 +136,7 @@ def build(path):
         s[f"B{row}"].fill=PatternFill("solid",fgColor="EAF3EA")
         if row<32:s[f"B{row}"].number_format='#,##0'
         s.row_dimensions[row].height=28
-    note(33,"千円刻み・総合課税から控除しきれる範囲のみ。納付精算、他控除、特例・自治体差は未検証。正式限度額は常に未提供。",36)
+    note(33,"千円刻み。長期譲渡への控除配分は国税の両区分の千円未満残余が明示的に0の場合のみ。正式限度額は未提供。",36)
     s.freeze_panes="B9"
     s.protection.sheet=True
     s.print_area="A1:D33"
@@ -147,12 +153,15 @@ def verify(path):
     assert 'COUNTA(C9:C10)>0' in s["B21"].value
     assert not s["B9"].protection.locked and s["D9"].protection.locked
     assert s["B9"].value is None and s["B14"].value is None
-    assert s.protection.sheet and len(s.data_validations.dataValidation)==12
-    for addr in ("B29","B30","B31","B32","B36","B47"):
+    assert s.protection.sheet and len(s.data_validations.dataValidation)==13
+    for addr in ("B29","B30","B31","B32","B36","B47","B48","B49"):
         assert s[addr].value.startswith('=IF($B$28="研究試算可能",')
         assert s[addr].protection.locked
     assert not s["B27"].protection.locked
-    assert "B27-2000<=B9" in s["B28"].value
+    assert "B27-2000<=B9+B10" in s["B28"].value
+    assert "AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0)" in s["B28"].value
+    assert "B10-B49" in s["B38"].value
+    assert not s["B19"].protection.locked
     assert not wb._external_links
     print("DIRECT_TAXABLE_EXCEL_INPUT_PROTOTYPE_STRUCTURE_PASS; not Excel recalculation")
 

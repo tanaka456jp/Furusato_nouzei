@@ -45,7 +45,7 @@ function researchGrid(v,municipality,trialDonation=null){
  for(let d=2000;d<=upper;d+=1000)if(trial(d).cost<=2000)best=d;
  return {status:"RESEARCH_ONLY_RELEASE_HOLD",grid_upper:upper,checked_count:(upper-2000)/1000+1,last_passing_grid_point:best,boundary_passes:best===upper,certified_limit:null};
 }
-// Separate opt-in research helper. Never called by the UI or product.
+// Separate opt-in research helper. Only the isolated research UI may call it.
 function crossBucketTrial(v,municipality,donation,ordinaryRemainder,landRemainder){
  const checked=validate(v);
  const fail=reason=>({status:"HOLD",reason,limit:null});
@@ -65,4 +65,4 @@ function crossBucketTrial(v,municipality,donation,ordinaryRemainder,landRemainde
  return {status:"RESEARCH_ONLY_RELEASE_HOLD",ordinary_applied:oa,land_applied:la,national_saving:national,local_saving:local,cost:donation-national-local,certified_limit:null};
 }
 if(typeof module==="object")module.exports={validate,researchGrid,crossBucketTrial};
-else window.DirectTaxableResearch=Object.freeze({validate,researchGrid});
+else window.DirectTaxableResearch=Object.freeze({validate,researchGrid,crossBucketTrial});
