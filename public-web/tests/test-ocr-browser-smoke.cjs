@@ -272,6 +272,31 @@ async function main(){
    assert.equal(lines.length,3);assert.equal(lines[1][11],"109000");
    assert.equal(lines[2][11],"");assert.equal(lines[2][12],"HOLD");
    await download.delete();
+   // Mock only the OS share handoff; check real CSV file contents and no navigation.
+   const shareUrl=page.url();
+   await page.evaluate(()=>{
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async payload=>{
+     const file=payload.files[0];
+     window.__csvShareProof={count:payload.files.length,name:file.name,type:file.type,text:await file.text()};
+    }});
+   });
+   await page.locator("#batchShareCsv").click();
+   await page.waitForFunction(()=>document.getElementById("batchShareHelp").textContent.includes("共有操作が終了"));
+   const shareProof=await page.evaluate(()=>window.__csvShareProof);
+   assert.deepEqual({count:shareProof.count,name:shareProof.name,type:shareProof.type},{count:1,name:"furusato_batch_review.csv",type:"text/csv"});
+   assert.equal(shareProof.text.replace(/^\ufeff/,""),csv.replace(/^\ufeff/,""));
+   assert.equal(page.url(),shareUrl);
+   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["109,000円","—"]);
+   await page.evaluate(()=>{Object.defineProperty(navigator,"share",{configurable:true,value:()=>Promise.reject(new DOMException("synthetic cancel","AbortError"))});});
+   await page.locator("#batchShareCsv").click();
+   await page.waitForFunction(()=>document.getElementById("batchShareHelp").textContent.includes("中止"));
+   await page.evaluate(()=>{Object.defineProperty(navigator,"share",{configurable:true,value:()=>Promise.reject(new Error("synthetic reject"))});});
+   await page.locator("#batchShareCsv").click();
+   await page.waitForFunction(()=>document.getElementById("batchShareHelp").textContent.includes("開けません"));
+   assert.equal(await page.locator("#batchDownload").isEnabled(),true);
+   await page.evaluate(()=>{delete navigator.share;delete navigator.canShare;delete window.__csvShareProof;});
+   console.log("PUBLIC_CSV_NATIVE_SHARE_HANDOFF_AND_CANCEL_FALLBACK_PASS; OS share mocked; synthetic only");
    // The batch PDF uses the same fail-closed output predicates as CSV.
    await page.evaluate(()=>{Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});});
    // Capture only synthetic report canvas text immediately before it is rasterized.

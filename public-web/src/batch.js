@@ -12,6 +12,8 @@
  const commonMunicipality=document.getElementById("batchCommonMunicipality");
  const applyMunicipality=document.getElementById("batchApplyMunicipality");
  const download=document.getElementById("batchDownload");
+ const shareCsv=document.getElementById("batchShareCsv"),shareHelp=document.getElementById("batchShareHelp");
+ let shareEpoch=0,shareBusy=false;
  const print=document.getElementById("batchPrint");
  const directPdf=document.getElementById("batchDirectPdf");
  const status=document.getElementById("batchStatus");
@@ -65,6 +67,8 @@
   }
   calculate.disabled=running||!rows.length;
   download.disabled=running||!rows.length||!computed;
+  if(shareCsv)shareCsv.disabled=download.disabled||shareBusy;
+  if(download.disabled){shareEpoch++;shareBusy=false;if(shareHelp){shareHelp.hidden=true;shareHelp.textContent="";}}
   print.disabled=running||!rows.length||!computed;
   if(directPdf)directPdf.disabled=print.disabled;
   if(print.disabled&&printHelp){printHelp.hidden=true;printHelp.textContent="";document.body.classList.remove("batch-print");}
@@ -663,6 +667,33 @@
    a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+ });
+ // Optional native file sharing avoids opening a blob preview or navigating
+ // away from this page. Only an explicit user click may open a share sheet.
+ // No recipient is preselected; the user should choose local Files.
+ if(shareCsv&&shareHelp)shareCsv.addEventListener("click",()=>{
+  if(shareBusy||!validOutput())return;
+  shareHelp.hidden=false;
+  const guide="このブラウザはCSV共有に対応していません。「結果一覧をCSV保存」を使用してください。";
+  if(typeof navigator.share!=="function"||typeof navigator.canShare!=="function"||typeof File!=="function"){
+   shareHelp.textContent=guide;return;
+  }
+  let payload;
+  try{
+   payload={files:[new File([core.csv(rows)],"furusato_batch_review.csv",{type:"text/csv"})]};
+   if(!navigator.canShare(payload)){shareHelp.textContent=guide;return;}
+  }catch(_){shareHelp.textContent=guide;return;}
+  const token=++shareEpoch;shareBusy=true;shareCsv.disabled=true;
+  shareHelp.textContent="CSVには氏名・金額が含まれる場合があります。共有画面で「ファイルに保存」など端末内の保存先を選択してください。";
+  function finish(error){
+   if(token!==shareEpoch)return;
+   shareBusy=false;
+   if(!validOutput()){updateButtons();return;}
+   updateButtons();
+   shareHelp.textContent=!error?"共有操作が終了しました。保存先を端末で確認してください。":error.name==="AbortError"?"CSVの保存操作を中止しました。":"共有画面を開けませんでした。「結果一覧をCSV保存」を使用してください。";
+  }
+  try{Promise.resolve(navigator.share(payload)).then(()=>finish(null),finish);}
+  catch(error){finish(error);}
  });
  print.addEventListener("click",()=>{
   if(!validOutput())return;
