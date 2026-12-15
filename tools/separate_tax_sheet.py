@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from openpyxl.styles import Alignment, Font, PatternFill, Protection
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.utils import get_column_letter
 
 SPEC = json.loads((Path(__file__).resolve().parents[1] / "taxdata/separate-tax-v1.json").read_text(encoding="utf-8"))
@@ -20,7 +21,7 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     """Leave salary inputs in place and add a separate, explicitly enabled case."""
     model = book.create_sheet(MODEL)
     buckets = SPEC["buckets"]
-    bar(home, 42, "源泉票なしの試算 | 所得・分離課税（条件限定）")
+    bar(home, 42, "源泉票なし | 課税自治体・所得・分離課税（条件限定）")
     note(home, 43, "① B44で申告分離を選択　② 左に所得控除前・経費差引後の所得（該当なしは空欄）　③ 右に税目別控除と条件を入力。源泉票入力は不要。")
     home.row_dimensions[43].height = 48
     field("B44", "計算する案件", "給与・通常", ("給与・通常", "申告分離"))
@@ -45,6 +46,13 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     legacy_pending = "OR(" + ",".join(f'AND({old}{cell}<>"",{old}{cell}<>0)' for cell in ("B24","B26","B36")) + ")"
     note(home, 54, f'=IF({legacy_pending},"旧入力B24・B26・B36に値があります。新入力との重複を避けるため保留します。旧値を控え、控除前所得を確認して転記後、旧欄を整理してください。","④ D49で適用条件を照合し、55～56行で状態・結果を確認。変更時は自動再計算（手動時F9）。")')
     home.row_dimensions[54].height = 48
+    # Highlight missing/invalid required entries individually in split mode.
+    # Formula validation remains authoritative, including pasted values.
+    for addr in ("D45", "D46", "D47"):
+        home.conditional_formatting.add(addr, FormulaRule(
+            formula=[f'AND($B$44="申告分離",IFERROR(OR(NOT(ISNUMBER({addr})),{addr}<0,MOD({addr},1)<>0),TRUE))'],
+            fill=PatternFill("solid", fgColor="FCE8E6"),
+            font=Font(name="Yu Gothic", color="A4242D", bold=True)))
     home["A55"] = "詳細設定の状態"
     home["B55"] = f"='{MODEL}'!B2"
     home["B55"].alignment = Alignment(wrap_text=True, vertical="center")

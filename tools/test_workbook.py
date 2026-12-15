@@ -39,6 +39,8 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("COUNT('操作画面'!D45:D47,'操作画面'!D72:D77)<>9", status)
         self.assertIn("COUNTA('操作画面'!B45:B51,'操作画面'!D48)", status)
         self.assertIn("ISNUMBER(D48)", home["D56"].value)
+        for addr in ("D45", "D46", "D47"):
+            self.assertTrue(any(str(cf.sqref) == addr for cf in home.conditional_formatting))
         self.assertIn("控除前所得", extra["A37"].value)
 
     def test_direct_resident_deductions_do_not_depend_on_national_taxable(self):
@@ -164,7 +166,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(batch["A5"].value, "氏名")
         self.assertEqual(batch["B5"].value, "原票番号")
         self.assertEqual(batch["C5"].value, "計算対象年（適用税制）")
-        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円）")
+        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円、初年度は空欄）")
         self.assertEqual(batch["J5"].value, "判定")
         self.assertEqual(batch["K5"].value, "備考（判定理由・両方式の差）")
         self.assertIn("自己負担2,000円以内", batch["T5"].value)
