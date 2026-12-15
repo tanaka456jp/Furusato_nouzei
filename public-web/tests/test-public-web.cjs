@@ -304,7 +304,11 @@ view.querySelector("button").click();
 assert.equal(syntheticPrintCalls,1,"normal print remains available");
 assert.match(view.querySelector(".print-action-help").textContent,/表示されない場合/);
 const priorPrintButton=view.querySelector("button");
+const priorPdfButton=view.querySelector("[data-direct-pdf]");
+assert.ok(priorPdfButton);
 field("salaryGross").value="7100000"; // intentionally no input event
+priorPdfButton.click();
+assert.equal(view.className,"result hold","changed salary must block stale PDF generation");
 priorPrintButton.click();
 assert.equal(syntheticPrintCalls,1,"changed salary must block stale printing");
 assert.equal(view.className,"result hold");

@@ -172,6 +172,37 @@ async function main(){
   }
   await page.setViewportSize(resultViewport);
   console.log("PUBLIC_SINGLE_RESULT_MOBILE_STACKED_LAYOUT_PASS; hosted browser only");
+  // Actual local PDF bytes, real canvas + PDF.js decode, no native print.
+  await page.evaluate(()=>{
+   Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});
+   window.__pdfPrintCalls=0;
+   window.__pdfOriginalPrint=window.print;
+   window.print=()=>window.__pdfPrintCalls++;
+  });
+  const pdfDownloadEvent=page.waitForEvent("download");
+  await page.locator("#result [data-direct-pdf]").click();
+  const savedPdf=await pdfDownloadEvent;
+  const pdfBytes=require("node:fs").readFileSync(await savedPdf.path());
+  assert.equal(savedPdf.suggestedFilename(),"furusato_result.pdf");
+  assert.equal(pdfBytes.subarray(0,8).toString(),"%PDF-1.4");
+  const proof=await page.evaluate(async bytes=>{
+   const lib=await import("./vendor/pdf.mjs"),task=lib.getDocument({data:new Uint8Array(bytes)});
+   try{
+    const pdf=await task.promise,p=await pdf.getPage(1),viewport=p.getViewport({scale:.5});
+    const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    try{
+     const ctx=canvas.getContext("2d");
+     await p.render({canvas,canvasContext:ctx,viewport}).promise;
+     const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+     let ink=0;for(let n=0;n<data.length;n+=4)if(data[n]<200&&data[n+3]>0)ink++;
+     return {pages:pdf.numPages,ink,printCalls:window.__pdfPrintCalls};
+    }finally{canvas.width=0;canvas.height=0;}
+   }finally{await task.destroy();}
+  },Array.from(pdfBytes));
+  assert.ok(proof.pages>=1&&proof.pages<=32&&proof.ink>100&&proof.printCalls===0,JSON.stringify(proof));
+  await savedPdf.delete();
+  await page.evaluate(()=>{window.print=window.__pdfOriginalPrint;delete window.__pdfOriginalPrint;delete navigator.canShare;});
+  console.log("PUBLIC_LOCAL_PDF_REAL_DOWNLOAD_AND_RENDER_PASS; no native print; synthetic only");
   await page.locator('#familyRelatives [data-family="income"]').evaluate(el=>{el.value="850001";});
   await page.evaluate(()=>window.dispatchEvent(new Event("beforeprint")));
   assert.equal(await page.locator("#result").getAttribute("class"),"result hold");
@@ -223,6 +254,15 @@ async function main(){
    assert.equal(lines.length,3);assert.equal(lines[1][11],"109000");
    assert.equal(lines[2][11],"");assert.equal(lines[2][12],"HOLD");
    await download.delete();
+   // The batch PDF uses the same fail-closed output predicates as CSV.
+   await page.evaluate(()=>{Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});});
+   const batchPdfEvent=page.waitForEvent("download");
+   await page.locator("#batchDirectPdf").click();
+   const batchPdf=await batchPdfEvent;
+   assert.equal(batchPdf.suggestedFilename(),"furusato_batch_result.pdf");
+   assert.equal(require("node:fs").readFileSync(await batchPdf.path()).subarray(0,8).toString(),"%PDF-1.4");
+   await batchPdf.delete();
+   await page.evaluate(()=>{delete navigator.canShare;});
    // Actual browser history after actual CSV download; not iOS OS preview.
    await page.goto(url+"?qa=after-csv",{waitUntil:"load",timeout:30000});
    await page.goBack({waitUntil:"load",timeout:30000});

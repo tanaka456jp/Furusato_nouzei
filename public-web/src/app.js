@@ -750,6 +750,7 @@
       "所得税等の比較は源泉徴収税額・予定納税額を差し引く前の年税額差であり、実際の納付・還付額とは異なります。","muted");
     var print=add("button",output,"この結果を印刷・PDF保存","secondary");print.type="button";
     print.addEventListener("click",requestResultPrint);
+    addDirectPdf();
   }
   var overrideNotice=document.getElementById("deductionsOverrideStatus");
   function updateOverrideNotice(){
@@ -774,6 +775,7 @@
       add("p",output,"寄附自体は可能です。限度額の数値は表示しません。所得・控除条件が変わる場合は再試算してください。","muted");
       var noTaxPrint=add("button",output,"この判定を印刷・PDF保存","secondary");
       noTaxPrint.type="button";noTaxPrint.addEventListener("click",requestResultPrint);
+      addDirectPdf();
       return;
     }
     var selected=selectedReference(result,input);
@@ -890,6 +892,107 @@
     var print = add("button", output, "この結果を印刷・PDF保存", "secondary");
     print.type = "button";
     print.addEventListener("click",requestResultPrint);
+    addDirectPdf();
+  }
+  // Bounded, entirely local image-based PDF. Use the device's Japanese
+  // font via canvas; do not fetch fonts, embed source images, or print the DOM.
+  function localPdf(lines){
+    if(!Array.isArray(lines)||!lines.length||lines.length>1000||
+       lines.some(s=>typeof s!=="string"||s.length>1600)||
+       lines.reduce((n,s)=>n+s.length,0)>60000)throw Error("PDF_REPORT_LIMIT");
+    const canvas=document.createElement("canvas"),W=1000,H=1414;
+    canvas.width=W;canvas.height=H;
+    try{
+      const ctx=canvas.getContext("2d");
+      if(!ctx)throw Error("PDF_CANVAS_UNAVAILABLE");
+      const font='26px system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif';
+      const wrapped=[];
+      ctx.font=font;
+      for(const entry of lines){
+        let line="";
+        for(const ch of entry.replace(/[\r\n\t]+/g," ")){
+          if(line&&ctx.measureText(line+ch).width>876){wrapped.push(line);line="";}
+          line+=ch;
+        }
+        wrapped.push(line);
+      }
+      const capacity=33,count=Math.ceil(wrapped.length/capacity);
+      if(count<1||count>32)throw Error("PDF_PAGE_LIMIT");
+      const enc=new TextEncoder(),parts=[],offsets=[0];
+      let size=0;
+      function append(data){
+        const bytes=typeof data==="string"?enc.encode(data):data;
+        size+=bytes.byteLength;
+        if(size>12*1024*1024)throw Error("PDF_BYTE_LIMIT");
+        parts.push(bytes);
+      }
+      function obj(n,body){offsets[n]=size;append(n+" 0 obj\n"+body+"\nendobj\n");}
+      function stream(n,dict,bytes){
+        offsets[n]=size;append(n+" 0 obj\n<< "+dict+" /Length "+bytes.byteLength+" >>\nstream\n");
+        append(bytes);append("\nendstream\nendobj\n");
+      }
+      append("%PDF-1.4\n");
+      obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2,"<< /Type /Pages /Count "+count+" /Kids ["+Array.from({length:count},(_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>");
+      for(let i=0;i<count;i++){
+        ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+        ctx.fillStyle="#17374d";ctx.font='bold 32px system-ui, sans-serif';
+        ctx.fillText("ふるさと納税　参考試算結果（検証版）",62,70);
+        ctx.fillStyle="#dbe4e9";ctx.fillRect(62,88,876,2);
+        ctx.font=font;ctx.fillStyle="#192f40";
+        wrapped.slice(i*capacity,(i+1)*capacity).forEach((line,j)=>ctx.fillText(line,62,132+j*36));
+        ctx.font='20px system-ui, sans-serif';ctx.fillText((i+1)+" / "+count,62,1360);
+        const data=canvas.toDataURL("image/jpeg",0.88);
+        if(!data.startsWith("data:image/jpeg;base64,"))throw Error("PDF_JPEG_UNAVAILABLE");
+        const jpeg=Uint8Array.from(atob(data.slice(23)),c=>c.charCodeAt(0));
+        if(jpeg.length<4||jpeg[0]!==255||jpeg[1]!==216||jpeg[jpeg.length-2]!==255||jpeg[jpeg.length-1]!==217)throw Error("PDF_JPEG_INVALID");
+        const p=3+3*i,image=p+1,contents=p+2;
+        obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+image+" 0 R >> >> /Contents "+contents+" 0 R >>");
+        stream(image,"/Type /XObject /Subtype /Image /Width "+W+" /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode",jpeg);
+        stream(contents,"",enc.encode("q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n"));
+      }
+      const xref=size,n=3+count*3;
+      append("xref\n0 "+n+"\n0000000000 65535 f \n");
+      for(let i=1;i<n;i++)append(String(offsets[i]).padStart(10,"0")+" 00000 n \n");
+      append("trailer\n<< /Size "+n+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+      return new Blob(parts,{type:"application/pdf"});
+    }finally{canvas.width=0;canvas.height=0;}
+  }
+  function offerPdf(lines,filename,button,notice){
+    notice.hidden=false;
+    try{
+      const blob=localPdf(lines);
+      if(button.dataset.pdfDownloadFallback!=="true"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
+        const file=new File([blob],filename,{type:"application/pdf"}),payload={files:[file]};
+        if(navigator.canShare(payload)){
+          notice.textContent="PDFを端末内で作成しました。共有画面で「ファイルに保存」等を選択してください。";
+          navigator.share(payload).catch(error=>{
+            if(error?.name==="AbortError"){notice.textContent="PDFの保存操作を中止しました。";return;}
+            button.dataset.pdfDownloadFallback="true";
+            notice.textContent="共有画面を開けませんでした。もう一度PDF保存を押すとダウンロードを要求します。";
+          });
+          return;
+        }
+      }
+      const url=URL.createObjectURL(blob),anchor=document.createElement("a");
+      try{anchor.href=url;anchor.download=filename;anchor.hidden=true;document.body.appendChild(anchor);anchor.click();}
+      finally{anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+      notice.textContent="PDFを端末内で作成し、ダウンロードを要求しました。保存先は端末で確認してください。";
+    }catch(_){notice.textContent="PDFを作成・保存できませんでした。入力と試算を確認し、標準ブラウザでお試しください。";}
+  }
+  window.FurusatoLocalPdf=Object.freeze({offer:offerPdf});
+  function addDirectPdf(){
+    const button=add("button",output,"PDFファイルを作成・保存","secondary");
+    button.type="button";button.dataset.directPdf="true";
+    button.addEventListener("click",()=>{
+      if(!checkPrintableSnapshot())return;
+      const lines=[...output.querySelectorAll("h3,h4,p,summary,dt,dd,li")]
+        .filter(el=>!el.closest(".print-action-help"))
+        .map(el=>el.textContent.trim()).filter(Boolean);
+      const notice=output.querySelector(".print-action-help")||add("p",output,"","print-action-help");
+      notice.setAttribute("role","status");
+      offerPdf(lines,"furusato_result.pdf",button,notice);
+    });
   }
   // Native printing can silently fail in embedded browser views.
   // Report only the request. Do not navigate or send any data.
@@ -897,7 +1000,7 @@
     if(!checkPrintableSnapshot())return;
     var notice=output.querySelector(".print-action-help");
     if(!notice){notice=add("p",output,"","print-action-help");notice.setAttribute("role","status");}
-    notice.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、再試算してから印刷してください。PDF保存は印刷画面で行います。";
+    notice.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、再試算してから印刷してください。印刷が開かない場合は、別のPDF作成・保存ボタンを使用できます。";
     try{window.print();}catch(_){notice.textContent="印刷画面を開けませんでした。標準ブラウザで再試算し、印刷をお試しください。";}
   }
   // Browsers and password/autofill managers can update .value without

@@ -13,6 +13,7 @@
  const applyMunicipality=document.getElementById("batchApplyMunicipality");
  const download=document.getElementById("batchDownload");
  const print=document.getElementById("batchPrint");
+ const directPdf=document.getElementById("batchDirectPdf");
  const status=document.getElementById("batchStatus");
  const printHelp=document.getElementById("batchPrintHelp");
  const table=document.getElementById("batchTable");
@@ -65,6 +66,7 @@
   calculate.disabled=running||!rows.length;
   download.disabled=running||!rows.length||!computed;
   print.disabled=running||!rows.length||!computed;
+  if(directPdf)directPdf.disabled=print.disabled;
   if(print.disabled&&printHelp){printHelp.hidden=true;printHelp.textContent="";document.body.classList.remove("batch-print");}
  }
  function cell(tr,content,className){
@@ -665,8 +667,24 @@
  print.addEventListener("click",()=>{
   if(!validOutput())return;
   document.body.classList.add("batch-print");
-  if(printHelp){printHelp.hidden=false;printHelp.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、必要な入力・資料の選択と試算をやり直してください。PDF保存は印刷画面で行います。";}
+  if(printHelp){printHelp.hidden=false;printHelp.textContent="印刷画面を要求しました。表示されない場合は、Safariなど標準ブラウザで開き直し、必要な入力・資料の選択と試算をやり直してください。印刷が開かない場合は、別のPDF作成・保存ボタンを使用できます。";}
   try{window.print();}catch(_){document.body.classList.remove("batch-print");if(printHelp)printHelp.textContent="印刷画面を開けませんでした。標準ブラウザで再試算し、印刷をお試しください。";}
+ });
+ if(directPdf)directPdf.addEventListener("click",()=>{
+  if(!validOutput()||!printHelp||!window.FurusatoLocalPdf)return;
+  const lines=["一括試算結果（PDFページ別の要約・氏名なし）","概算であり、自己負担2,000円を保証するものではありません。HOLDの限度額は出力しません。"];
+  for(const row of rows){
+   const accepted=core.canOutputEstimate(row),noTax=core.canOutputNoTax(row);
+   lines.push("PDFページ "+core.pageLabel(row)+"　"+(accepted?row.status:noTax?"控除余地なし":"HOLD"));
+   if(!accepted)continue;
+   const c=core.outputComparison(row);
+   lines.push("試算対象："+row.year+"年 ／ "+(row.municipality==="standard"?"標準市町村":"政令指定都市")+" ／ "+(row.filing==="return"?"確定申告":"ワンストップ"));
+   lines.push("寄附上限額の概算："+yen(row.donationLimitYen)+"　住民税所得割："+yen(row.residentLevyYen));
+   if(c)lines.push("ワンストップ参考："+yen(c.oneStop)+"　確定申告参考："+yen(c.filing));
+   if(c?.trial)lines.push("試算寄附額："+yen(c.trial.donation)+"　自己負担見込："+yen(c.trial.selfPay));
+   if(row.deductionsOverrideActive)lines.push("所得控除合計の手入力上書きあり（自動追随なし）");
+  }
+  window.FurusatoLocalPdf.offer(lines,"furusato_batch_result.pdf",directPdf,printHelp);
  });
  window.addEventListener("beforeprint",()=>{reconcileLiveInputs();});
  window.addEventListener("afterprint",()=>{
