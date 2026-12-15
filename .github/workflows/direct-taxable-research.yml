@@ -2,7 +2,7 @@ name: Direct taxable high-income research (NO RELEASE)
 on:
   push:
     branches: ['research/direct-taxable-high-income-20261215']
-    paths: ['tools/research_direct_taxable.py', 'tools/research_salary_source_free.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
+    paths: ['tools/research_direct_taxable.py', 'tools/research_salary_source_free.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'tools/test_salary_source_free_excel.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
 permissions:
   contents: read
 jobs:
@@ -50,6 +50,15 @@ jobs:
         with:
           name: DirectTaxableResearch_${{ github.run_id }}_${{ github.run_attempt }}
           path: ${{ runner.temp }}/direct-research-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Real Excel source-free salary family parity (synthetic only)
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=(Resolve-Path ./tools/test_salary_source_free_excel.ps1).Path
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) {throw ($errors | Out-String)}
+          & $file -FixtureDirectory (Join-Path $env:RUNNER_TEMP ('direct-research-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))
       - name: Real Excel recalculation of macro-free synthetic workbook only
         shell: powershell
         run: |

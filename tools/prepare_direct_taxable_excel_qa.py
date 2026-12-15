@@ -2,6 +2,7 @@
 import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
+from research_salary_source_free import build as build_salary,salary_case
 from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
 def main():
@@ -43,4 +44,20 @@ def main():
         "runId":os.environ["GITHUB_RUN_ID"],"bookSha256":hashlib.sha256(book.read_bytes()).hexdigest(),
         "syntheticOnly":True,"release":"HOLD","cases":cases}
     (root/"expected.json").write_text(json.dumps(manifest,ensure_ascii=False),encoding="utf-8")
+    salary=root/"salary.xlsx"
+    build_salary(salary)
+    salary_cases=[]
+    for y in (2025,2026):
+        for m in ("standard","designated"):
+            for g,si,f in ((2193000,180000,{}),(4388000,510000,{}),(8100000,930000,dict(spouse="ordinary",general=1,special=1)),(8100000,930000,dict(spouse="elderly",elderly=1,cohabiting_elderly=1)),(5800000,630000,dict(under16=2))):
+                r=salary_case(y,g,si,m,True,**f)
+                cells=dict(B4=y,B5=g,B6=si,B7="標準市町村" if m=="standard" else "標準指定都市",B8="照合済",
+                    D4={"none":"なし","ordinary":"一般","elderly":"老人"}[f.get("spouse","none")])
+                for i,key in enumerate(("general","special","elderly","cohabiting_elderly","under16"),5):cells[f"D{i}"]=f.get(key,0)
+                expected=dict(B13=r["salary_income"],B14=r["national_deductions"],B15=r["resident_deductions"],
+                    B16=r["resident_taxable"],B17=r["resident_levy"],B18=r["ratio_ppm"]/1000000,B19=r["research_candidate"])
+                salary_cases.append(dict(cells=cells,expected=expected))
+    sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
+        bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases)
+    (root/"salary-expected.json").write_text(json.dumps(sm,ensure_ascii=False),encoding="utf-8")
 if __name__=="__main__":main()

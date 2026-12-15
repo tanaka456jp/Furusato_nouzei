@@ -1,0 +1,42 @@
+﻿param([Parameter(Mandatory=$true)][string]$FixtureDirectory)
+$ErrorActionPreference='Stop'
+if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'WRONG_RESEARCH_RUNNER' }
+$path=Join-Path $FixtureDirectory 'salary.xlsx'
+$p=Get-Content -LiteralPath (Join-Path $FixtureDirectory 'salary-expected.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 20) {throw 'SALARY_MANIFEST_HOLD'}
+if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}
+if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'}
+$excel=$null;$book=$null;$sheet=$null
+try {
+ $excel=New-Object -ComObject Excel.Application
+ $excel.Visible=$false;$excel.DisplayAlerts=$false;$excel.EnableEvents=$false;$excel.AutomationSecurity=3
+ $book=$excel.Workbooks.Open($path,0,$true)
+ if ($book.Worksheets.Count -ne 1 -or $book.HasVBProject -or -not $book.ReadOnly) {throw 'SALARY_SCOPE_HOLD'}
+ $sheet=$book.Worksheets.Item(1)
+ if ($sheet.Name -cne '給与年収・研究') {throw 'SALARY_SHEET_HOLD'}
+ $count=0
+ foreach ($case in $p.cases) {
+  foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9')) {
+   $value=$case.cells.PSObject.Properties[$addr].Value
+   $cell=$sheet.Range($addr)
+   if ($value -is [string]) {$cell.Value2=[string]$value} else {$cell.Value2=[double]$value}
+  }
+  $excel.CalculateFull()
+  if ([string]$sheet.Range('B12').Value2 -cne '研究試算可能') {throw ('SALARY_GATE_HOLD case='+$count)}
+  foreach ($addr in @('B13','B14','B15','B16','B17','B18','B19')) {
+   $value=$sheet.Range($addr).Value2;$expected=$case.expected.PSObject.Properties[$addr].Value
+   if ($null -eq $value -or $value -is [string] -or [math]::Abs([double]$value-[double]$expected) -gt 0.00000001) {throw ('SALARY_NUMERIC_HOLD case='+$count+' field='+$addr)}
+  }
+  if ([string]$sheet.Range('B20').Value2 -cne '未提供（研究専用）') {throw 'SALARY_CERTIFIED_LIMIT_LEAK'}
+  $count++
+ }
+ $sheet.Range('D5').Value2=[double]31
+ $excel.CalculateFull()
+ foreach ($addr in @('B13','B14','B15','B16','B17','B18','B19')) {if ([string]$sheet.Range($addr).Value2 -ne '') {throw 'SALARY_STALE_OUTPUT'}}
+ Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
+} finally {
+ if ($sheet) {[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sheet)}
+ if ($book) {$book.Close($false);[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)}
+ if ($excel) {$excel.Quit();[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)}
+ [GC]::Collect();[GC]::WaitForPendingFinalizers()
+}
