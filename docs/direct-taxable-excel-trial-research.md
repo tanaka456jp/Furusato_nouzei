@@ -1,0 +1,2 @@
+# Direct taxable Excel trial research / HOLD
+Standalone Excel research sheet now has guarded live formulas for a single 1,000-yen-grid donation, standard municipality or designated city, 2026 ordinary and general long-land only. Outputs national/local savings and research cost, never a certified ceiling. Formula structure checks only, actual Excel recalculation not yet verified. Existing production build is unchanged. Web integer-grid model exposes an optional single trial for later cross-language checks; no deployment.

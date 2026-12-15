@@ -1,5 +1,5 @@
 """Standalone Excel input prototype; NEVER imported by production builder.
-No source documents, macros, tax amount or donation ceiling.
+No source documents, macros or certified donation ceiling. Trial only.
 """
 from pathlib import Path
 import sys
@@ -42,7 +42,7 @@ def build(path):
         dv.errorTitle="入力を確認";dv.error="選択肢または指定範囲の整数を入力してください。"
         s.add_data_validation(dv);dv.add(c)
     banner(1,"ふるさと納税 | 課税所得直接入力（研究専用・HOLD）")
-    note(2,"製品版とは独立した入力画面の試作です。税額・寄附限度額は算出しません。架空データだけで確認してください。",36)
+    note(2,"製品版とは独立した研究画面。任意寄附額の税額差だけ試算します。正式限度額は算出しません。架空データのみ。",36)
     s["A4"]="対象年";input_cell("B4",2026,maximum=2026)
     s["A5"]="所得税・住民税を同額にする";input_cell("B5","未選択",("未選択","同額","別額"))
     banner(7,"1 | 寄附金控除前の課税所得（千円単位）")
@@ -76,9 +76,64 @@ def build(path):
     for row in (4,5,8,9,10,14,15,16,17,21,23):
         s.row_dimensions[row].height=30
         s[f"A{row}"].alignment=Alignment(wrap_text=True,vertical="center")
+    # Single trial, same restricted integer-grid model as Web/Python.
+    # No grid maximum is exposed in this workbook. All outputs depend
+    # on the live input gate; no stale values or external references.
+    banner(25,"4 | 任意寄附額の研究試算（千円刻み）")
+    s["A26"]="課税自治体";input_cell("B26","未選択",("未選択","標準市町村","標準指定都市"))
+    s["A27"]="寄附額（円）";input_cell("B27",maximum=60000000)
+    s["A28"]="研究試算の状態"
+    s.merge_cells("B28:D28")
+    s["B28"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究・計算未接続）",OR(B26="標準市町村",B26="標準指定都市"),ISNUMBER(B27),B27>=2000,MOD(B27,1000)=0,B27-2000<=B9,B27*10<=B14*3),"研究試算可能","研究条件外・未入力"),"入力エラー")'
+    s["B28"].alignment=Alignment(wrap_text=True)
+    gate='$B$28="研究試算可能"'
+    def guarded(expr):
+        return f'=IF({gate},{expr},"")'
+    def bracket_rate(amount):
+        result="45"
+        for cap,rate in reversed(((1950000,5),(3300000,10),(6950000,20),(9000000,23),(18000000,33),(40000000,40))):
+            result=f"IF({amount}<={cap},{rate},{result})"
+        return result
+    def principal(amount):
+        result=f"{amount}*45/100-4796000"
+        for cap,rate,offset in reversed(((1950000,5,0),(3300000,10,97500),(6950000,20,427500),(9000000,23,636000),(18000000,33,1536000),(40000000,40,2796000))):
+            result=f"IF({amount}<={cap},{amount}*{rate}/100-{offset},{result})"
+        return result+"+B10*15/100"
+    # Explicit intermediate audit cells, protected and visible on a
+    # separate section, so reviewers can trace every rounding step.
+    banner(35,"研究計算根拠（税額控除・端数条件限定）")
+    rows={
+       36:("控除対象寄附額","B27-2000"),
+       37:("所得税本税・寄附前",principal("B9")),
+       38:("所得税本税・寄附後",principal("(B9-B36)")),
+       39:("住民税所得割・合算","D9/10+D10/20"),
+       40:("特例控除割合・10万倍","90000-1021*"+bracket_rate("(D9-B15)")),
+       41:("市民税の配分・5分率",'IF(B26="標準市町村",3,4)'),
+       42:("市民税所得割・丸め前","B39*B41/5"),
+       43:("県民税所得割・丸め前","B39*(5-B41)/5"),
+       44:("市民税控除・50万倍","B36*10000*B41+MIN(B36*B40*B41,B42*100000)"),
+       45:("県民税控除・50万倍","B36*10000*(5-B41)+MIN(B36*B40*(5-B41),B43*100000)"),
+       46:("市民税軽減額","(INT(B42/100)-INT(MAX(0,B42*500000-B44)/50000000))*100"),
+       47:("県民税軽減額","(INT(B43/100)-INT(MAX(0,B43*500000-B45)/50000000))*100"),
+    }
+    for row,(label,expr) in rows.items():
+        s[f"A{row}"]=label
+        s[f"B{row}"]=guarded(expr)
+        s[f"B{row}"].number_format='#,##0'
+    for row,label,expr in (
+        (29,"所得税・復興税込軽減額","B37+INT(B37*21/1000)-B38-INT(B38*21/1000)"),
+        (30,"住民税軽減額","B46+B47"),
+        (31,"研究上の自己負担額","B27-B29-B30"),
+        (32,"研究判定",'IF(B31<=2000,"2,000円以内（研究）","2,000円超（研究）")')):
+        s[f"A{row}"]=label
+        s[f"B{row}"]=guarded(expr)
+        s[f"B{row}"].fill=PatternFill("solid",fgColor="EAF3EA")
+        if row<32:s[f"B{row}"].number_format='#,##0'
+        s.row_dimensions[row].height=28
+    note(33,"千円刻み・総合課税から控除しきれる範囲のみ。納付精算、他控除、特例・自治体差は未検証。正式限度額は常に未提供。",36)
     s.freeze_panes="B9"
     s.protection.sheet=True
-    s.print_area="A1:D23"
+    s.print_area="A1:D33"
     wb.calculation=CalcProperties(calcMode="auto",fullCalcOnLoad=True)
     wb.save(path)
 
@@ -92,7 +147,12 @@ def verify(path):
     assert 'COUNTA(C9:C10)>0' in s["B21"].value
     assert not s["B9"].protection.locked and s["D9"].protection.locked
     assert s["B9"].value is None and s["B14"].value is None
-    assert s.protection.sheet and len(s.data_validations.dataValidation)==10
+    assert s.protection.sheet and len(s.data_validations.dataValidation)==12
+    for addr in ("B29","B30","B31","B32","B36","B47"):
+        assert s[addr].value.startswith('=IF($B$28="研究試算可能",')
+        assert s[addr].protection.locked
+    assert not s["B27"].protection.locked
+    assert "B27-2000<=B9" in s["B28"].value
     assert not wb._external_links
     print("DIRECT_TAXABLE_EXCEL_INPUT_PROTOTYPE_STRUCTURE_PASS; not Excel recalculation")
 
