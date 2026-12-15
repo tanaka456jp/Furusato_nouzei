@@ -174,3 +174,14 @@
 .print-action-help{margin:10px 0;color:#345466;font-size:13px;overflow-wrap:anywhere}
 .print-action-help[hidden]{display:none}
 @media print{.print-action-help{display:none!important}}
+
+/* Navigation-only four-mode entry; no calculation-state mutations. */
+.calculation-entry{margin:0 0 18px}
+.calculation-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calculation-entry-card{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid #bdcbd7;border-radius:10px;text-decoration:none;color:inherit;min-width:0;overflow-wrap:anywhere}
+.calculation-entry-card strong{font-size:1rem}
+.calculation-entry-card span{font-size:.88rem}
+a.calculation-entry-card{background:#eff7ff;color:#173c5b}
+a.calculation-entry-card:focus-visible{outline:3px solid #2772a8;outline-offset:2px}
+.calculation-entry-card.unavailable{background:#f3f4f6;color:#545b65}
+@media(max-width:540px){.calculation-entry-grid{grid-template-columns:1fr}}
