@@ -303,6 +303,9 @@ class WorkbookTest(unittest.TestCase):
             self.assertIn("<=1000000,410000",resident)
         fingerprint=self.book[ADVANCED]["B42"].value
         self.assertTrue(fingerprint.startswith("=LEN("), "Snapshots must length-prefix every input")
+        self.assertEqual(fingerprint.count("LEN("), 102)
+        for addr in ("F49", "F50"):
+            self.assertIn(f"LEN('操作画面'!{addr})", fingerprint)
         self.assertLess(len(fingerprint), 8192, "Excel formula length must remain supported")
         self.assertIn(')&":"&', fingerprint)
         self.assertIn("LEN('特定親族明細'!D8)", fingerprint)

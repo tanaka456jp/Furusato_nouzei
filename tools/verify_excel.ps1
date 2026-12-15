@@ -980,11 +980,31 @@ try {
     # confirmation. A later input edit MUST revoke that exact attestation,
     # even if the review status itself remains VERIFIED_AFTER_CORRECTION.
     $fingerprint = [string]$sourceAudit.Range('B42').Value2
-    # Original 95 inputs + one municipality candidate + four auto-preview
-    # metadata fields. Every edit invalidates the exact source snapshot.
-    if ($fingerprint -notmatch '^[0-9]+:' -or $fingerprint.Split('|').Count -ne 100) {
-        throw 'Source review snapshot missing length-prefixed fields'
+    # The current builder includes 102 segments: the previous 100 plus
+    # F49/F50 batch identity and missing-family metadata. D24 remains
+    # duplicated intentionally for backward compatibility of the snapshot.
+    # Parse lengths rather than split on "|" (a field may contain "|").
+    $expectedSegments = 102
+    $formula = [string]$sourceAudit.Range('B42').Formula
+    if ([regex]::Matches($formula, 'LEN\(').Count -ne $expectedSegments -or
+        $formula -notmatch 'F49\)' -or $formula -notmatch 'F50\)') {
+        throw 'Source review formula missing required length-prefixed inputs'
     }
+    $position = 0
+    for ($segment = 0; $segment -lt $expectedSegments; $segment++) {
+        $match = [regex]::Match($fingerprint.Substring($position), '^([0-9]+):')
+        if (-not $match.Success) { throw 'Source review snapshot invalid length prefix' }
+        $length = [int]$match.Groups[1].Value
+        $position += $match.Length + $length
+        if ($position -gt $fingerprint.Length) { throw 'Source review snapshot truncated' }
+        if ($segment -lt ($expectedSegments - 1)) {
+            if ($position -ge $fingerprint.Length -or $fingerprint[$position] -ne '|') {
+                throw 'Source review snapshot invalid separator'
+            }
+            $position++
+        }
+    }
+    if ($position -ne $fingerprint.Length) { throw 'Source review snapshot unexpected suffix' }
     $sourceAudit.Range('B41').Value2 = $fingerprint
     $sourceAudit.Range('B20').Value2 = 'VERIFIED_AFTER_CORRECTION'
     $excel.Run('TaxLawUpdater.RecalculateCase')
