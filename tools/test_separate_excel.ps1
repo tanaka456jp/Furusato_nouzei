@@ -137,7 +137,7 @@
             $Excel.Calculate()
             if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-016*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Legacy conflict did not HOLD' }
             if ([double]$legacy.Range('B24').Value2 -ne 1000000) { throw 'Legacy value was changed' }
-            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } else { $legacy.Range('B24').Value2 = $old24 }
+            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } elseif ($old24 -is [string]) { $legacy.Range('B24').Value2 = [string]$old24 } else { $legacy.Range('B24').Value2 = [double]$old24 }
             [void]$screen.Range('D45').ClearContents()
             $Excel.Calculate()
             if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-011*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Required deductions missing did not HOLD' }
@@ -148,10 +148,27 @@
             Write-Output "EXCEL_SIMULATION_INPUT_BLANK_AND_LEGACY_HOLD_PASS" | Out-Host
         } finally {
             foreach ($addr in $saved.Keys) {
-                if ($null -eq $saved[$addr]) { [void]$screen.Range($addr).ClearContents() } else { $screen.Range($addr).Value2 = $saved[$addr] }
+                $restoreCell = $screen.Range([string]$addr)
+                if ($null -eq $saved[$addr]) { [void]$restoreCell.ClearContents() }
+                else { $restoreCell.Value2 = [double]$saved[$addr] }
             }
-            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } else { $legacy.Range('B24').Value2 = $old24 }
+            $restoreLegacy = $legacy.Range('B24')
+            if ($null -eq $old24) { [void]$restoreLegacy.ClearContents() }
+            elseif ($old24 -is [string]) { $restoreLegacy.Value2 = [string]$old24 }
+            else { $restoreLegacy.Value2 = [double]$old24 }
             $Excel.Calculate()
+            foreach ($addr in $saved.Keys) {
+                $restored = $screen.Range([string]$addr).Value2
+                if ($null -eq $saved[$addr]) {
+                    if ($null -ne $restored) { throw 'Blank test input restoration failed' }
+                } elseif ($null -eq $restored -or [double]$restored -ne [double]$saved[$addr]) {
+                    throw 'Numeric test input restoration failed'
+                }
+            }
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [double]$screen.Range('B56').Value2 -ne $priorLimit) {
+                throw 'Original fixture result not restored'
+            }
+            Write-Output "EXCEL_SIMULATION_INPUT_RESTORE_PASS" | Out-Host
         }
         # Second print page starts at row 80. Verify its computed revision
         # and tax year in actual Excel before exporting the synthetic PDF.
