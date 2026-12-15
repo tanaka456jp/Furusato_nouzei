@@ -2,7 +2,7 @@ name: Direct taxable high-income research (NO RELEASE)
 on:
   push:
     branches: ['research/direct-taxable-high-income-20261215']
-    paths: ['tools/research_direct_taxable.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
+    paths: ['tools/research_direct_taxable.py', 'tools/research_salary_source_free.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
       - run: python tools/research_direct_taxable.py
       - run: python -m pip install openpyxl==3.1.5
       - run: python tools/research_direct_input_screen.py "$RUNNER_TEMP/direct-input-research.xlsx"
+      - run: python tools/research_salary_source_free.py "$RUNNER_TEMP/source-free-salary-research.xlsx"
       - run: node research-ui/direct-taxable/test-direct-input.cjs
       - run: python tools/test_research_grid_parity.py
       - run: node research-ui/direct-taxable/test-cross-ui.cjs
