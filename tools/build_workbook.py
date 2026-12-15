@@ -215,7 +215,7 @@ def build(source, output):
         sheet.cell(row, 1, value).alignment = Alignment(wrap_text=True, vertical="center")
         sheet.row_dimensions[row].height = 30
 
-    def field(cell, label, value=None, choices=None, maximum=100_000_000):
+    def field(cell, label, value=None, choices=None, maximum=100_000_000, allow_blank=False):
         row, col = home[cell].row, home[cell].column
         home.cell(row, col - 1, label).alignment = Alignment(wrap_text=True, vertical="center")
         home.row_dimensions[row].height = 27
@@ -228,6 +228,7 @@ def build(source, output):
         else:
             home[cell].number_format = '#,##0'
             validation = DataValidation(type="whole", operator="between", formula1=0, formula2=maximum)
+        validation.allow_blank = allow_blank
         validation.showErrorMessage = True
         validation.errorTitle = "入力を確認してください"
         validation.error = "選択肢から選ぶか、指定範囲の整数を入力してください。"
@@ -345,16 +346,19 @@ def build(source, output):
     extra["A23"].alignment = Alignment(wrap_text=True)
     extra.row_dimensions[23].height = 34
     extra.merge_cells("A31:D31")
-    extra["A31"] = "B24は旧入力です。分離課税は操作画面の詳細設定で控除前の所得と税目別控除を入力してください。"
-    extra["A31"].alignment = Alignment(wrap_text=True)
-    extra.row_dimensions[31].height = 36
+    extra["A31"] = "旧入力は新計算に自動転記されません。ここをクリック → 所得・分離課税入力。控除前所得を確認し、旧入力を整理してください。"
+    extra["A31"].hyperlink = Hyperlink(ref="A31", location="'操作画面'!A42")
+    extra["A31"].font = Font(name="Yu Gothic", color="9C4100", bold=True, underline="single")
+    extra["A31"].fill = PatternFill("solid", fgColor="FFF2CC")
+    extra["A31"].alignment = Alignment(wrap_text=True, vertical="center")
+    extra.row_dimensions[31].height = 48
     extra.row_dimensions[32].height = 42
     extra["B32"].alignment = Alignment(wrap_text=True)
     extra.merge_cells("A35:D35")
     extra["A35"] = "申告分離課税として申告する所得のみ。NISA・申告不要の特定口座は加算しません。"
     extra["A35"].alignment = Alignment(wrap_text=True)
     extra.row_dimensions[35].height = 33
-    extra["A37"] = "B24は所得控除適用後の分離課税課税所得です。B36が不明ならB24を控除上限の保守的な所得基準に使用します。"
+    extra["A37"] = "B24は旧・控除後課税所得。B36は旧・控除前所得です。新計算の控除前所得欄へB24をそのまま転記しないでください。"
     extra.merge_cells("A37:D37")
     extra["A37"].alignment = Alignment(wrap_text=True)
     extra.row_dimensions[37].height = 34
@@ -446,7 +450,7 @@ def build(source, output):
     note(home, 6, '="税制版 "&B29&" ｜ "&B30&IF(F50="",""," ｜ 個別試算："&F50)')
     home["B29"] = "2026-11-05-bundled"
     home.merge_cells("A2:D2")
-    home["A2"] = "詳細設定（課税自治体・申告分離課税）"
+    home["A2"] = "源泉票なしの試算はこちら → 所得・分離課税入力"
     home["A2"].hyperlink = Hyperlink(ref="A2", location="'操作画面'!A42")
     home["A2"].style = "Hyperlink"
     home["A2"].alignment = Alignment(vertical="center")

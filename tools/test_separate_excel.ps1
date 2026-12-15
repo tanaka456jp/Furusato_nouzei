@@ -116,6 +116,43 @@
                 throw "Recovery failed: $($case[2])"
             }
         }
+        # Preserve the fixture while exercising optional blanks and legacy conflict.
+        $legacy = $Book.Worksheets.Item('例外・分離課税')
+        $saved = @{}
+        foreach ($addr in @('B45','B46','B47','B48','B49','B50','B51','D45','D48')) {
+            $saved[$addr] = $screen.Range($addr).Value2
+        }
+        $old24 = $legacy.Range('B24').Value2
+        try {
+            $priorLimit = [double]$screen.Range('B56').Value2
+            foreach ($addr in @('B45','B46','B47','B48','B49','B50','B51')) {
+                if ([double]$saved[$addr] -eq 0) { [void]$screen.Range($addr).ClearContents() }
+            }
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [double]$screen.Range('B56').Value2 -ne $priorLimit) { throw 'Optional blank income differs from zero' }
+            [void]$screen.Range('D48').ClearContents()
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [string]$screen.Range('D56').Value2 -ne '') { throw 'Optional donation blank failed' }
+            $legacy.Range('B24').Value2 = [double]1000000
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-016*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Legacy conflict did not HOLD' }
+            if ([double]$legacy.Range('B24').Value2 -ne 1000000) { throw 'Legacy value was changed' }
+            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } else { $legacy.Range('B24').Value2 = $old24 }
+            [void]$screen.Range('D45').ClearContents()
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-011*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Required deductions missing did not HOLD' }
+            $screen.Range('D45').Value2 = [double]$saved['D45']
+            $screen.Range('B47').Value2 = [double]30000000
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-014*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'High income boundary did not HOLD' }
+            Write-Output "EXCEL_SIMULATION_INPUT_BLANK_AND_LEGACY_HOLD_PASS" | Out-Host
+        } finally {
+            foreach ($addr in $saved.Keys) {
+                if ($null -eq $saved[$addr]) { [void]$screen.Range($addr).ClearContents() } else { $screen.Range($addr).Value2 = $saved[$addr] }
+            }
+            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } else { $legacy.Range('B24').Value2 = $old24 }
+            $Excel.Calculate()
+        }
         # Second print page starts at row 80. Verify its computed revision
         # and tax year in actual Excel before exporting the synthetic PDF.
         $pageTwo = [string]$screen.Range('A80').Value2
