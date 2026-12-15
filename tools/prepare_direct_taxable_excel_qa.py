@@ -20,7 +20,10 @@ def main():
     ]:
         c=DirectCase(2026,n,l,r,rl,total,pd,True,same)
         for muni in ("standard","designated"):
-            for d in sorted({2000, min(n+1000,total*3//10//1000*1000),min(n+3000,total*3//10//1000*1000)}):
+            upper=total*3//10//1000*1000
+            # Keep distinct trials even when the donation-income bound
+            # is reached before the ordinary-to-land crossover.
+            for d in (2000,min(n+1000,upper-1000),min(n+3000,upper)):
                 result=research_cross_bucket_trial(c,d,muni,0,0)
                 cells={"B4":2026,"B5":"同額" if same else "別額","B9":n,"B10":l,
                     "C9":None if same else r,"C10":None if same else rl,
