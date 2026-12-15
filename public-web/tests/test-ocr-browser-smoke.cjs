@@ -331,7 +331,27 @@ async function main(){
    assert.ok(batchProof.ink.length===batchProof.pages&&batchProof.ink.every(n=>n>100),JSON.stringify(batchProof));
    await batchPdf.delete();
    console.log("PUBLIC_BATCH_DIRECT_PDF_ACCEPTED_AND_HOLD_RENDER_PASS; synthetic only");
-   await page.evaluate(()=>{delete navigator.canShare;});
+   await page.evaluate(()=>{
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:()=>new Promise((resolve,reject)=>{
+     window.__latePdfReject=()=>reject(new Error("synthetic delayed share failure"));
+    })});
+   });
+   await page.locator("#batchDirectPdf").click();
+   await page.waitForFunction(()=>typeof window.__latePdfReject==="function");
+   const confirmed=page.locator('#batchRows input[data-field="confirmed"]').first();
+   await confirmed.uncheck();
+   assert.equal(await page.locator("#batchDirectPdf").isDisabled(),true);
+   assert.equal(await page.locator("#batchPrintHelp").isHidden(),true);
+   await page.evaluate(async()=>{window.__latePdfReject();await Promise.resolve();await Promise.resolve();delete window.__latePdfReject;});
+   assert.equal(await page.locator("#batchPrintHelp").textContent(),"");
+   assert.equal(await page.locator("#batchDirectPdf").getAttribute("data-pdf-download-fallback"),null);
+   await page.evaluate(()=>{delete navigator.share;delete navigator.canShare;});
+   await confirmed.check();
+   await page.locator('#batchRows input[data-field="noExclusions"]').first().check();
+   await page.locator("#batchCalculate").click();
+   assert.deepEqual(await page.locator("#batchRows .batch-result").allTextContents(),["109,000円","—"]);
+   console.log("PUBLIC_BATCH_PENDING_PDF_SHARE_INVALIDATION_PASS; OS share mocked");
    // Actual browser history after actual CSV download; not iOS OS preview.
    await page.goto(url+"?qa=after-csv",{waitUntil:"load",timeout:30000});
    await page.goBack({waitUntil:"load",timeout:30000});
