@@ -2,7 +2,7 @@ name: Direct taxable high-income research (NO RELEASE)
 on:
   push:
     branches: ['research/direct-taxable-high-income-20261215']
-    paths: ['tools/research_direct_taxable.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
+    paths: ['tools/research_direct_taxable.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
 permissions:
   contents: read
 jobs:
@@ -22,3 +22,41 @@ jobs:
       - run: node research-ui/direct-taxable/test-direct-input.cjs
       - run: python tools/test_research_grid_parity.py
       - run: node research-ui/direct-taxable/test-cross-ui.cjs
+      - name: Prepare exact-run macro-free research fixture and expected values
+        if: startsWith(github.event.head_commit.message, '[PC1-DIRECT-RESEARCH]')
+        run: python tools/prepare_direct_taxable_excel_qa.py "$RUNNER_TEMP/direct-research-qa"
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.event.head_commit.message, '[PC1-DIRECT-RESEARCH]')
+        with:
+          name: DirectTaxableResearch_${{ github.run_id }}_${{ github.run_attempt }}
+          path: ${{ runner.temp }}/direct-research-qa/
+          if-no-files-found: error
+          retention-days: 1
+  excel_research:
+    needs: research
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/research/direct-taxable-high-income-20261215' && startsWith(github.event.head_commit.message, '[PC1-DIRECT-RESEARCH]')
+    runs-on: [self-hosted, Windows, furusato-excel]
+    timeout-minutes: 12
+    steps:
+      - name: Require dedicated PC1 before checkout
+        shell: powershell
+        run: |
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'WRONG_RESEARCH_RUNNER' }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: DirectTaxableResearch_${{ github.run_id }}_${{ github.run_attempt }}
+          path: ${{ runner.temp }}/direct-research-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Real Excel recalculation of macro-free synthetic workbook only
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = (git rev-parse HEAD).Trim()
+          if ($head -cne $env:GITHUB_SHA) { throw 'WRONG_RESEARCH_HEAD' }
+          $file = (Resolve-Path ./tools/test_direct_taxable_excel_research.ps1).Path
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+          & $file -FixtureDirectory (Join-Path $env:RUNNER_TEMP ('direct-research-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))

@@ -1,0 +1,37 @@
+"""Prepare synthetic macro-free Excel trial fixtures. No production files."""
+import hashlib,json,os,sys
+from pathlib import Path
+from research_direct_input_screen import build,verify
+from research_direct_taxable import DirectCase,research_cross_bucket_trial
+
+def main():
+    root=Path(sys.argv[1])
+    root.mkdir(parents=True,exist_ok=False)
+    book=root/"research.xlsx"
+    build(book)
+    verify(book)
+    cases=[]
+    for n,l,r,rl,total,pd,same in [
+        (100000,50000000,100000,50000000,52000000,0,True),
+        (3400000,47000000,3400000,47000000,52000000,0,True),
+        (5100000,51000000,5000000,51000000,57000000,20000,False),
+        (42000000,90000000,41000000,90000000,140000000,30000,False),
+        (18000000,30000000,18000000,30000000,50000000,0,True),
+    ]:
+        c=DirectCase(2026,n,l,r,rl,total,pd,True,same)
+        for muni in ("standard","designated"):
+            for d in sorted({2000, min(n+1000,total*3//10//1000*1000),min(n+3000,total*3//10//1000*1000)}):
+                result=research_cross_bucket_trial(c,d,muni,0,0)
+                cells={"B4":2026,"B5":"同額" if same else "別額","B9":n,"B10":l,
+                    "C9":None if same else r,"C10":None if same else rl,
+                    "B14":total,"B15":pd,"B16":0,"B17":"照合済","B19":0,
+                    "B26":"標準市町村" if muni=="standard" else "標準指定都市","B27":d}
+                expected=dict(B29=result["national_saving"],B30=result["local_saving"],B31=result["cost"],
+                              B48=result["ordinary_applied"],B49=result["land_applied"])
+                cases.append(dict(cells=cells,expected=expected))
+    assert len(cases)==30
+    manifest={"schema":"direct-taxable-excel-research/v1","sourceSha":os.environ["GITHUB_SHA"],
+        "runId":os.environ["GITHUB_RUN_ID"],"bookSha256":hashlib.sha256(book.read_bytes()).hexdigest(),
+        "syntheticOnly":True,"release":"HOLD","cases":cases}
+    (root/"expected.json").write_text(json.dumps(manifest,ensure_ascii=False),encoding="utf-8")
+if __name__=="__main__":main()
