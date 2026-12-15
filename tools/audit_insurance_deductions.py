@@ -125,6 +125,28 @@ def calculate_insurance(*, year, record):
             raise ValueError("CONTRADICTORY_2026_UNDER23_CONFIRMATIONS")
         if not no_exception and not exception_verified:
             raise ValueError("UNVERIFIED_2026_LIFE_DEDUCTION_EXCEPTION")
+    result = premium_deductions(year=year, premiums={k:record[k] for k in PREMIUM_KEYS},
+        distinct_contracts=True, under23_eligible=exception_verified)
+    if (result["national_life"] != record["life_reference"]
+            or result["national_earthquake"] != record["earthquake_reference"]):
+        raise ValueError("SLIP_INSURANCE_DEDUCTIONS_NOT_RECONCILED")
+    return result
+
+
+def premium_deductions(*, year, premiums, distinct_contracts, under23_eligible):
+    """Confirmed paid-premium calculation without slip reference amounts.
+    Caller establishes eligibility; no fictitious source reconciliation.
+    """
+    if type(year) is not int or year not in (2025,2026):
+        raise ValueError("UNAPPROVED_YEAR")
+    if not isinstance(premiums,dict) or set(premiums)!=set(PREMIUM_KEYS):
+        raise ValueError("PREMIUM_FIELDS")
+    if any(type(v) is not int or not 0<=v<=10**9 for v in premiums.values()):
+        raise ValueError("INVALID_INSURANCE_AMOUNT")
+    if distinct_contracts is not True or type(under23_eligible) is not bool or (year!=2026 and under23_eligible):
+        raise ValueError("INSURANCE_CONDITIONS_UNCONFIRMED")
+    record=premiums
+    exception_verified=under23_eligible
     result = {}
     for resident, title in ((False, "national"), (True, "resident")):
         general = _insurance_category(
@@ -142,7 +164,4 @@ def calculate_insurance(*, year, record):
             25_000 if resident else 50_000)
         result[title+"_life"] = life
         result[title+"_earthquake"] = earthquake
-    if (result["national_life"] != record["life_reference"]
-            or result["national_earthquake"] != record["earthquake_reference"]):
-        raise ValueError("SLIP_INSURANCE_DEDUCTIONS_NOT_RECONCILED")
     return result

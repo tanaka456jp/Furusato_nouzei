@@ -3,6 +3,7 @@ import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
 from research_salary_source_free import build as build_salary,salary_case
+from audit_insurance_deductions import PREMIUM_KEYS
 from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
 def main():
@@ -56,6 +57,16 @@ def main():
                 for i,key in enumerate(("general","special","elderly","cohabiting_elderly","under16"),5):cells[f"D{i}"]=f.get(key,0)
                 expected=dict(B13=r["salary_income"],B14=r["national_deductions"],B15=r["resident_deductions"],
                     B16=r["resident_taxable"],B17=r["resident_levy"],B18=r["ratio_ppm"]/1000000,B19=r["research_candidate"])
+                for row in range(13,20):cells[f"D{row}"]=0
+                cells["D20"]="対象外"
+                salary_cases.append(dict(cells=cells,expected=expected))
+            for enhanced in ((False,True) if y==2026 else (False,False)):
+                paid={k:0 for k in PREMIUM_KEYS}
+                paid.update(new_life=73123,old_life=37891,care=23579,new_pension=48901,old_pension=71234,earthquake=12345,old_long=9876)
+                r=salary_case(y,7128000,831000,m,True,premiums=paid,under23_eligible=enhanced,under16=1 if enhanced else 0)
+                cells=dict(B4=y,B5=7128000,B6=831000,B7="標準市町村" if m=="standard" else "標準指定都市",B8="照合済",D4="なし",D5=0,D6=0,D7=0,D8=0,D9=1 if enhanced else 0,D20="対象" if enhanced else "対象外")
+                for row,key in enumerate(PREMIUM_KEYS,13):cells[f"D{row}"]=paid[key]
+                expected=dict(B13=r["salary_income"],B14=r["national_deductions"],B15=r["resident_deductions"],B16=r["resident_taxable"],B17=r["resident_levy"],B18=r["ratio_ppm"]/1000000,B19=r["research_candidate"])
                 salary_cases.append(dict(cells=cells,expected=expected))
     sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
         bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases)

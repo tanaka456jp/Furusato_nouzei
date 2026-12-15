@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'WRONG_RESEARCH_RUNNER' }
 $path=Join-Path $FixtureDirectory 'salary.xlsx'
 $p=Get-Content -LiteralPath (Join-Path $FixtureDirectory 'salary-expected.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 20) {throw 'SALARY_MANIFEST_HOLD'}
+if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 28) {throw 'SALARY_MANIFEST_HOLD'}
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}
 if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'}
 $excel=$null;$book=$null;$sheet=$null
@@ -16,7 +16,7 @@ try {
  if ($sheet.Name -cne '給与年収・研究') {throw 'SALARY_SHEET_HOLD'}
  $count=0
  foreach ($case in $p.cases) {
-  foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9')) {
+  foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D20')) {
    $value=$case.cells.PSObject.Properties[$addr].Value
    $cell=$sheet.Range($addr)
    if ($value -is [string]) {$cell.Value2=[string]$value} else {$cell.Value2=[double]$value}

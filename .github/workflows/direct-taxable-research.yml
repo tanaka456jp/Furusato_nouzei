@@ -2,7 +2,7 @@ name: Direct taxable high-income research (NO RELEASE)
 on:
   push:
     branches: ['research/direct-taxable-high-income-20261215']
-    paths: ['tools/research_direct_taxable.py', 'tools/research_salary_source_free.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'tools/test_salary_source_free_excel.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
+    paths: ['tools/research_direct_taxable.py', 'tools/research_salary_source_free.py', 'tools/audit_insurance_deductions.py', 'tools/research_direct_input_screen.py', 'tools/test_research_grid_parity.py', 'tools/prepare_direct_taxable_excel_qa.py', 'tools/test_direct_taxable_excel_research.ps1', 'tools/test_salary_source_free_excel.ps1', 'research-ui/direct-taxable/**', '.github/workflows/direct-taxable-research.yml']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,7 @@ jobs:
       - run: python -m pip install openpyxl==3.1.5
       - run: python tools/research_direct_input_screen.py "$RUNNER_TEMP/direct-input-research.xlsx"
       - run: python tools/research_salary_source_free.py "$RUNNER_TEMP/source-free-salary-research.xlsx"
+      - run: python tools/test_insurance_deductions.py
       - run: node research-ui/direct-taxable/test-direct-input.cjs
       - run: python tools/test_research_grid_parity.py
       - run: node research-ui/direct-taxable/test-cross-ui.cjs
@@ -59,6 +60,17 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count) {throw ($errors | Out-String)}
           & $file -FixtureDirectory (Join-Path $env:RUNNER_TEMP ('direct-research-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))
+      - name: Confirm Excel has exited without terminating any process
+        shell: powershell
+        run: |
+          for ($i=0; $i -lt 30; $i++) {
+            if (-not (Get-Process -Name EXCEL -ErrorAction SilentlyContinue)) {
+              Write-Output 'EXCEL_IDLE_RESEARCH_PASS'
+              exit 0
+            }
+            Start-Sleep -Seconds 2
+          }
+          throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'
       - name: Real Excel recalculation of macro-free synthetic workbook only
         shell: powershell
         run: |
