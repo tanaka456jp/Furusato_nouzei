@@ -138,8 +138,7 @@ def build(path):
         s.row_dimensions[row].height=28
     note(33,"千円刻み。長期譲渡への控除配分は国税の両区分の千円未満残余が明示的に0の場合のみ。正式限度額は未提供。",36)
     # B52:B57 is an independent research scan, not the trial gate.
-    # Modern Excel LET/SEQUENCE calculates one bounded array, not 60,000
-    # separately stored rows. Unsupported formula engines fail closed.
+    # Classic scalar formulas use a bounded hidden audit sheet.
     banner(51,"5 | 千円刻みの研究探索（正式限度額ではない）")
     for row,label in ((52,"探索範囲"),(53,"探索終端（円）"),(54,"候補数"),(55,"最終合格候補（研究）"),(56,"研究探索状態"),(57,"探索結果の表示")):
         s[f"A{row}"]=label
@@ -150,38 +149,43 @@ def build(path):
     s["B52"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究範囲のみ）",OR(B26="標準市町村",B26="標準指定都市")),IF(AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0),"総合＋一般長期","総合課税内のみ"),""),"")'
     s["B53"]='=IF(B52="","",INT(MIN(B9+IF(B52="総合＋一般長期",B10,0)+2000,INT(B14*3/10))/1000)*1000)'
     s["B54"]='=IF(ISNUMBER(B53),(B53-2000)/1000+1,"")'
-    # All arithmetic uses integer quantities except the final division
-    # immediately followed by INT. Use IF rather than MIN/MAX to preserve
-    # element-wise array semantics at each candidate.
-    terms=[
-        ("don","_xlfn.SEQUENCE(B54,1,2000,1000)"),
-        ("ded","don-2000"),
-        ("ordapp","IF(ded<B9,ded,B9)"),
-        ("postOrd","B9-ordapp"),
-        ("postLand","B10-(ded-ordapp)"),
-        ("beforeTax",principal("B9")),
-        ("afterTax",principal("postOrd","postLand")),
-        ("nationalSave","beforeTax+INT(beforeTax*21/1000)-afterTax-INT(afterTax*21/1000)"),
-        ("levy","D9/10+D10/20"),
-        ("ratio","90000-1021*"+bracket_rate("(D9-B15)")),
-        ("cityShare",'IF(B26="標準市町村",3,4)'),
-        ("prefShare","5-cityShare"),
-    ]
-    for prefix,share in (("city","cityShare"),("pref","prefShare")):
-        gross=prefix+"Gross"; spec=prefix+"Spec"; cap=prefix+"Cap"
-        credit=prefix+"Credit"; remain=prefix+"Remain"; save=prefix+"Save"
-        terms.extend([(gross,f"levy*{share}/5"),(spec,f"ded*ratio*{share}"),
-            (cap,f"{gross}*100000"),
-            (credit,f"ded*10000*{share}+IF({spec}<{cap},{spec},{cap})"),
-            (remain,f"{gross}*500000-{credit}"),
-            (save,f"(INT({gross}/100)-INT(IF({remain}>0,{remain},0)/50000000))*100")])
-    terms.append(("netCost","don-nationalSave-citySave-prefSave"))
-    args=",".join(item for pair in terms for item in pair)
-    s["B55"]='=IFERROR(IF(AND(ISNUMBER(B54),B54>=1,B54<=60000),_xlfn.LET('+args+',MAX(IF(netCost<=2000,don,0))),""),"探索未対応・HOLD")'
+    # Classic scalar formulas avoid dynamic-array OOXML compatibility.
+    # A protected audit sheet contains every one of the 60,000 possible
+    # grid points; inactive rows return blank. No macros or external links.
+    grid=wb.create_sheet("研究探索明細")
+    grid.append(("寄附額","自己負担額","合格候補"))
+    grid.freeze_panes="A2"
+    grid.sheet_state="hidden"
+    grid.protection.sheet=True
+    src="'課税所得入力・研究'!"
+    n=src+"$B$9"; l=src+"$B$10"
+    # These shared inputs are independent of the optional trial donation.
+    s["D52"]='=IF(B52="","",'+principal("B9")+')'
+    s["D53"]='=IF(B52="","",D52+INT(D52*21/1000))'
+    s["D54"]='=IF(B52="","",90000-1021*'+bracket_rate("(D9-B15)") + ')'
+    s["D55"]='=IF(B52="","",IF(B26="標準市町村",3,4))'
+    s["D56"]='=IF(B52="","",(D9/10+D10/20)*D55/5)'
+    s["D57"]='=IF(B52="","",(D9/10+D10/20)*(5-D55)/5)'
+    for row,label in ((52,"本税"),(53,"復興税込"),(54,"特例割合10万倍"),(55,"市配分"),(56,"市所得割"),(57,"県所得割")):
+        s[f"C{row}"]=label
+    for row in range(2,60002):
+        d=f"A{row}"; x=f"({d}-2000)"
+        ord_after=f"MAX(0,{n}-{x})"
+        land_after=f"({l}-MAX(0,{x}-{n}))"
+        after=principal(ord_after,land_after)
+        national=f"({src}$D$53-({after})-INT(({after})*21/1000))"
+        local=[]
+        for gross,share in ((src+"$D$56",src+"$D$55"),(src+"$D$57",f"(5-{src}$D$55)")):
+            credit=f"({x}*10000*{share}+MIN({x}*{src}$D$54*{share},{gross}*100000))"
+            local.append(f"(INT({gross}/100)-INT(MAX(0,{gross}*500000-{credit})/50000000))*100")
+        grid.cell(row,1,f'=IF(AND(ISNUMBER({src}$B$54),{src}$B$54>={row-1},{src}$B$54<=60000),{row*1000},"")')
+        grid.cell(row,2,f'=IF(ISNUMBER({d}),{d}-{national}-({" + ".join(local)}),"")')
+        grid.cell(row,3,f'=IF(ISNUMBER(B{row}),IF(B{row}<=2000,{d},0),"")')
+    s["B55"]='=IFERROR(IF(AND(ISNUMBER(B54),B54>=1,B54<=60000),MAX(\'研究探索明細\'!C2:C60001),""),"探索未対応・HOLD")'
     s["B56"]='=IF(B52="","入力待ち",IF(NOT(ISNUMBER(B55)),"探索未対応・HOLD",IF(B55=B53,"探索終端でも合格・HOLD","研究候補のみ・HOLD")))'
     s["B57"]='=IF(AND(ISNUMBER(B55),ISNUMBER(B53),B55<B53,B55>=2000),B55,"")'
     for row in (53,54,55,57):s[f"B{row}"].number_format='#,##0'
-    note(58,"ExcelのLET・SEQUENCE対応が必要です。探索終端でも合格した場合は最大額未確定。研究候補は安全な寄附額を保証しません。",40)
+    note(58,"探索終端でも合格した場合は最大額未確定。研究候補は安全な寄附額を保証しません。",40)
     s.freeze_panes="B9"
     s.protection.sheet=True
     s.print_area="A1:D33"
@@ -191,7 +195,7 @@ def build(path):
 def verify(path):
     wb=load_workbook(path)
     s=wb.active
-    assert wb.sheetnames==["課税所得入力・研究"]
+    assert wb.sheetnames==["課税所得入力・研究","研究探索明細"]
     assert s["B23"].value=="未提供（研究専用）"
     assert s["B21"].value.startswith("=IFERROR(")
     assert '$B$5="同額"' in s["D9"].value
@@ -207,7 +211,13 @@ def verify(path):
     assert "AND(ISNUMBER(B16),B16=0,ISNUMBER(B19),B19=0)" in s["B28"].value
     assert "B10-B49" in s["B38"].value
     assert not s["B19"].protection.locked
-    assert "_xlfn.LET(" in s["B55"].value and "_xlfn.SEQUENCE(" in s["B55"].value
+    grid=wb["研究探索明細"]
+    assert grid.sheet_state=="hidden" and grid.protection.sheet
+    assert grid.max_row==60001 and grid.max_column==3
+    assert "MAX('研究探索明細'!C2:C60001)" in s["B55"].value
+    assert "60000000" in grid["A60000"].value
+    assert "60001000" in grid["A60001"].value
+    assert "_xlfn" not in s["B55"].value
     assert "B54<=60000" in s["B55"].value
     assert "B55<B53" in s["B57"].value
     assert "ISNUMBER(B16)" in s["B52"].value and "ISNUMBER(B19)" in s["B52"].value

@@ -15,10 +15,14 @@ try {
     $excel.EnableEvents=$false
     $excel.AutomationSecurity=3
     $book=$excel.Workbooks.Open($path,0,$true)
-    if ($book.Worksheets.Count -ne 1 -or $book.HasVBProject -or -not $book.ReadOnly) { throw 'RESEARCH_BOOK_SCOPE' }
+    if ($book.Worksheets.Count -ne 2 -or $book.HasVBProject -or -not $book.ReadOnly) { throw 'RESEARCH_BOOK_SCOPE' }
+    $grid=$book.Worksheets.Item(2)
+    if ($grid.Name -cne '研究探索明細' -or $grid.Visible -ne 0 -or -not $grid.ProtectContents) { throw 'RESEARCH_GRID_SHEET_SCOPE' }
+    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($grid)
     $screen=$book.Worksheets.Item(1)
+    Write-Output 'DIRECT_TAXABLE_RESEARCH_BOOK_OPEN_PASS'
     if ($screen.Name -cne '課税所得入力・研究') { throw 'RESEARCH_SHEET_MISMATCH' }
-    $excel.Calculation=-4105
+    $excel.Calculation=-4135
     $count=0; $crossCount=0; $gridCount=0; $fallbackCount=0
     function Assert-ResearchGrid($sheet,$expected,$caseIndex) {
         foreach ($addr in @('B52','B53','B54','B55','B57')) {
@@ -71,6 +75,7 @@ try {
     foreach ($addr in @('B53','B54','B55','B57')) {
         if ([string]$screen.Range($addr).Value2 -ne '') { throw 'STALE_GRID_OUTPUT' }
     }
+    $excel.Calculation=-4105
     Write-Output ("DIRECT_TAXABLE_PC1_REAL_EXCEL_GRID_PARITY_PASS cases=" + $gridCount + " fallback=" + $fallbackCount + " synthetic only; release HOLD")
     Write-Output ("DIRECT_TAXABLE_PC1_REAL_EXCEL_TRIAL_PARITY_PASS cases=" + $count + " cross=" + $crossCount + " synthetic only; release HOLD")
 } finally {

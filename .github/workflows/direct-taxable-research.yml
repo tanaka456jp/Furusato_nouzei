@@ -8,7 +8,7 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -36,7 +36,7 @@ jobs:
     needs: research
     if: github.repository == 'tanaka456jp/Furusato_nouzei' && github.ref == 'refs/heads/research/direct-taxable-high-income-20261215' && startsWith(github.event.head_commit.message, '[PC1-DIRECT-RESEARCH]')
     runs-on: [self-hosted, Windows, furusato-excel]
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - name: Require dedicated PC1 before checkout
         shell: powershell
