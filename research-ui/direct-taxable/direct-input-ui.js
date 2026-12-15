@@ -1,0 +1,6 @@
+"use strict";
+(()=>{const $=id=>document.getElementById(id),form=$("case");
+const n=id=>$(id).value===""?null:$(id).valueAsNumber;
+const messages={YEAR_OR_CONDITIONS:"年分・標準条件を確認",MODE_REQUIRED:"同額・別額を選択",OLD_RESIDENT_VALUES:"住民税別額欄の旧値を確認",REQUIRED_INTEGER:"必須金額を整数で入力",RESEARCH_SCOPE:"研究条件外・金額を確認",REMAINDER:"端数は0～999円"};
+function update(){const r=window.DirectTaxableResearch.validate({year:Number($("year").value),mode:$("mode").value,nationalOrdinary:n("nationalOrdinary"),nationalLong:n("nationalLong"),residentOrdinary:n("residentOrdinary"),residentLong:n("residentLong"),totalIncome:n("totalIncome"),personalDifference:n("personalDifference"),remainder:n("remainder"),confirmed:$("confirmed").checked});$("status").textContent=r.status==="RESEARCH_INPUT_READY"?"入力条件確認済み（研究・計算未接続）":messages[r.reason];}
+form.addEventListener("input",update);form.addEventListener("change",update);form.addEventListener("submit",e=>e.preventDefault());form.addEventListener("reset",()=>queueMicrotask(update));window.addEventListener("pagehide",()=>form.reset());window.addEventListener("pageshow",e=>{if(e.persisted)form.reset();});update();})();
