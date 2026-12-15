@@ -11,3 +11,7 @@ https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm
 https://www.city.kobe.lg.jp/a83576/kurashi/tax/shikenminze/syotoku/cyouseikoujyo.html
 https://www.city.ikoma.lg.jp/0000038868.html
 https://www.city.suzuka.lg.jp/kurashi/zei/1002013/1002022.html
+
+## 端数研究・第2工程
+課税所得の千円未満切捨て前の総合課税の残余（0～999円）を任意入力とし、不明なら国税軽減額の最小・最大を算出する。復興特別所得税の1円未満切捨てもモデル化。源泉徴収精算後の納付額100円未満処理、住民税端数および実際の寄附上限は未実装。1000通りの残余を総当たりして両端による区間が一致するかを検証する。製品への接続はしない。
+国税庁 https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm および https://www.nta.go.jp/taxes/shiraberu/shinkoku/syotoku/r07.htm 、生駒市 https://www.city.ikoma.lg.jp/0000038868.html 。

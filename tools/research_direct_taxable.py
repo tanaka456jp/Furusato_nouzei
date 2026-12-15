@@ -65,6 +65,35 @@ def benchmark(c, donation):
             "trial_basic_unrounded":basic,"trial_special_unrounded":special,
             "trial_cost_unrounded":donation-(n_before-n_after)-basic-special}
 
+def national_rounding_interval(c, donation, ordinary_remainder=None):
+    """Bound national tax savings only, before withholding settlement.
+    A direct taxable amount rounded down to thousands loses 0..999 yen
+    of the pre-rounding ordinary base. The donation is fully allocated
+    to ordinary income in this restricted research model.
+    No local rounding or certified ceiling is inferred.
+    """
+    result=benchmark(c,donation)
+    x=donation-2000
+    def annual(ordinary):
+        amount=ordinary//1000*1000
+        principal=rate_and_tax(amount)[1]+F(c.national_long_land*15,100)
+        assert principal.denominator==1
+        principal=int(principal)
+        return principal+principal*21//1000
+    before=annual(c.national_ordinary)
+    if ordinary_remainder is not None:
+        if type(ordinary_remainder) is not int or not 0<=ordinary_remainder<=999:
+            raise ValueError("ORDINARY_REMAINDER_INVALID")
+        remainders=(ordinary_remainder,)
+    else:
+        remainders=(0,999)
+    savings=[before-annual(c.national_ordinary+r-x) for r in remainders]
+    return {"status":"RESEARCH_ONLY_RELEASE_HOLD",
+            "national_saving_min":min(savings),"national_saving_max":max(savings),
+            "remainder_confirmed":ordinary_remainder is not None,
+            "local_rounding":"NOT_MODELED",
+            "certified_limit":None}
+
 if __name__=="__main__":
     import unittest
     class ResearchTests(unittest.TestCase):
@@ -86,6 +115,24 @@ if __name__=="__main__":
         def test_different_taxable_bases(self):
             c=DirectCase(2026,3500000,160000000,3200000,160000000,164000000,0,True)
             self.assertEqual(benchmark(c,2000)["special_ratio"],F(7979,10000))
+        def test_rounding_uncertainty(self):
+            # Unrelated synthetic inputs; no real taxpayer records.
+            c=DirectCase(2026,5100000,51000000,5100000,51000000,57000000,0,True,True)
+            r=national_rounding_interval(c,2501)
+            self.assertEqual((r["national_saving_min"],r["national_saving_max"]),(0,204))
+            self.assertIsNone(r["certified_limit"])
+            self.assertEqual(national_rounding_interval(c,2501,501)["national_saving_min"],0)
+            self.assertEqual(national_rounding_interval(c,2501,500)["national_saving_min"],204)
+        def test_rounding_interval_exhaustive(self):
+            c=DirectCase(2026,3400000,47000000,3400000,47000000,52000000,0,True,True)
+            for donation in (2000,2001,2999,3000,101999,102000,102001,252537):
+                interval=national_rounding_interval(c,donation)
+                observed=[national_rounding_interval(c,donation,i)["national_saving_min"] for i in range(1000)]
+                self.assertEqual((min(observed),max(observed)),(interval["national_saving_min"],interval["national_saving_max"]))
+        def test_invalid_remainder(self):
+            for x in (-1,1000,True,"0",1.5):
+                with self.assertRaises(ValueError):
+                    national_rounding_interval(self.c,2000,x)
         def test_reject(self):
             from dataclasses import replace
             for c in (replace(self.c,year=2027),replace(self.c,total_income=25000000),
