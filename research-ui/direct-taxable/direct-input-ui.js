@@ -4,7 +4,13 @@ const n=id=>$(id).value===""?null:$(id).valueAsNumber;
 const messages={YEAR_OR_CONDITIONS:"年分・標準条件を確認",MODE_REQUIRED:"同額・別額を選択",OLD_RESIDENT_VALUES:"住民税別額欄の旧値を確認",REQUIRED_INTEGER:"必須金額を整数で入力",RESEARCH_SCOPE:"研究条件外・金額を確認",REMAINDER:"端数は0～999円"};
 function values(){return {year:Number($("year").value),mode:$("mode").value,nationalOrdinary:n("nationalOrdinary"),nationalLong:n("nationalLong"),residentOrdinary:n("residentOrdinary"),residentLong:n("residentLong"),totalIncome:n("totalIncome"),personalDifference:n("personalDifference"),remainder:n("remainder"),confirmed:$("confirmed").checked};}
 function update(){const r=window.DirectTaxableResearch.validate(values());$("status").textContent=r.status==="RESEARCH_INPUT_READY"?"入力条件確認済み（研究範囲のみ）":messages[r.reason];$("researchResult").textContent="";$("research").disabled=r.status!=="RESEARCH_INPUT_READY"||!$("municipality").value;$("trialResult").textContent="";$("trial").disabled=$("research").disabled||n("trialDonation")===null;}
-$("research").addEventListener("click",()=>{const r=window.DirectTaxableResearch.researchGrid(values(),$("municipality").value);$("researchResult").textContent=r.status!=="RESEARCH_ONLY_RELEASE_HOLD"?"入力条件を再確認":r.boundary_passes?"探索範囲の終端でも条件を満たすため、最大額未確定（HOLD）":"研究上の最終合格候補（正式限度額ではない）："+r.last_passing_grid_point.toLocaleString("ja-JP")+"円／"+r.checked_count.toLocaleString("ja-JP")+"候補検証";});
+$("research").addEventListener("click",()=>{
+ const v=values(),municipality=$("municipality").value;
+ const extended=v.remainder===0&&n("landRemainder")===0;
+ const r=extended?window.DirectTaxableResearch.crossBucketGrid(v,municipality,0,0):window.DirectTaxableResearch.researchGrid(v,municipality);
+ const scope=extended?"総合課税＋一般長期譲渡の研究範囲":"総合課税内のみ（両区分の端数0円未確認）";
+ $("researchResult").textContent=r.status!=="RESEARCH_ONLY_RELEASE_HOLD"?"入力条件を再確認":scope+" ／ "+(r.boundary_passes?"探索範囲の終端でも条件を満たすため、最大額未確定（HOLD）":"研究上の最終合格候補（正式限度額ではない）："+r.last_passing_grid_point.toLocaleString("ja-JP")+"円")+" ／ "+r.checked_count.toLocaleString("ja-JP")+"候補検証";
+});
 $("trial").addEventListener("click",()=>{
  const v=values(),donation=n("trialDonation"),municipality=$("municipality").value;
  if(donation===null){$("trialResult").textContent="寄附額を入力";return;}

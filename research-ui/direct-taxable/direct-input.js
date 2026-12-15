@@ -17,14 +17,25 @@ function validate(v){
 const brackets=[[1950000,5,0],[3300000,10,97500],[6950000,20,427500],[9000000,23,636000],[18000000,33,1536000],[40000000,40,2796000],[Infinity,45,4796000]];
 function bracket(x){return brackets.find(b=>x<=b[0]);}
 function researchGrid(v,municipality,trialDonation=null){
+ return scanGrid(v,municipality,trialDonation,false);
+}
+function crossBucketGrid(v,municipality,ordinaryRemainder,landRemainder){
+ const checked=validate(v);
+ if(checked.status!=="RESEARCH_INPUT_READY")return checked;
+ if(ordinaryRemainder!==0||landRemainder!==0||v.remainder!==0)return {status:"HOLD",reason:"EXACT_ZERO_REMAINDERS_REQUIRED",limit:null};
+ const r=scanGrid(v,municipality,null,true);
+ return r.status==="RESEARCH_ONLY_RELEASE_HOLD"?{...r,scope:"ordinary_and_general_long_land"}:r;
+}
+function scanGrid(v,municipality,trialDonation,includeLand){
  const checked=validate(v);
  if(checked.status!=="RESEARCH_INPUT_READY")return checked;
  if(!["standard","designated"].includes(municipality))return {status:"HOLD",reason:"MUNICIPALITY_REQUIRED",limit:null};
  const n=v.nationalOrdinary,land=v.nationalLong,r=checked.residentOrdinary,rl=checked.residentLong;
  const levy=r/10+rl/20,ratio=90000-1021*bracket(r-v.personalDifference)[1];
  const shares=municipality==="standard"?[3,2]:[4,1];
- const annual=amount=>{const [,rate,offset]=bracket(amount);const p=amount*rate/100-offset+land*15/100;return p+Math.floor(p*21/1000);};
- const initial=annual(n),upper=Math.floor(Math.min(n+2000,Math.floor(v.totalIncome*3/10))/1000)*1000;
+ const annual=(amount,landAmount)=>{const [,rate,offset]=bracket(amount);const p=amount*rate/100-offset+landAmount*15/100;return p+Math.floor(p*21/1000);};
+ const initial=annual(n,land),upper=Math.floor(Math.min(n+(includeLand?land:0)+2000,Math.floor(v.totalIncome*3/10))/1000)*1000;
+ if((upper-2000)/1000+1>60000)return {status:"HOLD",reason:"GRID_BOUND",limit:null};
  function trial(d){
   const x=d-2000;
   let local=0;
@@ -33,7 +44,8 @@ function researchGrid(v,municipality,trialDonation=null){
    const credit=x*10000*share+Math.min(x*ratio*share,gross*100000);
    local+=(Math.floor(gross/100)-Math.floor(Math.max(0,gross*500000-credit)/50000000))*100;
   }
-  const national=initial-annual(n-x);
+  const ordinaryApplied=Math.min(n,x),landApplied=x-ordinaryApplied;
+  const national=initial-annual(n-ordinaryApplied,land-landApplied);
   return {national_saving:national,local_saving:local,cost:d-national-local};
  }
  if(trialDonation!==null){
@@ -64,5 +76,5 @@ function crossBucketTrial(v,municipality,donation,ordinaryRemainder,landRemainde
  }
  return {status:"RESEARCH_ONLY_RELEASE_HOLD",ordinary_applied:oa,land_applied:la,national_saving:national,local_saving:local,cost:donation-national-local,certified_limit:null};
 }
-if(typeof module==="object")module.exports={validate,researchGrid,crossBucketTrial};
-else window.DirectTaxableResearch=Object.freeze({validate,researchGrid,crossBucketTrial});
+if(typeof module==="object")module.exports={validate,researchGrid,crossBucketTrial,crossBucketGrid};
+else window.DirectTaxableResearch=Object.freeze({validate,researchGrid,crossBucketTrial,crossBucketGrid});

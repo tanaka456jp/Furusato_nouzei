@@ -139,17 +139,29 @@ def research_grid(c, municipality):
     The x=donation-2000 grid is divisible by 1000, so the ordinary
     pre-rounding remainder does not change national savings.
     """
+    return _research_grid(c,municipality,False)
+
+def research_cross_bucket_grid(c,municipality,ordinary_remainder,land_remainder):
+    """Restricted grid, explicit zero remainders; not a certified maximum."""
+    if any(type(x) is not int or x!=0 for x in (ordinary_remainder,land_remainder)):
+        raise ValueError("EXACT_ZERO_REMAINDERS_REQUIRED")
+    result=_research_grid(c,municipality,True)
+    result["scope"]="ordinary_and_general_long_land"
+    return result
+
+def _research_grid(c,municipality,include_land):
     b=benchmark(c,2000)
     if municipality not in ("standard","designated"):
         raise ValueError("MUNICIPALITY_REQUIRED")
-    upper=min(c.national_ordinary+2000,c.total_income*3//10)//1000*1000
+    upper=min(c.national_ordinary+(c.national_long_land if include_land else 0)+2000,c.total_income*3//10)//1000*1000
+    assert (upper-2000)//1000+1<=60000
     shares=(3,2) if municipality=="standard" else (4,1)
     levy=int(b["resident_levy_before"])
     ratio=int(b["special_ratio"]*100000)
-    def annual(amount):
-        principal=int(rate_and_tax(amount)[1])+c.national_long_land*15//100
+    def annual(amount,land):
+        principal=int(rate_and_tax(amount)[1])+land*15//100
         return principal+principal*21//1000
-    initial=annual(c.national_ordinary)
+    initial=annual(c.national_ordinary,c.national_long_land)
     def cost(d):
         x=d-2000
         local=0
@@ -158,7 +170,10 @@ def research_grid(c, municipality):
             # Basic + capped special in units of 1/500000 yen.
             credit_num=x*10000*share+min(x*ratio*share,gross*100000)
             local+=(gross//100-max(0,gross*500000-credit_num)//50000000)*100
-        return d-(initial-annual(c.national_ordinary-x))-local
+        ordinary_applied=min(x,c.national_ordinary)
+        land_applied=x-ordinary_applied
+        assert include_land or land_applied==0
+        return d-(initial-annual(c.national_ordinary-ordinary_applied,c.national_long_land-land_applied))-local
     best=None
     for d in range(2000,upper+1,1000):
         if cost(d)<=2000:
@@ -287,6 +302,25 @@ if __name__=="__main__":
             before=research_cross_bucket_trial(c,102000,"standard",0,0)
             after=research_cross_bucket_trial(c,103000,"standard",0,0)
             self.assertIn(after["national_saving"]-before["national_saving"],(153,154))
+        def test_cross_grid_full_scan_fraction_oracle(self):
+            c=DirectCase(2026,100000,50000000,100000,50000000,52000000,0,True,True)
+            for muni in ("standard","designated"):
+                r=research_cross_bucket_grid(c,muni,0,0)
+                expected=max(d for d in range(2000,r["grid_upper"]+1,1000)
+                             if research_cross_bucket_trial(c,d,muni,0,0)["cost"]<=2000)
+                self.assertEqual(r["last_passing_grid_point"],expected)
+                self.assertEqual(r["checked_count"],15599)
+                self.assertGreater(r["last_passing_grid_point"],102000)
+                self.assertIsNone(r["certified_limit"])
+        def test_cross_grid_gate(self):
+            for rem in (None,1,True,-1):
+                with self.assertRaises(ValueError):
+                    research_cross_bucket_grid(self.c,"standard",0,rem)
+            r=research_cross_bucket_grid(self.c,"standard",0,0)
+            self.assertEqual(r["grid_upper"],49050000)
+            self.assertEqual(r["checked_count"],49049)
+            self.assertGreaterEqual(r["last_passing_grid_point"],research_grid(self.c,"standard")["last_passing_grid_point"])
+            self.assertIsNone(r["certified_limit"])
         def test_cross_scope(self):
             for rem in (None,1,999,True):
                 with self.assertRaises(ValueError):
