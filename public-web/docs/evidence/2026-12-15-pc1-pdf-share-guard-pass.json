@@ -1,0 +1,25 @@
+{
+  "schema": "furusato-web-exact-head-pc1-v1",
+  "sourceSha": "b43b1302c2c3212e68312dc624aff6bc3c2bbcce",
+  "runId": 49473602813,
+  "jobId": 152303169153,
+  "status": "PASS",
+  "markers": [
+    "PUBLIC_PDF_PENDING_SHARE_DUPLICATE_GUARD_PASS",
+    "PC1_EXACT_HEAD_SYNTHETIC_RECEIPT_PASS"
+  ],
+  "legacyFailure": {
+    "jobId": 152300404629,
+    "fixture": "23-raster-year-conflict.pdf",
+    "stage": "OCR_WORKER_RECOGNIZE_WASM_MEMORY",
+    "detail": "WASM_BOUNDS",
+    "oomKill": 0
+  },
+  "manualArtifact": {
+    "id": 16848910010,
+    "digest": "6017a5da5b179837b71a28aec4fc9fd4a9318871429b67591a5906d45a33f166",
+    "sourceRun": 49473602813
+  },
+  "limits": "PC1 synthetic only; latest iPhone and native OS save not tested; hosting account not verified. No deployment.",
+  "release": "HOLD"
+}

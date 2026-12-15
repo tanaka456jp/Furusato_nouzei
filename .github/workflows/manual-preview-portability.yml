@@ -1,0 +1,35 @@
+name: Exact manual preview portability (NO DEPLOY)
+on:
+  push:
+    branches: ['feature/public-web-ads-20261109']
+    paths: ['.github/workflows/manual-preview-portability.yml', 'public-web/scripts/verify-manual-preview-portability.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && startsWith(github.event.head_commit.message, '[PREVIEW-PORTABILITY]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49473602813'
+          name: Furusato_REMOTE_MANUAL_SYNTHETIC_QA_49473602813
+          path: ${{ runner.temp }}/manual-site
+      - name: Verify pinned source, complete inventory, and static host limits
+        run: |
+          python public-web/scripts/verify-manual-preview-portability.py "$RUNNER_TEMP/manual-site" --receipt "$RUNNER_TEMP/portability.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Furusato_manual_preview_portability_49473602813_HOLD
+          path: ${{ runner.temp }}/portability.json
+          if-no-files-found: error
+          retention-days: 7
