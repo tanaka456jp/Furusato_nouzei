@@ -1,0 +1,14 @@
+{
+  "schema": "furusato-local-pdf-first-run-diagnostic/v1",
+  "sourceSha": "abd1067f4a494a24f5c632c1c9858259ee55d8c9",
+  "runId": 49425478018,
+  "failedJobs": [
+    152136606267,
+    152136606708
+  ],
+  "observed": "No GlobalWorkerOptions.workerSrc specified after local PDF download, before PDF.js render",
+  "layout": "PASS",
+  "nativeSave": "NOT_TESTED",
+  "repair": "Set same-origin PDF worker explicitly in test; render all A4 pages; verify synthetic drawn accepted/HOLD content and mocked share rejection fallback. Product share exception handling hardened.",
+  "release": "HOLD"
+}

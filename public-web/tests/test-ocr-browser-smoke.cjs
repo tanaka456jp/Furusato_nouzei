@@ -174,34 +174,52 @@ async function main(){
   console.log("PUBLIC_SINGLE_RESULT_MOBILE_STACKED_LAYOUT_PASS; hosted browser only");
   // Actual local PDF bytes, real canvas + PDF.js decode, no native print.
   await page.evaluate(()=>{
-   Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});
+   Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+   Object.defineProperty(navigator,"share",{configurable:true,value:payload=>{
+    window.__syntheticShareProof={count:payload.files.length,name:payload.files[0].name,type:payload.files[0].type};
+    return Promise.reject(new Error("synthetic share failure"));
+   }});
    window.__pdfPrintCalls=0;
    window.__pdfOriginalPrint=window.print;
    window.print=()=>window.__pdfPrintCalls++;
   });
+  await page.locator("#result [data-direct-pdf]").click();
+  await page.waitForFunction(()=>document.querySelector("#result [data-direct-pdf]")?.dataset.pdfDownloadFallback==="true");
+  assert.deepEqual(await page.evaluate(()=>window.__syntheticShareProof),{count:1,name:"furusato_result.pdf",type:"application/pdf"});
+  console.log("PUBLIC_PDF_SHARE_REJECTION_FALLBACK_PASS; mocked share only");
   const pdfDownloadEvent=page.waitForEvent("download");
   await page.locator("#result [data-direct-pdf]").click();
   const savedPdf=await pdfDownloadEvent;
   const pdfBytes=require("node:fs").readFileSync(await savedPdf.path());
   assert.equal(savedPdf.suggestedFilename(),"furusato_result.pdf");
   assert.equal(pdfBytes.subarray(0,8).toString(),"%PDF-1.4");
-  const proof=await page.evaluate(async bytes=>{
-   const lib=await import("./vendor/pdf.mjs"),task=lib.getDocument({data:new Uint8Array(bytes)});
+  const inspectSavedPdf=async bytes=>page.evaluate(async encoded=>{
+   const lib=await import("./vendor/pdf.mjs");
+   lib.GlobalWorkerOptions.workerSrc=new URL("./vendor/pdf.worker.mjs",location.href).href;
+   const task=lib.getDocument({data:Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))});
    try{
-    const pdf=await task.promise,p=await pdf.getPage(1),viewport=p.getViewport({scale:.5});
-    const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    try{
-     const ctx=canvas.getContext("2d");
-     await p.render({canvas,canvasContext:ctx,viewport}).promise;
-     const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-     let ink=0;for(let n=0;n<data.length;n+=4)if(data[n]<200&&data[n+3]>0)ink++;
-     return {pages:pdf.numPages,ink,printCalls:window.__pdfPrintCalls};
-    }finally{canvas.width=0;canvas.height=0;}
+    const pdf=await task.promise,ink=[];
+    if(pdf.numPages<1||pdf.numPages>32)throw Error("PDF_PAGE_COUNT");
+    for(let i=1;i<=pdf.numPages;i++){
+     const p=await pdf.getPage(i),viewport=p.getViewport({scale:.5});
+     if(Math.abs(viewport.width-297.64)>1||Math.abs(viewport.height-420.945)>1)throw Error("PDF_NOT_A4");
+     const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     try{
+      const ctx=canvas.getContext("2d");
+      await p.render({canvas,canvasContext:ctx,viewport}).promise;
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let dark=0;for(let n=0;n<data.length;n+=4)if(data[n]<200&&data[n+3]>0)dark++;
+      ink.push(dark);
+     }finally{canvas.width=0;canvas.height=0;p.cleanup();}
+    }
+    return {pages:pdf.numPages,ink};
    }finally{await task.destroy();}
-  },Array.from(pdfBytes));
-  assert.ok(proof.pages>=1&&proof.pages<=32&&proof.ink>100&&proof.printCalls===0,JSON.stringify(proof));
+  },bytes.toString("base64"));
+  const proof=await inspectSavedPdf(pdfBytes);
+  assert.ok(proof.pages>=1&&proof.ink.length===proof.pages&&proof.ink.every(n=>n>100),JSON.stringify(proof));
+  assert.equal(await page.evaluate(()=>window.__pdfPrintCalls),0);
   await savedPdf.delete();
-  await page.evaluate(()=>{window.print=window.__pdfOriginalPrint;delete window.__pdfOriginalPrint;delete navigator.canShare;});
+  await page.evaluate(()=>{window.print=window.__pdfOriginalPrint;delete window.__pdfOriginalPrint;delete navigator.canShare;delete navigator.share;delete window.__syntheticShareProof;});
   console.log("PUBLIC_LOCAL_PDF_REAL_DOWNLOAD_AND_RENDER_PASS; no native print; synthetic only");
   await page.locator('#familyRelatives [data-family="income"]').evaluate(el=>{el.value="850001";});
   await page.evaluate(()=>window.dispatchEvent(new Event("beforeprint")));
@@ -256,12 +274,31 @@ async function main(){
    await download.delete();
    // The batch PDF uses the same fail-closed output predicates as CSV.
    await page.evaluate(()=>{Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});});
+   // Capture only synthetic report canvas text immediately before it is rasterized.
+   await page.evaluate(()=>{
+    const proto=CanvasRenderingContext2D.prototype;
+    window.__reportDrawOriginal=proto.fillText;window.__reportDraw=[];
+    proto.fillText=function(text,...args){
+     if(this.canvas.width===1000&&this.canvas.height===1414)window.__reportDraw.push(String(text));
+     return window.__reportDrawOriginal.call(this,text,...args);
+    };
+   });
    const batchPdfEvent=page.waitForEvent("download");
-   await page.locator("#batchDirectPdf").click();
+   try{await page.locator("#batchDirectPdf").click();}
+   finally{await page.evaluate(()=>{CanvasRenderingContext2D.prototype.fillText=window.__reportDrawOriginal;delete window.__reportDrawOriginal;});}
+   const reportLines=await page.evaluate(()=>{const lines=window.__reportDraw;delete window.__reportDraw;return lines;});
+   const holdLine=reportLines.findIndex(l=>/PDFページ 2.*HOLD/.test(l));
+   assert.ok(holdLine>=0,"held row must be printed explicitly");
+   assert.ok(reportLines.slice(0,holdLine).some(l=>l.includes("寄附上限額の概算：109,000円")),"verified first row must carry the correct amount");
+   assert.ok(!reportLines.slice(holdLine+1).some(l=>/寄附上限額の概算：/.test(l)),"held row must have no numeric ceiling");
    const batchPdf=await batchPdfEvent;
    assert.equal(batchPdf.suggestedFilename(),"furusato_batch_result.pdf");
-   assert.equal(require("node:fs").readFileSync(await batchPdf.path()).subarray(0,8).toString(),"%PDF-1.4");
+   const batchBytes=require("node:fs").readFileSync(await batchPdf.path());
+   assert.equal(batchBytes.subarray(0,8).toString(),"%PDF-1.4");
+   const batchProof=await inspectSavedPdf(batchBytes);
+   assert.ok(batchProof.ink.length===batchProof.pages&&batchProof.ink.every(n=>n>100),JSON.stringify(batchProof));
    await batchPdf.delete();
+   console.log("PUBLIC_BATCH_DIRECT_PDF_ACCEPTED_AND_HOLD_RENDER_PASS; synthetic only");
    await page.evaluate(()=>{delete navigator.canShare;});
    // Actual browser history after actual CSV download; not iOS OS preview.
    await page.goto(url+"?qa=after-csv",{waitUntil:"load",timeout:30000});

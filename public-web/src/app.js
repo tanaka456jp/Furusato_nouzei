@@ -964,13 +964,20 @@
       const blob=localPdf(lines);
       if(button.dataset.pdfDownloadFallback!=="true"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
         const file=new File([blob],filename,{type:"application/pdf"}),payload={files:[file]};
-        if(navigator.canShare(payload)){
-          notice.textContent="PDFを端末内で作成しました。共有画面で「ファイルに保存」等を選択してください。";
-          navigator.share(payload).catch(error=>{
+        let shareable=false;
+        try{shareable=navigator.canShare(payload);}catch(_){}
+        if(shareable){
+          const failed=error=>{
             if(error?.name==="AbortError"){notice.textContent="PDFの保存操作を中止しました。";return;}
             button.dataset.pdfDownloadFallback="true";
             notice.textContent="共有画面を開けませんでした。もう一度PDF保存を押すとダウンロードを要求します。";
-          });
+          };
+          notice.textContent="PDFを端末内で作成しました。共有画面で「ファイルに保存」等を選択してください。";
+          try{
+            Promise.resolve(navigator.share(payload)).then(()=>{
+              notice.textContent="共有操作が終了しました。PDFが保存されたか端末で確認してください。";
+            },failed);
+          }catch(error){failed(error);}
           return;
         }
       }
