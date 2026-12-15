@@ -2180,7 +2180,9 @@ End Sub
 Private Function HasSeparateInputs(ByVal screen As Worksheet) As Boolean
     ' Keep case reset and print routing compatible with existing project copies.
     Select Case CStr(screen.Range("A42").Value2)
-        Case "詳細設定 | 申告分離課税（検証版）", "詳細設定 | 課税自治体・申告分離課税（条件限定）"
+        Case "詳細設定 | 申告分離課税（検証版）", _
+             "詳細設定 | 課税自治体・申告分離課税（条件限定）", _
+             "源泉票なし | 課税自治体・所得・分離課税（条件限定）"
             HasSeparateInputs = True
     End Select
 End Function
@@ -2490,6 +2492,11 @@ End Function
 Private Sub CheckReportAvailable(ByVal screen As Worksheet)
     If Not ResultsAreCurrent() Then
         Err.Raise vbObjectError + 310, , "計算未完了です。古い結果は使用できません。自動計算に戻して再計算してください。"
+    End If
+    ' An explicit split request must never fall back to a salary report
+    ' if a future workbook layout is not recognized.
+    If CStr(screen.Range("B44").Value2) = "申告分離" And Not HasSeparateInputs(screen) Then
+        Err.Raise vbObjectError + 111, , "分離課税の入力画面を確認できません。対応版で再計算してください。"
     End If
     If SeparateMode(screen) Then
         If CStr(screen.Range("B55").Value2) <> "計算可能" Then

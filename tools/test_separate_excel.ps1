@@ -205,6 +205,10 @@
                 throw ('Split print source mismatch: ' + $copyPair[0] + ' / ' + $copyPair[1])
             }
         }
+        # The input section title is also a VBA layout discriminator.
+        # Verify a valid split case cannot route to the ordinary report.
+        if ([string]$screen.Range('A42').Value2 -cne '源泉票なし | 課税自治体・所得・分離課税（条件限定）') { throw 'Split layout header mismatch' }
+        if ([string]$screen.Range('B44').Value2 -cne '申告分離') { throw 'Split mode mismatch' }
         $area = [string]$screen.PageSetup.PrintArea
         $currentBeforeExport = [bool]$Excel.Run('TaxLawUpdater.ResultsAreCurrent')
         Write-Output ("EXCEL_SPLIT_PDF_BEFORE current=" + $currentBeforeExport + " calcState=" + [int]$Excel.CalculationState + " calcMode=" + [int]$Excel.Calculation) | Out-Host

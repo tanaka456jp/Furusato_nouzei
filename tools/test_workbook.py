@@ -495,6 +495,11 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(self.book[HOME]["C4"].alignment.indent, 2)
         self.assertIn("課税自治体", self.book[HOME]["A42"].value)
         self.assertIn("条件限定", self.book[HOME]["A42"].value)
+        # The generated heading participates in VBA print routing and reset.
+        # Any future copy edit must update the exact recognized layouts.
+        vba=(ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig")
+        routing=vba.split("Private Function HasSeparateInputs",1)[1].split("End Function",1)[0]
+        self.assertIn('"'+self.book[HOME]["A42"].value+'"',routing)
         with ZipFile(self.target) as archive:
             self.assertIsNone(archive.testzip())
             self.assertFalse(any(n.startswith(("xl/externalLinks/", "xl/vbaProject")) for n in archive.namelist()))
