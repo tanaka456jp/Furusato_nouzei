@@ -1,7 +1,7 @@
 """Cross-language synthetic parity for the restricted grid, not a release gate."""
 import json,subprocess
 from pathlib import Path
-from research_direct_taxable import DirectCase,research_grid
+from research_direct_taxable import DirectCase,research_grid,combined_rounding_interval
 
 def main():
     cases=[]
@@ -14,7 +14,14 @@ def main():
         v=dict(year=2026,mode="different",nationalOrdinary=n,nationalLong=l,
             residentOrdinary=r,residentLong=rl,totalIncome=total,personalDifference=pd,remainder=None,confirmed=True)
         for municipality in ("standard","designated"):
-            cases.append(dict(input=v,municipality=municipality,expected=research_grid(c,municipality)))
+            grid=research_grid(c,municipality)
+            trials=[]
+            for donation in sorted({2000,grid["grid_upper"],grid["last_passing_grid_point"],min(grid["grid_upper"],203000),min(grid["grid_upper"],1002000)}):
+                r=combined_rounding_interval(c,donation,municipality)
+                assert r["cost_min"]==r["cost_max"]
+                trials.append(dict(donation=donation,expected=dict(status="RESEARCH_ONLY_RELEASE_HOLD",
+                    national_saving=r["national_saving_min"],local_saving=r["local_saving"],cost=r["cost_max"],certified_limit=None)))
+            cases.append(dict(input=v,municipality=municipality,expected=grid,trials=trials))
     script=Path(__file__).resolve().parents[1]/"research-ui/direct-taxable/test-grid-parity.cjs"
     subprocess.run(["node",str(script)],input=json.dumps(cases),text=True,check=True)
 if __name__=="__main__":main()

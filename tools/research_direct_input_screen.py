@@ -65,7 +65,7 @@ def build(path):
     s["A21"]="入力チェック"
     s.merge_cells("B21:D21")
     # Even pasted values must satisfy the validation predicate.
-    s["B21"]='=IFERROR(IF(OR(B4<>2026,B17<>"照合済"),"年分・標準条件を確認",IF(AND(B5="同額",COUNTA(C9:C10)>0),"住民税別額欄の旧値を確認",IF(OR(AND(B5<>"同額",B5<>"別額"),COUNT(B9:B10,D9:D10,B14:B15)<>6),"必須金額・同額設定を確認",IF(OR(MIN(B9:B10,D9:D10)<=0,MAX(B9:B10,D9:D10)>200000000,SUMPRODUCT(--(MOD(B9:B10,1000)<>0))+SUMPRODUCT(--(MOD(D9:D10,1000)<>0))>0,B14<=25000000,B14>200000000,MOD(B14,1)<>0,B14<MAX(SUM(B9:B10),SUM(D9:D10)),B15<0,MOD(B15,1)<>0,B15>=D9,AND(B16<>"",OR(NOT(ISNUMBER(B16)),B16<0,B16>999,MOD(B16,1)<>0))),"研究条件外・入力を確認","入力条件確認済み（研究・計算未接続）")))),"入力エラーを確認")'
+    s["B21"]='=IFERROR(IF(OR(B4<>2026,B17<>"照合済"),"年分・標準条件を確認",IF(AND(B5="同額",COUNTA(C9:C10)>0),"住民税別額欄の旧値を確認",IF(OR(AND(B5<>"同額",B5<>"別額"),COUNT(B9:B10,D9:D10,B14:B15)<>6),"必須金額・同額設定を確認",IF(OR(MIN(B9:B10,D9:D10)<=0,MAX(B9:B10,D9:D10)>200000000,SUMPRODUCT(--(MOD(B9:B10,1000)<>0))+SUMPRODUCT(--(MOD(D9:D10,1000)<>0))>0,B14<=25000000,B14>200000000,MOD(B14,1)<>0,B14<MAX(SUM(B9:B10),SUM(D9:D10)),B15<0,MOD(B15,1)<>0,B15>=D9,AND(B16<>"",OR(NOT(ISNUMBER(B16)),B16<0,B16>999,MOD(B16,1)<>0))),"研究条件外・入力を確認","入力条件確認済み（研究範囲のみ）")))),"入力エラーを確認")'
     s["B21"].alignment=Alignment(wrap_text=True,vertical="center")
     s["B21"].fill=PatternFill("solid",fgColor="FFF0C2")
     s["A23"]="寄附限度額"
@@ -84,7 +84,7 @@ def build(path):
     s["A27"]="寄附額（円）";input_cell("B27",maximum=60000000)
     s["A28"]="研究試算の状態"
     s.merge_cells("B28:D28")
-    s["B28"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究・計算未接続）",OR(B26="標準市町村",B26="標準指定都市"),ISNUMBER(B27),B27>=2000,MOD(B27,1000)=0,B27-2000<=B9,B27*10<=B14*3),"研究試算可能","研究条件外・未入力"),"入力エラー")'
+    s["B28"]='=IFERROR(IF(AND(B21="入力条件確認済み（研究範囲のみ）",OR(B26="標準市町村",B26="標準指定都市"),ISNUMBER(B27),B27>=2000,MOD(B27,1000)=0,B27-2000<=B9,B27*10<=B14*3),"研究試算可能","研究条件外・未入力"),"入力エラー")'
     s["B28"].alignment=Alignment(wrap_text=True)
     gate='$B$28="研究試算可能"'
     def guarded(expr):
