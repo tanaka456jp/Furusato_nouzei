@@ -3,6 +3,7 @@ Option Explicit
 
 ' Only isolated tests use this nonmodal diagnostic state.
 Private mLastTestFailure As String
+Private mPdfExportStage As Long
 Private mResultUnverified As Boolean
 ' Numeric-only diagnostic for isolated PC1 tests. Never records name/text/paths.
 Private mBatchLastInnerError As Long
@@ -2541,10 +2542,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     Dim i As Long, code As Long, problem As String, openedDetail As Boolean
     Dim screen As Worksheet, previousArea As String, areaChanged As Boolean
     On Error GoTo Failed
+    mPdfExportStage = 10
     Application.Calculate
+    mPdfExportStage = 20
     RevealVerifiedResults
     Set screen = ThisWorkbook.Worksheets("操作画面")
+    mPdfExportStage = 30
     CheckReportAvailable screen
+    mPdfExportStage = 40
     Set fso = CreateObject("Scripting.FileSystemObject")
     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 4)) <> ".pdf" Then
         Err.Raise vbObjectError + 112, , ".pdfの拡張子で保存してください。"
@@ -2564,11 +2569,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     If i > 1000 Then
         Err.Raise vbObjectError + 122, , "PDF用一時ファイル名を確保できません。"
     End If
+    mPdfExportStage = 50
     If SeparateMode(screen) Then
         previousArea = screen.PageSetup.PrintArea
         screen.PageSetup.PrintArea = DetailsPrintArea(screen)
         areaChanged = True
+        mPdfExportStage = 60
         screen.ExportAsFixedFormat Type:=xlTypePDF, Filename:=temporary
+        mPdfExportStage = 70
         screen.PageSetup.PrintArea = previousArea
         areaChanged = False
     Else
@@ -2576,17 +2584,21 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
             ShowDetails
             openedDetail = True
         End If
+        mPdfExportStage = 60
         ThisWorkbook.Worksheets("計算根拠").ExportAsFixedFormat _
             Type:=xlTypePDF, Filename:=temporary
     End If
+    mPdfExportStage = 80
     If Not fso.FileExists(temporary) Then
         Err.Raise vbObjectError + 123, , "PDFの作成を確認できません。"
     End If
     If fso.GetFile(temporary).Size < 500 Then
         Err.Raise vbObjectError + 124, , "生成されたPDFのサイズが不正です。"
     End If
+    mPdfExportStage = 90
     fso.MoveFile temporary, destination
     If openedDetail Then ReturnHome
+    mPdfExportStage = 100
     ExportDetailsToFile = True
     Exit Function
 Failed:
@@ -2602,6 +2614,20 @@ Failed:
     If openedDetail Then ReturnHome
     On Error GoTo 0
     Err.Raise code, "TaxLawUpdater.ExportDetailsToFile", problem
+End Function
+
+' Nonmodal isolated QA diagnostic; identical guarded export, numeric error only.
+Public Function ExportDetailsDiagnosticForTest(ByVal destination As String) As String
+    On Error GoTo Failed
+    mPdfExportStage = 0
+    If ExportDetailsToFile(destination) Then
+        ExportDetailsDiagnosticForTest = "PASS|100|0"
+    Else
+        ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|0"
+    End If
+    Exit Function
+Failed:
+    ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|" & CStr(Err.Number)
 End Function
 
 Public Sub ExportDetails()

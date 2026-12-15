@@ -1,0 +1,13 @@
+{
+  "sourceSha": "8cf86ef8c9266875721ac9dc4a9a19db6eec221a",
+  "runId": 49550575130,
+  "jobId": 152564557351,
+  "observed": [
+    "EXCEL_SIMULATION_INPUT_BLANK_AND_LEGACY_HOLD_PASS",
+    "EXCEL_SIMULATION_INPUT_RESTORE_PASS",
+    "70 synthetic fixture comparisons completed before split PDF export"
+  ],
+  "failed": "ExportDetailsToFile COM HRESULT 0x800A9C68 at line 207; underlying VBA stage unknown",
+  "repair": "Stage-only nonmodal adapter invokes exactly same guarded export; no gate relaxation, record numeric calculation state and error code.",
+  "release": "HOLD"
+}

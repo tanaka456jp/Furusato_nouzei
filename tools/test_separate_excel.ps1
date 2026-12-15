@@ -94,6 +94,8 @@
             }
             $results.Add([ordered]@{id=$fixture.id; input=$inputCase; expected=$fixture.expected; observed=$actual; exact_expected=$edge; exact_observed=$exact; differences=0; verdict='PASS'; calculationState=0})
         }
+        if ($results.Count -ne 70) { throw 'Expected 70 complete split fixture comparisons' }
+        Write-Output "EXCEL_STATUTORY_SPLIT_70_CASES_PASS" | Out-Host
         foreach ($case in @(@('D44','ワンストップ','SAFE-TAX-012'),@('D49','特例あり','SAFE-TAX-013'),@('D45',0,'SAFE-TAX-015'),@('D51','条例差・不明','SAFE-TAX-019'),@('D72',2027,'SAFE-TAX-020'),@('D75',10000000,'SAFE-TAX-023'),@('D77',100000,'SAFE-TAX-023'))) {
             $cell = $screen.Range($case[0])
             $previous = $cell.Value2
@@ -204,7 +206,61 @@
             }
         }
         $area = [string]$screen.PageSetup.PrintArea
-        if (-not $Excel.Run('TaxLawUpdater.ExportDetailsToFile', $PdfPath)) { throw 'Split PDF export failed' }
+        $currentBeforeExport = [bool]$Excel.Run('TaxLawUpdater.ResultsAreCurrent')
+        Write-Output ("EXCEL_SPLIT_PDF_BEFORE current=" + $currentBeforeExport + " calcState=" + [int]$Excel.CalculationState + " calcMode=" + [int]$Excel.Calculation) | Out-Host
+        $diagnostic = [string]$Excel.Run('TaxLawUpdater.ExportDetailsDiagnosticForTest', $PdfPath)
+        if ($diagnostic -notmatch '^(PASS|HOLD)\|\d+\|-?\d+
+        $pdf = [System.IO.File]::ReadAllBytes($PdfPath)
+        if ($pdf.Length -lt 500 -or [Text.Encoding]::ASCII.GetString($pdf, 0, 5) -ne '%PDF-') { throw 'Split PDF is invalid' }
+        if ([string]$screen.PageSetup.PrintArea -ne $area) { throw 'Split PDF changed original print area' }
+        # Bind the eight print-only copy cells to this exact generated PDF.
+        # All fields are synthetic numbers/statuses; never log or store names.
+        $proofPath = Join-Path (Split-Path -Parent $PdfPath) 'split-result.print-inputs.json'
+        if (Test-Path -LiteralPath $proofPath) { throw 'Split print proof already exists' }
+        $proof = [ordered]@{
+            schema = 'furusato-split-pdf-printed-inputs/v1'
+            pdf_sha256 = (Get-FileHash -LiteralPath $PdfPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            reviewVersion = $reviewVersion
+            taxYear = [int]$selectedYear
+            fields = [ordered]@{
+                '住宅の居住開始年' = [int]$screen.Range('B89').Value2
+                '適用上限反映済残高' = [int]$screen.Range('D89').Value2
+                '住宅控除可能額' = [int]$screen.Range('B90').Value2
+                '普通配当対象額' = [int]$screen.Range('D90').Value2
+                '適格外国所得税額' = [int]$screen.Range('B91').Value2
+                '調整国外所得金額' = [int]$screen.Range('D91').Value2
+                '適用条件の確認状態' = [string]$screen.Range('B92').Value2
+                '住民税の課税自治体' = [string]$screen.Range('D92').Value2
+            }
+        }
+        $proof | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $proofPath -Encoding UTF8
+        if (-not (Test-Path -LiteralPath $proofPath -PathType Leaf)) {
+            throw 'Split print source proof was not created'
+        }
+        $screen.Range('D49').Value2 = '特例あり'
+        $Excel.Calculate()
+        foreach ($addr in @('B89','D89','B90','D90','B91','D91','B92','D92')) {
+            if ([string]$screen.Range($addr).Value2 -ne '') {
+                throw ('Split print audit value remained visible under HOLD: ' + $addr)
+            }
+        }
+        if ($Excel.Run('TaxLawUpdater.TryExportDetailsToFileForTest', (Join-Path (Split-Path $PdfPath) 'unsafe-split.pdf'))) { throw 'HOLD permitted a split PDF' }
+        return $results.ToArray()
+    }
+    finally {
+        $screen.Range('B44').Value2 = '給与・通常'
+        $screen.Range('D44').Value2 = '確定申告'
+        $screen.Range('D49').Value2 = '未確認'
+        $screen.Range('D50').Value2 = 2026.0
+        $screen.Range('D51').Value2 = '標準市町村'
+        [void]$screen.Range('B45:B51,D45:D48').ClearContents()
+        $screen.Range('D72:D77').Value2 = 0.0
+        $Excel.Calculate()
+    }
+}
+) { throw 'Invalid split PDF diagnostic' }
+        Write-Output ("EXCEL_SPLIT_PDF_DIAGNOSTIC " + $diagnostic) | Out-Host
+        if ($diagnostic -cne 'PASS|100|0') { throw ('Split PDF export failed: ' + $diagnostic) }
         $pdf = [System.IO.File]::ReadAllBytes($PdfPath)
         if ($pdf.Length -lt 500 -or [Text.Encoding]::ASCII.GetString($pdf, 0, 5) -ne '%PDF-') { throw 'Split PDF is invalid' }
         if ([string]$screen.PageSetup.PrintArea -ne $area) { throw 'Split PDF changed original print area' }
