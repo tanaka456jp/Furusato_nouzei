@@ -27,7 +27,7 @@ class WorkbookTest(unittest.TestCase):
         extra = self.book[ADVANCED]
         model = self.book["分離課税詳細計算"]
         self.assertIn("源泉票なし", home["A2"].value)
-        self.assertEqual(home["A2"].hyperlink.location, "'操作画面'!A42")
+        self.assertEqual(home["A2"].hyperlink.location, "'操作画面'!A95")
         self.assertEqual(extra["A31"].hyperlink.location, "'操作画面'!A42")
         for addr in ("B45", "B46", "B47", "B48", "B49", "B50", "B51", "D48"):
             self.assertTrue(any(addr in dv and dv.allow_blank for dv in home.data_validations.dataValidation))
@@ -42,6 +42,18 @@ class WorkbookTest(unittest.TestCase):
         for addr in ("D45", "D46", "D47"):
             self.assertTrue(any(str(cf.sqref) == addr for cf in home.conditional_formatting))
         self.assertIn("控除前所得", extra["A37"].value)
+
+    def test_four_mode_navigation_does_not_route_unverified_modes(self):
+        home=self.book[HOME]
+        self.assertEqual(home["A97"].hyperlink.location,"'操作画面'!A10")
+        self.assertEqual(home["A101"].hyperlink.location,"'操作画面'!A42")
+        for addr in ("A99","A103"):
+            self.assertIsNone(home[addr].hyperlink)
+            self.assertIn("開発中",home[addr].value)
+        self.assertEqual(home["A105"].hyperlink.location,"'操作画面'!A1")
+        self.assertNotIn("95",str(home.print_area))
+        self.assertNotIn("104",str(home.print_area))
+        self.assertEqual(home["B44"].value,"給与・通常")
 
     def test_direct_resident_deductions_do_not_depend_on_national_taxable(self):
         model = self.book[ENGINE]
@@ -894,7 +906,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("v4.18.36", self.book[HOME]["A1"].value)
         self.assertNotIn("検証版", self.book[HOME]["A1"].value)
         self.assertNotIn("検証版", self.book["住宅確申寄附検算"]["A1"].value)
-        self.assertEqual(self.book[HOME]["A2"].hyperlink.location, "'操作画面'!A42")
+        self.assertEqual(self.book[HOME]["A2"].hyperlink.location, "'操作画面'!A95")
         self.assertIsNone(self.book[HOME]["A7"].hyperlink)
 
     def test_no_customer_values_in_main_inputs(self):
