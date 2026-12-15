@@ -60,3 +60,23 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count) { throw ($errors | Out-String) }
           & $file -FixtureDirectory (Join-Path $env:RUNNER_TEMP ('direct-research-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))
+  browser_research:
+    needs: research
+    if: github.repository == 'tanaka456jp/Furusato_nouzei' && startsWith(github.event.head_commit.message, '[BROWSER-DIRECT-RESEARCH]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test tooling only
+        run: |
+          npm install --prefix "$RUNNER_TEMP/direct-browser" --no-audit --no-fund --ignore-scripts playwright@1.60.0
+          "$RUNNER_TEMP/direct-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Real browser research UI on loopback only
+        env:
+          NODE_PATH: ${{ runner.temp }}/direct-browser/node_modules
+        run: node research-ui/direct-taxable/test-direct-browser.cjs
