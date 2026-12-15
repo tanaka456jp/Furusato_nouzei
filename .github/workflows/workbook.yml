@@ -497,18 +497,14 @@ jobs:
         with:
           name: Furusato_DocumentReader_Windows_EXE_${{ github.run_id }}-${{ github.run_attempt }}
           path: _reader_for_excel
-      # Use the same Python version as the hosted workbook builders.
-      # Job-scoped PATH only; never change the machine PATH or security settings.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Verify job-scoped Python before Excel build
+      # Do not invoke setup-python's Windows installer on the non-admin
+      # physical runner. Resolve a preinstalled interpreter without changing
+      # registry, machine PATH, installed software, or security settings.
+      - name: Resolve existing Python and create isolated job environment
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $cmd = Get-Command python -CommandType Application -ErrorAction Stop
-          & $cmd.Source -c "import sys; assert sys.version_info[:2] == (3,11); print('EXCEL_JOB_PYTHON_311_PASS')"
-          if ($LASTEXITCODE -ne 0) { throw 'EXCEL_JOB_PYTHON_RUNTIME_HOLD' }
+          & .\tools\resolve_excel_runner_python.ps1
       - name: Build, install and verify stale-results safety (isolated Excel)
         shell: powershell
         run: |
