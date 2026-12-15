@@ -1,0 +1,19 @@
+name: Four mode Excel entry (NO RELEASE)
+on:
+  push:
+    branches: ['feature/excel-four-mode-entry-20261216']
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install openpyxl==3.1.5
+      - run: python tools/test_workbook.py
