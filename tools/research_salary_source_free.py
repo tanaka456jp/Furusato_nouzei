@@ -119,6 +119,36 @@ def return_trial(year,gross,social,municipality,confirmed,donation,**kw):
     return dict(national_saving=national,local_saving=local,cost=donation-national-local,
                 medical_deduction=c["medical_deduction"],certified_limit=None)
 
+def housing_allocation_study(year,gross,social,municipality,confirmed,donation,*,housing_possible,
+                             resident_cap_before,resident_cap_after,caps_reviewed,**kw):
+    """Component only: explicitly reviewed housing credit entitlement and
+    independently calculated local transfer ceilings, before/after donation.
+    Never computes the housing eligibility or local transfer ceiling itself.
+    Never claims a total saving or donation ceiling.
+    """
+    if caps_reviewed is not True or any(type(v) is not int or not 0<=v<=100000000
+            for v in (housing_possible,resident_cap_before,resident_cap_after)):
+        raise ValueError("HOUSING_INPUT_UNVERIFIED")
+    if housing_possible<=0 or not 0<=resident_cap_after<=resident_cap_before<=136500:
+        raise ValueError("HOUSING_CAP_SCOPE")
+    c=_salary_components(year,gross,social,municipality,confirmed,filing="return",**kw)
+    # Reuse the ordinary return gate but not its no-housing saving.
+    return_trial(year,gross,social,municipality,confirmed,donation,**kw)
+    n=(c["salary_income"]-c["national_deductions"])//1000*1000
+    def allocation(taxable,cap):
+        principal=progressive_income_tax(taxable)
+        used=min(principal,housing_possible)
+        net=principal-used
+        transfer=min(housing_possible-used,cap)
+        return dict(principal=principal,national_used=used,national_after_credit=net+net*21//1000,
+                    resident_transfer=transfer,unused=housing_possible-used-transfer)
+    before=allocation(n,resident_cap_before)
+    after=allocation(n-donation+2000,resident_cap_after)
+    return dict(before=before,after=after,
+                national_saving=before["national_after_credit"]-after["national_after_credit"],
+                additional_unused_housing=after["unused"]-before["unused"],
+                local_saving=None,cost=None,certified_limit=None,release="HOLD")
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -346,6 +376,21 @@ def self_test(path):
                     self.assertIsNone(r["certified_limit"])
             for d in (1999,2500,4000000,True):
                 with self.assertRaises(ValueError):return_trial(2026,7348000,862000,"standard",True,d)
+        def test_housing_allocation_component(self):
+            for m in ("standard","designated"):
+                for credit in (10000,210000,600000):
+                    q=housing_allocation_study(2026,7348000,862000,m,True,103000,
+                          housing_possible=credit,resident_cap_before=97500,resident_cap_after=92500,caps_reviewed=True)
+                    for stage in ("before","after"):
+                        v=q[stage]
+                        self.assertEqual(v["national_used"]+v["resident_transfer"]+v["unused"],credit)
+                    self.assertGreaterEqual(q["additional_unused_housing"],0)
+                    self.assertIsNone(q["cost"])
+                    self.assertIsNone(q["certified_limit"])
+            for before,after,reviewed in ((97500,92500,False),(92500,97500,True),(136501,92500,True)):
+                with self.assertRaises(ValueError):
+                    housing_allocation_study(2026,7348000,862000,"standard",True,103000,
+                         housing_possible=210000,resident_cap_before=before,resident_cap_after=after,caps_reviewed=reviewed)
         def test_gate(self):
             for args in ((2026,500000,0,"standard",True),(2026,9000000,0,"standard",True),(2026,5000000,0,"unknown",True),(2026,5000000,0,"standard",False),(2026,5000000,5000000,"standard",True),(2026,5000000,True,"standard",True)):
                 with self.assertRaises(ValueError):salary_case(*args)
