@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'WRONG_RESEARCH_RUNNER' }
 $path=Join-Path $FixtureDirectory 'salary.xlsx'
 $p=Get-Content -LiteralPath (Join-Path $FixtureDirectory 'salary-expected.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 44) {throw 'SALARY_MANIFEST_HOLD'}
+if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 52) {throw 'SALARY_MANIFEST_HOLD'}
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}
 if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'}
 $excel=$null;$book=$null;$sheet=$null
@@ -16,7 +16,7 @@ try {
  if ($sheet.Name -cne '給与年収・研究') {throw 'SALARY_SHEET_HOLD'}
  $count=0
  foreach ($case in $p.cases) {
-  foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D20','D22','D23')) {
+  foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D20','D22','D23','B51','B52','B53','B54')) {
    $value=$case.cells.PSObject.Properties[$addr].Value
    $cell=$sheet.Range($addr)
    if ($value -is [string]) {$cell.Value2=[string]$value} else {$cell.Value2=[double]$value}
@@ -30,7 +30,22 @@ try {
   if ([string]$sheet.Range('B20').Value2 -cne '未提供（研究専用）') {throw 'SALARY_CERTIFIED_LIMIT_LEAK'}
   $count++
  }
- # Last fixture has the verified enhanced general-life case.
+ # Restore a known verified enhanced general-life case before gate tests.
+ $enhanced=@($p.cases | Where-Object {$_.cells.D20 -ceq '対象'})[-1]
+ foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D20','D22','D23','B51','B52','B53','B54')) {
+   $v=$enhanced.cells.PSObject.Properties[$addr].Value
+   $cell=$sheet.Range($addr)
+   if ($v -is [string]) {$cell.Value2=[string]$v} else {$cell.Value2=[double]$v}
+ }
+ $excel.CalculateFull()
+ $sheet.Range('B53').Value2=[double]183457
+ $excel.CalculateFull()
+ if ([double]$sheet.Range('B56').Value2 -ne 83457 -or [string]$sheet.Range('B19').Value2 -ne '') {throw 'MEDICAL_RETURN_HOLD_MISMATCH'}
+ $sheet.Range('B53').Value2=[double]0
+ $sheet.Range('B54').Value2=[string]'確定申告'
+ $excel.CalculateFull()
+ if ([string]$sheet.Range('B19').Value2 -ne '') {throw 'RETURN_MODE_NOT_BLOCKED'}
+ $sheet.Range('B54').Value2=[string]'ワンストップ'
  $sheet.Range('D20').Value2=[string]'未確認'
  $excel.CalculateFull()
  if ([string]$sheet.Range('B19').Value2 -ne '') {throw 'SALARY_UNKNOWN_LIFE_EXCEPTION_NOT_BLOCKED'}

@@ -76,10 +76,19 @@ def main():
                 for row,key in enumerate(PREMIUM_KEYS,13):cells[f"D{row}"]=paid[key]
                 expected=dict(B13=r["salary_income"],B14=r["national_deductions"],B15=r["resident_deductions"],B16=r["resident_taxable"],B17=r["resident_levy"],B18=r["ratio_ppm"]/1000000,B19=r["research_candidate"])
                 salary_cases.append(dict(cells=cells,expected=expected))
+    for y in (2025,2026):
+        for m in ("standard","designated"):
+            for disability in ("ordinary","special"):
+                r=salary_case(y,7856000,876000,m,True,contributions=144000,self_disability=disability)
+                cells=dict(B4=y,B5=7856000,B6=876000,B7="標準市町村" if m=="standard" else "標準指定都市",B8="照合済",D4="なし",D5=0,D6=0,D7=0,D8=0,D9=0,D20="対象外",B51="一般" if disability=="ordinary" else "特別",B52=144000)
+                for row in range(13,20):cells[f"D{row}"]=0
+                expected=dict(B13=r["salary_income"],B14=r["national_deductions"],B15=r["resident_deductions"],B16=r["resident_taxable"],B17=r["resident_levy"],B18=r["ratio_ppm"]/1000000,B19=r["research_candidate"])
+                salary_cases.append(dict(cells=cells,expected=expected))
     for case in salary_cases:
+        for key,value in dict(B51="なし",B52=0,B53=0,B54="ワンストップ").items():case["cells"].setdefault(key,value)
         case["cells"].setdefault("D22",0)
         case["cells"].setdefault("D23",0)
-    assert len(salary_cases)==44
+    assert len(salary_cases)==52
     sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
         bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases)
     (root/"salary-expected.json").write_text(json.dumps(sm,ensure_ascii=False),encoding="utf-8")
