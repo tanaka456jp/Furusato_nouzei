@@ -6,14 +6,16 @@ $p=Get-Content -LiteralPath (Join-Path $FixtureDirectory 'salary-expected.json')
 if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 52) {throw 'SALARY_MANIFEST_HOLD'}
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}
 if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'}
-$excel=$null;$book=$null;$sheet=$null
+$excel=$null;$book=$null;$sheet=$null;$housing=$null
 try {
  $excel=New-Object -ComObject Excel.Application
  $excel.Visible=$false;$excel.DisplayAlerts=$false;$excel.EnableEvents=$false;$excel.AutomationSecurity=3
  $book=$excel.Workbooks.Open($path,0,$true)
- if ($book.Worksheets.Count -ne 1 -or $book.HasVBProject -or -not $book.ReadOnly) {throw 'SALARY_SCOPE_HOLD'}
+ if ($book.Worksheets.Count -ne 2 -or $book.HasVBProject -or -not $book.ReadOnly) {throw 'SALARY_SCOPE_HOLD'}
  $sheet=$book.Worksheets.Item(1)
  if ($sheet.Name -cne '給与年収・研究') {throw 'SALARY_SHEET_HOLD'}
+ $housing=$book.Worksheets.Item(2)
+ if ($housing.Name -cne '住宅併用・研究' -or -not $housing.ProtectContents) {throw 'HOUSING_SHEET_HOLD'}
  $count=0
  foreach ($case in $p.cases) {
   foreach ($addr in @('B4','B5','B6','B7','B8','D4','D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D20','D22','D23','B51','B52','B53','B54')) {
@@ -88,9 +90,65 @@ try {
  [void]$sheet.Range('B63').ClearContents()
  $excel.CalculateFull()
  foreach ($addr in @('B65','B66','B67')) {if ([string]$sheet.Range($addr).Value2 -ne '') {throw 'RETURN_STALE_OUTPUT'}}
+
+ # Housing tests use only the exact-run synthetic manifest, no client data.
+ if ($p.housingCases.Count -ne 24) {throw 'HOUSING_FIXTURE_COUNT'}
+ $housingCount=0
+ foreach ($case in $p.housingCases) {
+   foreach ($prop in $case.cells.PSObject.Properties) {
+     $v=$prop.Value
+     if ($v -is [string]) {$sheet.Range($prop.Name).Value2=[string]$v}
+     else {$sheet.Range($prop.Name).Value2=[double]$v}
+   }
+   foreach ($prop in $case.housing.PSObject.Properties) {
+     $v=$prop.Value
+     if ($v -is [string]) {$housing.Range($prop.Name).Value2=[string]$v}
+     else {$housing.Range($prop.Name).Value2=[double]$v}
+   }
+   $excel.CalculateFull()
+   if ([string]$housing.Range('B8').Value2 -cne '研究試算可能') {throw ('HOUSING_GATE_HOLD case='+$housingCount)}
+   foreach ($prop in $case.expected.PSObject.Properties) {
+     $value=$housing.Range($prop.Name).Value2
+     if ($null -eq $value -or $value -is [string] -or [math]::Abs([double]$value-[double]$prop.Value) -gt 0.00000001) {
+       throw ('HOUSING_NUMERIC_HOLD case='+$housingCount+' field='+$prop.Name+' expected='+$prop.Value+' actual='+$value)
+     }
+   }
+   if ([string]$housing.Range('B28').Value2 -cne '未提供（研究専用）') {throw 'HOUSING_CERTIFIED_LIMIT_LEAK'}
+   $housingCount++
+ }
+ # Reject stale outputs after valid results, restoring each input independently.
+ foreach ($gate in @('eligibility','acquisition','moveYear','credit','relative','filing','donation')) {
+   switch ($gate) {
+     'eligibility' {$housing.Range('B7').Value2=[string]'未確認'}
+     'acquisition' {$housing.Range('B6').Value2=[string]'特定取得等'}
+     'moveYear' {$housing.Range('B5').Value2=[double]2015}
+     'credit' {[void]$housing.Range('B4').ClearContents()}
+     'relative' {$sheet.Range('D23').Value2=[double]850000}
+     'filing' {$sheet.Range('B54').Value2=[string]'ワンストップ'}
+     'donation' {[void]$sheet.Range('B63').ClearContents()}
+   }
+   $excel.CalculateFull()
+   if ([string]$housing.Range('B8').Value2 -ceq '研究試算可能') {throw ('HOUSING_INVALID_GATE '+$gate)}
+   foreach ($addr in @('B14','C14','B16','C16','B19','C19','B20','C20','B23','B24','B25','B26','B27')) {
+     if ([string]$housing.Range($addr).Value2 -ne '') {throw ('HOUSING_STALE_OUTPUT '+$gate+' '+$addr)}
+   }
+   switch ($gate) {
+     'eligibility' {$housing.Range('B7').Value2=[string]$case.housing.B7}
+     'acquisition' {$housing.Range('B6').Value2=[string]$case.housing.B6}
+     'moveYear' {$housing.Range('B5').Value2=[double]$case.housing.B5}
+     'credit' {$housing.Range('B4').Value2=[double]$case.housing.B4}
+     'relative' {$sheet.Range('D23').Value2=[double]0}
+     'filing' {$sheet.Range('B54').Value2=[string]'確定申告'}
+     'donation' {$sheet.Range('B63').Value2=[double]$case.cells.B63}
+   }
+   $excel.CalculateFull()
+   if ([string]$housing.Range('B8').Value2 -cne '研究試算可能') {throw ('HOUSING_RESTORE_HOLD '+$gate)}
+ }
+ Write-Output ('HOUSING_RETURN_PC1_PARITY_PASS cases='+$housingCount+' gates=7 synthetic only; release HOLD')
  Write-Output 'SOURCE_FREE_RETURN_PC1_PARITY_PASS cases=12 synthetic only; release HOLD'
  Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
 } finally {
+ if ($housing) {[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($housing)}
  if ($sheet) {[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sheet)}
  if ($book) {$book.Close($false);[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($book)}
  if ($excel) {$excel.Quit();[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)}
