@@ -149,6 +149,57 @@ def housing_allocation_study(year,gross,social,municipality,confirmed,donation,*
                 additional_unused_housing=after["unused"]-before["unused"],
                 local_saving=None,cost=None,certified_limit=None,release="HOLD")
 
+
+def _local_housing_donation_parts(levy, ratio, municipality, transfer, x):
+    """Exact rational intermediate amounts; retain return_trial rounding convention.
+    Special cap uses pre-housing levy. Housing is applied before donation.
+    No other tax credits, local exemption adjustments or municipality exceptions.
+    """
+    shares=(Fraction(3,5),Fraction(2,5)) if municipality=="standard" else (Fraction(4,5),Fraction(1,5))
+    out=[]
+    for share in shares:
+        raw=levy*share
+        base=int(raw//100)*100
+        housing=min(raw,transfer*share)
+        requested=Fraction(x,10)*share+min(x*ratio*share,Fraction(base,5))
+        donation_used=min(raw-housing,requested)
+        out.append(dict(levy_before_credits=base,housing_used=housing,
+                        donation_requested=requested,donation_used=donation_used,
+                        net=int((raw-housing-donation_used)//100)*100))
+    return out
+
+def housing_return_trial(year,gross,social,municipality,confirmed,donation,*,housing_possible,
+                         resident_cap_before,resident_cap_after,caps_reviewed,**kw):
+    """Restricted combined return research, never a certified donation limit.
+    Reviewed transfer caps must include applicable basic-deduction adjustments.
+    Preserve the existing thousand-yen grid and levy rounding convention.
+    """
+    if kw.get("relative_special_income",0):
+        raise ValueError("RELATIVE_SPECIAL_ADJUSTMENT_REVIEW_REQUIRED")
+    h=housing_allocation_study(year,gross,social,municipality,confirmed,donation,
+        housing_possible=housing_possible,resident_cap_before=resident_cap_before,
+        resident_cap_after=resident_cap_after,caps_reviewed=caps_reviewed,**kw)
+    c=_salary_components(year,gross,social,municipality,confirmed,filing="return",**kw)
+    r=c["resident_taxable"];pd=c["personal_difference"]
+    adj=min(Fraction(r,10),Fraction(min(pd,r) if r<=2000000 else max(50000,pd-r+2000000),20))
+    levy=Fraction(r,10)-adj
+    ratio=Fraction(c["ratio_ppm"],1000000)
+    before=_local_housing_donation_parts(levy,ratio,municipality,h["before"]["resident_transfer"],0)
+    after=_local_housing_donation_parts(levy,ratio,municipality,h["after"]["resident_transfer"],donation-2000)
+    local_before=sum(p["net"] for p in before)
+    local_after=sum(p["net"] for p in after)
+    local_saving=local_before-local_after
+    def unused(stage,parts):
+        return housing_possible-h[stage]["national_used"]-sum(p["housing_used"] for p in parts)
+    return dict(national_saving=h["national_saving"],local_saving=local_saving,
+                local_before=local_before,local_after=local_after,
+                research_cost=donation-h["national_saving"]-local_saving,
+                unused_housing_before=unused("before",before),
+                unused_housing_after=unused("after",after),
+                additional_unused_housing=unused("after",after)-unused("before",before),
+                resident_parts_before=before,resident_parts_after=after,
+                certified_limit=None,release="HOLD")
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -376,6 +427,36 @@ def self_test(path):
                     self.assertIsNone(r["certified_limit"])
             for d in (1999,2500,4000000,True):
                 with self.assertRaises(ValueError):return_trial(2026,7348000,862000,"standard",True,d)
+
+        def test_housing_combined_local_parts(self):
+            for m in ("standard","designated"):
+                levy=Fraction(100000)
+                ratio=Fraction(7979,10000)
+                for transfer,expected_net,expected_donation in ((0,70000,30000),(50000,20000,30000),(90000,0,10000),(150000,0,0)):
+                    parts=_local_housing_donation_parts(levy,ratio,m,transfer,100000)
+                    self.assertEqual(sum(p["net"] for p in parts),expected_net)
+                    self.assertEqual(sum(p["donation_used"] for p in parts),expected_donation)
+                    self.assertEqual(sum(p["housing_used"] for p in parts),min(transfer,100000))
+                for credit in (10000,210000,600000):
+                    args=(2026,7348000,862000,m,True,103000)
+                    opts=dict(housing_possible=credit,resident_cap_before=97500,resident_cap_after=92500,caps_reviewed=True)
+                    q=housing_return_trial(*args,**opts)
+                    self.assertEqual(q["research_cost"],103000-q["national_saving"]-q["local_saving"])
+                    self.assertEqual(q["local_saving"],q["local_before"]-q["local_after"])
+                    self.assertGreaterEqual(q["additional_unused_housing"],0)
+                    self.assertIsNone(q["certified_limit"])
+                    self.assertEqual(q["release"],"HOLD")
+                    if credit==10000:
+                        plain=return_trial(*args)
+                        self.assertEqual(q["research_cost"],plain["cost"])
+                with self.assertRaises(ValueError):
+                    housing_return_trial(*args,**dict(opts,caps_reviewed=False))
+                with self.assertRaises(ValueError):
+                    housing_return_trial(*args,**opts,relative_special_income=800000)
+                q=housing_return_trial(2026,7348000,862000,m,True,2000,
+                    housing_possible=600000,resident_cap_before=97500,resident_cap_after=97500,caps_reviewed=True)
+                self.assertEqual(q["research_cost"],2000)
+                self.assertEqual(q["additional_unused_housing"],0)
         def test_housing_allocation_component(self):
             for m in ("standard","designated"):
                 for credit in (10000,210000,600000):
