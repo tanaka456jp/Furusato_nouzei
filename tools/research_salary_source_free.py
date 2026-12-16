@@ -244,6 +244,50 @@ def housing_auto_cap_trial(year,gross,social,municipality,confirmed,donation,*,h
     return dict(result,resident_cap_before=before,resident_cap_after=after,
                 national_basic_deduction=basic,move_year=move_year,acquisition=acquisition)
 
+
+def _largest_eligible_grid(upper, evaluate):
+    """Search descending on the supported grid; never assume monotone cost.
+    The first qualifying result proves all larger supported candidates failed.
+    """
+    if type(upper) is not int or not 2000<=upper<=3000000 or upper%1000:
+        raise ValueError("HOUSING_SEARCH_SCOPE")
+    evaluated=0
+    for donation in range(upper,1999,-1000):
+        q=evaluate(donation)
+        evaluated+=1
+        if q["research_cost"]<=2000:
+            return donation,q,evaluated
+    return None,None,evaluated
+
+def housing_maximum_research(year,gross,social,municipality,confirmed,*,housing_possible,
+                             move_year,acquisition,eligibility_reviewed,**kw):
+    """Maximum on the existing return-trial thousand-yen grid, not a legal
+    limit or a guarantee that all smaller donations are eligible.
+    No tolerance above 2,000; no interpolation or exception swallowing.
+    """
+    c=_salary_components(year,gross,social,municipality,confirmed,filing="return",**kw)
+    n=(c["salary_income"]-c["national_deductions"])//1000*1000
+    upper=min(c["salary_income"]*3//10,n+2000)//1000*1000
+    def evaluate(d):
+        return housing_auto_cap_trial(year,gross,social,municipality,confirmed,d,
+            housing_possible=housing_possible,move_year=move_year,acquisition=acquisition,
+            eligibility_reviewed=eligibility_reviewed,**kw)
+    # Validate eligibility and baseline before the search, even if no candidate.
+    baseline=evaluate(2000)
+    if baseline["research_cost"]!=2000:
+        raise ValueError("HOUSING_SEARCH_BASELINE_MISMATCH")
+    amount,trial,count=_largest_eligible_grid(upper,evaluate)
+    if amount is None:
+        raise ValueError("HOUSING_SEARCH_NO_CANDIDATE")
+    next_trial=evaluate(amount+1000) if amount<upper else None
+    if next_trial is not None and next_trial["research_cost"]<=2000:
+        raise ValueError("HOUSING_SEARCH_INCONSISTENT")
+    return dict(research_maximum=amount,research_cost=trial["research_cost"],
+                next_grid_cost=None if next_trial is None else next_trial["research_cost"],
+                search_upper=upper,grid_step=1000,evaluated=count,
+                additional_unused_housing=trial["additional_unused_housing"],
+                certified_limit=None,release="HOLD")
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -473,6 +517,37 @@ def self_test(path):
                 with self.assertRaises(ValueError):return_trial(2026,7348000,862000,"standard",True,d)
 
 
+
+        def test_housing_maximum_grid(self):
+            # Discontinuous cost: a failed middle point must not hide
+            # a higher passing point. Strictly reject 2,001.
+            costs={2000:2000,3000:1999,4000:2001,5000:2000,6000:2001}
+            seen=[]
+            def evaluate(d):
+                seen.append(d)
+                return dict(research_cost=costs[d])
+            a,q,count=_largest_eligible_grid(6000,evaluate)
+            self.assertEqual((a,q["research_cost"],count),(5000,2000,2))
+            self.assertEqual(seen,[6000,5000])
+            self.assertEqual(_largest_eligible_grid(2000,lambda d:dict(research_cost=2001)),(None,None,1))
+            for invalid in (1000,2500,3001000,True):
+                with self.assertRaises(ValueError):
+                    _largest_eligible_grid(invalid,evaluate)
+            for municipality in ("standard","designated"):
+                args=(2026,3000000,400000,municipality,True)
+                opts=dict(housing_possible=200000,move_year=2024,acquisition="ordinary",eligibility_reviewed=True)
+                q=housing_maximum_research(*args,**opts)
+                # Independent traversal order over the entire supported grid.
+                passing=[d for d in range(2000,q["search_upper"]+1,1000)
+                    if housing_auto_cap_trial(*args,d,**opts)["research_cost"]<=2000]
+                self.assertEqual(q["research_maximum"],max(passing))
+                self.assertLessEqual(q["research_cost"],2000)
+                self.assertIsNone(q["certified_limit"])
+                self.assertEqual(q["release"],"HOLD")
+                if q["next_grid_cost"] is not None:
+                    self.assertGreater(q["next_grid_cost"],2000)
+                with self.assertRaises(ValueError):
+                    housing_maximum_research(*args,**dict(opts,eligibility_reviewed=False))
         def test_housing_auto_cap(self):
             cap=reviewed_housing_transfer_cap
             cases=((2025,1000000,880000,2024,"ordinary",70000),
