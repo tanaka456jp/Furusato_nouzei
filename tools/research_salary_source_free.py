@@ -351,6 +351,78 @@ def housing_filing_comparison(year,gross,social,municipality,confirmed,donation,
                 comparison="ONE_STOP_LOWER" if delta>0 else "RETURN_LOWER" if delta<0 else "EQUAL",
                 one_stop_parts=after)
 
+
+def build_housing_sheet(wb):
+    """Separate gated formula-only research page; reuse salary inputs.
+    No production ceiling and no automatic housing eligibility determination.
+    """
+    h=wb.create_sheet("住宅併用・研究")
+    h.sheet_view.showGridLines=False
+    h.freeze_panes="B5"
+    for col,width in (("A",39),("B",29),("C",29)):
+        h.column_dimensions[col].width=width
+    def bar(row,label):
+        h.merge_cells(start_row=row,start_column=1,end_row=row,end_column=3)
+        c=h.cell(row,1,label);c.fill=PatternFill("solid",fgColor="163A56")
+        c.font=Font(name="Yu Gothic",bold=True,size=13,color="FFFFFF")
+        c.alignment=Alignment(vertical="center",indent=1);h.row_dimensions[row].height=29
+    def note(row,label):
+        h.merge_cells(start_row=row,start_column=1,end_row=row,end_column=3)
+        h.cell(row,1,label).alignment=Alignment(wrap_text=True,vertical="center")
+        h.row_dimensions[row].height=36
+    def input_cell(row,label,value,choices=None,maximum=100000000):
+        h.cell(row,1,label);c=h.cell(row,2,value)
+        c.fill=PatternFill("solid",fgColor="E2F2FF");c.protection=Protection(locked=False)
+        c.alignment=Alignment(horizontal="right");c.number_format="#,##0" if not choices else "General"
+        dv=DataValidation(type="list",formula1='"'+','.join(choices)+'"') if choices else DataValidation(type="whole",operator="between",formula1=0,formula2=maximum)
+        dv.allow_blank=False;dv.showErrorMessage=True;dv.errorStyle="stop";h.add_data_validation(dv);dv.add(c)
+    src="'給与年収・研究'!"
+    bar(1,"住宅ローン控除 × ふるさと納税 | 研究専用 HOLD")
+    note(2,"先に「給与年収・研究」で給与・所得控除・確定申告・任意寄附額を入力。既存シートの結果は住宅控除なしの参考値です。架空入力のみ。")
+    bar(3,"01 住宅ローン控除の確認")
+    input_cell(4,"住宅借入金等特別控除可能額（円）",None)
+    input_cell(5,"居住開始年（西暦）",None,maximum=2026)
+    input_cell(6,"取得区分","未確認",("未確認","通常","特定取得等","令和4年経過措置"))
+    input_cell(7,"資格・期間・取得区分の確認","未確認",("未確認","照合済"))
+    h["B5"].number_format="0"
+    h["A8"]="判定"
+    gate=f'AND({src}B64="研究試算可能",N({src}D23)=0,ISNUMBER(B4),B4>0,B4<=100000000,MOD(B4,1)=0,ISNUMBER(B5),MOD(B5,1)=0,B5>=2016,B5<={src}B4,B7="照合済",OR(B6="通常",AND(B6="特定取得等",B5<=2021),AND(B6="令和4年経過措置",B5=2022)))'
+    h["B8"]=f'=IFERROR(IF({gate},"研究試算可能","入力待ち・対象外"),"入力エラー")'
+    note(9,"控除可能額は実際の所得税控除額と異なります。適用資格・取得区分・控除期間は別途確認。特定親族特別控除との併用は研究対象外。")
+    bar(10,"02 寄附前後の税額比較")
+    h["B11"]="寄附前";h["C11"]="寄附後"
+    labels={12:"所得税課税所得",13:"住宅控除前の所得税",14:"住民税移行上限",15:"所得税住宅控除適用額",16:"所得税・復興税（控除後）",17:"住民税住宅控除移行候補",18:"住民税住宅控除実適用額",19:"住民税所得割（控除後）",20:"住宅控除未消化額"}
+    for row,label in labels.items():h.cell(row,1,label)
+    def calc(col,row,expr):
+        c=h[f"{col}{row}"];c.value=f'=IF(B8="研究試算可能",{expr},"")'
+        c.number_format="#,##0";c.fill=PatternFill("solid",fgColor="EAF3EA")
+    for col,taxable,principal,x in (("B",f"{src}B70",f"{src}B71","0"),("C",f"{src}B70-{src}B63+2000",f"{src}B72",f"({src}B63-2000)")):
+        calc(col,12,taxable);calc(col,13,principal)
+        adjusted=f'({col}12+IF(B5<=2025,MAX(0,{src}B26-480000),0))'
+        calc(col,14,f'IF({col}12=0,0,IF(B6="通常",MIN(97500,INT({adjusted}*5/100)),MIN(136500,INT({adjusted}*7/100))))')
+        calc(col,15,f"MIN({col}13,B4)")
+        net=f"({col}13-{col}15)"
+        calc(col,16,f"{net}+INT({net}*21/1000)")
+        calc(col,17,f"MIN(B4-{col}15,{col}14)")
+        for offset,share in ((0,f'IF({src}B7="標準市町村",3,4)/5'),(1,f'IF({src}B7="標準市町村",2,1)/5')):
+            raw=f"(({src}B28/10-{src}B29)*({share}))"
+            housing=f"MIN({raw},{col}17*({share}))"
+            requested=f"({x}/10*({share})+MIN({x}*{src}B31/1000000*({share}),INT({raw}/100)*20))"
+            calc(col,32+offset,housing)
+            calc(col,34+offset,f"INT(MAX(0,{raw}-{col}{32+offset}-{requested})/100)*100")
+        calc(col,18,f"SUM({col}32:{col}33)")
+        calc(col,19,f"SUM({col}34:{col}35)")
+        calc(col,20,f"B4-{col}15-{col}18")
+    bar(22,"03 研究結果（正式限度額ではありません）")
+    for row,label,expr in ((23,"所得税・復興税込軽減額","B16-C16"),(24,"住民税軽減額","B19-C19"),(25,"住宅控除未消化の増加額","C20-B20"),(26,"寄附額",f"{src}B63"),(27,"研究上の実質自己負担額","B26-B23-B24")):
+        h.cell(row,1,label);calc("B",row,expr)
+    h["B27"].font=Font(name="Yu Gothic",bold=True,size=16,color="163A56")
+    h.row_dimensions[27].height=31
+    h["A28"]="正式限度額";h["B28"]="未提供（研究専用）"
+    note(29,"端数処理は既存研究規約を使用。比較額は確定申告の任意寄附額のみ。最大額探索・ワンストップ比較の画面統合は未実施。")
+    for row in range(32,36):h.row_dimensions[row].hidden=True
+    h.protection.sheet=True;h.print_area="A1:C29"
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -510,6 +582,7 @@ def build(path):
     for row in range(70,76):s.row_dimensions[row].hidden=True
     s.protection.sheet=True;s.print_area="A1:D68"
     wb.calculation=CalcProperties(calcMode="auto",fullCalcOnLoad=True)
+    build_housing_sheet(wb)
     wb.save(path)
 
 def self_test(path):
@@ -721,7 +794,17 @@ def self_test(path):
                 with self.assertRaises(ValueError):salary_case(*args)
         def test_structure(self):
             b=load_workbook(path);s=b.active
-            self.assertEqual(b.sheetnames,["給与年収・研究"])
+            self.assertEqual(b.sheetnames,["給与年収・研究","住宅併用・研究"])
+            h=b["住宅併用・研究"]
+            self.assertEqual(h["B28"].value,"未提供（研究専用）")
+            self.assertTrue(h.protection.sheet)
+            self.assertEqual(len(h.data_validations.dataValidation),4)
+            self.assertTrue(all(not h[f"B{i}"].protection.locked for i in range(4,8)))
+            self.assertTrue(all(h[f"B{i}"].protection.locked for i in range(23,28)))
+            self.assertIn("B64",h["B8"].value)
+            self.assertIn("B26-B23-B24",h["B27"].value)
+            self.assertIsNone(h["B4"].value)
+            self.assertIsNone(h["B5"].value)
             self.assertEqual(s["B20"].value,"未提供（研究専用）")
             self.assertEqual(len(s.data_validations.dataValidation),26)
             self.assertIn("COUNT(D13:D19)=COUNTA(D13:D19)",s["B61"].value)
