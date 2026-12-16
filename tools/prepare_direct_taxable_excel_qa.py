@@ -2,7 +2,7 @@
 import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
-from research_salary_source_free import build as build_salary,salary_case
+from research_salary_source_free import build as build_salary,salary_case,return_trial
 from audit_insurance_deductions import PREMIUM_KEYS
 from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
@@ -89,7 +89,14 @@ def main():
         case["cells"].setdefault("D22",0)
         case["cells"].setdefault("D23",0)
     assert len(salary_cases)==52
+    return_cases=[]
+    for y in (2025,2026):
+        for m in ("standard","designated"):
+            for d in (2000,103000,203000):
+                r=return_trial(y,7348000,862000,m,True,d,net_medical=183457)
+                return_cases.append(dict(year=y,municipality=m,donation=d,expected=dict(B56=r["medical_deduction"],B65=r["national_saving"],B66=r["local_saving"],B67=r["cost"])))
+    assert len(return_cases)==12
     sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
-        bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases)
+        bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases,returnCases=return_cases)
     (root/"salary-expected.json").write_text(json.dumps(sm,ensure_ascii=False),encoding="utf-8")
 if __name__=="__main__":main()

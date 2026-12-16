@@ -63,6 +63,32 @@ try {
  $sheet.Range('D5').Value2=[double]31
  $excel.CalculateFull()
  foreach ($addr in @('B13','B14','B15','B16','B17','B18','B19')) {if ([string]$sheet.Range($addr).Value2 -ne '') {throw 'SALARY_STALE_OUTPUT'}}
+ # Independent return trials: reset all previously modified inputs.
+ foreach ($addr in @('D5','D6','D7','D8','D9','D13','D14','D15','D16','D17','D18','D19','D22','D23','B52')) {$sheet.Range($addr).Value2=[double]0}
+ $sheet.Range('D4').Value2=[string]'なし'
+ $sheet.Range('D20').Value2=[string]'対象外'
+ $sheet.Range('B51').Value2=[string]'なし'
+ $sheet.Range('B8').Value2=[string]'照合済'
+ $sheet.Range('B54').Value2=[string]'確定申告'
+ $sheet.Range('B5').Value2=[double]7348000
+ $sheet.Range('B6').Value2=[double]862000
+ $sheet.Range('B53').Value2=[double]183457
+ if ($p.returnCases.Count -ne 12) {throw 'RETURN_FIXTURE_COUNT'}
+ foreach ($case in $p.returnCases) {
+   $sheet.Range('B4').Value2=[double]$case.year
+   $sheet.Range('B7').Value2=[string]$(if ($case.municipality -ceq 'standard') {'標準市町村'} else {'標準指定都市'})
+   $sheet.Range('B63').Value2=[double]$case.donation
+   $excel.CalculateFull()
+   if ([string]$sheet.Range('B64').Value2 -cne '研究試算可能' -or [string]$sheet.Range('B19').Value2 -ne '') {throw 'RETURN_GATE_HOLD'}
+   foreach ($addr in @('B56','B65','B66','B67')) {
+     $value=$sheet.Range($addr).Value2
+     if ($null -eq $value -or $value -is [string] -or [double]$value -ne [double]$case.expected.PSObject.Properties[$addr].Value) {throw ('RETURN_NUMERIC_HOLD field='+$addr)}
+   }
+ }
+ [void]$sheet.Range('B63').ClearContents()
+ $excel.CalculateFull()
+ foreach ($addr in @('B65','B66','B67')) {if ([string]$sheet.Range($addr).Value2 -ne '') {throw 'RETURN_STALE_OUTPUT'}}
+ Write-Output 'SOURCE_FREE_RETURN_PC1_PARITY_PASS cases=12 synthetic only; release HOLD'
  Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
 } finally {
  if ($sheet) {[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sheet)}
