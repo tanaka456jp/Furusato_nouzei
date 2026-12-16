@@ -200,6 +200,50 @@ def housing_return_trial(year,gross,social,municipality,confirmed,donation,*,hou
                 resident_parts_before=before,resident_parts_after=after,
                 certified_limit=None,release="HOLD")
 
+
+def reviewed_housing_transfer_cap(year, taxable, basic, move_year, acquisition, eligibility_reviewed):
+    """Income year 2025/26; 2016+ occupancy only. Eligibility, entitlement,
+    acquisition classification and applicable term independently reviewed.
+    References: Ota ward housing credit reform and Kitakyushu housing credit.
+    No basic deduction add-back for zero taxable income or 2026+ occupancy.
+    """
+    if eligibility_reviewed is not True or any(type(v) is not int for v in (year,taxable,basic,move_year)):
+        raise ValueError("HOUSING_ELIGIBILITY_UNVERIFIED")
+    if year not in (2025,2026) or not 2016<=move_year<=year or not 0<=taxable<=8500000 or taxable%1000 or not 480000<=basic<=1040000:
+        raise ValueError("HOUSING_AUTO_CAP_SCOPE")
+    if acquisition=="ordinary":
+        rate,maximum=5,97500
+    elif acquisition=="specified" and 2016<=move_year<=2021:
+        rate,maximum=7,136500
+    elif acquisition=="reviewed_2022_transition" and move_year==2022:
+        rate,maximum=7,136500
+    else:
+        raise ValueError("HOUSING_ACQUISITION_UNVERIFIED")
+    if taxable==0:
+        return 0
+    adjusted=taxable+(basic-480000 if move_year<=2025 else 0)
+    return min(maximum,adjusted*rate//100)
+
+def housing_auto_cap_trial(year,gross,social,municipality,confirmed,donation,*,housing_possible,
+                           move_year,acquisition,eligibility_reviewed,**kw):
+    """Derive both caps using the existing salary basic-deduction master.
+    Acquisition and entitlement are inputs, not an eligibility determination.
+    """
+    if kw.get("relative_special_income",0):
+        raise ValueError("RELATIVE_SPECIAL_ADJUSTMENT_REVIEW_REQUIRED")
+    c=_salary_components(year,gross,social,municipality,confirmed,filing="return",**kw)
+    return_trial(year,gross,social,municipality,confirmed,donation,**kw)
+    n=(c["salary_income"]-c["national_deductions"])//1000*1000
+    from audit_salary_donation_limit import BASIC
+    basic=next(v for upper,v in BASIC[year] if c["salary_income"]<=upper)
+    cap=lambda t: reviewed_housing_transfer_cap(year,t,basic,move_year,acquisition,eligibility_reviewed)
+    before,after=cap(n),cap(n-donation+2000)
+    result=housing_return_trial(year,gross,social,municipality,confirmed,donation,
+        housing_possible=housing_possible,resident_cap_before=before,resident_cap_after=after,
+        caps_reviewed=True,**kw)
+    return dict(result,resident_cap_before=before,resident_cap_after=after,
+                national_basic_deduction=basic,move_year=move_year,acquisition=acquisition)
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -428,6 +472,38 @@ def self_test(path):
             for d in (1999,2500,4000000,True):
                 with self.assertRaises(ValueError):return_trial(2026,7348000,862000,"standard",True,d)
 
+
+        def test_housing_auto_cap(self):
+            cap=reviewed_housing_transfer_cap
+            cases=((2025,1000000,880000,2024,"ordinary",70000),
+                   (2026,1000000,1040000,2025,"ordinary",78000),
+                   (2026,1000000,1040000,2026,"ordinary",50000),
+                   (2025,1000000,880000,2021,"specified",98000),
+                   (2025,1000000,880000,2022,"reviewed_2022_transition",98000),
+                   (2025,3000000,630000,2021,"specified",136500),
+                   (2026,3000000,670000,2026,"ordinary",97500),
+                   (2026,0,1040000,2025,"ordinary",0),
+                   (2026,1950000,1040000,2026,"ordinary",97500),
+                   (2026,1949000,1040000,2026,"ordinary",97450))
+            for y,t,b,m,a,expected in cases:
+                self.assertEqual(cap(y,t,b,m,a,True),expected)
+            for args in ((2026,1000000,1040000,2022,"specified",True),
+                         (2026,1000000,1040000,2023,"reviewed_2022_transition",True),
+                         (2025,1000000,880000,2026,"ordinary",True),
+                         (2025,1000000,880000,2015,"ordinary",True),
+                         (2025,1000000,880000,2024,"ordinary",False),
+                         (2025,1000001,880000,2024,"ordinary",True),
+                         (2026,1000000,1040000,2024,"unknown",True)):
+                with self.assertRaises(ValueError):cap(*args)
+            for m in ("standard","designated"):
+                opts=dict(housing_possible=600000,move_year=2024,acquisition="ordinary",eligibility_reviewed=True)
+                q=housing_auto_cap_trial(2026,5000000,750000,m,True,103000,**opts)
+                self.assertGreaterEqual(q["resident_cap_before"],q["resident_cap_after"])
+                self.assertEqual(q["research_cost"],103000-q["national_saving"]-q["local_saving"])
+                self.assertIsNone(q["certified_limit"])
+                self.assertEqual(q["release"],"HOLD")
+                with self.assertRaises(ValueError):
+                    housing_auto_cap_trial(2026,5000000,750000,m,True,103000,**dict(opts,eligibility_reviewed=False))
         def test_housing_combined_local_parts(self):
             for m in ("standard","designated"):
                 levy=Fraction(100000)
