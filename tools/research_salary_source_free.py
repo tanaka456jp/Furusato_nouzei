@@ -14,7 +14,21 @@ from audit_salary_donation_limit import (
     verified_family_deductions,
 )
 
-def salary_case(year,gross,social,municipality,confirmed,*,spouse='none',general=0,special=0,elderly=0,cohabiting_elderly=0,under16=0,premiums=None,under23_eligible=False):
+# Annual special deductions: taxpayer income <=9m in this research scope.
+SPOUSE_SPECIAL=((950000,380000,330000),(1000000,360000,330000),
+    (1050000,310000,310000),(1100000,260000,260000),(1150000,210000,210000),
+    (1200000,160000,160000),(1250000,110000,110000),(1300000,60000,60000),(1330000,30000,30000))
+RELATIVE_SPECIAL=((850000,630000,450000),(900000,610000,450000),(950000,510000,450000),
+    (1000000,410000,410000),(1050000,310000,310000),(1100000,210000,210000),
+    (1150000,110000,110000),(1200000,60000,60000),(1230000,30000,30000))
+
+def special_deduction(year,amount,table):
+    threshold=580000 if year==2025 else 620000
+    if type(amount) is not int or (amount!=0 and not threshold<amount<=table[-1][0]):
+        raise ValueError("SPECIAL_FAMILY_INCOME_SCOPE")
+    return (0,0) if amount==0 else next((n,r) for upper,n,r in table if amount<=upper)
+
+def salary_case(year,gross,social,municipality,confirmed,*,spouse='none',general=0,special=0,elderly=0,cohabiting_elderly=0,under16=0,premiums=None,under23_eligible=False,spouse_special_income=0,relative_special_income=0):
     if confirmed is not True or municipality not in ("standard","designated"):
         raise ValueError("CONDITIONS_UNCONFIRMED")
     if any(type(v) is not int for v in (year,gross,social)) or year not in (2025,2026) or not 0<=social<=gross<=8_500_000:
@@ -23,6 +37,14 @@ def salary_case(year,gross,social,municipality,confirmed,*,spouse='none',general
     d=verified_family_deductions(year=year,salary_income=income,social_insurance=social,
         spouse=spouse,general=general,special=special,elderly=elderly,
         cohabiting_elderly=cohabiting_elderly,under16=under16)
+    if spouse!="none" and spouse_special_income!=0:
+        raise ValueError("SPOUSE_DOUBLE_COUNT")
+    sn,sr=special_deduction(year,spouse_special_income,SPOUSE_SPECIAL)
+    rn,rr=special_deduction(year,relative_special_income,RELATIVE_SPECIAL)
+    # Neither special category adds statutory human deduction difference
+    # or an ordinary dependent for the income levy exemption.
+    d["national_deductions"]+=sn+rn
+    d["resident_deductions"]+=sr+rr
     if under23_eligible is True and not (general or special or under16):
         raise ValueError("UNDER23_FAMILY_CONFIRMATION_CONFLICT")
     insurance=premium_deductions(year=year,premiums={k:0 for k in PREMIUM_KEYS} if premiums is None else premiums,
@@ -78,7 +100,7 @@ def build(path):
         dv=DataValidation(type="list",formula1='"なし,一般,老人"') if row==4 else DataValidation(type="whole",operator="between",formula1=0,formula2=30)
         dv.allow_blank=row!=4;dv.showErrorMessage=True;dv.errorStyle="stop"
         s.add_data_validation(dv);dv.add(c)
-    note(10,"家族は法定要件を確認済みの人数のみ。区分間重複不可。配偶者特別控除・特定親族特別控除・障害者・医療費・住宅・他所得・他寄附・特例は対象外。給与850万円以下。")
+    note(10,"家族は法定要件を確認済みの人数のみ。区分間重複不可。特別控除は下欄へ。障害者・医療費・住宅・他所得・他寄附・特例は対象外。給与850万円以下。")
     bar(11,"入力判定と研究結果")
     for row,label in enumerate(("新生命保険料","旧生命保険料","介護医療保険料","新個人年金保険料","旧個人年金保険料","地震保険料","旧長期損害保険料"),13):
         s.cell(row,3,label+"（支払額）")
@@ -92,7 +114,7 @@ def build(path):
     dv=DataValidation(type="list",formula1='"未確認,対象外,対象"',showErrorMessage=True)
     s.add_data_validation(dv);dv.add(s["D20"])
     s["A12"]="入力状態"
-    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,AND(OR(D20="対象外",D20="対象",SUM(D13:D14)=0),OR(D20<>"対象",SUM(D5:D6,D9)>0)),D20<>"対象")),IF(AND(B25>B35,B25>B26+B6+B32+B36+B38,B25>430000+B6+B33+B37+B39,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
+    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,AND(OR(D20="対象外",D20="対象",SUM(D13:D14)=0),OR(D20<>"対象",SUM(D5:D6,D9)>0)),D20<>"対象"),COUNT(D22:D23)=COUNTA(D22:D23),OR(N(D22)=0,AND(D4="なし",D22>IF(B4=2025,580000,620000),D22<=1330000,MOD(D22,1)=0)),OR(N(D23)=0,AND(D23>IF(B4=2025,580000,620000),D23<=1230000,MOD(D23,1)=0))),IF(AND(B25>B35,B25>B26+B6+B32+B36+B38,B25>430000+B6+B33+B37+B39,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
     s["A13"]="給与所得";s["A14"]="所得税の所得控除";s["A15"]="住民税の所得控除"
     s["A16"]="住民税の課税所得";s["A17"]="調整控除後所得割";s["A18"]="特例控除割合"
     s["A19"]="研究上の千円刻み候補";s["A20"]="正式限度額"
@@ -102,6 +124,15 @@ def build(path):
         s[f"B{row}"].fill=PatternFill("solid",fgColor="EAF3EA")
     s["B20"]="未提供（研究専用）"
     note(21,"保険は支払額・契約区分・重複なし・23歳未満扶養特例を確認。研究候補は正式限度額・自己負担2,000円を保証しません。")
+    for row,label,maximum in ((22,"配偶者特別・合計所得",1330000),(23,"特定親族特別・合計所得（1人）",1230000)):
+        s.cell(row,3,label)
+        c=s.cell(row,4,0);c.number_format='#,##0'
+        c.fill=PatternFill("solid",fgColor="E2F2FF");c.protection=Protection(locked=False)
+        dv=DataValidation(type="whole",operator="between",formula1=0,formula2=maximum,allow_blank=True,showErrorMessage=True)
+        s.add_data_validation(dv);dv.add(c)
+        s.row_dimensions[row].height=28
+    s["A22"]="特別控除：該当なしは0円"
+    s["A23"]="年齢・生計・重複なしを確認済み"
     bar(24,"計算根拠（研究・出力判定前）")
     s["A25"]="給与所得"
     band="IF(B5<3600000,INT(B5/4000)*2800-80000,INT(B5/4000)*3200-440000)"
@@ -113,8 +144,8 @@ def build(path):
     s["A29"]="調整控除";s["B29"]='=MIN(B28/10,IF(B28<=2000000,MIN(B34,B28),MAX(50000,B34-B28+2000000))/20)'
     s["A30"]="市県民税所得割";s["B30"]='=INT((B28/10-B29)*IF(B7="標準市町村",3,4)/500)*100+INT((B28/10-B29)*IF(B7="標準市町村",2,1)/500)*100'
     s["A31"]="特例割合百万倍";s["B31"]='=IF(B28-B34-MAX(0,B26-480000)<0,900000,IF(B28-B34-MAX(0,B26-480000)<=1950000,848950,IF(B28-B34-MAX(0,B26-480000)<=3300000,797900,IF(B28-B34-MAX(0,B26-480000)<=6950000,695800,665170))))'
-    s["A32"]="家族控除・国税";s["B32"]='=IF(D4="一般",380000,IF(D4="老人",480000,0))+D5*380000+D6*630000+D7*480000+D8*580000'
-    s["A33"]="家族控除・住民税";s["B33"]='=IF(D4="一般",330000,IF(D4="老人",380000,0))+D5*330000+D6*450000+D7*380000+D8*450000'
+    s["A32"]="家族控除・国税";s["B32"]='=IF(D4="一般",380000,IF(D4="老人",480000,0))+D5*380000+D6*630000+D7*480000+D8*580000+B45+B47'
+    s["A33"]="家族控除・住民税";s["B33"]='=IF(D4="一般",330000,IF(D4="老人",380000,0))+D5*330000+D6*450000+D7*380000+D8*450000+B46+B48'
     s["A34"]="法定人的控除差";s["B34"]='=50000+IF(D4="一般",50000,IF(D4="老人",100000,0))+D5*50000+D6*180000+D7*100000+D8*130000'
     s["A35"]="所得割非課税基準";s["B35"]='=IF(SUM(D5:D9)+IF(D4="なし",0,1)=0,450000,350000*(1+SUM(D5:D9)+IF(D4="なし",0,1))+420000)'
     def premium_formula(cell,bounds,values):
@@ -139,8 +170,15 @@ def build(path):
         earthquake="MIN(ROUNDUP(D18/2,0),25000)" if resident else "MIN(N(D18),50000)"
         s[f"B{39 if resident else 38}"]=f"=MIN({earthquake}+{old_long},{25000 if resident else 50000})"
     for row,label in ((36,"生命保険料控除・国税"),(37,"生命保険料控除・住民税"),(38,"地震保険料控除・国税"),(39,"地震保険料控除・住民税")):s[f"A{row}"]=label
-    for row in range(24,45):s.row_dimensions[row].hidden=True
-    s.protection.sheet=True;s.print_area="A1:D21"
+    def special_formula(cell,table,index):
+        expr="0"
+        for entry in reversed(table):
+            expr=f"IF({cell}<={entry[0]},{entry[index]},{expr})"
+        return f'=IF(N({cell})=0,0,{expr})'
+    for row,cell,table,index in ((45,"D22",SPOUSE_SPECIAL,1),(46,"D22",SPOUSE_SPECIAL,2),(47,"D23",RELATIVE_SPECIAL,1),(48,"D23",RELATIVE_SPECIAL,2)):
+        s[f"B{row}"]=special_formula(cell,table,index)
+    for row in range(24,49):s.row_dimensions[row].hidden=True
+    s.protection.sheet=True;s.print_area="A1:D23"
     wb.calculation=CalcProperties(calcMode="auto",fullCalcOnLoad=True)
     wb.save(path)
 
@@ -173,6 +211,22 @@ def self_test(path):
                 self.assertEqual(r["national_life"],(70071 if enhanced else 60071))
             with self.assertRaises(ValueError):
                 salary_case(2026,7128000,831000,"standard",True,premiums=paid,under23_eligible=True)
+        def test_special_family_boundaries(self):
+            for y,threshold in ((2025,580000),(2026,620000)):
+                for table in (SPOUSE_SPECIAL,RELATIVE_SPECIAL):
+                    self.assertEqual(special_deduction(y,threshold+1,table),table[0][1:])
+                    for index,(upper,n,r) in enumerate(table):
+                        self.assertEqual(special_deduction(y,upper,table),(n,r))
+                        if index+1<len(table):
+                            self.assertEqual(special_deduction(y,upper+1,table),table[index+1][1:])
+                    for bad in (threshold,table[-1][0]+1,True,-1):
+                        with self.assertRaises(ValueError):special_deduction(y,bad,table)
+                base=salary_case(y,8152000,915000,"standard",True)
+                both=salary_case(y,8152000,915000,"standard",True,spouse_special_income=threshold+1,relative_special_income=850000)
+                self.assertEqual(both["national_deductions"]-base["national_deductions"],1010000)
+                self.assertEqual(both["resident_deductions"]-base["resident_deductions"],780000)
+                with self.assertRaises(ValueError):
+                    salary_case(y,8152000,915000,"standard",True,spouse="ordinary",spouse_special_income=threshold+1)
         def test_gate(self):
             for args in ((2026,500000,0,"standard",True),(2026,9000000,0,"standard",True),(2026,5000000,0,"unknown",True),(2026,5000000,0,"standard",False),(2026,5000000,5000000,"standard",True),(2026,5000000,True,"standard",True)):
                 with self.assertRaises(ValueError):salary_case(*args)
@@ -180,7 +234,7 @@ def self_test(path):
             b=load_workbook(path);s=b.active
             self.assertEqual(b.sheetnames,["給与年収・研究"])
             self.assertEqual(s["B20"].value,"未提供（研究専用）")
-            self.assertEqual(len(s.data_validations.dataValidation),19)
+            self.assertEqual(len(s.data_validations.dataValidation),21)
             self.assertIn("COUNT(D13:D19)=COUNTA(D13:D19)",s["B12"].value)
             self.assertIn("B37-B39",s["B28"].value)
             self.assertIn("B25>B35",s["B12"].value)
