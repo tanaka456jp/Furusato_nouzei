@@ -288,6 +288,69 @@ def housing_maximum_research(year,gross,social,municipality,confirmed,*,housing_
                 additional_unused_housing=trial["additional_unused_housing"],
                 certified_limit=None,release="HOLD")
 
+
+def _one_stop_housing_parts(levy,ratio,municipality,transfer,x):
+    """Research convention: capped special credit times statutory extra ratio.
+    Retains existing per-jurisdiction rounding, not production tax rounding.
+    """
+    if ratio not in tuple(Fraction(v,1000000) for v in (900000,848950,797900,695800,665170,563070)):
+        raise ValueError("ONE_STOP_RATIO_SCOPE")
+    shares=(Fraction(3,5),Fraction(2,5)) if municipality=="standard" else (Fraction(4,5),Fraction(1,5))
+    parts=[]
+    for share in shares:
+        raw=levy*share
+        base=int(raw//100)*100
+        housing=min(raw,transfer*share)
+        special=min(x*ratio*share,Fraction(base,5))
+        extra=special*(Fraction(9,10)-ratio)/ratio
+        requested=Fraction(x,10)*share+special+extra
+        used=min(raw-housing,requested)
+        parts.append(dict(housing_used=housing,special=special,one_stop_extra=extra,
+                          donation_requested=requested,donation_used=used,
+                          net=int((raw-housing-used)//100)*100))
+    return parts
+
+def housing_filing_comparison(year,gross,social,municipality,confirmed,donation,*,
+                              housing_possible,move_year,acquisition,eligibility_reviewed,
+                              recipient_count,filing_required,other_return_planned,
+                              one_stop_application_confirmed,**kw):
+    """Compare identical deductions only; do not advise abandoning another
+    deduction or required filing. No result for unconfirmed filing eligibility.
+    """
+    if (type(recipient_count) is not int or not 1<=recipient_count<=1788 or
+        any(type(v) is not bool for v in (filing_required,other_return_planned,one_stop_application_confirmed))):
+        raise ValueError("FILING_STATUS_UNVERIFIED")
+    returned=housing_auto_cap_trial(year,gross,social,municipality,confirmed,donation,
+        housing_possible=housing_possible,move_year=move_year,acquisition=acquisition,
+        eligibility_reviewed=eligibility_reviewed,**kw)
+    reasons=[]
+    if filing_required:reasons.append("RETURN_REQUIRED")
+    if other_return_planned:reasons.append("OTHER_RETURN_PLANNED")
+    if recipient_count>5:reasons.append("MORE_THAN_FIVE_RECIPIENTS")
+    if move_year==year:reasons.append("INITIAL_HOUSING_RETURN")
+    if kw.get("net_medical",0)>0:reasons.append("MEDICAL_REVIEW")
+    if not one_stop_application_confirmed:reasons.append("APPLICATION_UNCONFIRMED")
+    result=dict(return_research_cost=returned["research_cost"],one_stop_research_cost=None,
+                difference=None,comparison=None,one_stop_blockers=reasons,
+                certified_limit=None,release="HOLD")
+    if reasons:return result
+    c=_salary_components(year,gross,social,municipality,confirmed,filing="one_stop",**kw)
+    r=c["resident_taxable"];pd=c["personal_difference"]
+    adj=min(Fraction(r,10),Fraction(min(pd,r) if r<=2000000 else max(50000,pd-r+2000000),20))
+    levy=Fraction(r,10)-adj
+    ratio=Fraction(c["ratio_ppm"],1000000)
+    n=(c["salary_income"]-c["national_deductions"])//1000*1000
+    transfer=min(max(0,housing_possible-progressive_income_tax(n)),returned["resident_cap_before"])
+    before=_one_stop_housing_parts(levy,ratio,municipality,transfer,0)
+    after=_one_stop_housing_parts(levy,ratio,municipality,transfer,donation-2000)
+    saving=sum(p["net"] for p in before)-sum(p["net"] for p in after)
+    cost=donation-saving
+    delta=returned["research_cost"]-cost
+    return dict(result,one_stop_research_cost=cost,one_stop_national_saving=0,
+                one_stop_local_saving=saving,difference=delta,
+                comparison="ONE_STOP_LOWER" if delta>0 else "RETURN_LOWER" if delta<0 else "EQUAL",
+                one_stop_parts=after)
+
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
     s.sheet_view.showGridLines=False
@@ -518,6 +581,36 @@ def self_test(path):
 
 
 
+
+        def test_housing_filing_comparison(self):
+            ratio=Fraction(7979,10000)
+            for m in ("standard","designated"):
+                parts=_one_stop_housing_parts(Fraction(100000),ratio,m,0,100000)
+                self.assertEqual(sum(p["special"] for p in parts),20000)
+                self.assertEqual(sum(p["one_stop_extra"] for p in parts),20000*Fraction(1021,7979))
+                parts=_one_stop_housing_parts(Fraction(100000),ratio,m,100000,100000)
+                self.assertEqual(sum(p["donation_used"] for p in parts),0)
+                args=(2026,5000000,750000,m,True,103000)
+                opts=dict(housing_possible=300000,move_year=2024,acquisition="ordinary",
+                    eligibility_reviewed=True,recipient_count=5,filing_required=False,
+                    other_return_planned=False,one_stop_application_confirmed=True)
+                q=housing_filing_comparison(*args,**opts)
+                self.assertEqual(q["one_stop_national_saving"],0)
+                self.assertEqual(q["one_stop_research_cost"],103000-q["one_stop_local_saving"])
+                self.assertEqual(q["difference"],q["return_research_cost"]-q["one_stop_research_cost"])
+                self.assertIsNone(q["certified_limit"])
+                for patch,reason in ((dict(recipient_count=6),"MORE_THAN_FIVE_RECIPIENTS"),
+                    (dict(filing_required=True),"RETURN_REQUIRED"),
+                    (dict(other_return_planned=True),"OTHER_RETURN_PLANNED"),
+                    (dict(move_year=2026),"INITIAL_HOUSING_RETURN"),
+                    (dict(net_medical=200000),"MEDICAL_REVIEW"),
+                    (dict(one_stop_application_confirmed=False),"APPLICATION_UNCONFIRMED")):
+                    q=housing_filing_comparison(*args,**dict(opts,**patch))
+                    self.assertIn(reason,q["one_stop_blockers"])
+                    self.assertIsNone(q["one_stop_research_cost"])
+                    self.assertIsNone(q["comparison"])
+                with self.assertRaises(ValueError):
+                    housing_filing_comparison(*args,**dict(opts,filing_required=None))
         def test_housing_maximum_grid(self):
             # Discontinuous cost: a failed middle point must not hide
             # a higher passing point. Strictly reject 2,001.
