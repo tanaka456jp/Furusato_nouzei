@@ -126,7 +126,13 @@ def main():
                 maximum=housing_maximum_research(y,gross,social,m,True,housing_possible=credit,move_year=move,
                     acquisition=acq,eligibility_reviewed=True,net_medical=med)
                 expected.update(B54=maximum["search_upper"],B55=maximum["research_maximum"],B56=maximum["research_cost"],B57=maximum["next_grid_cost"])
-                housing_cases.append(dict(cells=cells,housing=inputs,expected=expected))
+                from research_salary_source_free import _salary_components
+                comp=_salary_components(y,gross,social,m,True,filing="return",net_medical=med)
+                web=dict(income=comp["salary_income"],nationalDeductions=comp["national_deductions"],
+                    residentTaxable=comp["resident_taxable"],personalDifference=comp["personal_difference"],
+                    ratioPpm=comp["ratio_ppm"],municipality=m,confirmed=True,relativeSpecialIncome=0)
+                web_housing=dict(year=y,basic=r["national_basic_deduction"],moveYear=move,acquisition=acq,possible=credit,reviewed=True)
+                housing_cases.append(dict(cells=cells,housing=inputs,expected=expected,web=web,webHousing=web_housing))
     assert len(housing_cases)==24
     comparison_cases=[]
     for case in housing_cases:
