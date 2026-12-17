@@ -21,4 +21,32 @@ function returnTrial(c,d){
  const national=tax(n)-tax(n-x);
  return {status:"RESEARCH",nationalSaving:national,localSaving:local,cost:d-national-local,certifiedLimit:null};
 }
-if(typeof module!=="undefined")module.exports={returnTrial};
+
+function housingTrial(c,d,h){
+ const hold={status:"HOLD",certifiedLimit:null};
+ if(!c||!h||returnTrial(c,d).status!=="RESEARCH"||h.reviewed!==true||c.relativeSpecialIncome!==0)return hold;
+ const {year,basic,moveYear,acquisition,possible}=h;
+ if(![year,basic,moveYear,possible].every(Number.isSafeInteger)||![2025,2026].includes(year)||moveYear<2016||moveYear>year||basic<480000||basic>1040000||possible<=0||possible>100000000)return hold;
+ const ordinary=acquisition==="ordinary",special=acquisition==="specified"&&moveYear<=2021||acquisition==="reviewed_2022_transition"&&moveYear===2022;
+ if(!ordinary&&!special)return hold;
+ const n=Math.floor((c.income-c.nationalDeductions)/1000)*1000,x=d-2000,r=c.residentTaxable,pd=c.personalDifference;
+ const levy=BigInt(r)*100000n-BigInt(Math.min(r*2,r<=2000000?Math.min(pd,r):Math.max(50000,pd-r+2000000)))*50000n;
+ function stage(t,donation){
+ const principal=t<=1950000?t*5/100:t<=3300000?t*10/100-97500:t<=6950000?t*20/100-427500:t*23/100-636000;
+ const cap=t===0?0:Math.min(ordinary?97500:136500,Math.floor((t+(moveYear<=2025?basic-480000:0))*(ordinary?5:7)/100));
+ const used=Math.min(principal,possible),net=principal-used,transfer=Math.min(possible-used,cap);
+ let local=0,localHousing=0;
+ for(const share of c.municipality==="standard"?[3n,2n]:[4n,1n]){
+ const raw=levy*share/5n,base=raw/100000000n*100n;
+ const requested=BigInt(transfer)*1000000n*share/5n, housing=requested<raw?requested:raw;
+ const special=BigInt(donation)*BigInt(c.ratioPpm)*share/5n,limit=base*200000n;
+ const credit=BigInt(donation)*100000n*share/5n+(special<limit?special:limit);
+ local+=Number(raw>housing+credit?(raw-housing-credit)/100000000n*100n:0n);
+ localHousing+=Number(housing)/1000000;
+ }
+ return {cap,national:net+Math.floor(net*21/1000),local,unused:possible-used-localHousing};
+ }
+ const before=stage(n,0),after=stage(n-x,x),nationalSaving=before.national-after.national,localSaving=before.local-after.local;
+ return {status:"RESEARCH",before,after,nationalSaving,localSaving,cost:d-nationalSaving-localSaving,additionalUnusedHousing:after.unused-before.unused,certifiedLimit:null};
+}
+if(typeof module!=="undefined")module.exports={returnTrial,housingTrial};
