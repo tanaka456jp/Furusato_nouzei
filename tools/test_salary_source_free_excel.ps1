@@ -5,7 +5,13 @@ $path=Join-Path $FixtureDirectory 'salary.xlsx'
 $p=Get-Content -LiteralPath (Join-Path $FixtureDirectory 'salary-expected.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 52) {throw 'SALARY_MANIFEST_HOLD'}
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}
-if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'}
+$existingExcel=@(Get-Process -Name EXCEL -ErrorAction SilentlyContinue)
+if ($existingExcel.Count -gt 0) {
+ foreach ($proc in $existingExcel) {
+   Write-Output ('EXCEL_BUSY_DIAGNOSTIC pid='+$proc.Id+' session='+$proc.SessionId+' visibleWindow='+($proc.MainWindowHandle -ne 0))
+ }
+ throw 'EXCEL_ALREADY_RUNNING_RESEARCH_HOLD'
+}
 $excel=$null;$book=$null;$sheet=$null;$housing=$null
 try {
  $excel=New-Object -ComObject Excel.Application
