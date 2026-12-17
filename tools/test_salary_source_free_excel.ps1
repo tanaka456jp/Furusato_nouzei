@@ -94,6 +94,7 @@ try {
  # Housing tests use only the exact-run synthetic manifest, no client data.
  if ($p.housingCases.Count -ne 24) {throw 'HOUSING_FIXTURE_COUNT'}
  $housingCount=0
+ $housingTimes=@()
  foreach ($case in $p.housingCases) {
    foreach ($prop in $case.cells.PSObject.Properties) {
      $v=$prop.Value
@@ -105,10 +106,13 @@ try {
      if ($v -is [string]) {$housing.Range($prop.Name).Value2=[string]$v}
      else {$housing.Range($prop.Name).Value2=[double]$v}
    }
+   $timer=[Diagnostics.Stopwatch]::StartNew()
    $excel.CalculateFull()
+   $timer.Stop();$housingTimes+=$timer.Elapsed.TotalMilliseconds
    if ([string]$housing.Range('B8').Value2 -cne '研究試算可能') {throw ('HOUSING_GATE_HOLD case='+$housingCount)}
    foreach ($prop in $case.expected.PSObject.Properties) {
      $value=$housing.Range($prop.Name).Value2
+     if ($null -eq $prop.Value) {if ([string]$value -ne '') {throw ('HOUSING_EXPECTED_BLANK '+$prop.Name)};continue}
      if ($null -eq $value -or $value -is [string] -or [math]::Abs([double]$value-[double]$prop.Value) -gt 0.00000001) {
        throw ('HOUSING_NUMERIC_HOLD case='+$housingCount+' field='+$prop.Name+' expected='+$prop.Value+' actual='+$value)
      }
@@ -129,7 +133,7 @@ try {
    }
    $excel.CalculateFull()
    if ([string]$housing.Range('B8').Value2 -ceq '研究試算可能') {throw ('HOUSING_INVALID_GATE '+$gate)}
-   foreach ($addr in @('B14','C14','B16','C16','B19','C19','B20','C20','B23','B24','B25','B26','B27')) {
+   foreach ($addr in @('B14','C14','B16','C16','B19','C19','B20','C20','B23','B24','B25','B26','B27','B54','B55','B56','B57')) {
      if ([string]$housing.Range($addr).Value2 -ne '') {throw ('HOUSING_STALE_OUTPUT '+$gate+' '+$addr)}
    }
    switch ($gate) {
@@ -187,6 +191,7 @@ try {
    $comparisonCount++
  }
  Write-Output ('HOUSING_COMPARISON_PC1_PARITY_PASS cases='+$comparisonCount+' synthetic only; release HOLD')
+ Write-Output ('HOUSING_GRID_RECALC_MS mean='+($housingTimes | Measure-Object -Average).Average+' max='+($housingTimes | Measure-Object -Maximum).Maximum)
  Write-Output ('HOUSING_RETURN_PC1_PARITY_PASS cases='+$housingCount+' gates=7 synthetic only; release HOLD')
  Write-Output 'SOURCE_FREE_RETURN_PC1_PARITY_PASS cases=12 synthetic only; release HOLD'
  Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
