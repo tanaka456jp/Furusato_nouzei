@@ -49,4 +49,20 @@ function housingTrial(c,d,h){
  const before=stage(n,0),after=stage(n-x,x),nationalSaving=before.national-after.national,localSaving=before.local-after.local;
  return {status:"RESEARCH",before,after,nationalSaving,localSaving,cost:d-nationalSaving-localSaving,additionalUnusedHousing:after.unused-before.unused,certifiedLimit:null};
 }
-if(typeof module!=="undefined")module.exports={returnTrial,housingTrial};
+
+function housingMaximum(c,h){
+ const hold={status:"HOLD",certifiedLimit:null};
+ const base=housingTrial(c,2000,h);
+ if(base.status!=="RESEARCH"||base.cost!==2000)return hold;
+ const upper=Math.floor(Math.min(c.income*0.3,Math.floor((c.income-c.nationalDeductions)/1000)*1000+2000)/1000)*1000;
+ if(upper<2000||upper>3000000)return hold;
+ let next=null;
+ for(let d=upper;d>=2000;d-=1000){
+  const q=housingTrial(c,d,h);
+  if(q.status!=="RESEARCH")return hold;
+  if(q.cost<=2000)return {status:"RESEARCH",upper,maximum:d,cost:q.cost,nextGridCost:next,certifiedLimit:null};
+  next=q.cost;
+ }
+ return hold;
+}
+if(typeof module!=="undefined")module.exports={returnTrial,housingTrial,housingMaximum};
