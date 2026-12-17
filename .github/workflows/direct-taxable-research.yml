@@ -25,6 +25,10 @@ jobs:
       - run: node research-ui/direct-taxable/test-salary-return.cjs
       - run: python tools/test_research_grid_parity.py
       - run: node research-ui/direct-taxable/test-cross-ui.cjs
+      - name: Web housing parity against Excel synthetic oracle
+        run: |
+          python tools/prepare_direct_taxable_excel_qa.py "$RUNNER_TEMP/web-housing-qa"
+          node research-ui/direct-taxable/test-housing-parity.cjs "$RUNNER_TEMP/web-housing-qa/salary-expected.json"
       - name: Prepare exact-run macro-free research fixture and expected values
         if: startsWith(github.event.head_commit.message, '[PC1-DIRECT-RESEARCH]')
         run: python tools/prepare_direct_taxable_excel_qa.py "$RUNNER_TEMP/direct-research-qa"
