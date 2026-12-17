@@ -2,7 +2,7 @@
 import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
-from research_salary_source_free import build as build_salary,salary_case,return_trial,housing_auto_cap_trial,housing_allocation_study
+from research_salary_source_free import build as build_salary,salary_case,return_trial,housing_auto_cap_trial,housing_allocation_study,housing_filing_comparison
 from audit_insurance_deductions import PREMIUM_KEYS
 from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
@@ -125,7 +125,17 @@ def main():
                         col+"19":r["local_"+stage],col+"20":float(r["unused_housing_"+stage])})
                 housing_cases.append(dict(cells=cells,housing=inputs,expected=expected))
     assert len(housing_cases)==24
+    comparison_cases=[]
+    for case in housing_cases:
+        c=case["cells"];h=case["housing"]
+        for count in (5,6):
+            q=housing_filing_comparison(c["B4"],c["B5"],c["B6"],"standard" if c["B7"]=="標準市町村" else "designated",True,c["B63"],
+                housing_possible=h["B4"],move_year=h["B5"],acquisition={"通常":"ordinary","特定取得等":"specified","令和4年経過措置":"reviewed_2022_transition"}[h["B6"]],
+                eligibility_reviewed=True,recipient_count=count,filing_required=False,other_return_planned=False,one_stop_application_confirmed=True,net_medical=c["B53"])
+            expected=None if q["comparison"] is None else dict(B43=q["return_research_cost"],B44=q["one_stop_research_cost"],B45=q["difference"],B46={"ONE_STOP_LOWER":"ワンストップが低額","RETURN_LOWER":"確定申告が低額","EQUAL":"同額"}[q["comparison"]])
+            comparison_cases.append(dict(cells=c,housing=dict(h,B38=count,B39="なし",B40="なし",B41="照合済"),expected=expected))
+    assert len(comparison_cases)==48
     sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
-        bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases,returnCases=return_cases,housingCases=housing_cases)
+        bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases,returnCases=return_cases,housingCases=housing_cases,comparisonCases=comparison_cases)
     (root/"salary-expected.json").write_text(json.dumps(sm,ensure_ascii=False),encoding="utf-8")
 if __name__=="__main__":main()
