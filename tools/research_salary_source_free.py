@@ -419,7 +419,7 @@ def build_housing_sheet(wb):
     h["B27"].font=Font(name="Yu Gothic",bold=True,size=16,color="163A56")
     h.row_dimensions[27].height=31
     h["A28"]="正式限度額";h["B28"]="未提供（研究専用）"
-    note(29,"端数処理は既存研究規約を使用。比較額は確定申告の任意寄附額のみ。最大額探索は未統合。申告方法比較は下欄。")
+    note(29,"端数処理は既存研究規約を使用。比較額は確定申告の任意寄附額のみ。最大額探索・申告方法比較は下欄。")
     for row in range(32,36):h.row_dimensions[row].hidden=True
 
     bar(37,"04 申告方法の比較（研究）")
@@ -444,7 +444,37 @@ def build_housing_sheet(wb):
     h["A46"]="比較結果"
     h["B46"]='=IF(B42="比較可能",IF(B45>0,"ワンストップが低額",IF(B45<0,"確定申告が低額","同額")),"")'
     note(47,"同一所得控除条件の研究比較。初年度・医療費・申告義務等がある場合は比較しません。正式な申告方法の推奨ではありません。")
-    h.protection.sheet=True;h.print_area="A1:C47"
+
+    bar(53,"05 最大寄附額探索（確定申告・研究）")
+    h["A54"]="探索上限（1,000円単位）"
+    h["B54"]=f'=IF(B8="研究試算可能",INT(MIN({src}B25*3/10,{src}B70+2000)/1000)*1000,"")'
+    h["A55"]="研究上の最大寄附額"
+    h["B55"]='=IFERROR(IF(AND(B8="研究試算可能",K65=2000,COUNT(K65:K3063)=B54/1000-1),MAX(L65:L3063),""),"")'
+    h["A56"]="最大額での自己負担額"
+    h["B56"]='=IFERROR(IF(ISNUMBER(B55),INDEX(K65:K3063,MATCH(B55,D65:D3063,0)),""),"")'
+    h["A57"]="次の1,000円での自己負担額"
+    h["B57"]='=IFERROR(IF(AND(ISNUMBER(B55),B55<B54),INDEX(K65:K3063,MATCH(B55+1000,D65:D3063,0)),""),"")'
+    note(58,"全候補を照合する1,000円刻みの研究探索。最大額以下の全額が適格とは限りません。正式限度額ではありません。")
+    for row in range(54,58):
+        h[f"B{row}"].number_format="#,##0"
+    for row in range(65,3064):
+        d=f"D{row}";t=f"E{row}";p=f"F{row}";u=f"G{row}";v=f"H{row}"
+        h[d]=f'=IF(B8="研究試算可能",IF({(row-63)*1000}<=B54,{(row-63)*1000},""),"")'
+        def grid(col,expr):
+            h[f"{col}{row}"]=f'=IF(ISNUMBER({d}),{expr},"")'
+        grid("E",f"B12-{d}+2000")
+        grid("F",f"IF({t}<=1950000,{t}*5/100,IF({t}<=3300000,{t}*10/100-97500,IF({t}<=6950000,{t}*20/100-427500,{t}*23/100-636000)))")
+        grid("G",f"MAX(0,{p}-B4)")
+        adjusted=f'({t}+IF(B5<=2025,MAX(0,{src}B26-480000),0))'
+        grid("H",f'IF({t}=0,0,MIN(MAX(0,B4-{p}),IF(B6="通常",MIN(97500,INT({adjusted}*5/100)),MIN(136500,INT({adjusted}*7/100)))))')
+        for col,share in (("I",f'IF({src}B7="標準市町村",3,4)/5'),("J",f'IF({src}B7="標準市町村",2,1)/5')):
+            raw=f"(({src}B28/10-{src}B29)*({share}))"
+            requested=f"(({d}-2000)/10*({share})+MIN(({d}-2000)*{src}B31/1000000*({share}),INT({raw}/100)*20))"
+            grid(col,f"INT(MAX(0,{raw}-MIN({raw},{v}*({share}))-{requested})/100)*100")
+        grid("K",f"{d}-B16+{u}+INT({u}*21/1000)-B19+I{row}+J{row}")
+        grid("L",f"IF(K{row}<=2000,{d},0)")
+    for col in "DEFGHIJKL":h.column_dimensions[col].hidden=True
+    h.protection.sheet=True;h.print_area="A1:C58"
 
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
