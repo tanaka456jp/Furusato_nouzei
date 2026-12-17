@@ -419,9 +419,32 @@ def build_housing_sheet(wb):
     h["B27"].font=Font(name="Yu Gothic",bold=True,size=16,color="163A56")
     h.row_dimensions[27].height=31
     h["A28"]="正式限度額";h["B28"]="未提供（研究専用）"
-    note(29,"端数処理は既存研究規約を使用。比較額は確定申告の任意寄附額のみ。最大額探索・ワンストップ比較の画面統合は未実施。")
+    note(29,"端数処理は既存研究規約を使用。比較額は確定申告の任意寄附額のみ。最大額探索は未統合。申告方法比較は下欄。")
     for row in range(32,36):h.row_dimensions[row].hidden=True
-    h.protection.sheet=True;h.print_area="A1:C29"
+
+    bar(37,"04 申告方法の比較（研究）")
+    input_cell(38,"寄附先自治体数",None,maximum=1788)
+    input_cell(39,"確定申告義務","未確認",("未確認","あり","なし"))
+    input_cell(40,"他の確定申告予定","未確認",("未確認","あり","なし"))
+    input_cell(41,"ワンストップ申請条件","未確認",("未確認","照合済"))
+    h["A42"]="比較可否"
+    h["B42"]=f'=IFERROR(IF(AND(B8="研究試算可能",ISNUMBER(B38),MOD(B38,1)=0,B38>=1,B38<=5,B39="なし",B40="なし",B41="照合済",B5<{src}B4,N({src}B53)=0),"比較可能","比較対象外・未確認"),"入力エラー")'
+    for offset,share in ((0,f'IF({src}B7="標準市町村",3,4)/5'),(1,f'IF({src}B7="標準市町村",2,1)/5')):
+        raw=f"(({src}B28/10-{src}B29)*({share}))"
+        ratio=f"({src}B31/1000000)"
+        x=f"({src}B63-2000)"
+        special=f"MIN({x}*{ratio}*({share}),INT({raw}/100)*20)"
+        requested=f"({x}/10*({share})+{special}*0.9/{ratio})"
+        h.cell(50+offset,2,f'=IF(B42="比較可能",INT(MAX(0,{raw}-B{32+offset}-{requested})/100)*100,"")')
+        h.row_dimensions[50+offset].hidden=True
+    for row,label,expr in ((43,"確定申告の自己負担額","B27"),(44,"ワンストップの自己負担額","B26-B19+SUM(B50:B51)"),(45,"自己負担額の差（確定申告－特例）","B43-B44")):
+        h.cell(row,1,label)
+        c=h.cell(row,2,f'=IF(B42="比較可能",{expr},"")')
+        c.number_format="#,##0";c.fill=PatternFill("solid",fgColor="EAF3EA")
+    h["A46"]="比較結果"
+    h["B46"]='=IF(B42="比較可能",IF(B45>0,"ワンストップが低額",IF(B45<0,"確定申告が低額","同額")),"")'
+    note(47,"同一所得控除条件の研究比較。初年度・医療費・申告義務等がある場合は比較しません。正式な申告方法の推奨ではありません。")
+    h.protection.sheet=True;h.print_area="A1:C47"
 
 def build(path):
     wb=Workbook(); s=wb.active; s.title="給与年収・研究"
@@ -798,7 +821,7 @@ def self_test(path):
             h=b["住宅併用・研究"]
             self.assertEqual(h["B28"].value,"未提供（研究専用）")
             self.assertTrue(h.protection.sheet)
-            self.assertEqual(len(h.data_validations.dataValidation),4)
+            self.assertEqual(len(h.data_validations.dataValidation),8)
             self.assertTrue(all(not h[f"B{i}"].protection.locked for i in range(4,8)))
             self.assertTrue(all(h[f"B{i}"].protection.locked for i in range(23,28)))
             self.assertIn("B64",h["B8"].value)
