@@ -2,7 +2,7 @@
 import hashlib,json,os,sys
 from pathlib import Path
 from research_direct_input_screen import build,verify
-from research_salary_source_free import build as build_salary,salary_case,return_trial,housing_auto_cap_trial,housing_allocation_study,housing_filing_comparison
+from research_salary_source_free import build as build_salary,salary_case,return_trial,housing_auto_cap_trial,housing_allocation_study,housing_filing_comparison,housing_maximum_research
 from audit_insurance_deductions import PREMIUM_KEYS
 from research_direct_taxable import DirectCase,research_cross_bucket_trial,research_cross_bucket_grid,research_grid
 
@@ -123,6 +123,9 @@ def main():
                         col+"16":a["national_after_credit"],col+"17":a["resident_transfer"],
                         col+"18":float(sum(p["housing_used"] for p in parts)),
                         col+"19":r["local_"+stage],col+"20":float(r["unused_housing_"+stage])})
+                maximum=housing_maximum_research(y,gross,social,m,True,housing_possible=credit,move_year=move,
+                    acquisition=acq,eligibility_reviewed=True,net_medical=med)
+                expected.update(B54=maximum["search_upper"],B55=maximum["research_maximum"],B56=maximum["research_cost"],B57=maximum["next_grid_cost"])
                 housing_cases.append(dict(cells=cells,housing=inputs,expected=expected))
     assert len(housing_cases)==24
     comparison_cases=[]
