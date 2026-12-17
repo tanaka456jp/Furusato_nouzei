@@ -144,6 +144,49 @@ try {
    $excel.CalculateFull()
    if ([string]$housing.Range('B8').Value2 -cne '研究試算可能') {throw ('HOUSING_RESTORE_HOLD '+$gate)}
  }
+ if ($p.comparisonCases.Count -ne 48) {throw 'COMPARISON_FIXTURE_COUNT'}
+ $comparisonCount=0
+ foreach ($case in $p.comparisonCases) {
+   foreach ($prop in $case.cells.PSObject.Properties) {
+     if ($prop.Value -is [string]) {$sheet.Range($prop.Name).Value2=[string]$prop.Value}
+     else {$sheet.Range($prop.Name).Value2=[double]$prop.Value}
+   }
+   foreach ($prop in $case.housing.PSObject.Properties) {
+     if ($prop.Value -is [string]) {$housing.Range($prop.Name).Value2=[string]$prop.Value}
+     else {$housing.Range($prop.Name).Value2=[double]$prop.Value}
+   }
+   $excel.CalculateFull()
+   if ([string]$housing.Range('B8').Value2 -cne '研究試算可能') {throw 'COMPARISON_BASE_GATE'}
+   if ($null -eq $case.expected) {
+     if ([string]$housing.Range('B42').Value2 -ceq '比較可能') {throw 'COMPARISON_INVALID_GATE'}
+     foreach ($addr in @('B43','B44','B45','B46')) {
+       if ([string]$housing.Range($addr).Value2 -ne '') {throw ('COMPARISON_STALE '+$addr)}
+     }
+   } else {
+     if ([string]$housing.Range('B42').Value2 -cne '比較可能') {throw 'COMPARISON_VALID_GATE'}
+     foreach ($prop in $case.expected.PSObject.Properties) {
+       $actual=$housing.Range($prop.Name).Value2
+       if ($prop.Value -is [string]) {
+         if ([string]$actual -cne $prop.Value) {throw ('COMPARISON_TEXT '+$prop.Name)}
+       } elseif ($null -eq $actual -or $actual -is [string] -or [math]::Abs([double]$actual-[double]$prop.Value) -gt 0.00000001) {
+         throw ('COMPARISON_NUMERIC case='+$comparisonCount+' field='+$prop.Name+' expected='+$prop.Value+' actual='+$actual)
+       }
+     }
+     foreach ($addr in @('B39','B40','B41')) {
+       $old=$housing.Range($addr).Value2
+       $housing.Range($addr).Value2=[string]'未確認'
+       $excel.CalculateFull()
+       if ([string]$housing.Range('B42').Value2 -ceq '比較可能') {throw 'COMPARISON_UNCONFIRMED_GATE'}
+       foreach ($out in @('B43','B44','B45','B46')) {
+         if ([string]$housing.Range($out).Value2 -ne '') {throw 'COMPARISON_UNCONFIRMED_STALE'}
+       }
+       $housing.Range($addr).Value2=[string]$old
+       $excel.CalculateFull()
+     }
+   }
+   $comparisonCount++
+ }
+ Write-Output ('HOUSING_COMPARISON_PC1_PARITY_PASS cases='+$comparisonCount+' synthetic only; release HOLD')
  Write-Output ('HOUSING_RETURN_PC1_PARITY_PASS cases='+$housingCount+' gates=7 synthetic only; release HOLD')
  Write-Output 'SOURCE_FREE_RETURN_PC1_PARITY_PASS cases=12 synthetic only; release HOLD'
  Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
