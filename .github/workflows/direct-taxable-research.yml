@@ -22,6 +22,7 @@ jobs:
       - run: python tools/research_salary_source_free.py "$RUNNER_TEMP/source-free-salary-research.xlsx"
       - run: python tools/test_insurance_deductions.py
       - run: node research-ui/direct-taxable/test-direct-input.cjs
+      - run: node research-ui/direct-taxable/test-salary-return.cjs
       - run: python tools/test_research_grid_parity.py
       - run: node research-ui/direct-taxable/test-cross-ui.cjs
       - name: Prepare exact-run macro-free research fixture and expected values
