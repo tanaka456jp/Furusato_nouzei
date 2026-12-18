@@ -22,6 +22,27 @@ class WorkbookTest(unittest.TestCase):
         cls.baseline = load_workbook(cls.source)
         cls.book = load_workbook(cls.target)
 
+    def test_simulation_entry_and_legacy_conflict(self):
+        home = self.book[HOME]
+        extra = self.book[ADVANCED]
+        model = self.book["分離課税詳細計算"]
+        self.assertIn("源泉票なし", home["A2"].value)
+        self.assertEqual(home["A2"].hyperlink.location, "'操作画面'!A42")
+        self.assertEqual(extra["A31"].hyperlink.location, "'操作画面'!A42")
+        for addr in ("B45", "B46", "B47", "B48", "B49", "B50", "B51", "D48"):
+            self.assertTrue(any(addr in dv and dv.allow_blank for dv in home.data_validations.dataValidation))
+        for addr in ("D45", "D46", "D47"):
+            self.assertTrue(any(addr in dv and not dv.allow_blank for dv in home.data_validations.dataValidation))
+        status = model["B2"].value
+        self.assertIn("SAFE-TAX-016", status)
+        self.assertIn("2,350万円超", status)
+        self.assertIn("COUNT('操作画面'!D45:D47,'操作画面'!D72:D77)<>9", status)
+        self.assertIn("COUNTA('操作画面'!B45:B51,'操作画面'!D48)", status)
+        self.assertIn("ISNUMBER(D48)", home["D56"].value)
+        for addr in ("D45", "D46", "D47"):
+            self.assertTrue(any(str(cf.sqref) == addr for cf in home.conditional_formatting))
+        self.assertIn("控除前所得", extra["A37"].value)
+
     def test_direct_resident_deductions_do_not_depend_on_national_taxable(self):
         model = self.book[ENGINE]
         baseline = self.baseline[ENGINE]["J44"].value
@@ -145,7 +166,7 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(batch["A5"].value, "氏名")
         self.assertEqual(batch["B5"].value, "原票番号")
         self.assertEqual(batch["C5"].value, "計算対象年（適用税制）")
-        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円）")
+        self.assertEqual(batch["I5"].value, "ワンストップ上限（仮・円、初年度は空欄）")
         self.assertEqual(batch["J5"].value, "判定")
         self.assertEqual(batch["K5"].value, "備考（判定理由・両方式の差）")
         self.assertIn("自己負担2,000円以内", batch["T5"].value)
@@ -282,6 +303,9 @@ class WorkbookTest(unittest.TestCase):
             self.assertIn("<=1000000,410000",resident)
         fingerprint=self.book[ADVANCED]["B42"].value
         self.assertTrue(fingerprint.startswith("=LEN("), "Snapshots must length-prefix every input")
+        self.assertEqual(fingerprint.count("LEN("), 102)
+        for addr in ("F49", "F50"):
+            self.assertIn(f"LEN('操作画面'!{addr})", fingerprint)
         self.assertLess(len(fingerprint), 8192, "Excel formula length must remain supported")
         self.assertIn(')&":"&', fingerprint)
         self.assertIn("LEN('特定親族明細'!D8)", fingerprint)
@@ -471,6 +495,11 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(self.book[HOME]["C4"].alignment.indent, 2)
         self.assertIn("課税自治体", self.book[HOME]["A42"].value)
         self.assertIn("条件限定", self.book[HOME]["A42"].value)
+        # The generated heading participates in VBA print routing and reset.
+        # Any future copy edit must update the exact recognized layouts.
+        vba=(ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig")
+        routing=vba.split("Private Function HasSeparateInputs",1)[1].split("End Function",1)[0]
+        self.assertIn('"'+self.book[HOME]["A42"].value+'"',routing)
         with ZipFile(self.target) as archive:
             self.assertIsNone(archive.testzip())
             self.assertFalse(any(n.startswith(("xl/externalLinks/", "xl/vbaProject")) for n in archive.namelist()))

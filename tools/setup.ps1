@@ -278,6 +278,28 @@ End Sub
                 $expectedAction = 'Furusato_nouzei.xlsm!TaxLawUpdater.' + $buttonName
                 Assert ($actualAction -ceq $expectedAction) (
                     '保存済みボタンの参照が異なります: ' + $buttonName)
+                if ($buttonName -ceq 'ImportWithholding') {
+                    # Check saved bytes before rebinding, not the live build.
+                    Assert ([string]$savedButton.Characters().Text -ceq '源泉票を取込') '源泉徴収票PDF取込ボタンの表示名が異なります。'
+                    Assert ([bool]$savedButton.Visible) '源泉徴収票PDF取込ボタンが非表示です。'
+                    $pdfAnchor = $null
+                    try {
+                        $pdfAnchor = $workbook.Worksheets.Item('操作画面').Range('B3')
+                        $left = [double]$pdfAnchor.Left
+                        $top = [double]$pdfAnchor.Top
+                        $right = $left + [double]$pdfAnchor.Width
+                        $bottom = $top + [double]$pdfAnchor.Height
+                        Assert (([double]$savedButton.Width -gt 0) -and
+                            ([double]$savedButton.Height -gt 0) -and
+                            ([double]$savedButton.Left -ge ($left - 1)) -and
+                            ([double]$savedButton.Top -ge ($top - 1)) -and
+                            (([double]$savedButton.Left + [double]$savedButton.Width) -le ($right + 1)) -and
+                            (([double]$savedButton.Top + [double]$savedButton.Height) -le ($bottom + 1))) '源泉徴収票PDF取込ボタンがB3の表示領域外にあります。'
+                    } finally {
+                        if ($null -ne $pdfAnchor) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($pdfAnchor) }
+                    }
+                    Log 'SAVED_PDF_IMPORT_CONTROL_VISIBLE_AND_BOUND_PASS'
+                }
             } finally {
                 if ($null -ne $savedButton) {
                     [void][Runtime.InteropServices.Marshal]::ReleaseComObject($savedButton)

@@ -1,0 +1,101 @@
+"""Stage a synthetic integrated Excel/VBA review kit; never a release package.
+
+Inputs come only from the versioned baseline and research code. The standard
+build and release paths are unchanged. No reader executable is copied/run.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+from zipfile import ZipFile
+from openpyxl import load_workbook
+
+ROOT = Path(__file__).resolve().parents[1]
+RESEARCH_SHEETS = ("課税所得入力・研究", "研究探索明細", "給与年収・研究", "住宅併用・研究")
+MARKER = "統合検証専用・正式配布HOLD"
+BASE_TITLE = "ふるさと納税 寄附限度額試算    v4.18.36"
+
+def add_research_review(book):
+    from research_direct_input_screen import add_sheets as direct
+    from research_salary_source_free import add_sheets as salary
+    if any(name in book.sheetnames for name in RESEARCH_SHEETS):
+        raise ValueError("INTEGRATION_RESEARCH_SHEET_COLLISION")
+    if book.active.title != "操作画面" or book.active["A1"].value != BASE_TITLE:
+        raise ValueError("INTEGRATION_BASE_TITLE_MISMATCH")
+    direct(book)
+    salary(book)
+    # Keep the production home active and all old formulas/layout untouched.
+    # Formula sheets are visible only in the explicitly non-release review.
+    book["操作画面"]["A1"] = BASE_TITLE + " " + MARKER
+    if book.active.title != "操作画面":
+        raise ValueError("INTEGRATION_ACTIVE_SHEET_CHANGED")
+    return book
+
+def stage(folder):
+    from build_workbook import build
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=False)
+    build(ROOT / "workbook/baseline.xlsx", folder / "Furusato_nouzei.xlsx",
+          integration_review=True)
+    for source in ("tools/setup.ps1", "vba/TaxLawUpdater.bas"):
+        shutil.copyfile(ROOT / source, folder / Path(source).name)
+    (folder / "README.txt").write_text(
+        "統合検証専用・正式配布HOLD\n"
+        "架空入力・PC1実機試験専用。顧客データを入力しない。\n"
+        "PDF読取EXE未同梱。既存の通常版から独立した検証用生成物。\n"
+        "研究結果は通常版の限度額・案件保存・PDF出力に未連携。\n"
+        "正式な納品・公開に使用してはならない。\n", encoding="utf-8")
+    print("INTEGRATION_REVIEW_STAGE_ONLY_NO_READER_NO_RELEASE")
+
+def bind_fixtures(folder, workbook):
+    """Bind same-run synthetic oracle fixtures to the exact staged XLSM bytes."""
+    folder, workbook = Path(folder), Path(workbook)
+    if workbook.name != "Furusato_nouzei.xlsm" or not workbook.is_file():
+        raise ValueError("INTEGRATION_EXPECTED_XLSM_REQUIRED")
+    with ZipFile(workbook) as z:
+        if "xl/vbaProject.bin" not in z.namelist():
+            raise ValueError("INTEGRATION_VBA_PROJECT_MISSING")
+    with workbook.open("rb") as file:
+        book = load_workbook(file, read_only=True)
+        try:
+            if (book.active.title != "操作画面" or MARKER not in book["操作画面"]["A1"].value
+                    or not set(RESEARCH_SHEETS).issubset(book.sheetnames)):
+                raise ValueError("INTEGRATION_WRONG_WORKBOOK_SCOPE")
+        finally:
+            book.close()
+    digest = hashlib.sha256(workbook.read_bytes()).hexdigest()
+    for name, schema, count in (
+        ("expected.json", "direct-taxable-excel-research/v1", 30),
+        ("salary-expected.json", "source-free-salary-research/v1", 52),
+    ):
+        obj = json.loads((folder / name).read_text(encoding="utf-8"))
+        if (obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
+                or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
+                or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
+                or len(obj.get("cases", [])) != count):
+            raise ValueError("INTEGRATION_FIXTURE_PROVENANCE_MISMATCH")
+        original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
+        if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
+            raise ValueError("INTEGRATION_STANDALONE_FIXTURE_HASH_MISMATCH")
+        obj["integratedReview"] = True
+        obj["standaloneBookSha256"] = obj["bookSha256"]
+        obj["bookSha256"] = digest
+        with (folder / ("integrated-" + name)).open("x", encoding="utf-8") as out:
+            json.dump(obj, out, ensure_ascii=False)
+    print("INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    prep = sub.add_parser("stage")
+    prep.add_argument("folder", type=Path)
+    bind = sub.add_parser("bind")
+    bind.add_argument("folder", type=Path)
+    bind.add_argument("workbook", type=Path)
+    args = parser.parse_args()
+    if args.command == "stage":
+        stage(args.folder)
+    else:
+        bind_fixtures(args.folder, args.workbook)

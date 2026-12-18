@@ -3,6 +3,7 @@ Option Explicit
 
 ' Only isolated tests use this nonmodal diagnostic state.
 Private mLastTestFailure As String
+Private mPdfExportStage As Long
 Private mResultUnverified As Boolean
 ' Numeric-only diagnostic for isolated PC1 tests. Never records name/text/paths.
 Private mBatchLastInnerError As Long
@@ -2179,7 +2180,9 @@ End Sub
 Private Function HasSeparateInputs(ByVal screen As Worksheet) As Boolean
     ' Keep case reset and print routing compatible with existing project copies.
     Select Case CStr(screen.Range("A42").Value2)
-        Case "詳細設定 | 申告分離課税（検証版）", "詳細設定 | 課税自治体・申告分離課税（条件限定）"
+        Case "詳細設定 | 申告分離課税（検証版）", _
+             "詳細設定 | 課税自治体・申告分離課税（条件限定）", _
+             "源泉票なし | 課税自治体・所得・分離課税（条件限定）"
             HasSeparateInputs = True
     End Select
 End Function
@@ -2490,6 +2493,11 @@ Private Sub CheckReportAvailable(ByVal screen As Worksheet)
     If Not ResultsAreCurrent() Then
         Err.Raise vbObjectError + 310, , "計算未完了です。古い結果は使用できません。自動計算に戻して再計算してください。"
     End If
+    ' An explicit split request must never fall back to a salary report
+    ' if a future workbook layout is not recognized.
+    If CStr(screen.Range("B44").Value2) = "申告分離" And Not HasSeparateInputs(screen) Then
+        Err.Raise vbObjectError + 111, , "分離課税の入力画面を確認できません。対応版で再計算してください。"
+    End If
     If SeparateMode(screen) Then
         If CStr(screen.Range("B55").Value2) <> "計算可能" Then
             Err.Raise vbObjectError + 111, , CStr(screen.Range("B55").Value2)
@@ -2541,10 +2549,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     Dim i As Long, code As Long, problem As String, openedDetail As Boolean
     Dim screen As Worksheet, previousArea As String, areaChanged As Boolean
     On Error GoTo Failed
+    mPdfExportStage = 10
     Application.Calculate
+    mPdfExportStage = 20
     RevealVerifiedResults
     Set screen = ThisWorkbook.Worksheets("操作画面")
+    mPdfExportStage = 30
     CheckReportAvailable screen
+    mPdfExportStage = 40
     Set fso = CreateObject("Scripting.FileSystemObject")
     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 4)) <> ".pdf" Then
         Err.Raise vbObjectError + 112, , ".pdfの拡張子で保存してください。"
@@ -2564,11 +2576,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     If i > 1000 Then
         Err.Raise vbObjectError + 122, , "PDF用一時ファイル名を確保できません。"
     End If
+    mPdfExportStage = 50
     If SeparateMode(screen) Then
         previousArea = screen.PageSetup.PrintArea
         screen.PageSetup.PrintArea = DetailsPrintArea(screen)
         areaChanged = True
+        mPdfExportStage = 60
         screen.ExportAsFixedFormat Type:=xlTypePDF, Filename:=temporary
+        mPdfExportStage = 70
         screen.PageSetup.PrintArea = previousArea
         areaChanged = False
     Else
@@ -2576,17 +2591,21 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
             ShowDetails
             openedDetail = True
         End If
+        mPdfExportStage = 60
         ThisWorkbook.Worksheets("計算根拠").ExportAsFixedFormat _
             Type:=xlTypePDF, Filename:=temporary
     End If
+    mPdfExportStage = 80
     If Not fso.FileExists(temporary) Then
         Err.Raise vbObjectError + 123, , "PDFの作成を確認できません。"
     End If
     If fso.GetFile(temporary).Size < 500 Then
         Err.Raise vbObjectError + 124, , "生成されたPDFのサイズが不正です。"
     End If
+    mPdfExportStage = 90
     fso.MoveFile temporary, destination
     If openedDetail Then ReturnHome
+    mPdfExportStage = 100
     ExportDetailsToFile = True
     Exit Function
 Failed:
@@ -2602,6 +2621,20 @@ Failed:
     If openedDetail Then ReturnHome
     On Error GoTo 0
     Err.Raise code, "TaxLawUpdater.ExportDetailsToFile", problem
+End Function
+
+' Nonmodal isolated QA diagnostic; identical guarded export, numeric error only.
+Public Function ExportDetailsDiagnosticForTest(ByVal destination As String) As String
+    On Error GoTo Failed
+    mPdfExportStage = 0
+    If ExportDetailsToFile(destination) Then
+        ExportDetailsDiagnosticForTest = "PASS|100|0"
+    Else
+        ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|0"
+    End If
+    Exit Function
+Failed:
+    ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|" & CStr(Err.Number)
 End Function
 
 Public Sub ExportDetails()
