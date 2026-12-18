@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs");
-const {housingTrial,housingMaximum}=require("./salary-return.js");
+const {housingTrial,housingMaximum,housingComparison}=require("./salary-return.js");
 const fixture=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
 assert.equal(fixture.syntheticOnly,true);assert.equal(fixture.release,"HOLD");assert.equal(fixture.housingCases.length,24);
 for(const q of fixture.housingCases){
@@ -16,3 +16,15 @@ for(const q of fixture.housingCases){
 console.log("HOUSING_WEB_PYTHON_PARITY_PASS cases=24 gates=144; synthetic only");
 
 console.log("HOUSING_WEB_MAXIMUM_PARITY_PASS cases=24; synthetic only");
+
+assert.equal(fixture.comparisonCases.length,48);
+for(let i=0;i<48;i++){
+ const q=fixture.housingCases[Math.floor(i/2)],v=fixture.comparisonCases[i];
+ const filing={recipientCount:v.housing.B38,filingRequired:false,otherReturnPlanned:false,applicationConfirmed:true,netMedical:q.cells.B53};
+ const r=housingComparison(q.web,q.cells.B63,q.webHousing,filing);
+ assert.equal(r.status,"RESEARCH");assert.equal(r.certifiedLimit,null);
+ if(v.expected===null)assert.deepEqual([r.oneStopCost,r.difference,r.comparison],[null,null,null]);
+ else assert.deepEqual([r.returnCost,r.oneStopCost,r.difference,r.comparison],[v.expected.B43,v.expected.B44,v.expected.B45,{"ワンストップが低額":"ONE_STOP_LOWER","確定申告が低額":"RETURN_LOWER","同額":"EQUAL"}[v.expected.B46]]);
+ for(const patch of [{filingRequired:true},{otherReturnPlanned:true},{applicationConfirmed:false}])assert.equal(housingComparison(q.web,q.cells.B63,q.webHousing,{...filing,...patch}).comparison,null);
+}
+console.log("HOUSING_WEB_COMPARISON_PARITY_PASS cases=48 gates=144; synthetic only");
