@@ -65,4 +65,29 @@ function housingMaximum(c,h){
  }
  return hold;
 }
-if(typeof module!=="undefined")module.exports={returnTrial,housingTrial,housingMaximum};
+
+function housingComparison(c,d,h,filing){
+ const hold={status:"HOLD",certifiedLimit:null};
+ if(!filing||!Number.isSafeInteger(filing.recipientCount)||filing.recipientCount<1||filing.recipientCount>1788||!["filingRequired","otherReturnPlanned","applicationConfirmed"].every(k=>typeof filing[k]==="boolean")||!Number.isSafeInteger(filing.netMedical)||filing.netMedical<0||filing.netMedical>100000000)return hold;
+ const q=housingTrial(c,d,h);
+ if(q.status!=="RESEARCH")return hold;
+ const result={status:"RESEARCH",returnCost:q.cost,oneStopCost:null,difference:null,comparison:null,certifiedLimit:null};
+ if(filing.recipientCount>5||filing.filingRequired||filing.otherReturnPlanned||!filing.applicationConfirmed||h.moveYear===h.year||filing.netMedical>0)return result;
+ const n=Math.floor((c.income-c.nationalDeductions)/1000)*1000;
+ const principal=n<=1950000?n*5/100:n<=3300000?n*10/100-97500:n<=6950000?n*20/100-427500:n*23/100-636000;
+ const transfer=Math.min(Math.max(0,h.possible-principal),q.before.cap);
+ const r=c.residentTaxable,pd=c.personalDifference,x=d-2000,ratio=BigInt(c.ratioPpm);
+ const levy=BigInt(r)*100000n-BigInt(Math.min(r*2,r<=2000000?Math.min(pd,r):Math.max(50000,pd-r+2000000)))*50000n;
+ let local=0;
+ for(const share of c.municipality==="standard"?[3n,2n]:[4n,1n]){
+ const raw=levy*share/5n,base=raw/100000000n*100n;
+ const request=BigInt(transfer)*1000000n*share/5n,housing=request<raw?request:raw;
+ const special=BigInt(x)*ratio*share/5n,cap=base*200000n;
+ const credit=BigInt(x)*100000n*share/5n*ratio+(special<cap?special:cap)*900000n;
+ const net=(raw-housing)*ratio-credit;
+ local+=Number(net>0n?net/(100000000n*ratio)*100n:0n);
+ }
+ const cost=d-q.before.local+local,delta=q.cost-cost;
+ return {...result,oneStopCost:cost,difference:delta,comparison:delta>0?"ONE_STOP_LOWER":delta<0?"RETURN_LOWER":"EQUAL"};
+}
+if(typeof module!=="undefined")module.exports={returnTrial,housingTrial,housingMaximum,housingComparison};
