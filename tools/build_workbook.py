@@ -53,7 +53,7 @@ def income_tax_progressive(taxable):
     )
 
 
-def build(source, output):
+def build(source, output, *, integration_review=False):
     # The frozen source contains overlapping A71:I71 and E71:F71 merges.
     # Repackage without modifying source, formulas, or tax-master values.
     # Windows Excel rejects the original OOXML but accepts a fresh copy.
@@ -1610,6 +1610,11 @@ def build(source, output):
         sheet.sheet_state = "visible" if sheet in (home, relatives, batch, editor) else "veryHidden"
         sheet.sheet_view.tabSelected = sheet == home
     book.active = 0
+    # Only the explicitly requested *non-release* integration review contains
+    # the research modules. The regular build and packaging route never do.
+    if integration_review:
+        from integrated_excel_review import add_research_review
+        add_research_review(book)
     # Retain a complete first-open calculation while allowing Excel to use
     # smart dependency recalculation thereafter. This is isolated to the
     # v4.18.3 review; compare its xlPending state in a freshly owned Excel
