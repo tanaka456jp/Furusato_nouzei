@@ -11,7 +11,7 @@ from zipfile import BadZipFile, ZipFile
 
 from openpyxl import Workbook, load_workbook
 
-from integrated_excel_review import BASE_TITLE, MARKER, RESEARCH_SHEETS, bind_fixtures
+from integrated_excel_review import BASE_TITLE, MARKER, RESEARCH_SHEETS, RESEARCH_FORMULA_ANCHORS, bind_fixtures
 
 HEAD = "a" * 40
 RUN = "44000000000"
@@ -77,7 +77,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                            for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
 
-    def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None, states=None):
+    def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None, states=None, omit_formula=None):
         if vba is None:
             vba = (b"synthetic fixture marker, not executable",)
         book = Workbook()
@@ -86,12 +86,20 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         for name in RESEARCH_SHEETS:
             sheet = book.create_sheet(name)
             sheet.sheet_state = (states or {}).get(name, "hidden" if name == "研究探索明細" else "visible")
+            for address in RESEARCH_FORMULA_ANCHORS[name]:
+                sheet[address] = 0 if (name, address) == omit_formula else "=1+1"
         book.save(self.workbook)
         book.close()
         with ZipFile(self.workbook, "a") as zipped, warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="Duplicate name:.*")
             for project in vba:
                 zipped.writestr("xl/vbaProject.bin", project)
+
+    def test_values_only_formula_anchor_cannot_bind(self):
+        self.make_workbook(omit_formula=("住宅併用・研究", "B43"))
+        with self.assertRaisesRegex(ValueError, "RESEARCH_FORMULA_REQUIRED"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def test_salary_case_requires_complete_input_fields(self):
         data = json.loads((self.root / "salary-expected.json").read_text())

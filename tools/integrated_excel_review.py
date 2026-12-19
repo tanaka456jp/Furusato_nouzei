@@ -19,6 +19,12 @@ from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_SHEETS = ("課税所得入力・研究", "研究探索明細", "給与年収・研究", "住宅併用・研究")
+RESEARCH_FORMULA_ANCHORS = {
+    "課税所得入力・研究": ("B29", "B31", "B55"),
+    "研究探索明細": ("A2", "B2", "C2"),
+    "給与年収・研究": ("B13", "B19", "B67"),
+    "住宅併用・研究": ("B27", "B43", "B46"),
+}
 MARKER = "統合検証専用・正式配布HOLD"
 BASE_TITLE = "ふるさと納税 寄附限度額試算    v4.18.36"
 MAX_REVIEW_VBA_BYTES = 25 * 1024 * 1024
@@ -311,6 +317,11 @@ def bind_fixtures(folder, workbook):
                 expected_state = "hidden" if name == "研究探索明細" else "visible"
                 if book[name].sheet_state != expected_state:
                     raise ValueError("INTEGRATION_RESEARCH_SHEET_VISIBILITY")
+                # Non-release kit metadata alone is insufficient after a
+                # sheet has been replaced with values or an empty template.
+                if any(book[name][address].data_type != "f"
+                       for address in RESEARCH_FORMULA_ANCHORS[name]):
+                    raise ValueError("INTEGRATION_RESEARCH_FORMULA_REQUIRED")
         finally:
             book.close()
     digest = hashlib.sha256(staged_bytes).hexdigest()
