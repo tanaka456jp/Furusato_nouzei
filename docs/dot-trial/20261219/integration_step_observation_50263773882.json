@@ -1,0 +1,14 @@
+{
+  "source_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "run_id": "50263773882",
+  "run_attempt": "1",
+  "job_id": 155029962784,
+  "job_conclusion": "failure",
+  "workbook_sha256": null,
+  "observed_steps": [
+    {
+      "name": "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)",
+      "conclusion": "failure"
+    }
+  ]
+}
