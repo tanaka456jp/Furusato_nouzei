@@ -92,6 +92,25 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                         self.bind()
                     self.assertEqual(self.outputs(), [])
 
+    def test_ambiguous_or_nonstandard_json_cannot_be_bound(self):
+        salary = self.root / "salary-expected.json"
+        original = salary.read_text()
+        for raw, reason in (
+            ('{"release":"PASS",' + original[1:], "DUPLICATE_FIELD"),
+            (original.replace('"fixture": 0', '"fixture": false, "fixture": 0', 1),
+             "DUPLICATE_FIELD"),
+            (original.replace('"fixture": 0', '"fixture": NaN', 1), "NONFINITE_NUMBER"),
+            (original.replace('"fixture": 0', '"fixture": Infinity', 1), "NONFINITE_NUMBER"),
+        ):
+            with self.subTest(reason=reason, prefix=raw[:35]):
+                for output in self.outputs():
+                    output.unlink()
+                salary.write_text(raw)
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.bind()
+                self.assertEqual(self.outputs(), [])
+                self.assertEqual(salary.read_text(), raw)
+
     def test_existing_second_binding_is_not_changed_or_supplemented(self):
         existing = self.root / "integrated-salary-expected.json"
         existing.write_bytes(b"earlier binding")

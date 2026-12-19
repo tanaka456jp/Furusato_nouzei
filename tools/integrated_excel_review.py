@@ -49,6 +49,19 @@ def stage(folder):
         "正式な納品・公開に使用してはならない。\n", encoding="utf-8")
     print("INTEGRATION_REVIEW_STAGE_ONLY_NO_READER_NO_RELEASE")
 
+def _unique_fixture_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("INTEGRATION_FIXTURE_DUPLICATE_FIELD")
+        fields[key] = value
+    return fields
+
+
+def _reject_nonfinite_fixture(_):
+    raise ValueError("INTEGRATION_FIXTURE_NONFINITE_NUMBER")
+
+
 def bind_fixtures(folder, workbook):
     """Bind same-run synthetic oracle fixtures to the exact staged XLSM bytes."""
     folder, workbook = Path(folder), Path(workbook)
@@ -72,7 +85,9 @@ def bind_fixtures(folder, workbook):
         ("salary-expected.json", "source-free-salary-research/v1",
          {"cases": 52, "returnCases": 12, "housingCases": 24, "comparisonCases": 48}),
     ):
-        obj = json.loads((folder / name).read_text(encoding="utf-8"))
+        obj = json.loads((folder / name).read_text(encoding="utf-8"),
+                         object_pairs_hook=_unique_fixture_fields,
+                         parse_constant=_reject_nonfinite_fixture)
         if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
                 or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
                 or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
