@@ -27,6 +27,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def fake_direct_case(index):
+    return {"cells": {"B4":2026,"B5":"同額","B9":index,"B10":10,"C9":None,"C10":None,
+                      "B14":1000,"B15":0,"B16":0,"B17":"照合済","B19":0,
+                      "B26":"標準市町村","B27":2000},
+            "expected": dict.fromkeys(("B29","B30","B31","B48","B49"),0),
+            "grid": {"B52":"総合＋一般長期","B53":1000,"B54":3,"B55":100,"B57":None},
+            "ordinaryGrid": {"B52":"総合課税内のみ","B53":1000,"B54":3,"B55":100,"B57":None}}
+
+
 def fake_case(group, index):
     if group == "returnCases":
         return {"year": 2026, "municipality": "standard", "donation": index + 1000}
@@ -59,7 +68,8 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 "schema": schema, "sourceSha": HEAD, "runId": RUN, "runAttempt": ATTEMPT,
                 "syntheticOnly": True, "release": "HOLD",
                 "bookSha256": digest(source),
-                **{group: [fake_case(group, i) for i in range(count)] for group, count in groups.items()},
+                **{group: [fake_direct_case(i) if manifest=="expected.json" else fake_case(group,i)
+                           for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
 
     def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None):
@@ -179,7 +189,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
     def test_numeric_spelling_does_not_turn_duplicate_into_a_distinct_case(self):
         path = self.root / "expected.json"
         data = json.loads(path.read_text(encoding="utf-8"))
-        data["cases"][1]["cells"]["B5"] = float(data["cases"][0]["cells"]["B5"])
+        data["cases"][1]["cells"]["B9"] = float(data["cases"][0]["cells"]["B9"])
         path.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "DUPLICATE_CASE_INPUT"):
             self.bind()
@@ -380,6 +390,33 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         self.bind()
         generated = json.loads((self.root / "integrated-salary-expected.json").read_text())
         self.assertIsNone(generated["housingCases"][0]["expected"]["B57"])
+
+    def test_direct_missing_expectation_does_not_silently_become_zero(self):
+        path = self.root / "expected.json"
+        data = json.loads(path.read_text())
+        del data["cases"][0]["expected"]["B49"]
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_DIRECT_CASE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_direct_missing_fallback_grid_cannot_bind(self):
+        path = self.root / "expected.json"
+        data = json.loads(path.read_text())
+        del data["cases"][0]["ordinaryGrid"]["B57"]
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_DIRECT_CASE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_direct_expected_boolean_cannot_be_coerced(self):
+        path = self.root / "expected.json"
+        data = json.loads(path.read_text())
+        data["cases"][0]["expected"]["B48"] = True
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "INVALID_DIRECT_CASE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold(self):
         raw = [digest(self.root / spec[0]) for spec in SPECS]

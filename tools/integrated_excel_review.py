@@ -146,6 +146,34 @@ def _check_output_contract(group, row):
         raise ValueError("INTEGRATION_FIXTURE_INVALID_EXPECTED_RESULTS")
 
 
+DIRECT_INPUT_FIELDS = frozenset("B4 B5 B9 B10 C9 C10 B14 B15 B16 B17 B19 B26 B27".split())
+DIRECT_EXPECTED_FIELDS = frozenset("B29 B30 B31 B48 B49".split())
+DIRECT_GRID_FIELDS = frozenset("B52 B53 B54 B55 B57".split())
+
+
+def _check_direct_case_contract(row):
+    # The real Excel reader addresses these keys explicitly; an absent key
+    # otherwise looks like blank input or zero expected output.
+    for key, fields in (("cells", DIRECT_INPUT_FIELDS), ("expected", DIRECT_EXPECTED_FIELDS),
+                        ("grid", DIRECT_GRID_FIELDS), ("ordinaryGrid", DIRECT_GRID_FIELDS)):
+        values = row.get(key)
+        if type(values) is not dict or set(values) != fields:
+            raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_DIRECT_CASE")
+    cells = row["cells"]
+    text_fields = {"B5", "B17", "B26"}
+    if (any(type(cells[key]) is not str or not cells[key].strip() for key in text_fields)
+            or any(not _is_finite_number(cells[key]) for key in DIRECT_INPUT_FIELDS - text_fields - {"C9", "C10"})
+            or any(cells[key] is not None and not _is_finite_number(cells[key]) for key in ("C9", "C10"))
+            or any(not _is_finite_number(value) for value in row["expected"].values())):
+        raise ValueError("INTEGRATION_FIXTURE_INVALID_DIRECT_CASE")
+    for group, label in (("grid", "総合＋一般長期"), ("ordinaryGrid", "総合課税内のみ")):
+        grid = row[group]
+        if grid["B52"] != label or any(
+                grid[key] is not None and not _is_finite_number(grid[key])
+                for key in DIRECT_GRID_FIELDS - {"B52"}):
+            raise ValueError("INTEGRATION_FIXTURE_INVALID_DIRECT_CASE")
+
+
 def _check_distinct_case_inputs(group, rows):
     if group == "returnCases":
         keys = ("year", "municipality", "donation")
@@ -224,6 +252,9 @@ def bind_fixtures(folder, workbook):
                        for group, count in groups.items())):
             raise ValueError("INTEGRATION_FIXTURE_PROVENANCE_MISMATCH")
         for group in groups:
+            if schema == "direct-taxable-excel-research/v1":
+                for case in obj[group]:
+                    _check_direct_case_contract(case)
             _check_distinct_case_inputs(group, obj[group])
         original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
         if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
