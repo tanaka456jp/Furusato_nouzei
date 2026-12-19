@@ -13,13 +13,15 @@ import shutil
 from tempfile import TemporaryDirectory
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
+from zlib import error as decompression_error
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_SHEETS = ("課税所得入力・研究", "研究探索明細", "給与年収・研究", "住宅併用・研究")
 MARKER = "統合検証専用・正式配布HOLD"
 BASE_TITLE = "ふるさと納税 寄附限度額試算    v4.18.36"
+MAX_REVIEW_VBA_BYTES = 25 * 1024 * 1024
 
 def add_research_review(book):
     from research_direct_input_screen import add_sheets as direct
@@ -279,6 +281,20 @@ def bind_fixtures(folder, workbook):
             raise ValueError("INTEGRATION_VBA_PROJECT_MISSING")
         if len(projects) != 1 or projects[0].is_dir() or projects[0].file_size <= 0:
             raise ValueError("INTEGRATION_VBA_PROJECT_AMBIGUOUS_OR_EMPTY")
+        project = projects[0]
+        if project.file_size > MAX_REVIEW_VBA_BYTES:
+            raise ValueError("INTEGRATION_VBA_PROJECT_TOO_LARGE")
+        # openpyxl does not read VBA in this mode. Read the entry to EOF
+        # for ZIP CRC/size integrity only; never parse or run VBA.
+        try:
+            size = 0
+            with z.open(project) as module:
+                while chunk := module.read(64 * 1024):
+                    size += len(chunk)
+        except (BadZipFile, EOFError, decompression_error) as exc:
+            raise ValueError("INTEGRATION_VBA_PROJECT_DAMAGED") from exc
+        if size != project.file_size:
+            raise ValueError("INTEGRATION_VBA_PROJECT_DAMAGED")
     with BytesIO(staged_bytes) as file:
         book = load_workbook(file, read_only=True)
         try:

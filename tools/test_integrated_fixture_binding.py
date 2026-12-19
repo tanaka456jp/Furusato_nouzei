@@ -7,7 +7,7 @@ import unittest
 import warnings
 from pathlib import Path
 from unittest.mock import patch
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 from openpyxl import Workbook, load_workbook
 
@@ -166,6 +166,23 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "VBA_PROJECT_AMBIGUOUS_OR_EMPTY"):
                     self.bind()
                 self.assertEqual(self.outputs(), [])
+
+    def test_vba_project_is_checked_for_zip_integrity_before_binding(self):
+        original = ZipFile.open
+        def broken_archive_handle(book, member, *args, **kwargs):
+            if getattr(member, "filename", member) == "xl/vbaProject.bin":
+                raise BadZipFile("synthetic storage corruption")
+            return original(book, member, *args, **kwargs)
+        with patch.object(ZipFile, "open", broken_archive_handle):
+            with self.assertRaisesRegex(ValueError, "INTEGRATION_VBA_PROJECT_DAMAGED"):
+                self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_review_project_size_limit_uses_stream_metadata(self):
+        with patch("integrated_excel_review.MAX_REVIEW_VBA_BYTES", 1):
+            with self.assertRaisesRegex(ValueError, "INTEGRATION_VBA_PROJECT_TOO_LARGE"):
+                self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def bind(self):
         with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN, "GITHUB_RUN_ATTEMPT": ATTEMPT}):
