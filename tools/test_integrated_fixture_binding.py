@@ -68,6 +68,29 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             for project in vba:
                 zipped.writestr("xl/vbaProject.bin", project)
 
+    def test_matching_but_malformed_source_sha_never_binds(self):
+        for value in ("a" * 39, "A" * 40, "0" * 39 + "z"):
+            with self.subTest(value=value):
+                self.reject_bad_identity("sourceSha", "GITHUB_SHA", value, "SOURCE_SHA_REQUIRED")
+
+    def test_matching_but_noncanonical_run_id_never_binds(self):
+        for value in ("0", "044000000000", "+4", "４"):
+            with self.subTest(value=value):
+                self.reject_bad_identity("runId", "GITHUB_RUN_ID", value, "RUN_ID_REQUIRED")
+
+    def reject_bad_identity(self, key, environment, value, expected):
+        for manifest, *_ in SPECS:
+            path = self.root / manifest
+            data = json.loads(path.read_text(encoding="utf-8"))
+            defaults = {"sourceSha": HEAD, "runId": RUN}
+            data.update(defaults | {key: value})
+            path.write_text(json.dumps(data), encoding="utf-8")
+        env = {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN, "GITHUB_RUN_ATTEMPT": ATTEMPT}
+        with patch.dict(os.environ, env | {environment: value}):
+            with self.assertRaisesRegex(ValueError, expected):
+                bind_fixtures(self.root, self.workbook)
+        self.assertEqual(self.outputs(), [])
+
     def test_marker_without_exact_review_title_cannot_bind(self):
         for wrong in (MARKER, "別バージョン " + MARKER, BASE_TITLE + " " + MARKER + " (copy)"):
             with self.subTest(wrong=wrong):

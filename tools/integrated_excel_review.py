@@ -92,7 +92,13 @@ def _check_distinct_case_inputs(group, rows):
 def bind_fixtures(folder, workbook):
     """Bind same-run synthetic oracle fixtures to the exact staged XLSM bytes."""
     folder, workbook = Path(folder), Path(workbook)
+    source_head = os.environ.get("GITHUB_SHA", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
     attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", source_head):
+        raise ValueError("INTEGRATION_SOURCE_SHA_REQUIRED")
+    if not re.fullmatch(r"[1-9][0-9]*", run_id):
+        raise ValueError("INTEGRATION_RUN_ID_REQUIRED")
     if not re.fullmatch(r"[1-9][0-9]*", attempt):
         raise ValueError("INTEGRATION_RUN_ATTEMPT_REQUIRED")
     if workbook.name != "Furusato_nouzei.xlsm" or not workbook.is_file():
@@ -125,8 +131,8 @@ def bind_fixtures(folder, workbook):
         obj = json.loads((folder / name).read_text(encoding="utf-8"),
                          object_pairs_hook=_unique_fixture_fields,
                          parse_constant=_reject_nonfinite_fixture)
-        if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
-                or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
+        if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != source_head
+                or obj.get("runId") != run_id
                 or obj.get("runAttempt") != attempt
                 or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
                 or any(not isinstance(obj.get(group), list)
