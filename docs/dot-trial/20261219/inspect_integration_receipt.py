@@ -58,21 +58,32 @@ def inspect(evidence, receipt=None):
     if evidence.get("job_status") != "completed":
         return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
     if evidence.get("job_conclusion") != "success":
+        # Keep the overall job on HOLD. A receipt from an earlier successful
+        # synthetic step is separately observable on the deliberately halted PR route.
+        if evidence.get("job_conclusion") == "failure" and _receipt_reason(evidence, receipt) is None:
+            result["earlier_step_receipt"] = "SYNTHETIC_FIELDS_MATCH_ONLY"
         return result | {"reason":"OBSERVED_JOB_NOT_SUCCESSFUL"}
+    receipt_issue = _receipt_reason(evidence, receipt)
+    if receipt_issue is not None:
+        return result | {"reason":receipt_issue}
+    return result | {"reason":"SYNTHETIC_RECEIPT_MATCH_ONLY", "receipt_scope":"SYNTHETIC_ONLY"}
+
+
+def _receipt_reason(evidence, receipt):
     if type(receipt) is not dict:
-        return result | {"reason":"MISSING_RECEIPT"}
+        return "MISSING_RECEIPT"
     if not (type(evidence.get("workbook_sha256")) is str and HEX.fullmatch(evidence["workbook_sha256"])):
-        return result | {"reason":"EXPECTED_WORKBOOK_HASH_UNVERIFIED"}
+        return "EXPECTED_WORKBOOK_HASH_UNVERIFIED"
     if set(receipt) != set(FIXED) | set(MATCH) | {"elapsed_seconds"}:
-        return result | {"reason":"RECEIPT_FIELDS_MISMATCH"}
+        return "RECEIPT_FIELDS_MISMATCH"
     if any(type(receipt[k]) is not str or receipt[k] != evidence[k] for k in MATCH):
-        return result | {"reason":"RECEIPT_IDENTITY_MISMATCH"}
+        return "RECEIPT_IDENTITY_MISMATCH"
     if any(type(receipt[k]) is not type(v) or receipt[k] != v for k,v in FIXED.items()):
-        return result | {"reason":"RECEIPT_SCOPE_MISMATCH"}
+        return "RECEIPT_SCOPE_MISMATCH"
     elapsed = receipt["elapsed_seconds"]
     if (type(elapsed) not in (float,int) or not 0 <= elapsed <= 86400 or not isfinite(elapsed)):
-        return result | {"reason":"INVALID_RECEIPT_DURATION"}
-    return result | {"reason":"SYNTHETIC_RECEIPT_MATCH_ONLY", "receipt_scope":"SYNTHETIC_ONLY"}
+        return "INVALID_RECEIPT_DURATION"
+    return None
 
 
 if __name__ == "__main__":

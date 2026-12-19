@@ -38,6 +38,26 @@ class IntegrationReceiptTest(unittest.TestCase):
         changed = self.e | {"job_status": "in_progress"}
         self.assertEqual(inspect(changed, self.r)["reason"], "OBSERVED_JOB_NOT_COMPLETED")
 
+    def test_earlier_step_receipt_does_not_turn_job_failure_into_pass(self):
+        evidence = self.e | {"job_conclusion": "failure"}
+        result = inspect(evidence, self.r)
+        self.assertEqual(result["reason"], "OBSERVED_JOB_NOT_SUCCESSFUL")
+        self.assertEqual(result["earlier_step_receipt"], "SYNTHETIC_FIELDS_MATCH_ONLY")
+        self.assertEqual(result["gate"], "HOLD")
+        self.assertEqual(result["release"], "HOLD")
+        self.assertEqual(result["artifact_authenticity"], "NOT_VERIFIED")
+
+    def test_failed_job_earlier_step_needs_matching_receipt(self):
+        evidence = self.e | {"job_conclusion":"failure"}
+        for receipt in (None, self.r | {"run_attempt":"1"}, self.r | {"reader_exe_executed":True}):
+            self.assertNotIn("earlier_step_receipt", inspect(evidence, receipt))
+        self.assertNotIn("earlier_step_receipt", inspect(evidence | {"workbook_sha256":None}, self.r))
+
+    def test_cancelled_job_and_failed_step_do_not_get_earlier_receipt_status(self):
+        self.assertNotIn("earlier_step_receipt", inspect(self.e | {"job_conclusion":"cancelled"}, self.r))
+        self.e["observed_steps"][0]["conclusion"]="failure"
+        self.assertNotIn("earlier_step_receipt", inspect(self.e | {"job_conclusion":"failure"}, self.r))
+
     def test_missing_job_identity_cannot_match(self):
         for value in (None, True, "155029962784", -1):
             with self.subTest(value=value):

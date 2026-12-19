@@ -1,0 +1,52 @@
+{
+  "scheduled_for": "2026-12-19T18:24:27Z",
+  "actual_work_started_utc": "2026-12-19T18:23:58.648Z",
+  "prepublish_verified_through_utc": "2026-12-19T18:25:11.098Z",
+  "prepublish_wall_seconds": 72.45,
+  "source_parent": "7f6972c70e054262bb880dce57cfb78a0c805efb",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "PASS_OFFLINE_EVIDENCE_TOOL_ONLY",
+  "change": "Separate a validated earlier synthetic step receipt from a failed overall job; never change the job, Windows or release verdict.",
+  "new_test_cases": 3,
+  "linux_receipt_tests": 14,
+  "archived_failed_case_confirmed_not_promoted": true,
+  "run": 50263773882,
+  "attempt": 1,
+  "job": 155029962784,
+  "archive_metadata_only": true,
+  "observed_steps": [
+    [
+      "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)",
+      "failure"
+    ],
+    [
+      "Independent VBAUpdater sandbox project push (HOLD diagnostic)",
+      "skipped"
+    ],
+    [
+      "Compare independent 41 Excel / GAS synthetic cases (HOLD diagnostic)",
+      "skipped"
+    ],
+    [
+      "Apex One operator confirmation gate (reader EXE not started)",
+      "skipped"
+    ],
+    [
+      "Upload setup diagnostics",
+      "success"
+    ],
+    [
+      "Clean temporary acceptance data",
+      "success"
+    ]
+  ],
+  "diagnostic_artifact": 17211649011,
+  "route_scope": "A PR9 integrated success may be followed by disposable VBAUpdater push diagnostic and pinned GAS-reference numerical comparison before the manual-only Reader gate. The archived run skipped these; do not authorize restart as a single-step operation.",
+  "windows_this_slot": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "internal_agents": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Before any permitted exact PR9 Windows rerun, validate the entire workflow scope and distinguish completed synthetic step receipt from whole-job or operator/release acceptance."
+}
