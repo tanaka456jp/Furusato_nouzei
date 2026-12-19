@@ -15,6 +15,7 @@ FIXED = {"schema":"furusato-integrated-review-acceptance/v1",
          "release_decision":"HOLD"}
 MATCH = ("source_head", "workbook_sha256", "run_id", "run_attempt")
 STEP = "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)"
+PRETEST_NOT_PROVIDED = object()
 PRETEST_FIELDS = {"schema", "phase", "workbook_role", "source_head", "run_id", "run_attempt", "job_id", "workbook_sha256"}
 
 
@@ -31,7 +32,7 @@ def parse(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
-def inspect(evidence, receipt=None, pretest=None):
+def inspect(evidence, receipt=None, pretest=PRETEST_NOT_PROVIDED):
     result = {"synthetic_excel_step":"NOT_VERIFIED", "gate":"HOLD",
               "release":"HOLD", "reader_exe":"NOT_VERIFIED",
               "artifact_authenticity":"NOT_VERIFIED"}
@@ -58,7 +59,7 @@ def inspect(evidence, receipt=None, pretest=None):
         return result | {"reason":"OBSERVED_STEP_NOT_SUCCESSFUL"}
     if evidence.get("job_status") != "completed":
         return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
-    if pretest is not None:
+    if pretest is not PRETEST_NOT_PROVIDED:
         witness_issue = _pretest_reason(evidence, pretest)
         if witness_issue is not None:
             return result | {"reason":witness_issue}
@@ -118,5 +119,5 @@ if __name__ == "__main__":
     parser.add_argument("--pretest",type=Path,help="separately acquired pre-parity identity metadata")
     args = parser.parse_args()
     print(json.dumps(inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None,
-                             parse(args.pretest) if args.pretest else None),
+                             parse(args.pretest) if args.pretest else PRETEST_NOT_PROVIDED),
                      ensure_ascii=False, indent=2))

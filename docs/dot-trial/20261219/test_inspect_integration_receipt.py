@@ -1,5 +1,7 @@
 import json
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from inspect_integration_receipt import FIXED, MATCH, STEP, inspect, parse
@@ -91,6 +93,19 @@ class IntegrationReceiptTest(unittest.TestCase):
         self.assertEqual(out["reason"],"OBSERVED_STEP_NOT_SUCCESSFUL")
         self.assertNotIn("pretest_identity",out)
         self.assertEqual(out["release"],"HOLD")
+
+    def test_cli_explicit_null_pretest_is_not_omitted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            loc = Path(folder)
+            for label, data in (("evidence",self.e),("receipt",self.r),("pretest",None)):
+                (loc / label).write_text(json.dumps(data),encoding="utf-8")
+            cmd = [sys.executable,str(Path(__file__).with_name("inspect_integration_receipt.py")),
+                   str(loc/"evidence"),"--receipt",str(loc/"receipt")]
+            original = subprocess.run(cmd,check=True,capture_output=True,text=True)
+            explicit = subprocess.run(cmd+["--pretest",str(loc/"pretest")],check=True,capture_output=True,text=True)
+            self.assertEqual(json.loads(original.stdout)["reason"],"SYNTHETIC_RECEIPT_MATCH_ONLY")
+            self.assertEqual(json.loads(explicit.stdout)["reason"],"INVALID_PRETEST_IDENTITY")
+            self.assertEqual(json.loads(explicit.stdout)["gate"],"HOLD")
 
     def test_missing_job_identity_cannot_match(self):
         for value in (None, True, "155029962784", -1):
