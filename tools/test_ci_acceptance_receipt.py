@@ -1,9 +1,11 @@
 """Synthetic tests for the exact-head CI receipt, never actual taxpayer data."""
-import copy
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -95,12 +97,56 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_SHA256_MISMATCH"):
             self.run_gate()
 
-    def test_duplicate_or_extra_members_rejected(self):
+    def test_extra_member_rejected(self):
         with ZipFile(self.archive, "a") as zipped:
             zipped.writestr("extra-secret.txt", b"must not enter CI output")
         report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
         with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
             self.run_gate(report=report)
+
+    def test_duplicate_member_rejected(self):
+        # Keep the filenames' set unchanged; only the number of entries differs.
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Duplicate name:", category=UserWarning)
+            with ZipFile(self.archive, "a") as zipped:
+                zipped.writestr("README.txt", README)
+        report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+        with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
+            self.run_gate(report=report)
+
+    def invoke_cli(self, output, excel_status="success"):
+        review = self.archive.with_suffix(".json")
+        review.write_text(json.dumps(self.report), encoding="utf-8")
+        return subprocess.run([
+            sys.executable, str(Path(__file__).with_name("record_ci_acceptance.py")),
+            "--head-sha", HEAD, "--run-id", "44000000000",
+            "--static", "success", "--windows-compat", "success",
+            "--excel", excel_status, "--document-reader", "success",
+            "--review", str(review), "--archive", str(self.archive),
+            "--output", str(output),
+        ], capture_output=True, text=True, timeout=20)
+
+    def test_cli_failed_excel_job_does_not_create_receipt(self):
+        output = self.archive.with_name("receipt.json")
+        result = self.invoke_cli(output, excel_status="failure")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("PREREQUISITE_CI_JOB_NOT_SUCCESS", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_cli_synthetic_receipt_stays_on_release_hold_and_is_not_overwritten(self):
+        output = self.archive.with_name("receipt.json")
+        result = self.invoke_cli(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        before = output.read_bytes()
+        receipt = json.loads(before)
+        self.assertEqual(receipt["head_sha"], HEAD)
+        self.assertEqual(receipt["release_decision"], "HOLD")
+        self.assertEqual(receipt["physical_and_tax_review"], "NOT_VERIFIED")
+        self.assertEqual(receipt["macro_and_executable_signature"], "NOT_VERIFIED")
+        result = self.invoke_cli(output)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("REFUSE_TO_OVERWRITE_CI_EVIDENCE", result.stderr)
+        self.assertEqual(output.read_bytes(), before)
 
     def test_missing_review_warning_rejected(self):
         with ZipFile(self.archive, "w", ZIP_DEFLATED) as zipped:
