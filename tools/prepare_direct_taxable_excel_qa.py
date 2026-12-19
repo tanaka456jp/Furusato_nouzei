@@ -42,7 +42,7 @@ def main():
                                   ordinaryGrid=grid_expected(ordinary,"総合課税内のみ")))
     assert len(cases)==30
     manifest={"schema":"direct-taxable-excel-research/v1","sourceSha":os.environ["GITHUB_SHA"],
-        "runId":os.environ["GITHUB_RUN_ID"],"bookSha256":hashlib.sha256(book.read_bytes()).hexdigest(),
+        "runId":os.environ["GITHUB_RUN_ID"],"runAttempt":os.environ.get("GITHUB_RUN_ATTEMPT"),"bookSha256":hashlib.sha256(book.read_bytes()).hexdigest(),
         "syntheticOnly":True,"release":"HOLD","cases":cases}
     (root/"expected.json").write_text(json.dumps(manifest,ensure_ascii=False),encoding="utf-8")
     salary=root/"salary.xlsx"
@@ -144,7 +144,7 @@ def main():
             expected=None if q["comparison"] is None else dict(B43=q["return_research_cost"],B44=q["one_stop_research_cost"],B45=q["difference"],B46={"ONE_STOP_LOWER":"ワンストップが低額","RETURN_LOWER":"確定申告が低額","EQUAL":"同額"}[q["comparison"]])
             comparison_cases.append(dict(cells=c,housing=dict(h,B38=count,B39="なし",B40="なし",B41="照合済"),expected=expected))
     assert len(comparison_cases)==48
-    sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],
+    sm=dict(schema="source-free-salary-research/v1",sourceSha=os.environ["GITHUB_SHA"],runId=os.environ["GITHUB_RUN_ID"],runAttempt=os.environ.get("GITHUB_RUN_ATTEMPT"),
         bookSha256=hashlib.sha256(salary.read_bytes()).hexdigest(),syntheticOnly=True,release="HOLD",cases=salary_cases,returnCases=return_cases,housingCases=housing_cases,comparisonCases=comparison_cases)
     (root/"salary-expected.json").write_text(json.dumps(sm,ensure_ascii=False),encoding="utf-8")
 if __name__=="__main__":main()

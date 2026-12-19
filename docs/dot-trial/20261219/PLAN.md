@@ -11,3 +11,7 @@
 PR #9 の実行50263773882で、合成Excel統合試験が PowerShell の予約変数 $HOME への上書きで失敗。C#や税額式ではなく試験コードだけの局所障害。対象シート参照名を $operationSheet に変更し、値の確認とCOM参照解放は維持。Linux静的回帰3件、旧版の衝突検出→修正版合格。Windows Excel比較は再実行せず、元PRの失敗を合格に変更しない。次は他の独立した試験側の差分または再発確認をソース上で調べる。
 
 試験の記録: [初回Linuxログ](slot00-linux.log)。Windows及び正式配布は未実施。
+
+## 独立試験: 同一Runの再試行を分離
+- 統合証跡は正本SHA、GitHub run ID、run attempt、XLSMのSHAに結び付ける。前のattemptと同じrun IDでも紐付けを拒否する。給与・課税所得の両PowerShell読取側は、統合モードに限ってExcel起動前にattemptを照合する。
+- Linux追試: `python tools/test_integrated_trial_pipeline.py`。非業務の空に近いブックをコードで生成し、通常版と統合版の既存シート値、合成ケース生成、対象ブックとの紐付け、旧attemptの拒否を通して確認。XLSMは無効なマクロマーカーを入れた模擬物のみ。VBAやExcel、税額計算の実機合格ではない。

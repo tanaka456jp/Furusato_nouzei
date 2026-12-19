@@ -15,6 +15,7 @@ from integrated_excel_review import BASE_TITLE, MARKER, RESEARCH_SHEETS, bind_fi
 
 HEAD = "a" * 40
 RUN = "44000000000"
+ATTEMPT = "2"
 SPECS = (
     ("expected.json", "research.xlsx", "direct-taxable-excel-research/v1", {"cases": 30}),
     ("salary-expected.json", "salary.xlsx", "source-free-salary-research/v1",
@@ -37,7 +38,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             source = self.root / bookname
             source.write_bytes(bookname.encode())
             (self.root / manifest).write_text(json.dumps({
-                "schema": schema, "sourceSha": HEAD, "runId": RUN,
+                "schema": schema, "sourceSha": HEAD, "runId": RUN, "runAttempt": ATTEMPT,
                 "syntheticOnly": True, "release": "HOLD",
                 "bookSha256": digest(source),
                 **{group: [{"fixture": i} for i in range(count)] for group, count in groups.items()},
@@ -79,7 +80,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 self.assertEqual(self.outputs(), [])
 
     def bind(self):
-        with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN}):
+        with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN, "GITHUB_RUN_ATTEMPT": ATTEMPT}):
             bind_fixtures(self.root, self.workbook)
 
     def change_salary(self, **changes):
@@ -90,6 +91,26 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
 
     def outputs(self):
         return list(self.root.glob("integrated-*.json"))
+
+    def test_previous_attempt_in_same_run_leaves_no_integrated_evidence(self):
+        self.change_salary(runAttempt="1")
+        with self.assertRaisesRegex(ValueError, "PROVENANCE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_missing_or_nonnumeric_current_attempt_fails_closed(self):
+        for bad in ("", "0", "02", "２", "-1"):
+            with self.subTest(attempt=bad), patch.dict(os.environ, {"GITHUB_SHA": HEAD,
+                    "GITHUB_RUN_ID": RUN, "GITHUB_RUN_ATTEMPT": bad}):
+                with self.assertRaisesRegex(ValueError, "RUN_ATTEMPT_REQUIRED"):
+                    bind_fixtures(self.root, self.workbook)
+                self.assertEqual(self.outputs(), [])
+
+    def test_numeric_attempt_in_manifest_is_not_an_exact_string(self):
+        self.change_salary(runAttempt=2)
+        with self.assertRaisesRegex(ValueError, "PROVENANCE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def test_mismatched_second_run_leaves_no_first_binding(self):
         self.change_salary(runId="44000000001")
@@ -159,6 +180,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 self.assertEqual((output["runId"], output["sourceSha"], output["release"]),
                                  (RUN, HEAD, "HOLD"))
                 self.assertTrue(output["integratedReview"])
+                self.assertEqual(output["runAttempt"], ATTEMPT)
                 for group, count in groups.items():
                     self.assertEqual(len(output[group]), count)
                 self.assertEqual(digest(self.root / manifest), raw[i])

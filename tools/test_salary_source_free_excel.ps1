@@ -8,6 +8,7 @@ if ($IntegratedWorkbook) {
  $manifestName='integrated-salary-expected.json'
 }
 $p=Get-Content -LiteralPath (Join-Path $FixtureDirectory $manifestName) -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($IntegratedWorkbook -and ($env:GITHUB_RUN_ATTEMPT -cnotmatch '^[1-9][0-9]*$' -or $p.runAttempt -isnot [string] -or $p.runAttempt -cne $env:GITHUB_RUN_ATTEMPT)) { throw 'INTEGRATED_SALARY_ATTEMPT_HOLD' }
 if ($IntegratedWorkbook -and ($p.integratedReview -ne $true -or [IO.Path]::GetFileName($path) -cne 'Furusato_nouzei.xlsm')) {throw 'INTEGRATED_SALARY_MANIFEST_HOLD'}
 if ($p.schema -cne 'source-free-salary-research/v1' -or $p.sourceSha -cne $env:GITHUB_SHA -or $p.runId -cne $env:GITHUB_RUN_ID -or $p.syntheticOnly -ne $true -or $p.release -cne 'HOLD' -or $p.cases.Count -ne 52) {throw 'SALARY_MANIFEST_HOLD'}
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $p.bookSha256) {throw 'SALARY_HASH_HOLD'}

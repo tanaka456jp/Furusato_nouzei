@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from zipfile import ZipFile
@@ -65,6 +66,9 @@ def _reject_nonfinite_fixture(_):
 def bind_fixtures(folder, workbook):
     """Bind same-run synthetic oracle fixtures to the exact staged XLSM bytes."""
     folder, workbook = Path(folder), Path(workbook)
+    attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "")
+    if not re.fullmatch(r"[1-9][0-9]*", attempt):
+        raise ValueError("INTEGRATION_RUN_ATTEMPT_REQUIRED")
     if workbook.name != "Furusato_nouzei.xlsm" or not workbook.is_file():
         raise ValueError("INTEGRATION_EXPECTED_XLSM_REQUIRED")
     with ZipFile(workbook) as z:
@@ -95,6 +99,7 @@ def bind_fixtures(folder, workbook):
                          parse_constant=_reject_nonfinite_fixture)
         if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
                 or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
+                or obj.get("runAttempt") != attempt
                 or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
                 or any(not isinstance(obj.get(group), list)
                        or len(obj[group]) != count

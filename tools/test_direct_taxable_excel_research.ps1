@@ -8,6 +8,7 @@ if ($IntegratedWorkbook) {
     $manifestName = 'integrated-expected.json'
 }
 $proof = Get-Content -LiteralPath (Join-Path $FixtureDirectory $manifestName) -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($IntegratedWorkbook -and ($env:GITHUB_RUN_ATTEMPT -cnotmatch '^[1-9][0-9]*$' -or $proof.runAttempt -isnot [string] -or $proof.runAttempt -cne $env:GITHUB_RUN_ATTEMPT)) { throw 'INTEGRATED_RESEARCH_ATTEMPT_HOLD' }
 if ($IntegratedWorkbook -and ($proof.integratedReview -ne $true -or [IO.Path]::GetFileName($path) -cne 'Furusato_nouzei.xlsm')) { throw 'INTEGRATED_RESEARCH_MANIFEST_HOLD' }
 if ($proof.schema -cne 'direct-taxable-excel-research/v1' -or $proof.sourceSha -cne $env:GITHUB_SHA -or $proof.runId -cne $env:GITHUB_RUN_ID -or $proof.syntheticOnly -ne $true -or $proof.release -cne 'HOLD' -or $proof.cases.Count -ne 30) { throw 'RESEARCH_MANIFEST_MISMATCH' }
 if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $proof.bookSha256) { throw 'RESEARCH_WORKBOOK_HASH_MISMATCH' }
