@@ -39,19 +39,26 @@ def inspect(evidence, receipt=None):
         for k, pattern in (("source_head", SHA), ("run_id", ID), ("run_attempt", ID))
     ):
         return result | {"reason":"INVALID_OBSERVED_IDENTITY"}
+    job_id = evidence.get("job_id")
+    if type(job_id) is not int or job_id <= 0:
+        return result | {"reason":"INVALID_OBSERVED_JOB_IDENTITY"}
     steps = evidence.get("observed_steps")
     if (type(steps) is not list or len(steps) != 1 or type(steps[0]) is not dict
             or steps[0].get("name") != STEP):
         return result | {"reason":"MISSING_OR_AMBIGUOUS_STEP"}
     conclusion = steps[0].get("conclusion")
     allowed = ("success","failure","cancelled","skipped","timed_out")
-    if conclusion not in allowed:
+    if steps[0].get("status") != "completed" or conclusion not in allowed:
         return result | {"reason":"STEP_NOT_TERMINAL"}
     result["synthetic_excel_step"] = {"success":"SUCCESS","failure":"FAILURE",
                                       "cancelled":"CANCELLED","skipped":"SKIPPED",
                                       "timed_out":"TIMED_OUT"}[conclusion]
     if conclusion != "success":
         return result | {"reason":"OBSERVED_STEP_NOT_SUCCESSFUL"}
+    if evidence.get("job_status") != "completed":
+        return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
+    if evidence.get("job_conclusion") != "success":
+        return result | {"reason":"OBSERVED_JOB_NOT_SUCCESSFUL"}
     if type(receipt) is not dict:
         return result | {"reason":"MISSING_RECEIPT"}
     if not (type(evidence.get("workbook_sha256")) is str and HEX.fullmatch(evidence["workbook_sha256"])):

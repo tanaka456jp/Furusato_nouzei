@@ -8,7 +8,9 @@
   "observed_steps": [
     {
       "name": "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)",
-      "conclusion": "failure"
+      "conclusion": "failure",
+      "status": "completed"
     }
-  ]
+  ],
+  "job_status": "completed"
 }

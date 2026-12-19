@@ -8,7 +8,8 @@ from inspect_integration_receipt import FIXED, MATCH, STEP, inspect, parse
 class IntegrationReceiptTest(unittest.TestCase):
     def setUp(self):
         self.e = {"source_head":"a"*40, "workbook_sha256":"b"*64, "run_id":"1234567", "run_attempt":"2",
-                  "observed_steps":[{"name":STEP,"conclusion":"success"}]}
+                  "job_id":155029962784, "job_status":"completed", "job_conclusion":"success",
+                  "observed_steps":[{"name":STEP,"status":"completed","conclusion":"success"}]}
         self.r = FIXED | {k:self.e[k] for k in MATCH} | {"elapsed_seconds":9.75}
 
     def test_match_is_synthetic_only_and_remains_release_hold(self):
@@ -28,6 +29,26 @@ class IntegrationReceiptTest(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 self.e["observed_steps"][0]["conclusion"] = outcome
                 self.assertEqual(inspect(self.e,self.r)["reason"], "OBSERVED_STEP_NOT_SUCCESSFUL")
+
+    def test_step_success_cannot_override_failed_or_running_job(self):
+        for verdict in ("failure", "cancelled", None):
+            with self.subTest(verdict=verdict):
+                changed = self.e | {"job_conclusion": verdict}
+                self.assertEqual(inspect(changed, self.r)["reason"], "OBSERVED_JOB_NOT_SUCCESSFUL")
+        changed = self.e | {"job_status": "in_progress"}
+        self.assertEqual(inspect(changed, self.r)["reason"], "OBSERVED_JOB_NOT_COMPLETED")
+
+    def test_missing_job_identity_cannot_match(self):
+        for value in (None, True, "155029962784", -1):
+            with self.subTest(value=value):
+                self.assertEqual(inspect(self.e | {"job_id": value}, self.r)["reason"],
+                                 "INVALID_OBSERVED_JOB_IDENTITY")
+
+    def test_stale_step_success_without_completed_state_does_not_match(self):
+        for status in (None, "queued", "in_progress"):
+            with self.subTest(status=status):
+                e = self.e | {"observed_steps": [{"name": STEP, "status": status, "conclusion": "success"}]}
+                self.assertEqual(inspect(e, self.r)["reason"], "STEP_NOT_TERMINAL")
 
     def test_success_without_receipt_or_independent_hash_is_not_match(self):
         self.assertEqual(inspect(self.e)["reason"], "MISSING_RECEIPT")
