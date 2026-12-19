@@ -4,13 +4,14 @@ import json
 import os
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from openpyxl import Workbook
 
-from integrated_excel_review import MARKER, RESEARCH_SHEETS, bind_fixtures
+from integrated_excel_review import BASE_TITLE, MARKER, RESEARCH_SHEETS, bind_fixtures
 
 HEAD = "a" * 40
 RUN = "44000000000"
@@ -31,15 +32,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.workbook = self.root / "Furusato_nouzei.xlsm"
-        book = Workbook()
-        book.active.title = "操作画面"
-        book.active["A1"] = MARKER
-        for name in RESEARCH_SHEETS:
-            book.create_sheet(name)
-        book.save(self.workbook)
-        book.close()
-        with ZipFile(self.workbook, "a") as zipped:
-            zipped.writestr("xl/vbaProject.bin", b"synthetic fixture marker, not executable")
+        self.make_workbook()
         for manifest, bookname, schema, groups in SPECS:
             source = self.root / bookname
             source.write_bytes(bookname.encode())
@@ -49,6 +42,41 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 "bookSha256": digest(source),
                 **{group: [{"fixture": i} for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
+
+    def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None):
+        if vba is None:
+            vba = (b"synthetic fixture marker, not executable",)
+        book = Workbook()
+        book.active.title = "操作画面"
+        book.active["A1"] = title
+        for name in RESEARCH_SHEETS:
+            book.create_sheet(name)
+        book.save(self.workbook)
+        book.close()
+        with ZipFile(self.workbook, "a") as zipped, warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Duplicate name:.*")
+            for project in vba:
+                zipped.writestr("xl/vbaProject.bin", project)
+
+    def test_marker_without_exact_review_title_cannot_bind(self):
+        for wrong in (MARKER, "別バージョン " + MARKER, BASE_TITLE + " " + MARKER + " (copy)"):
+            with self.subTest(wrong=wrong):
+                for path in self.outputs():
+                    path.unlink()
+                self.make_workbook(title=wrong)
+                with self.assertRaisesRegex(ValueError, "WRONG_WORKBOOK_SCOPE"):
+                    self.bind()
+                self.assertEqual(self.outputs(), [])
+
+    def test_ambiguous_or_empty_macro_entry_cannot_bind(self):
+        for projects in ((b"first", b"second"), (b"",)):
+            with self.subTest(projects=projects):
+                for path in self.outputs():
+                    path.unlink()
+                self.make_workbook(vba=projects)
+                with self.assertRaisesRegex(ValueError, "VBA_PROJECT_AMBIGUOUS_OR_EMPTY"):
+                    self.bind()
+                self.assertEqual(self.outputs(), [])
 
     def bind(self):
         with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN}):

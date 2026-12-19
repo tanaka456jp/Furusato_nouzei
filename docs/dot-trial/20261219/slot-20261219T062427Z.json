@@ -1,0 +1,23 @@
+{
+  "scheduled_for": "2026-12-19T06:24:27Z",
+  "outcome": "COMPLETED",
+  "source_parent": "fa32d4ad50c2f856a2d6d0a0880347867a39ee95",
+  "actual_work_started_utc": "2026-12-19T06:25:27.221Z",
+  "prepublish_verified_through_utc": "2026-12-19T06:26:15.430Z",
+  "completed_stages": 3,
+  "stages": [
+    "Reproduced five false staging-scope acceptances on mock workbooks",
+    "Require exact staged title and one nonempty VBA entry before binding any fixtures",
+    "Linux unit regressions and positive/negative CLI entry point checks"
+  ],
+  "linux_regression_passed": 8,
+  "linux_cli_scenarios_passed": 2,
+  "negative_cases_reproduced": 5,
+  "early_stop_reason": "Synthetic binding checks complete; native VBA/Excel, FX/tax logic and release authorization outside this independent slot.",
+  "next": "Keep Windows and release gates; consider exact package readback on approved fixed candidate only.",
+  "windows": "NOT_RUN",
+  "product": "HOLD",
+  "tax_logic_changed": false,
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0
+}

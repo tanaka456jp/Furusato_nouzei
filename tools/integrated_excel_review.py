@@ -68,12 +68,17 @@ def bind_fixtures(folder, workbook):
     if workbook.name != "Furusato_nouzei.xlsm" or not workbook.is_file():
         raise ValueError("INTEGRATION_EXPECTED_XLSM_REQUIRED")
     with ZipFile(workbook) as z:
-        if "xl/vbaProject.bin" not in z.namelist():
+        projects = [entry for entry in z.infolist() if entry.filename == "xl/vbaProject.bin"]
+        if not projects:
             raise ValueError("INTEGRATION_VBA_PROJECT_MISSING")
+        if len(projects) != 1 or projects[0].is_dir() or projects[0].file_size <= 0:
+            raise ValueError("INTEGRATION_VBA_PROJECT_AMBIGUOUS_OR_EMPTY")
     with workbook.open("rb") as file:
         book = load_workbook(file, read_only=True)
         try:
-            if (book.active.title != "操作画面" or MARKER not in book["操作画面"]["A1"].value
+            # The marker on its own is not the title emitted by the review build.
+            if (book.active is None or book.active.title != "操作画面"
+                    or book["操作画面"]["A1"].value != BASE_TITLE + " " + MARKER
                     or not set(RESEARCH_SHEETS).issubset(book.sheetnames)):
                 raise ValueError("INTEGRATION_WRONG_WORKBOOK_SCOPE")
         finally:
