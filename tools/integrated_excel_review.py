@@ -79,6 +79,34 @@ def _case_identity(value):
     return (type(value).__name__, value)
 
 
+# The Windows reader iterates the keys it receives for these groups, so an
+# incomplete object otherwise removes the corresponding Excel comparisons.
+HOUSING_EXPECTED_FIELDS = frozenset(
+    {f"{column}{row}" for column in ("B","C") for row in range(13,21)}
+    | {f"B{row}" for row in (*range(23,28), *range(54,58))}
+)
+COMPARISON_EXPECTED_FIELDS = frozenset({"B43","B44","B45","B46"})
+COMPARISON_MESSAGES = frozenset({"ワンストップが低額","確定申告が低額","同額"})
+
+
+def _check_output_contract(group, row):
+    if group not in ("housingCases", "comparisonCases"):
+        return
+    if "expected" not in row:
+        raise ValueError("INTEGRATION_FIXTURE_MISSING_EXPECTED_RESULTS")
+    expected = row["expected"]
+    if group == "comparisonCases" and expected is None:
+        return  # Explicitly gated comparison must show blank results.
+    keys = HOUSING_EXPECTED_FIELDS if group == "housingCases" else COMPARISON_EXPECTED_FIELDS
+    if type(expected) is not dict or set(expected) != keys:
+        raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_EXPECTED_RESULTS")
+    if group == "comparisonCases" and (
+            type(expected["B46"]) is not str or expected["B46"] not in COMPARISON_MESSAGES
+            or any(type(expected[k]) not in (int,float) or not isfinite(expected[k])
+                   for k in ("B43","B44","B45"))):
+        raise ValueError("INTEGRATION_FIXTURE_INVALID_EXPECTED_RESULTS")
+
+
 def _check_distinct_case_inputs(group, rows):
     if group == "returnCases":
         keys = ("year", "municipality", "donation")
@@ -96,6 +124,7 @@ def _check_distinct_case_inputs(group, rows):
                 raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
         elif any(not isinstance(row[key], dict) or not row[key] for key in keys):
             raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
+        _check_output_contract(group, row)
         # Expected values do not count as a distinct scenario. Key order is immaterial.
         identity = tuple(_case_identity(row[key]) for key in keys)
         if identity in seen:

@@ -33,6 +33,12 @@ def fake_case(group, index):
     case = {"cells": {"B4": 2026, "B5": index}}
     if group in ("housingCases", "comparisonCases"):
         case["housing"] = {"B38": 5}
+    if group == "housingCases":
+        fields = {f"{c}{r}" for c in ("B","C") for r in range(13,21)}
+        fields.update(f"B{r}" for r in (*range(23,28), *range(54,58)))
+        case["expected"] = dict.fromkeys(fields, index)
+    elif group == "comparisonCases":
+        case["expected"] = {"B43":index,"B44":index,"B45":0,"B46":"同額"}
     return case
 
 
@@ -123,6 +129,32 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
 
     def outputs(self):
         return list(self.root.glob("integrated-*.json"))
+
+    def test_missing_housing_result_cannot_drop_a_windows_assertion(self):
+        path = self.root / "salary-expected.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        del data["housingCases"][0]["expected"]["B55"]
+        self.change_salary(housingCases=data["housingCases"])
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_EXPECTED_RESULTS"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_missing_comparison_expectation_is_not_explicit_null(self):
+        path = self.root / "salary-expected.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        del data["comparisonCases"][0]["expected"]
+        self.change_salary(comparisonCases=data["comparisonCases"])
+        with self.assertRaisesRegex(ValueError, "MISSING_EXPECTED_RESULTS"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_explicit_null_comparison_preserves_gated_case(self):
+        path = self.root / "salary-expected.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["comparisonCases"][0]["expected"] = None
+        self.change_salary(comparisonCases=data["comparisonCases"])
+        self.bind()
+        self.assertEqual(len(self.outputs()), 2)
 
     def test_numeric_spelling_does_not_turn_duplicate_into_a_distinct_case(self):
         path = self.root / "expected.json"
