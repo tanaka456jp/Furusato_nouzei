@@ -32,7 +32,10 @@ def fake_case(group, index):
         return {"year": 2026, "municipality": "standard", "donation": index + 1000}
     case = {"cells": {"B4": 2026, "B5": index}}
     if group in ("housingCases", "comparisonCases"):
-        case["housing"] = {"B38": 5}
+        case["cells"].update({"B6": 0, "B7": "標準市町村", "B53": 0, "B63": 1000})
+        case["housing"] = {"B4": 200000, "B5": 2022, "B6": "通常", "B7": "照合済"}
+        if group == "comparisonCases":
+            case["housing"].update({"B38": 5, "B39": "なし", "B40": "なし", "B41": "照合済"})
     if group == "housingCases":
         fields = {f"{c}{r}" for c in ("B","C") for r in range(13,21)}
         fields.update(f"B{r}" for r in (*range(23,28), *range(54,58)))
@@ -129,6 +132,23 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
 
     def outputs(self):
         return list(self.root.glob("integrated-*.json"))
+
+    def test_missing_housing_input_cannot_inherit_previous_case_value(self):
+        data = json.loads((self.root / "salary-expected.json").read_text(encoding="utf-8"))
+        del data["housingCases"][0]["cells"]["B63"]
+        self.change_salary(housingCases=data["housingCases"])
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_HOUSING_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_comparison_control_cell_cannot_be_missing_or_replaced(self):
+        data = json.loads((self.root / "salary-expected.json").read_text(encoding="utf-8"))
+        cells = data["comparisonCases"][0]["housing"]
+        cells["B42"] = cells.pop("B41")
+        self.change_salary(comparisonCases=data["comparisonCases"])
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_HOUSING_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def test_missing_housing_result_cannot_drop_a_windows_assertion(self):
         path = self.root / "salary-expected.json"

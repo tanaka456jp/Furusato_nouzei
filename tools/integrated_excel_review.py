@@ -89,6 +89,21 @@ COMPARISON_EXPECTED_FIELDS = frozenset({"B43","B44","B45","B46"})
 COMPARISON_MESSAGES = frozenset({"ワンストップが低額","確定申告が低額","同額"})
 
 
+INCOME_FIELDS_FOR_HOUSING = frozenset({"B4","B5","B6","B7","B53","B63"})
+HOUSING_BASE_FIELDS = frozenset({"B4","B5","B6","B7"})
+HOUSING_COMPARISON_FIELDS = HOUSING_BASE_FIELDS | {"B38","B39","B40","B41"}
+
+
+def _check_housing_input_contract(group, row):
+    if group not in ("housingCases", "comparisonCases"):
+        return
+    housing = HOUSING_BASE_FIELDS if group == "housingCases" else HOUSING_COMPARISON_FIELDS
+    if set(row["cells"]) != INCOME_FIELDS_FOR_HOUSING or set(row["housing"]) != housing:
+        # Existing Windows readers write only the provided properties.
+        # Exact input coverage prevents values leaking from the previous case.
+        raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_HOUSING_INPUT")
+
+
 def _check_output_contract(group, row):
     if group not in ("housingCases", "comparisonCases"):
         return
@@ -124,6 +139,7 @@ def _check_distinct_case_inputs(group, rows):
                 raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
         elif any(not isinstance(row[key], dict) or not row[key] for key in keys):
             raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
+        _check_housing_input_contract(group, row)
         _check_output_contract(group, row)
         # Expected values do not count as a distinct scenario. Key order is immaterial.
         identity = tuple(_case_identity(row[key]) for key in keys)
