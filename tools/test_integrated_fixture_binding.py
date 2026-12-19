@@ -339,6 +339,48 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         self.assertEqual(competing.read_bytes(), b"other owner")
         self.assertEqual(list(self.root.glob(".integrated-binding-*")), [])
 
+    def test_housing_expected_numeric_types_not_excel_coercions(self):
+        path = self.root / "salary-expected.json"
+        original = json.loads(path.read_text())
+        for value in (True, "100", {}, 10**400):
+            with self.subTest(kind=type(value)):
+                self.assertEqual(self.outputs(), [])
+                data = json.loads(json.dumps(original))
+                data["housingCases"][0]["expected"]["B23"] = value
+                path.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "INVALID_EXPECTED_RESULTS"):
+                    self.bind()
+                self.assertEqual(self.outputs(), [])
+
+    def test_housing_input_invalid_scalar_types_cannot_reach_excel(self):
+        path = self.root / "salary-expected.json"
+        original = json.loads(path.read_text())
+        probes = [
+            ("housingCases", "cells", "B53", None),
+            ("housingCases", "cells", "B5", "2500000"),
+            ("housingCases", "housing", "B4", False),
+            ("comparisonCases", "housing", "B38", True),
+            ("comparisonCases", "housing", "B41", []),
+        ]
+        for group, section, key, value in probes:
+            with self.subTest(section=section, key=key):
+                self.assertEqual(self.outputs(), [])
+                data = json.loads(json.dumps(original))
+                data[group][0][section][key] = value
+                path.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "INVALID_HOUSING_INPUT_TYPE"):
+                    self.bind()
+                self.assertEqual(self.outputs(), [])
+
+    def test_housing_explicit_blank_result_remains_supported(self):
+        path = self.root / "salary-expected.json"
+        data = json.loads(path.read_text())
+        data["housingCases"][0]["expected"]["B57"] = None
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.bind()
+        generated = json.loads((self.root / "integrated-salary-expected.json").read_text())
+        self.assertIsNone(generated["housingCases"][0]["expected"]["B57"])
+
     def test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold(self):
         raw = [digest(self.root / spec[0]) for spec in SPECS]
         self.bind()

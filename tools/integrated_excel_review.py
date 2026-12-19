@@ -95,6 +95,17 @@ HOUSING_BASE_FIELDS = frozenset({"B4","B5","B6","B7"})
 HOUSING_COMPARISON_FIELDS = HOUSING_BASE_FIELDS | {"B38","B39","B40","B41"}
 
 
+def _is_finite_number(value):
+    # PowerShell writes these as [double]. Neither booleans, numeric-looking
+    # strings, nor values outside finite double range are fixture numbers.
+    if type(value) not in (int, float):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _check_housing_input_contract(group, row):
     if group not in ("housingCases", "comparisonCases"):
         return
@@ -102,7 +113,17 @@ def _check_housing_input_contract(group, row):
     if set(row["cells"]) != INCOME_FIELDS_FOR_HOUSING or set(row["housing"]) != housing:
         # Existing Windows readers write only the provided properties.
         # Exact input coverage prevents values leaking from the previous case.
+
         raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_HOUSING_INPUT")
+    income, inputs = row["cells"], row["housing"]
+    numeric_income = INCOME_FIELDS_FOR_HOUSING - {"B7"}
+    numeric_housing = {"B4", "B5"} | ({"B38"} if group == "comparisonCases" else set())
+    if (any(not _is_finite_number(income[key]) for key in numeric_income)
+            or any(not _is_finite_number(inputs[key]) for key in numeric_housing)
+            or type(income["B7"]) is not str or not income["B7"].strip()
+            or any(type(inputs[key]) is not str or not inputs[key].strip()
+                   for key in housing - numeric_housing)):
+        raise ValueError("INTEGRATION_FIXTURE_INVALID_HOUSING_INPUT_TYPE")
 
 
 def _check_output_contract(group, row):
@@ -118,8 +139,10 @@ def _check_output_contract(group, row):
         raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_EXPECTED_RESULTS")
     if group == "comparisonCases" and (
             type(expected["B46"]) is not str or expected["B46"] not in COMPARISON_MESSAGES
-            or any(type(expected[k]) not in (int,float) or not isfinite(expected[k])
-                   for k in ("B43","B44","B45"))):
+            or any(not _is_finite_number(expected[k]) for k in ("B43","B44","B45"))):
+        raise ValueError("INTEGRATION_FIXTURE_INVALID_EXPECTED_RESULTS")
+    if group == "housingCases" and any(
+            value is not None and not _is_finite_number(value) for value in expected.values()):
         raise ValueError("INTEGRATION_FIXTURE_INVALID_EXPECTED_RESULTS")
 
 
