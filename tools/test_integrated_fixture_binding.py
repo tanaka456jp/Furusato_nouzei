@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 from integrated_excel_review import BASE_TITLE, MARKER, RESEARCH_SHEETS, bind_fixtures
 
@@ -27,6 +27,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def fake_case(group, index):
+    if group == "returnCases":
+        return {"year": 2026, "municipality": "standard", "donation": index + 1000}
+    case = {"cells": {"B4": 2026, "B5": index}}
+    if group in ("housingCases", "comparisonCases"):
+        case["housing"] = {"B38": 5}
+    return case
+
+
 class IntegratedFixtureBindingTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -41,7 +50,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 "schema": schema, "sourceSha": HEAD, "runId": RUN, "runAttempt": ATTEMPT,
                 "syntheticOnly": True, "release": "HOLD",
                 "bookSha256": digest(source),
-                **{group: [{"fixture": i} for i in range(count)] for group, count in groups.items()},
+                **{group: [fake_case(group, i) for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
 
     def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None):
@@ -91,6 +100,46 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
 
     def outputs(self):
         return list(self.root.glob("integrated-*.json"))
+
+    def test_duplicate_return_inputs_cannot_replace_distinct_coverage(self):
+        p = self.root / "salary-expected.json"
+        rows = json.loads(p.read_text())["returnCases"]
+        rows[1] = dict(reversed(list(rows[0].items())))
+        rows[1]["expected"] = {"B56": 999}
+        self.change_salary(returnCases=rows)
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_CASE_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_missing_comparison_input_is_rejected_before_either_write(self):
+        p = self.root / "salary-expected.json"
+        rows = json.loads(p.read_text())["comparisonCases"]
+        del rows[0]["housing"]
+        self.change_salary(comparisonCases=rows)
+        with self.assertRaisesRegex(ValueError, "MISSING_CASE_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_pinned_workbook_snapshot_is_read_and_hashed_once(self):
+        staged = self.workbook.read_bytes()
+        required = digest(self.workbook)
+        original = Path.read_bytes
+        calls = []
+        def observe(path):
+            if path == self.workbook:
+                calls.append(path)
+                return staged
+            return original(path)
+        def inspect_snapshot(stream, **kwargs):
+            self.assertTrue(hasattr(stream, "getvalue"))
+            self.assertEqual(stream.getvalue(), staged)
+            return load_workbook(stream, **kwargs)
+        with patch.object(Path, "read_bytes", observe):
+            with patch("integrated_excel_review.load_workbook", side_effect=inspect_snapshot):
+                self.bind()
+        self.assertEqual(len(calls), 1)
+        for path in self.outputs():
+            self.assertEqual(json.loads(path.read_text())["bookSha256"], required)
 
     def test_previous_attempt_in_same_run_leaves_no_integrated_evidence(self):
         self.change_salary(runAttempt="1")
@@ -146,10 +195,10 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         original = salary.read_text()
         for raw, reason in (
             ('{"release":"PASS",' + original[1:], "DUPLICATE_FIELD"),
-            (original.replace('"fixture": 0', '"fixture": false, "fixture": 0', 1),
+            (original.replace('"B5": 0', '"B5": false, "B5": 0', 1),
              "DUPLICATE_FIELD"),
-            (original.replace('"fixture": 0', '"fixture": NaN', 1), "NONFINITE_NUMBER"),
-            (original.replace('"fixture": 0', '"fixture": Infinity', 1), "NONFINITE_NUMBER"),
+            (original.replace('"B5": 0', '"B5": NaN', 1), "NONFINITE_NUMBER"),
+            (original.replace('"B5": 0', '"B5": Infinity', 1), "NONFINITE_NUMBER"),
         ):
             with self.subTest(reason=reason, prefix=raw[:35]):
                 for output in self.outputs():

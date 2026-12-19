@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shutil
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 from openpyxl import load_workbook
@@ -63,6 +64,31 @@ def _reject_nonfinite_fixture(_):
     raise ValueError("INTEGRATION_FIXTURE_NONFINITE_NUMBER")
 
 
+def _check_distinct_case_inputs(group, rows):
+    if group == "returnCases":
+        keys = ("year", "municipality", "donation")
+    elif group in ("housingCases", "comparisonCases"):
+        keys = ("cells", "housing")
+    else:
+        keys = ("cells",)
+    seen = set()
+    for row in rows:
+        if any(key not in row for key in keys):
+            raise ValueError("INTEGRATION_FIXTURE_MISSING_CASE_INPUT")
+        if group == "returnCases":
+            if (type(row["year"]) is not int or type(row["donation"]) is not int
+                    or row["municipality"] not in ("standard", "designated")):
+                raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
+        elif any(not isinstance(row[key], dict) or not row[key] for key in keys):
+            raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
+        # Expected values do not count as a distinct scenario. Key order is immaterial.
+        identity = json.dumps([row[key] for key in keys], sort_keys=True,
+                              separators=(",", ":"), allow_nan=False)
+        if identity in seen:
+            raise ValueError("INTEGRATION_FIXTURE_DUPLICATE_CASE_INPUT")
+        seen.add(identity)
+
+
 def bind_fixtures(folder, workbook):
     """Bind same-run synthetic oracle fixtures to the exact staged XLSM bytes."""
     folder, workbook = Path(folder), Path(workbook)
@@ -71,13 +97,15 @@ def bind_fixtures(folder, workbook):
         raise ValueError("INTEGRATION_RUN_ATTEMPT_REQUIRED")
     if workbook.name != "Furusato_nouzei.xlsm" or not workbook.is_file():
         raise ValueError("INTEGRATION_EXPECTED_XLSM_REQUIRED")
-    with ZipFile(workbook) as z:
+    # Scope validation and the recorded digest must describe the same snapshot.
+    staged_bytes = workbook.read_bytes()
+    with ZipFile(BytesIO(staged_bytes)) as z:
         projects = [entry for entry in z.infolist() if entry.filename == "xl/vbaProject.bin"]
         if not projects:
             raise ValueError("INTEGRATION_VBA_PROJECT_MISSING")
         if len(projects) != 1 or projects[0].is_dir() or projects[0].file_size <= 0:
             raise ValueError("INTEGRATION_VBA_PROJECT_AMBIGUOUS_OR_EMPTY")
-    with workbook.open("rb") as file:
+    with BytesIO(staged_bytes) as file:
         book = load_workbook(file, read_only=True)
         try:
             # The marker on its own is not the title emitted by the review build.
@@ -87,7 +115,7 @@ def bind_fixtures(folder, workbook):
                 raise ValueError("INTEGRATION_WRONG_WORKBOOK_SCOPE")
         finally:
             book.close()
-    digest = hashlib.sha256(workbook.read_bytes()).hexdigest()
+    digest = hashlib.sha256(staged_bytes).hexdigest()
     outputs = []
     for name, schema, groups in (
         ("expected.json", "direct-taxable-excel-research/v1", {"cases": 30}),
@@ -106,6 +134,8 @@ def bind_fixtures(folder, workbook):
                        or any(not isinstance(case, dict) for case in obj[group])
                        for group, count in groups.items())):
             raise ValueError("INTEGRATION_FIXTURE_PROVENANCE_MISMATCH")
+        for group in groups:
+            _check_distinct_case_inputs(group, obj[group])
         original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
         if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
             raise ValueError("INTEGRATION_STANDALONE_FIXTURE_HASH_MISMATCH")

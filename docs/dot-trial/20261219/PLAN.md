@@ -15,3 +15,7 @@ PR #9 の実行50263773882で、合成Excel統合試験が PowerShell の予約�
 ## 独立試験: 同一Runの再試行を分離
 - 統合証跡は正本SHA、GitHub run ID、run attempt、XLSMのSHAに結び付ける。前のattemptと同じrun IDでも紐付けを拒否する。給与・課税所得の両PowerShell読取側は、統合モードに限ってExcel起動前にattemptを照合する。
 - Linux追試: `python tools/test_integrated_trial_pipeline.py`。非業務の空に近いブックをコードで生成し、通常版と統合版の既存シート値、合成ケース生成、対象ブックとの紐付け、旧attemptの拒否を通して確認。XLSMは無効なマクロマーカーを入れた模擬物のみ。VBAやExcel、税額計算の実機合格ではない。
+
+## 独立試験: 試験ケースの重複とブックの同一性
+同じ入力で期待値だけが異なるケースを別ケースとして数えず、住宅・比較の入力欄が欠けた場合も書込み前に停止します。独立した複数の入力条件を保ちながら、XLSMの構造検査と記録ハッシュに同一の読込み内容を使います。これは入力の完全な正しさや、ケースの期待値が正しいことを保証する検査ではありません。
+- 再現：`python tools/test_integrated_fixture_binding.py` と `python tools/test_integrated_trial_pipeline.py`。試験に必要な証跡は同一SHA・run/attempt・対象ブックSHA・各試験グループの結果。別の候補や配布許可に転用しません。
