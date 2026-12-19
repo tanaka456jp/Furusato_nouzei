@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from record_ci_acceptance import JOBS, evaluate, digest_file
@@ -90,6 +91,18 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
                 data = dict(self.report, **{key: value})
                 with self.assertRaises(ValueError):
                     self.run_gate(report=data)
+
+    def test_archive_snapshot_survives_source_becoming_unavailable_after_copy(self):
+        # The inspected archive must be the same sealed snapshot already hashed.
+        # Use only the temporary synthetic fixture.
+        def open_after_source_removed(source):
+            self.archive.unlink()
+            return ZipFile(source)
+        with patch("record_ci_acceptance.ZipFile", side_effect=open_after_source_removed):
+            result = self.run_gate()
+        self.assertFalse(self.archive.exists())
+        self.assertEqual(result["review_zip_sha256"], self.report["ready_to_use_review_sha256"])
+        self.assertEqual(result["release_decision"], "HOLD")
 
     def test_tampered_archive_rejected(self):
         with self.archive.open("ab") as output:
