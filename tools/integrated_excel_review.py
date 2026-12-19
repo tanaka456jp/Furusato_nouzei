@@ -10,6 +10,7 @@ from math import isfinite
 import os
 import re
 import shutil
+from tempfile import TemporaryDirectory
 from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
@@ -210,11 +211,32 @@ def bind_fixtures(folder, workbook):
         outputs.append((folder / ("integrated-" + name), obj))
     if any(path.exists() for path, _ in outputs):
         raise FileExistsError("INTEGRATION_FIXTURE_OUTPUT_ALREADY_EXISTS")
-    # Validate both inputs before creating either output. Exclusive open still
-    # prevents overwrites; this is not a cross-process atomic transaction.
-    for path, obj in outputs:
-        with path.open("x", encoding="utf-8") as out:
-            json.dump(obj, out, ensure_ascii=False)
+    # Both JSON files must serialize and flush before either can be published.
+    # Keep temporary files on this volume and publish without overwriting.
+    # The existing caller consumes the pair only after the command succeeds.
+    with TemporaryDirectory(prefix=".integrated-binding-", dir=folder) as temporary:
+        staged = []
+        for target, obj in outputs:
+            path = Path(temporary) / target.name
+            with path.open("x", encoding="utf-8") as out:
+                json.dump(obj, out, ensure_ascii=False)
+                out.flush()
+                os.fsync(out.fileno())
+            staged.append((path, target))
+        created = []
+        try:
+            for path, target in staged:
+                os.link(path, target)
+                created.append((path, target))
+        except BaseException:
+            for path, target in reversed(created):
+                try:
+                    # Never delete another writer's replacement.
+                    if os.path.samestat(path.stat(), target.lstat()):
+                        target.unlink()
+                except FileNotFoundError:
+                    pass
+            raise
     print("INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE")
 
 if __name__ == "__main__":

@@ -301,6 +301,44 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         self.assertEqual(self.outputs(), [existing])
         self.assertEqual(existing.read_bytes(), b"earlier binding")
 
+    def test_second_serialization_failure_publishes_neither_file(self):
+        import json
+        original_dump = json.dump
+        call_count = 0
+
+        def fail_second(obj, out, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 2:
+                out.write('{"partial":')
+                raise OSError("synthetic second serialization I/O failure")
+            return original_dump(obj, out, **kwargs)
+
+        with patch("integrated_excel_review.json.dump", side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, "synthetic second"):
+                self.bind()
+        self.assertEqual(call_count, 2)
+        self.assertEqual(self.outputs(), [])
+        self.assertEqual(list(self.root.glob(".integrated-binding-*")), [])
+        self.bind()
+        self.assertEqual(len(self.outputs()), 2)
+
+    def test_second_publication_conflict_preserves_competing_file(self):
+        original_link = os.link
+        competing = self.root / "integrated-salary-expected.json"
+
+        def race(source, target):
+            if target == competing:
+                target.write_bytes(b"other owner")
+            return original_link(source, target)
+
+        with patch("integrated_excel_review.os.link", side_effect=race):
+            with self.assertRaises(FileExistsError):
+                self.bind()
+        self.assertEqual(self.outputs(), [competing])
+        self.assertEqual(competing.read_bytes(), b"other owner")
+        self.assertEqual(list(self.root.glob(".integrated-binding-*")), [])
+
     def test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold(self):
         raw = [digest(self.root / spec[0]) for spec in SPECS]
         self.bind()
