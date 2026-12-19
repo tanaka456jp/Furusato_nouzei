@@ -38,8 +38,13 @@ def fake_direct_case(index):
 
 def fake_case(group, index):
     if group == "returnCases":
-        return {"year": 2026, "municipality": "standard", "donation": index + 1000}
+        return {"year": 2026, "municipality": "standard", "donation": index + 1000,
+                "expected": {"B56":0,"B65":0,"B66":0,"B67":index}}
     case = {"cells": {"B4": 2026, "B5": index}}
+    if group == "cases":
+        cells = dict.fromkeys("B4 B5 B6 B7 B8 D4 D5 D6 D7 D8 D9 D13 D14 D15 D16 D17 D18 D19 D20 D22 D23 B51 B52 B53 B54".split(),0)
+        cells.update(B4=2026,B5=index,B7="標準市町村",B8="照合済",D4="なし",D20="対象外",B51="なし",B54="ワンストップ")
+        return {"cells":cells,"expected":dict.fromkeys(("B13","B14","B15","B16","B17","B18","B19"),0)}
     if group in ("housingCases", "comparisonCases"):
         case["cells"].update({"B6": 0, "B7": "標準市町村", "B53": 0, "B63": 1000})
         case["housing"] = {"B4": 200000, "B5": 2022, "B6": "通常", "B7": "照合済"}
@@ -86,6 +91,38 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             warnings.filterwarnings("ignore", message="Duplicate name:.*")
             for project in vba:
                 zipped.writestr("xl/vbaProject.bin", project)
+
+    def test_salary_case_requires_complete_input_fields(self):
+        data = json.loads((self.root / "salary-expected.json").read_text())
+        del data["cases"][0]["cells"]["D20"]
+        self.change_salary(cases=data["cases"])
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_SALARY_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_salary_case_does_not_coerce_input_types(self):
+        data = json.loads((self.root / "salary-expected.json").read_text())
+        data["cases"][0]["cells"]["B53"] = "0"
+        self.change_salary(cases=data["cases"])
+        with self.assertRaisesRegex(ValueError, "INVALID_SALARY_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_salary_case_requires_expected_zero_as_a_number(self):
+        data = json.loads((self.root / "salary-expected.json").read_text())
+        data["cases"][0]["expected"]["B19"] = False
+        self.change_salary(cases=data["cases"])
+        with self.assertRaisesRegex(ValueError, "INVALID_SALARY_RETURN_EXPECTED"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_return_case_requires_all_expected_comparisons(self):
+        data = json.loads((self.root / "salary-expected.json").read_text())
+        del data["returnCases"][0]["expected"]["B67"]
+        self.change_salary(returnCases=data["returnCases"])
+        with self.assertRaisesRegex(ValueError, "INVALID_SALARY_RETURN_EXPECTED"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
 
     def test_matching_but_malformed_source_sha_never_binds(self):
         for value in ("a" * 39, "A" * 40, "0" * 39 + "z"):
@@ -199,7 +236,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         p = self.root / "salary-expected.json"
         rows = json.loads(p.read_text())["returnCases"]
         rows[1] = dict(reversed(list(rows[0].items())))
-        rows[1]["expected"] = {"B56": 999}
+        rows[1]["expected"] = {**rows[0]["expected"], "B56": 999}
         self.change_salary(returnCases=rows)
         with self.assertRaisesRegex(ValueError, "DUPLICATE_CASE_INPUT"):
             self.bind()

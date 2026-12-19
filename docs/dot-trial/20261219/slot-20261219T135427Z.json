@@ -1,0 +1,31 @@
+{
+  "scheduled_for": "2026-12-19T13:54:27Z",
+  "started_utc": "2026-12-19T13:54:36.939Z",
+  "linux_tests_verified_through_utc": "2026-12-19T13:56:15.051Z",
+  "elapsed_seconds": 98.112,
+  "active_only": "NOT_MEASURED",
+  "source_parent": "4f5654ff0df9588707df24c277edad4b720cd169",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "changes": [
+    "tools/integrated_excel_review.py",
+    "tools/test_integrated_fixture_binding.py"
+  ],
+  "stages": [
+    "Matched salary and return expected cell coverage to unchanged Windows reader.",
+    "Reject missing, extra, and incorrectly typed salary fields and incomplete or nonnumeric salary/return expected outputs in synthetic fixture binding.",
+    "Ran 34 Linux regression tests plus one staged generation-to-binding route with synthetic non-customer workbook and inert VBA marker."
+  ],
+  "linux_regression_passed": 34,
+  "new_cases": 4,
+  "linux_pipeline_passed": 1,
+  "windows": "NOT_RUN",
+  "excel_recalculation": "NOT_RUN",
+  "official_windows_run": 50263773882,
+  "official_result": "FAIL (integrated); source-only evidence unrelated to this candidate",
+  "tax_formula_and_law_master": "UNCHANGED",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Apex One, fixed candidate and existing approved PC1 route needed for a genuine Excel recalculation pass. Do not run current independent branch by changing official workflow. Keep isolated evidence under HOLD."
+}

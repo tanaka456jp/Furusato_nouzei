@@ -174,6 +174,33 @@ def _check_direct_case_contract(row):
             raise ValueError("INTEGRATION_FIXTURE_INVALID_DIRECT_CASE")
 
 
+SALARY_INPUT_FIELDS = frozenset(
+    "B4 B5 B6 B7 B8 D4 D5 D6 D7 D8 D9 D13 D14 D15 D16 D17 D18 D19 D20 D22 D23 B51 B52 B53 B54".split()
+)
+SALARY_TEXT_FIELDS = frozenset("B7 B8 D4 D20 B51 B54".split())
+SALARY_EXPECTED_FIELDS = frozenset("B13 B14 B15 B16 B17 B18 B19".split())
+RETURN_EXPECTED_FIELDS = frozenset("B56 B65 B66 B67".split())
+
+
+def _check_salary_case_contract(group, row):
+    # The native Excel checker accesses named addresses; absent JSON fields
+    # otherwise become null and can be coerced to an apparent zero value.
+    if group not in ("cases", "returnCases"):
+        return
+    keys = SALARY_EXPECTED_FIELDS if group == "cases" else RETURN_EXPECTED_FIELDS
+    expected = row.get("expected")
+    if (type(expected) is not dict or set(expected) != keys
+            or any(not _is_finite_number(value) for value in expected.values())):
+        raise ValueError("INTEGRATION_FIXTURE_INVALID_SALARY_RETURN_EXPECTED")
+    if group == "cases":
+        cells = row.get("cells")
+        if type(cells) is not dict or set(cells) != SALARY_INPUT_FIELDS:
+            raise ValueError("INTEGRATION_FIXTURE_INCOMPLETE_SALARY_INPUT")
+        if (any(type(cells[key]) is not str or not cells[key].strip() for key in SALARY_TEXT_FIELDS)
+                or any(not _is_finite_number(cells[key]) for key in SALARY_INPUT_FIELDS - SALARY_TEXT_FIELDS)):
+            raise ValueError("INTEGRATION_FIXTURE_INVALID_SALARY_INPUT")
+
+
 def _check_distinct_case_inputs(group, rows):
     if group == "returnCases":
         keys = ("year", "municipality", "donation")
@@ -255,6 +282,9 @@ def bind_fixtures(folder, workbook):
             if schema == "direct-taxable-excel-research/v1":
                 for case in obj[group]:
                     _check_direct_case_contract(case)
+            else:
+                for case in obj[group]:
+                    _check_salary_case_contract(group, case)
             _check_distinct_case_inputs(group, obj[group])
         original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
         if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
