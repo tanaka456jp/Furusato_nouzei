@@ -1,0 +1,24 @@
+{
+  "scheduled_for": "2026-12-19T08:24:27Z",
+  "actual_work_started_utc": "2026-12-19T08:25:51.434Z",
+  "prepublish_verified_through_utc": "2026-12-19T08:26:55.788Z",
+  "outcome": "REVIEW_ONLY",
+  "source_parent": "ec6d5dac87e9123779e7ec285e4b6685a8ccc64d",
+  "official_target": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "completed_stages": 3,
+  "stages": [
+    "Confirmed both exact official verifier line ranges still use the conflicting name",
+    "Prepared a detached two-file variable-only diff, preserving both safety cells and COM cleanup",
+    "Verified it applies with git apply --check in an isolated Linux directory without touching the official branch"
+  ],
+  "linux_static_patch_applicability": "PASS",
+  "windows_or_powershell": "NOT_RUN",
+  "new_source_changes": false,
+  "other_work_overlapped": true,
+  "subagents_used": 0,
+  "work_codex_delegation_count": 0,
+  "actions_dispatched": 0,
+  "product": "HOLD",
+  "early_stop_reason": "Detached handoff is prepared. The scheduled trial cannot apply it to the official branch or run Windows.",
+  "next": "If separately authorized, refresh official SHA, reapply only the verified two-file patch if still needed, and validate same-HEAD isolated Excel. No automatic rerun."
+}
