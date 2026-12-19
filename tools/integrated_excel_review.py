@@ -37,21 +37,51 @@ def add_research_review(book):
         raise ValueError("INTEGRATION_ACTIVE_SHEET_CHANGED")
     return book
 
+def _publish_closed_files(staged):
+    created = []
+    try:
+        for source, target in staged:
+            os.link(source, target)
+            created.append((source, target))
+    except BaseException:
+        for source, target in reversed(created):
+            try:
+                # Never remove an unrelated file placed in the directory.
+                if os.path.samestat(source.stat(), target.lstat()):
+                    target.unlink()
+            except FileNotFoundError:
+                pass
+        raise
+
+
 def stage(folder):
     from build_workbook import build
     folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=False)
-    build(ROOT / "workbook/baseline.xlsx", folder / "Furusato_nouzei.xlsx",
-          integration_review=True)
-    for source in ("tools/setup.ps1", "vba/TaxLawUpdater.bas"):
-        shutil.copyfile(ROOT / source, folder / Path(source).name)
-    (folder / "README.txt").write_text(
-        "統合検証専用・正式配布HOLD\n"
-        "架空入力・PC1実機試験専用。顧客データを入力しない。\n"
-        "PDF読取EXE未同梱。既存の通常版から独立した検証用生成物。\n"
-        "研究結果は通常版の限度額・案件保存・PDF出力に未連携。\n"
-        "正式な納品・公開に使用してはならない。\n", encoding="utf-8")
+    if folder.exists() or folder.is_symlink():
+        raise FileExistsError("INTEGRATION_STAGE_ALREADY_EXISTS")
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    # Build and copy everything on the same volume before reserving the
+    # destination. A missing dependency or an incomplete build is not a kit.
+    with TemporaryDirectory(prefix=".integrated-stage-", dir=folder.parent) as temporary:
+        scratch = Path(temporary)
+        build(ROOT / "workbook/baseline.xlsx", scratch / "Furusato_nouzei.xlsx",
+              integration_review=True)
+        for source in ("tools/setup.ps1", "vba/TaxLawUpdater.bas"):
+            shutil.copyfile(ROOT / source, scratch / Path(source).name)
+        (scratch / "README.txt").write_text(
+            "統合検証専用・正式配布HOLD\n"
+            "架空入力・PC1実機試験専用。顧客データを入力しない。\n"
+            "PDF読取EXE未同梱。既存の通常版から独立した検証用生成物。\n"
+            "研究結果は通常版の限度額・案件保存・PDF出力に未連携。\n"
+            "正式な納品・公開に使用してはならない。\n", encoding="utf-8")
+        names = ("Furusato_nouzei.xlsx", "setup.ps1", "TaxLawUpdater.bas", "README.txt")
+        if any(not (scratch / name).is_file() or (scratch / name).stat().st_size == 0
+               for name in names):
+            raise ValueError("INTEGRATION_STAGE_INCOMPLETE")
+        folder.mkdir(exist_ok=False)
+        _publish_closed_files((scratch / name, folder / name) for name in names)
     print("INTEGRATION_REVIEW_STAGE_ONLY_NO_READER_NO_RELEASE")
+
 
 def _unique_fixture_fields(pairs):
     fields = {}
@@ -307,20 +337,7 @@ def bind_fixtures(folder, workbook):
                 out.flush()
                 os.fsync(out.fileno())
             staged.append((path, target))
-        created = []
-        try:
-            for path, target in staged:
-                os.link(path, target)
-                created.append((path, target))
-        except BaseException:
-            for path, target in reversed(created):
-                try:
-                    # Never delete another writer's replacement.
-                    if os.path.samestat(path.stat(), target.lstat()):
-                        target.unlink()
-                except FileNotFoundError:
-                    pass
-            raise
+        _publish_closed_files(staged)
     print("INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE")
 
 if __name__ == "__main__":
