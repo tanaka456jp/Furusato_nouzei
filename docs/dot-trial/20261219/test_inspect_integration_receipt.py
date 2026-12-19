@@ -58,6 +58,40 @@ class IntegrationReceiptTest(unittest.TestCase):
         self.e["observed_steps"][0]["conclusion"]="failure"
         self.assertNotIn("earlier_step_receipt", inspect(self.e | {"job_conclusion":"failure"}, self.r))
 
+    def pretest_witness(self):
+        return {"schema":"furusato-integrated-pretest-identity/v1","phase":"BEFORE_PARITY",
+                "workbook_role":"INTEGRATED_REVIEW_ONLY","source_head":self.e["source_head"],
+                "run_id":self.e["run_id"],"run_attempt":self.e["run_attempt"],
+                "job_id":self.e["job_id"],"workbook_sha256":self.e["workbook_sha256"]}
+
+    def test_separate_pretest_fills_missing_digest_without_granting_authority(self):
+        evidence = self.e | {"workbook_sha256":None}
+        out = inspect(evidence,self.r,self.pretest_witness())
+        self.assertEqual(out["reason"],"SYNTHETIC_RECEIPT_MATCH_ONLY")
+        self.assertEqual(out["pretest_identity"],"FIELDS_MATCH_ONLY")
+        self.assertEqual((out["gate"],out["release"],out["artifact_authenticity"]),("HOLD","HOLD","NOT_VERIFIED"))
+        self.assertIsNone(evidence["workbook_sha256"])
+
+    def test_pretest_cannot_be_replaced_by_receipt_or_another_workbook(self):
+        witness = self.pretest_witness()
+        self.assertEqual(inspect(self.e,self.r,self.r)["reason"],"INVALID_PRETEST_IDENTITY")
+        for field,value in (("workbook_role","ORDINARY_REVIEW"),("phase","AFTER_PARITY")):
+            self.assertEqual(inspect(self.e,self.r,witness | {field:value})["reason"],"INVALID_PRETEST_IDENTITY")
+        for field,value in (("run_attempt","1"),("job_id",True),("source_head","e"*40)):
+            self.assertEqual(inspect(self.e,self.r,witness | {field:value})["reason"],"PRETEST_IDENTITY_MISMATCH")
+        self.assertEqual(inspect(self.e,self.r,witness | {"workbook_sha256":"d"*64})["reason"],"PRETEST_DIGEST_CONFLICT")
+
+    def test_valid_pretest_does_not_rescue_failure_or_authorize_release(self):
+        witness = self.pretest_witness()
+        out = inspect(self.e | {"job_conclusion":"failure"},self.r,witness)
+        self.assertEqual(out["reason"],"OBSERVED_JOB_NOT_SUCCESSFUL")
+        self.assertEqual(out["earlier_step_receipt"],"SYNTHETIC_FIELDS_MATCH_ONLY")
+        self.e["observed_steps"][0]["conclusion"]="failure"
+        out = inspect(self.e | {"job_conclusion":"failure"},self.r,witness)
+        self.assertEqual(out["reason"],"OBSERVED_STEP_NOT_SUCCESSFUL")
+        self.assertNotIn("pretest_identity",out)
+        self.assertEqual(out["release"],"HOLD")
+
     def test_missing_job_identity_cannot_match(self):
         for value in (None, True, "155029962784", -1):
             with self.subTest(value=value):

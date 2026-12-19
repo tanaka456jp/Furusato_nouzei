@@ -15,6 +15,7 @@ FIXED = {"schema":"furusato-integrated-review-acceptance/v1",
          "release_decision":"HOLD"}
 MATCH = ("source_head", "workbook_sha256", "run_id", "run_attempt")
 STEP = "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)"
+PRETEST_FIELDS = {"schema", "phase", "workbook_role", "source_head", "run_id", "run_attempt", "job_id", "workbook_sha256"}
 
 
 def unique(pairs):
@@ -30,7 +31,7 @@ def parse(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
-def inspect(evidence, receipt=None):
+def inspect(evidence, receipt=None, pretest=None):
     result = {"synthetic_excel_step":"NOT_VERIFIED", "gate":"HOLD",
               "release":"HOLD", "reader_exe":"NOT_VERIFIED",
               "artifact_authenticity":"NOT_VERIFIED"}
@@ -57,6 +58,14 @@ def inspect(evidence, receipt=None):
         return result | {"reason":"OBSERVED_STEP_NOT_SUCCESSFUL"}
     if evidence.get("job_status") != "completed":
         return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
+    if pretest is not None:
+        witness_issue = _pretest_reason(evidence, pretest)
+        if witness_issue is not None:
+            return result | {"reason":witness_issue}
+        # Only the separately supplied pre-test witness can supply a missing digest.
+        # This validates field agreement, not the origin of caller-supplied files.
+        evidence = evidence | {"workbook_sha256":pretest["workbook_sha256"]}
+        result["pretest_identity"] = "FIELDS_MATCH_ONLY"
     if evidence.get("job_conclusion") != "success":
         # Keep the overall job on HOLD. A receipt from an earlier successful
         # synthetic step is separately observable on the deliberately halted PR route.
@@ -67,6 +76,22 @@ def inspect(evidence, receipt=None):
     if receipt_issue is not None:
         return result | {"reason":receipt_issue}
     return result | {"reason":"SYNTHETIC_RECEIPT_MATCH_ONLY", "receipt_scope":"SYNTHETIC_ONLY"}
+
+
+def _pretest_reason(evidence, witness):
+    if (type(witness) is not dict or set(witness) != PRETEST_FIELDS
+            or witness["schema"] != "furusato-integrated-pretest-identity/v1"
+            or witness["phase"] != "BEFORE_PARITY"
+            or witness["workbook_role"] != "INTEGRATED_REVIEW_ONLY"
+            or type(witness["workbook_sha256"]) is not str
+            or not HEX.fullmatch(witness["workbook_sha256"])):
+        return "INVALID_PRETEST_IDENTITY"
+    for key in ("source_head", "run_id", "run_attempt", "job_id"):
+        if type(witness[key]) is not type(evidence[key]) or witness[key] != evidence[key]:
+            return "PRETEST_IDENTITY_MISMATCH"
+    if evidence.get("workbook_sha256") not in (None, witness["workbook_sha256"]):
+        return "PRETEST_DIGEST_CONFLICT"
+    return None
 
 
 def _receipt_reason(evidence, receipt):
@@ -90,6 +115,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("evidence",type=Path)
     parser.add_argument("--receipt",type=Path)
+    parser.add_argument("--pretest",type=Path,help="separately acquired pre-parity identity metadata")
     args = parser.parse_args()
-    print(json.dumps(inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None),
+    print(json.dumps(inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None,
+                             parse(args.pretest) if args.pretest else None),
                      ensure_ascii=False, indent=2))
