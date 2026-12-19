@@ -15,8 +15,9 @@ from integrated_excel_review import MARKER, RESEARCH_SHEETS, bind_fixtures
 HEAD = "a" * 40
 RUN = "44000000000"
 SPECS = (
-    ("expected.json", "research.xlsx", "direct-taxable-excel-research/v1", 30),
-    ("salary-expected.json", "salary.xlsx", "source-free-salary-research/v1", 52),
+    ("expected.json", "research.xlsx", "direct-taxable-excel-research/v1", {"cases": 30}),
+    ("salary-expected.json", "salary.xlsx", "source-free-salary-research/v1",
+     {"cases": 52, "returnCases": 12, "housingCases": 24, "comparisonCases": 48}),
 )
 
 
@@ -39,13 +40,14 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         book.close()
         with ZipFile(self.workbook, "a") as zipped:
             zipped.writestr("xl/vbaProject.bin", b"synthetic fixture marker, not executable")
-        for manifest, bookname, schema, count in SPECS:
+        for manifest, bookname, schema, groups in SPECS:
             source = self.root / bookname
             source.write_bytes(bookname.encode())
             (self.root / manifest).write_text(json.dumps({
                 "schema": schema, "sourceSha": HEAD, "runId": RUN,
                 "syntheticOnly": True, "release": "HOLD",
-                "bookSha256": digest(source), "cases": [{"fixture": i} for i in range(count)],
+                "bookSha256": digest(source),
+                **{group: [{"fixture": i} for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
 
     def bind(self):
@@ -73,6 +75,23 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             self.bind()
         self.assertEqual(self.outputs(), [])
 
+    def test_incomplete_salary_groups_leave_no_integrated_files(self):
+        salary = self.root / "salary-expected.json"
+        original = salary.read_text()
+        for group, count in SPECS[1][3].items():
+            if group == "cases":
+                continue
+            cases = json.loads(original)[group]
+            for malformed in (None, cases[:-1], {"count": count}, [False] + cases[1:]):
+                with self.subTest(group=group, bad_type=type(malformed).__name__):
+                    for generated in self.outputs():
+                        generated.unlink()
+                    salary.write_text(original)
+                    self.change_salary(**{group: malformed})
+                    with self.assertRaisesRegex(ValueError, "PROVENANCE"):
+                        self.bind()
+                    self.assertEqual(self.outputs(), [])
+
     def test_existing_second_binding_is_not_changed_or_supplemented(self):
         existing = self.root / "integrated-salary-expected.json"
         existing.write_bytes(b"earlier binding")
@@ -85,7 +104,7 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         raw = [digest(self.root / spec[0]) for spec in SPECS]
         self.bind()
         self.assertEqual(len(self.outputs()), 2)
-        for i, (manifest, bookname, _, count) in enumerate(SPECS):
+        for i, (manifest, bookname, _, groups) in enumerate(SPECS):
             with self.subTest(manifest=manifest):
                 output = json.loads((self.root / ("integrated-" + manifest)).read_text())
                 self.assertEqual(output["bookSha256"], digest(self.workbook))
@@ -93,7 +112,8 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                 self.assertEqual((output["runId"], output["sourceSha"], output["release"]),
                                  (RUN, HEAD, "HOLD"))
                 self.assertTrue(output["integratedReview"])
-                self.assertEqual(len(output["cases"]), count)
+                for group, count in groups.items():
+                    self.assertEqual(len(output[group]), count)
                 self.assertEqual(digest(self.root / manifest), raw[i])
 
 

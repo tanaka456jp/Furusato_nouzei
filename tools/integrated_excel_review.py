@@ -67,17 +67,19 @@ def bind_fixtures(folder, workbook):
             book.close()
     digest = hashlib.sha256(workbook.read_bytes()).hexdigest()
     outputs = []
-    for name, schema, count in (
-        ("expected.json", "direct-taxable-excel-research/v1", 30),
-        ("salary-expected.json", "source-free-salary-research/v1", 52),
+    for name, schema, groups in (
+        ("expected.json", "direct-taxable-excel-research/v1", {"cases": 30}),
+        ("salary-expected.json", "source-free-salary-research/v1",
+         {"cases": 52, "returnCases": 12, "housingCases": 24, "comparisonCases": 48}),
     ):
         obj = json.loads((folder / name).read_text(encoding="utf-8"))
         if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
                 or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
                 or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
-                or not isinstance(obj.get("cases"), list)
-                or len(obj["cases"]) != count
-                or any(not isinstance(case, dict) for case in obj["cases"])):
+                or any(not isinstance(obj.get(group), list)
+                       or len(obj[group]) != count
+                       or any(not isinstance(case, dict) for case in obj[group])
+                       for group, count in groups.items())):
             raise ValueError("INTEGRATION_FIXTURE_PROVENANCE_MISMATCH")
         original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
         if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
