@@ -210,9 +210,9 @@ try {
  Write-Output ('HOUSING_RETURN_PC1_PARITY_PASS cases='+$housingCount+' gates=7 synthetic only; release HOLD')
  Write-Output 'SOURCE_FREE_RETURN_PC1_PARITY_PASS cases=12 synthetic only; release HOLD'
  if ($IntegratedWorkbook) {
-  $home=$book.Worksheets.Item('操作画面')
-  if ([string]$home.Range('B8').Value2 -ne '' -or [string]$home.Range('B12').Value2 -ne '') {throw 'SALARY_RESEARCH_LEAKED_INTO_STANDARD_INPUT_OR_LIMIT'}
-  [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($home)
+  $operationSheet=$book.Worksheets.Item('操作画面')
+  if ([string]$operationSheet.Range('B8').Value2 -ne '' -or [string]$operationSheet.Range('B12').Value2 -ne '') {throw 'SALARY_RESEARCH_LEAKED_INTO_STANDARD_INPUT_OR_LIMIT'}
+  [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($operationSheet)
   Write-Output 'INTEGRATED_SALARY_REVIEW_XLSM_STANDARD_INPUT_UNCHANGED'
  }
  Write-Output ('SOURCE_FREE_SALARY_PC1_PARITY_PASS cases='+$count+' synthetic only; release HOLD')
