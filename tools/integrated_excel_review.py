@@ -6,6 +6,7 @@ build and release paths are unchanged. No reader executable is copied/run.
 import argparse
 import hashlib
 import json
+from math import isfinite
 import os
 import re
 import shutil
@@ -64,6 +65,20 @@ def _reject_nonfinite_fixture(_):
     raise ValueError("INTEGRATION_FIXTURE_NONFINITE_NUMBER")
 
 
+def _case_identity(value):
+    """Compare numeric inputs by value, not by integer versus float spelling."""
+    if type(value) in (int, float):
+        if type(value) is float and not isfinite(value):
+            raise ValueError("INTEGRATION_FIXTURE_NONFINITE_NUMBER")
+        return ("number", value)
+    if type(value) is dict:
+        return ("object", tuple((key, _case_identity(item)) for key, item in sorted(value.items())))
+    if type(value) is list:
+        return ("array", tuple(map(_case_identity, value)))
+    # Python compares bool to int, but they are distinct JSON inputs.
+    return (type(value).__name__, value)
+
+
 def _check_distinct_case_inputs(group, rows):
     if group == "returnCases":
         keys = ("year", "municipality", "donation")
@@ -82,8 +97,7 @@ def _check_distinct_case_inputs(group, rows):
         elif any(not isinstance(row[key], dict) or not row[key] for key in keys):
             raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
         # Expected values do not count as a distinct scenario. Key order is immaterial.
-        identity = json.dumps([row[key] for key in keys], sort_keys=True,
-                              separators=(",", ":"), allow_nan=False)
+        identity = tuple(_case_identity(row[key]) for key in keys)
         if identity in seen:
             raise ValueError("INTEGRATION_FIXTURE_DUPLICATE_CASE_INPUT")
         seen.add(identity)

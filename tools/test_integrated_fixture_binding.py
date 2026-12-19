@@ -124,6 +124,15 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
     def outputs(self):
         return list(self.root.glob("integrated-*.json"))
 
+    def test_numeric_spelling_does_not_turn_duplicate_into_a_distinct_case(self):
+        path = self.root / "expected.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["cases"][1]["cells"]["B5"] = float(data["cases"][0]["cells"]["B5"])
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_CASE_INPUT"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
     def test_duplicate_return_inputs_cannot_replace_distinct_coverage(self):
         p = self.root / "salary-expected.json"
         rows = json.loads(p.read_text())["returnCases"]
