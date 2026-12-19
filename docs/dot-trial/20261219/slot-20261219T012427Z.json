@@ -1,0 +1,18 @@
+{
+  "scheduled_for": "2026-12-19T01:24:27Z",
+  "linux_test_started_and_ended": "2026-12-19T01:24:49Z",
+  "outcome": "COMPLETED",
+  "operation": "direct-research-sheet-home-variable",
+  "based_on": "37ea4af629d022158fd8c69a0c25c0ab67d38438",
+  "source_pr_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "change": "Related direct-taxable research test also assigned the read-only PowerShell HOME variable. Rename only the worksheet handle; keep cells and fixture conditions.",
+  "tests": {
+    "linux_unittest_methods_passed": 10,
+    "prior_direct_script_negative_confirmed": true,
+    "actual_previous_ci_metadata_gate_rejected": true
+  },
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "next": "Inspect other concrete synthetic test candidates only; no Windows restart, no promotion of previous CI."
+}

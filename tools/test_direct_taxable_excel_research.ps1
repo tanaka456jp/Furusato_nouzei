@@ -86,9 +86,9 @@ try {
     }
     $excel.Calculation=-4105
     if ($IntegratedWorkbook) {
-        $home=$book.Worksheets.Item('操作画面')
-        if ([string]$home.Range('B8').Value2 -ne '' -or [string]$home.Range('B12').Value2 -ne '') { throw 'DIRECT_RESEARCH_LEAKED_INTO_STANDARD_INPUT_OR_LIMIT' }
-        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($home)
+        $operationSheet=$book.Worksheets.Item('操作画面')
+        if ([string]$operationSheet.Range('B8').Value2 -ne '' -or [string]$operationSheet.Range('B12').Value2 -ne '') { throw 'DIRECT_RESEARCH_LEAKED_INTO_STANDARD_INPUT_OR_LIMIT' }
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($operationSheet)
         Write-Output 'INTEGRATED_DIRECT_REVIEW_XLSM_STANDARD_INPUT_UNCHANGED'
     }
     Write-Output ("DIRECT_TAXABLE_PC1_REAL_EXCEL_GRID_PARITY_PASS cases=" + $gridCount + " fallback=" + $fallbackCount + " synthetic only; release HOLD")
