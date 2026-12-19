@@ -303,6 +303,10 @@ def bind_fixtures(folder, workbook):
                     or book["操作画面"]["A1"].value != BASE_TITLE + " " + MARKER
                     or not set(RESEARCH_SHEETS).issubset(book.sheetnames)):
                 raise ValueError("INTEGRATION_WRONG_WORKBOOK_SCOPE")
+            for name in RESEARCH_SHEETS:
+                expected_state = "hidden" if name == "研究探索明細" else "visible"
+                if book[name].sheet_state != expected_state:
+                    raise ValueError("INTEGRATION_RESEARCH_SHEET_VISIBILITY")
         finally:
             book.close()
     digest = hashlib.sha256(staged_bytes).hexdigest()

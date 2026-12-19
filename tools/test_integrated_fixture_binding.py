@@ -77,14 +77,15 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
                            for i in range(count)] for group, count in groups.items()},
             }), encoding="utf-8")
 
-    def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None):
+    def make_workbook(self, title=BASE_TITLE + " " + MARKER, vba=None, states=None):
         if vba is None:
             vba = (b"synthetic fixture marker, not executable",)
         book = Workbook()
         book.active.title = "操作画面"
         book.active["A1"] = title
         for name in RESEARCH_SHEETS:
-            book.create_sheet(name)
+            sheet = book.create_sheet(name)
+            sheet.sheet_state = (states or {}).get(name, "hidden" if name == "研究探索明細" else "visible")
         book.save(self.workbook)
         book.close()
         with ZipFile(self.workbook, "a") as zipped, warnings.catch_warnings():
@@ -182,6 +183,18 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         with patch("integrated_excel_review.MAX_REVIEW_VBA_BYTES", 1):
             with self.assertRaisesRegex(ValueError, "INTEGRATION_VBA_PROJECT_TOO_LARGE"):
                 self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_visible_research_grid_cannot_bind_despite_exact_title(self):
+        self.make_workbook(states={"研究探索明細":"visible"})
+        with self.assertRaisesRegex(ValueError, "RESEARCH_SHEET_VISIBILITY"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_unavailable_salary_sheet_cannot_bind_despite_exact_title(self):
+        self.make_workbook(states={"給与年収・研究":"veryHidden"})
+        with self.assertRaisesRegex(ValueError, "RESEARCH_SHEET_VISIBILITY"):
+            self.bind()
         self.assertEqual(self.outputs(), [])
 
     def bind(self):
