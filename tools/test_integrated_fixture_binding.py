@@ -1,0 +1,101 @@
+"""Offline metadata/packaging checks only, with no real workbook or Excel runtime."""
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from openpyxl import Workbook
+
+from integrated_excel_review import MARKER, RESEARCH_SHEETS, bind_fixtures
+
+HEAD = "a" * 40
+RUN = "44000000000"
+SPECS = (
+    ("expected.json", "research.xlsx", "direct-taxable-excel-research/v1", 30),
+    ("salary-expected.json", "salary.xlsx", "source-free-salary-research/v1", 52),
+)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class IntegratedFixtureBindingTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.workbook = self.root / "Furusato_nouzei.xlsm"
+        book = Workbook()
+        book.active.title = "操作画面"
+        book.active["A1"] = MARKER
+        for name in RESEARCH_SHEETS:
+            book.create_sheet(name)
+        book.save(self.workbook)
+        book.close()
+        with ZipFile(self.workbook, "a") as zipped:
+            zipped.writestr("xl/vbaProject.bin", b"synthetic fixture marker, not executable")
+        for manifest, bookname, schema, count in SPECS:
+            source = self.root / bookname
+            source.write_bytes(bookname.encode())
+            (self.root / manifest).write_text(json.dumps({
+                "schema": schema, "sourceSha": HEAD, "runId": RUN,
+                "syntheticOnly": True, "release": "HOLD",
+                "bookSha256": digest(source), "cases": [{"fixture": i} for i in range(count)],
+            }), encoding="utf-8")
+
+    def bind(self):
+        with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN}):
+            bind_fixtures(self.root, self.workbook)
+
+    def change_salary(self, **changes):
+        path = self.root / "salary-expected.json"
+        data = json.loads(path.read_text())
+        data.update(changes)
+        path.write_text(json.dumps(data))
+
+    def outputs(self):
+        return list(self.root.glob("integrated-*.json"))
+
+    def test_mismatched_second_run_leaves_no_first_binding(self):
+        self.change_salary(runId="44000000001")
+        with self.assertRaisesRegex(ValueError, "PROVENANCE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_object_with_correct_count_is_not_a_case_array(self):
+        self.change_salary(cases={str(i): {} for i in range(52)})
+        with self.assertRaisesRegex(ValueError, "PROVENANCE"):
+            self.bind()
+        self.assertEqual(self.outputs(), [])
+
+    def test_existing_second_binding_is_not_changed_or_supplemented(self):
+        existing = self.root / "integrated-salary-expected.json"
+        existing.write_bytes(b"earlier binding")
+        with self.assertRaises(FileExistsError):
+            self.bind()
+        self.assertEqual(self.outputs(), [existing])
+        self.assertEqual(existing.read_bytes(), b"earlier binding")
+
+    def test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold(self):
+        raw = [digest(self.root / spec[0]) for spec in SPECS]
+        self.bind()
+        self.assertEqual(len(self.outputs()), 2)
+        for i, (manifest, bookname, _, count) in enumerate(SPECS):
+            with self.subTest(manifest=manifest):
+                output = json.loads((self.root / ("integrated-" + manifest)).read_text())
+                self.assertEqual(output["bookSha256"], digest(self.workbook))
+                self.assertEqual(output["standaloneBookSha256"], digest(self.root / bookname))
+                self.assertEqual((output["runId"], output["sourceSha"], output["release"]),
+                                 (RUN, HEAD, "HOLD"))
+                self.assertTrue(output["integratedReview"])
+                self.assertEqual(len(output["cases"]), count)
+                self.assertEqual(digest(self.root / manifest), raw[i])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

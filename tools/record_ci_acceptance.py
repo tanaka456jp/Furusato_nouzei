@@ -110,6 +110,15 @@ def evaluate(head_sha, run_id, jobs, review, archive):
     }
 
 
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("DUPLICATE_REVIEW_JSON_FIELD")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--head-sha", required=True)
@@ -123,7 +132,8 @@ def main():
     if args.output.exists() or args.output.resolve() in (
             args.review.resolve(), args.archive.resolve()):
         raise ValueError("REFUSE_TO_OVERWRITE_CI_EVIDENCE")
-    review = json.loads(args.review.read_text(encoding="utf-8-sig"))
+    review = json.loads(args.review.read_text(encoding="utf-8-sig"),
+                        object_pairs_hook=unique_json_object)
     jobs = {key: getattr(args, key) for key in JOBS}
     outcome = evaluate(args.head_sha, args.run_id, jobs, review, args.archive)
     with args.output.open("x", encoding="utf-8") as result:

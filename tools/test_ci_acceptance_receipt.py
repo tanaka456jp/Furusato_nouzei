@@ -114,9 +114,10 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
             self.run_gate(report=report)
 
-    def invoke_cli(self, output, excel_status="success"):
+    def invoke_cli(self, output, excel_status="success", review_text=None):
         review = self.archive.with_suffix(".json")
-        review.write_text(json.dumps(self.report), encoding="utf-8")
+        review.write_text(json.dumps(self.report) if review_text is None else review_text,
+                          encoding="utf-8")
         return subprocess.run([
             sys.executable, str(Path(__file__).with_name("record_ci_acceptance.py")),
             "--head-sha", HEAD, "--run-id", "44000000000",
@@ -125,6 +126,14 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
             "--review", str(review), "--archive", str(self.archive),
             "--output", str(output),
         ], capture_output=True, text=True, timeout=20)
+
+    def test_cli_duplicate_review_field_does_not_create_receipt(self):
+        output = self.archive.with_name("receipt.json")
+        conflicting = '{"release_decision":"NOT_REVIEWED",' + json.dumps(self.report)[1:]
+        result = self.invoke_cli(output, review_text=conflicting)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("DUPLICATE_REVIEW_JSON_FIELD", result.stderr)
+        self.assertFalse(output.exists())
 
     def test_cli_failed_excel_job_does_not_create_receipt(self):
         output = self.archive.with_name("receipt.json")

@@ -66,15 +66,18 @@ def bind_fixtures(folder, workbook):
         finally:
             book.close()
     digest = hashlib.sha256(workbook.read_bytes()).hexdigest()
+    outputs = []
     for name, schema, count in (
         ("expected.json", "direct-taxable-excel-research/v1", 30),
         ("salary-expected.json", "source-free-salary-research/v1", 52),
     ):
         obj = json.loads((folder / name).read_text(encoding="utf-8"))
-        if (obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
+        if (not isinstance(obj, dict) or obj.get("schema") != schema or obj.get("sourceSha") != os.environ["GITHUB_SHA"]
                 or obj.get("runId") != os.environ["GITHUB_RUN_ID"]
                 or obj.get("syntheticOnly") is not True or obj.get("release") != "HOLD"
-                or len(obj.get("cases", [])) != count):
+                or not isinstance(obj.get("cases"), list)
+                or len(obj["cases"]) != count
+                or any(not isinstance(case, dict) for case in obj["cases"])):
             raise ValueError("INTEGRATION_FIXTURE_PROVENANCE_MISMATCH")
         original = folder / ("research.xlsx" if name == "expected.json" else "salary.xlsx")
         if hashlib.sha256(original.read_bytes()).hexdigest() != obj.get("bookSha256"):
@@ -82,7 +85,13 @@ def bind_fixtures(folder, workbook):
         obj["integratedReview"] = True
         obj["standaloneBookSha256"] = obj["bookSha256"]
         obj["bookSha256"] = digest
-        with (folder / ("integrated-" + name)).open("x", encoding="utf-8") as out:
+        outputs.append((folder / ("integrated-" + name), obj))
+    if any(path.exists() for path, _ in outputs):
+        raise FileExistsError("INTEGRATION_FIXTURE_OUTPUT_ALREADY_EXISTS")
+    # Validate both inputs before creating either output. Exclusive open still
+    # prevents overwrites; this is not a cross-process atomic transaction.
+    for path, obj in outputs:
+        with path.open("x", encoding="utf-8") as out:
             json.dump(obj, out, ensure_ascii=False)
     print("INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE")
 
