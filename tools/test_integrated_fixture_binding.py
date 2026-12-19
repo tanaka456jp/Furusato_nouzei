@@ -197,6 +197,21 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             self.bind()
         self.assertEqual(self.outputs(), [])
 
+    def test_bound_workbook_requires_no_external_book_references(self):
+        opened=[]
+        def read_with_cached_link(*args, **kwargs):
+            self.assertTrue(kwargs["keep_links"])
+            book=load_workbook(*args, **kwargs)
+            opened.append(book)
+            # Simulate cached metadata only; no external file, URL or payload.
+            book._external_links.append(object())
+            return book
+        with patch("integrated_excel_review.load_workbook", side_effect=read_with_cached_link):
+            with self.assertRaisesRegex(ValueError,"INTEGRATION_EXTERNAL_WORKBOOK_LINKS"):
+                self.bind()
+        self.assertEqual(len(opened),1)
+        self.assertEqual(self.outputs(),[])
+
     def bind(self):
         with patch.dict(os.environ, {"GITHUB_SHA": HEAD, "GITHUB_RUN_ID": RUN, "GITHUB_RUN_ATTEMPT": ATTEMPT}):
             bind_fixtures(self.root, self.workbook)

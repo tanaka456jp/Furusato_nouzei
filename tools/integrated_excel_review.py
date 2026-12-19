@@ -296,8 +296,12 @@ def bind_fixtures(folder, workbook):
         if size != project.file_size:
             raise ValueError("INTEGRATION_VBA_PROJECT_DAMAGED")
     with BytesIO(staged_bytes) as file:
-        book = load_workbook(file, read_only=True)
+        book = load_workbook(file, read_only=True, keep_links=True)
         try:
+            # The isolated research workbook has no external workbook links.
+            # Keep link metadata visible during inspection; never resolve links.
+            if book._external_links:
+                raise ValueError("INTEGRATION_EXTERNAL_WORKBOOK_LINKS")
             # The marker on its own is not the title emitted by the review build.
             if (book.active is None or book.active.title != "操作画面"
                     or book["操作画面"]["A1"].value != BASE_TITLE + " " + MARKER
