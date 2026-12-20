@@ -216,7 +216,10 @@ def _in_code_value_region(code, word, anchors):
     if abs((word[1]+word[3])/2 - (code[1]+code[3])/2) > 9:
         return False
     return not any(other is not code and code[0] < other[0] <= word[0]
-                   and abs(other[1]-code[1]) <= 9 for other in anchors)
+                   and (abs(other[1]-code[1]) <= 9
+                        or (_fused_g26_token(other[4])
+                            and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9))
+                   for other in anchors)
 
 
 def g26_has_unparsed_native_text(words):

@@ -641,6 +641,24 @@ class WithholdingTest(unittest.TestCase):
             self.assertEqual(result["format"],"PDF_TEXT")
             self.assertIn("UNSUPPORTED_G26_UNPARSED_AMOUNT",result["warnings"])
             self.assertNotIn("salary_gross",result["fields"])
+        for offset,blocked in ((0,True),(30,False)):
+            with self.subTest(offset=offset), TemporaryDirectory() as folder:
+                source=Path(folder)/"synthetic-mixed-size.pdf"
+                with fitz.open() as doc:
+                    page=doc.new_page()
+                    page.insert_text((40,60),"G08",fontsize=9)
+                    page.insert_text((78,60+offset),"G26---",fontsize=20)
+                    page.insert_text((160,60),"77",fontsize=9)
+                    page.insert_text((40,160),"ONLY A SYNTHETIC NATIVE PDF FIXTURE")
+                    doc.save(source)
+                result=extract(source)
+                self.assertEqual(result["format"],"PDF_TEXT")
+                self.assertEqual("income_tax_withheld" not in result["fields"],blocked)
+                bridge=Path(folder)/"synthetic.tsv"
+                write_bridge(result,bridge)
+                self.assertEqual("income_tax_withheld\t77" not in bridge.read_text(encoding="utf-8"),blocked)
+                if not blocked:
+                    self.assertEqual(result["fields"]["income_tax_withheld"],77)
 
     def test_g_codes_with_nearby_amounts(self):
         words=[
