@@ -195,5 +195,27 @@ class LocalEvidenceIntakeTest(unittest.TestCase):
                                     explicitly_reviewed=True)
         self.assertEqual(res["release_decision"], "HOLD")
 
+    def test_unlock_error_after_replace_requires_read_only_reconciliation(self):
+        gate = tuple(REQUIRED)[0]
+        lock = self.root / ("." + self.manifest.name + ".record.lock")
+        original = Path.rmdir
+
+        def refuse_lock_release(path):
+            if path == lock:
+                raise PermissionError("fixture failure")
+            return original(path)
+
+        with patch.object(Path, "rmdir", refuse_lock_release):
+            with self.assertRaisesRegex(ValueError, "MANIFEST_LOCK_RELEASE_HOLD_CHECK_RECORD_BEFORE_RETRY"):
+                record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                      explicitly_reviewed=True)
+        self.assertTrue(lock.is_dir())
+        self.assertIn(gate, json.loads(self.manifest.read_text(encoding="utf-8"))["checks"])
+        self.assertEqual(check_local_manifest(self.manifest, HEAD)["release_decision"], "HOLD")
+        with self.assertRaisesRegex(ValueError, "MANIFEST_WRITE_BUSY_OR_ABANDONED"):
+            record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                  explicitly_reviewed=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

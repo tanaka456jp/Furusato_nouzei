@@ -93,7 +93,12 @@ def _manifest_writer_lock(manifest_path):
     try:
         yield
     finally:
-        lock.rmdir()
+        try:
+            lock.rmdir()
+        except OSError:
+            # Replacement may already have succeeded. The operator must read
+            # the manifest before retrying and never remove a live lock.
+            raise ValueError("MANIFEST_LOCK_RELEASE_HOLD_CHECK_RECORD_BEFORE_RETRY") from None
 
 
 def record_local_evidence(manifest_path, gate, evidence_path, reviewer_role, *,
