@@ -632,6 +632,18 @@ def extract(path,page_number=None,include_recipient_name=False):
         flags.extend(relevant)
     if unreadable_g26 or labelled_g26_hold:
         vals.pop(field, None)
+    # A labelled source tax is independent evidence, not a way to fill a
+    # missing G08 on a code-based PDF. Explicit zero remains a valid value.
+    if native_pdf and from_codes and any(w[4] == "G08" for w in words):
+        tax_field = "income_tax_withheld"
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [flag for flag in label_flags
+                    if flag in {f"CONFLICT_{tax_field}", f"INVALID_LABELLED_{tax_field}"}]
+        if tax_field in labels and labels[tax_field] != vals.get(tax_field):
+            relevant.append(f"CONFLICT_{tax_field}")
+        if relevant:
+            flags.extend(relevant)
+            vals.pop(tax_field, None)
     # A visibly blank G26 box is distinct from a missing/garbled PDF field.
     # Transfer a provisional zero only from a native-text page whose G26
     # coordinate anchor exists.  Force source verification; never mark READY.

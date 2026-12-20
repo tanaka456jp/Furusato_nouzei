@@ -713,6 +713,24 @@ class WithholdingTest(unittest.TestCase):
                 if not blocked:
                     self.assertEqual(result["fields"]["income_tax_withheld"],77)
 
+    def test_native_g08_zero_is_retained_only_without_label_contradiction(self):
+        words=[(40,60,55,68,"G04"),(70,60,100,68,"5,000,000"),
+               (40,95,55,103,"G26"),(70,95,100,103,"1,000,000")]
+        with TemporaryDirectory() as folder:
+            source=Path(folder)/"synthetic.pdf"
+            source.write_bytes(b"SYNTHETIC MOCK")
+            for code,label,hold in (("0","0",False),("0","50",True),
+                                    ("50","0",True),("0","?",True),
+                                    ("0",None,False),(None,"0",True)):
+                with self.subTest(code=code,label=label):
+                    g=[(40,135,55,143,"G08")]
+                    if code is not None:g.append((70,135,100,143,code))
+                    text="令和 7年分"+("\n源泉徴収税額："+label if label is not None else "")
+                    with patch("withholding_reader.document_content",return_value=(text,words+g,"PDF_TEXT")):
+                        report=extract(source)
+                    self.assertEqual(report["status"],"REQUIRES_REVIEW" if hold else "READY_FOR_EXCEL_CROSSCHECK")
+                    self.assertEqual(report["fields"].get("income_tax_withheld"),None if hold else int(code))
+
     def test_g_codes_with_nearby_amounts(self):
         words=[
             (104,218,115,223,"G04"),(178,215,233,226,"5,000,000"),

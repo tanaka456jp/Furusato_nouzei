@@ -184,6 +184,10 @@ def overlapping_amount_digits(items, shift, rect):
     # between substantially overlapping visible digit boxes.
     digits = [g for g in region_glyphs(items, shift, rect)
               if re.fullmatch(r"[0-9]", compact(g[2]))]
+    # Two rows in the amount box are not one amount. Do not add or
+    # concatenate inner figures and totals, even if their x positions differ.
+    if digits and max(g[1] for g in digits) - min(g[1] for g in digits) > 4:
+        return True
     for left, right in zip(digits, digits[1:]):
         overlap = min(left[4], right[4]) - max(left[3], right[3])
         narrower = min(left[4] - left[3], right[4] - right[3])
