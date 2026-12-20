@@ -686,6 +686,12 @@ jobs:
           if-no-files-found: error
           overwrite: false
           retention-days: 7
+      - name: Read back preserved pre-parity receipt (REVIEW HOLD only)
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
+        uses: actions/download-artifact@v4
+        with:
+          name: furusato-integration-pretest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/furusato-${{ github.run_id }}-${{ github.run_attempt }}/integration-pretest-roundtrip
       - name: Integrated candidate XLSM synthetic parity (REVIEW HOLD only)
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
         env:
@@ -705,7 +711,9 @@ jobs:
           $book = Join-Path $integration 'Furusato_nouzei.xlsm'
           $receiptPath = Join-Path $work 'integration_pretest_runner_receipt.json'
           if ((Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:PRETEST_RECEIPT_SHA) { throw 'INTEGRATION_PRETEST_RECEIPT_CHANGED_HOLD' }
-          $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
+          $savedReceipt = Join-Path $work 'integration-pretest-roundtrip/integration_pretest_runner_receipt.json'
+          if ((Get-FileHash -LiteralPath $savedReceipt -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:PRETEST_RECEIPT_SHA) { throw 'INTEGRATION_PRETEST_SAVED_BYTES_HOLD' }
+          $receipt = Get-Content -LiteralPath $savedReceipt -Raw -Encoding UTF8 | ConvertFrom-Json
           if ($receipt.schema -cne 'furusato-integrated-pretest-runner/v1' -or
               $receipt.phase -cne 'BEFORE_PARITY' -or $receipt.workbook_role -cne 'INTEGRATED_REVIEW_ONLY' -or
               $receipt.source_head -cne $head -or $receipt.run_id -cne $env:GITHUB_RUN_ID -or
