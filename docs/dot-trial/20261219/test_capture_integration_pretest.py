@@ -55,7 +55,7 @@ class Capture(unittest.TestCase):
                "pull_requests": [{"number": 9, "head": {"sha": HEAD}}]}
         j = {"id": 7, "run_id": 12, "run_attempt": 2, "name": "excel", "head_sha": HEAD,
              "runner_name": "PC1-Furusato-Excel", "workflow_name": WORKFLOW_NAME,
-             "steps": [{"number": 8, "name": STEP}]}
+             "steps": [{"number": 8, "name": STEP, "status":"in_progress", "conclusion":None}]}
         observed = {"url": f"https://api.github.com/repos/{REPOSITORY}/actions/runs/12/attempts/2/jobs?page=1&per_page=100",
                     "status": 200, "has_next": False, "body": {"total_count": 1, "jobs": [j]}}
         result = join_pretest(x, run, observed, source_head=HEAD, run_id="12", run_attempt="2")

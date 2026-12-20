@@ -50,11 +50,11 @@ def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
     if (type(run) is not dict or type(run.get("id")) is not int or run["id"] != int(run_id)
             or type(run.get("run_attempt")) is not int or run["run_attempt"] != int(run_attempt)
             or run.get("head_sha") != source_head or run.get("event") != "pull_request"
-            or run.get("workflow_id") != WORKFLOW_ID or run.get("path") != WORKFLOW
+            or type(run.get("workflow_id")) is not int or run.get("workflow_id") != WORKFLOW_ID or run.get("path") != WORKFLOW
             or type(run.get("repository")) is not dict
             or run["repository"].get("full_name") != REPOSITORY
             or type(prs) is not list or len(prs) != 1 or type(prs[0]) is not dict
-            or prs[0].get("number") != 9 or type(prs[0].get("head")) is not dict
+            or type(prs[0].get("number")) is not int or prs[0].get("number") != 9 or type(prs[0].get("head")) is not dict
             or prs[0]["head"].get("sha") != source_head):
         raise ValueError("UNEXPECTED_REPOSITORY_WORKFLOW_OR_PR_ATTEMPT")
     if (type(raw) is not dict or set(raw) != RAW_FIELDS
@@ -97,6 +97,11 @@ def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
             or len({s["number"] for s in steps}) != len(steps)
             or sum(s.get("name") == STEP for s in steps) != 1):
         raise ValueError("MISSING_OR_AMBIGUOUS_PARITY_STEP")
+    step = next(s for s in steps if s.get("name") == STEP)
+    state = step.get("status"), step.get("conclusion")
+    if "conclusion" not in step or state not in (("in_progress", None), ("completed", "success"),
+                                               ("completed", "failure"), ("completed", "timed_out")):
+        raise ValueError("PARITY_STEP_NOT_OBSERVED_EXECUTING")
     return {"schema": JOINED_SCHEMA, "phase": PHASE, "workbook_role": ROLE,
             "source_head": source_head, "run_id": run_id, "run_attempt": run_attempt,
             "job_id": job["id"], "workbook_sha256": raw["workbook_sha256"]}

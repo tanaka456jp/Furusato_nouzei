@@ -20,7 +20,7 @@ RUN = dict(id=43, run_attempt=2, head_sha=H, event="pull_request", workflow_id=j
            pull_requests=[{"number": 9, "head": {"sha": H}}])
 JOB = {"id": 17, "name": "excel", "run_id": 43, "run_attempt": 2, "head_sha": H,
        "runner_name": join.RUNNER_NAME, "workflow_name": join.WORKFLOW_NAME,
-       "steps": [{"number": 8, "name": join.STEP}]}
+       "steps": [{"number": 8, "name": join.STEP, "status":"completed", "conclusion":"success"}]}
 LISTING = {"total_count": 2, "jobs": [JOB, {"id": 18, "name": "static", "run_id": 43, "run_attempt": 2}]}
 
 
@@ -89,6 +89,34 @@ class WitnessTest(unittest.TestCase):
                         {"number":9,"name":join.STEP}]):
             with self.subTest(steps=steps), self.assertRaisesRegex(ValueError, "MISSING_OR_AMBIGUOUS_PARITY_STEP"):
                 join.join_pretest(RAW, RUN, observe({"total_count": 1, "jobs": [JOB | {"steps":steps}]}), **KEYS)
+
+    def test_skipped_missing_and_inconsistent_step_has_no_witness(self):
+        for patch in ({}, {"status":"completed","conclusion":"skipped"},
+                      {"status":"completed","conclusion":"cancelled"},
+                      {"status":"queued","conclusion":None},
+                      {"status":"in_progress"}, {"status":"in_progress","conclusion":"success"},
+                      {"status":"completed","conclusion":None}):
+            v = deepcopy(LISTING)
+            v["jobs"][0]["steps"] = [dict(number=8,name=join.STEP,**patch)]
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, "NOT_OBSERVED_EXECUTING"):
+                join.join_pretest(RAW, RUN, observe(v), **KEYS)
+
+    def test_entered_step_does_not_imply_parity_pass(self):
+        for status, conclusion in (("in_progress",None),("completed","failure"),("completed","timed_out")):
+            v = deepcopy(LISTING)
+            v["jobs"][0]["steps"][0].update(status=status,conclusion=conclusion)
+            with self.subTest(status=status,conclusion=conclusion):
+                w = join.join_pretest(RAW, RUN, observe(v), **KEYS)
+                self.assertEqual((w["phase"],w["job_id"]), (join.PHASE,17))
+                evidence = dict(KEYS,job_id=17,job_status=status,job_conclusion=conclusion,
+                                observed_steps=v["jobs"][0]["steps"])
+                self.assertEqual(receipt.inspect(evidence, rec(D), w)["gate"],"HOLD")
+
+    def test_integral_workflow_and_pr_identity_required(self):
+        for patch in ({"workflow_id": float(join.WORKFLOW_ID)},
+                      {"pull_requests":[{"number":9.0,"head":{"sha":H}}]}):
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError,"UNEXPECTED_REPOSITORY"):
+                join.join_pretest(RAW,RUN | patch,observe(LISTING),**KEYS)
 
     def test_raw_mismatch_has_no_witness(self):
         for patch in ({ "run_attempt": "1"}, {"job_key": "17"}, {"job_id": 17}, {"phase": "AFTER_PARITY"},
