@@ -66,11 +66,15 @@ def glyphs(text_page, height):
     return result
 
 
-def region(items, shift, rect, spaced=False):
+def region_glyphs(items, shift, rect):
     x, y, X, Y = rect
-    selected = sorted((g for g in items
-                       if x+shift <= g[0] < X+shift and y <= g[1] < Y),
-                      key=lambda g: g[0])
+    return sorted((g for g in items
+                   if x+shift <= g[0] < X+shift and y <= g[1] < Y),
+                  key=lambda g: g[0])
+
+
+def region(items, shift, rect, spaced=False):
+    selected = region_glyphs(items, shift, rect)
     if spaced:
         result = ""
         prev = None
@@ -174,9 +178,26 @@ def extract_modern_occupancy(items, shift, year, fields):
     return {"mortgage_occupancy_year": occupancy}
 
 
+def overlapping_amount_digits(items, shift, rect):
+    # Two overprinted readings can arrive as a single apparently numeric
+    # string (PDFium may remove coincident equal characters). Never choose
+    # between substantially overlapping visible digit boxes.
+    digits = [g for g in region_glyphs(items, shift, rect)
+              if re.fullmatch(r"[0-9]", compact(g[2]))]
+    for left, right in zip(digits, digits[1:]):
+        overlap = min(left[4], right[4]) - max(left[3], right[3])
+        narrower = min(left[4] - left[3], right[4] - right[3])
+        if narrower > 0 and overlap >= narrower * 0.4:
+            return True
+    return False
+
+
 def extract_regions(items, shift):
     fields, flags = {}, []
     for key, box in REGIONS.items():
+        if key == "social_insurance" and overlapping_amount_digits(items, shift, box):
+            flags.append("INVALID_MULTIFORM_social_insurance")
+            continue
         value = region(items, shift, box)
         if not value:
             if key in REQUIRED:
