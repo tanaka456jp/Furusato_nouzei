@@ -150,6 +150,24 @@ def extract_occupancy_year(text, words=None):
     return {}
 
 
+def _in_code_value_region(code, word, anchors):
+    if not code[2]+1 <= word[0] <= code[2]+125:
+        return False
+    if abs((word[1]+word[3])/2 - (code[1]+code[3])/2) > 9:
+        return False
+    return not any(other is not code and code[0] < other[0] <= word[0]
+                   and abs(other[1]-code[1]) <= 9 for other in anchors)
+
+
+def g26_has_unparsed_native_text(words):
+    """An occupied native amount box must not fall back to a provisional zero."""
+    anchors = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])]
+    return any(word[4].strip() not in {"", "円"}
+               and number(word[4]) is None
+               and _in_code_value_region(code, word, anchors)
+               for code in anchors if code[4] == "G26" for word in words)
+
+
 def extract_codes(words):
     """A value must be a *single* numeric token right of its G-code in same row."""
     out, flags = {}, []
@@ -161,13 +179,7 @@ def extract_codes(words):
         key = ("special_relative_subordinate_count" if code[4] == "G73"
                else CODE_MAP.get(code[4]))
         if key is None: continue
-        choices = []
-        for w in nums:
-            if not (w[0] >= code[2]+1 and w[0] <= code[2]+125): continue
-            if abs((w[1]+w[3])/2 - (code[1]+code[3])/2)>9: continue
-            if any(a is not code and a[0]>code[0] and a[0]<w[0]
-                   and abs(a[1]-code[1])<=9 for a in anchors): continue
-            choices.append(w)
+        choices = [word for word in nums if _in_code_value_region(code, word, anchors)]
         if len(choices)!=1:
             if len(choices)>1: flags.append("AMBIGUOUS_"+key)
             continue
@@ -532,10 +544,16 @@ def extract(path,page_number=None,include_recipient_name=False):
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
+    native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
+    unreadable_g26 = native_pdf and g26_has_unparsed_native_text(words)
+    if unreadable_g26:
+        # A valid-looking fragment beside malformed ink is not a whole amount.
+        vals.pop("social_insurance", None)
+        flags.append("UNSUPPORTED_G26_UNPARSED_AMOUNT")
     # A visibly blank G26 box is distinct from a missing/garbled PDF field.
     # Transfer a provisional zero only from a native-text page whose G26
     # coordinate anchor exists.  Force source verification; never mark READY.
-    if (mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
+    if (native_pdf and not unreadable_g26
             and "social_insurance" not in vals
             and {"salary_gross", "income_tax_withheld"}.issubset(vals)
             and any(w[4] == "G26" for w in words)
