@@ -465,6 +465,80 @@ class WithholdingTest(unittest.TestCase):
             self.assertEqual(rows[2]["REASON"], "PAGE_READ_ERROR")
             self.assertNotIn("PRIVATE", str(rows))
 
+    def test_n01_text_requires_a_complete_calendar_date(self):
+        for text in ("1回目N01 令和 6", "1回目N01 令和 6 2",
+                     "1回目N01 令和 6 2 30", "1回目N01 令和 7年2月29日",
+                     "1回目N01 令和 1年4月30日", "1回目N01 令和 0年12月1日",
+                     "11回目N01 令和 6年2月29日"):
+            with self.subTest(text=text):
+                self.assertEqual(extract_occupancy_year(text), {})
+        for text,year in (("1回目N01 令和 6年2月29日", 2024),
+                          ("１回目 N01 令和 ６ ２ ２９", 2024),
+                          ("1回目N01 令和 1年5月1日", 2019)):
+            with self.subTest(text=text):
+                self.assertEqual(extract_occupancy_year(text), {"mortgage_occupancy_year":year})
+
+    def test_n01_geometry_rejects_impossible_date(self):
+        def words(day):
+            return [(i*24,420,i*24+13,430,value)
+                    for i,value in enumerate(("N01","令和","6","2",day))]
+        self.assertEqual(extract_occupancy_year("",words("30")),{})
+        self.assertEqual(extract_occupancy_year("",words("29")),{"mortgage_occupancy_year":2024})
+        self.assertEqual(extract_occupancy_year("1回目 N01 令和 5",words("29")),{})
+        self.assertEqual(extract_occupancy_year("1回目 N01 令和 6",words("29")),{"mortgage_occupancy_year":2024})
+
+    def test_n01_geometry_stays_on_anchor_line_and_does_not_mix_candidates(self):
+        values=("N01","令和","6","2","29")
+        def points(tokens, drift=0):
+            return [(i*24,400+i*drift,i*24+13,410+i*drift,token)
+                    for i,token in enumerate(tokens)]
+        self.assertEqual(extract_occupancy_year("",points(values,11)),{})
+        self.assertEqual(extract_occupancy_year("1回目N01 令和",
+                         points(("N01","令和")),with_flags=True),({},[]))
+        self.assertEqual(extract_occupancy_year("",points(("N01","令和","6")),
+                         with_flags=True),({},["UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE"]))
+        for blank in (("N01","令和","年","月","日"),("N01","令和","G37","5")):
+            self.assertEqual(extract_occupancy_year("",points(blank),with_flags=True),({},[]))
+        across=("N01","令和","6","年","G37","2","29")
+        self.assertEqual(extract_occupancy_year("",points(across),with_flags=True),
+                         ({},["UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE"]))
+        self.assertEqual(extract_occupancy_year("",points(values+("1",))),
+                         {"mortgage_occupancy_year":2024})
+        self.assertEqual(extract_occupancy_year("1回目N01 令和6年2月29日",
+                         points(("N01","令和","5"))),{})
+        self.assertEqual(extract_occupancy_year("1回目N01 令和6年2月29日",
+                         points(("N01","令和","6"))),{"mortgage_occupancy_year":2024})
+        self.assertEqual(extract_occupancy_year("",points(("N01","令和","6","X","2","29"))),{})
+        self.assertEqual(extract_occupancy_year("",points(("N01","令和","6","年","2","月","29","日"))),
+                         {"mortgage_occupancy_year":2024})
+        overlap = points(values) + [(74,400,89,410,"3")]
+        self.assertEqual(extract_occupancy_year("",overlap),{})
+
+    def test_invalid_native_n01_cannot_be_hidden_by_labelled_year(self):
+        from unittest.mock import patch
+        fields=("\n令和8年分\n支払金額:7000000\n源泉徴収税額:300000\n"
+                "社会保険料等の金額:1000000\n住宅借入金等特別控除の額:278500\n"
+                "住宅借入金等特別控除可能額:300000\n住宅借入金等特別控除居住開始年:2024")
+        with TemporaryDirectory() as tmp:
+            source=Path(tmp)/"synthetic.pdf"
+            source.touch()
+            for label,warning in (
+                ("1回目N01 令和 6年2月30日","UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID"),
+                ("1回目N01 令和 6","UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE"),
+                ("1回目N01 令和 5年2月20日","CONFLICT_mortgage_occupancy_year"),
+            ):
+                with self.subTest(label=label), patch("withholding_reader.document_content",
+                        return_value=(label+fields,[],"PDF_TEXT")):
+                    result=extract(source)
+                    self.assertEqual(result["status"],"REQUIRES_REVIEW")
+                    self.assertIn(warning,result["warnings"])
+                    self.assertNotIn("mortgage_occupancy_year",result["fields"])
+            with patch("withholding_reader.document_content",
+                       return_value=("1回目N01 令和 6年2月29日"+fields,[],"PDF_TEXT")):
+                result=extract(source)
+                self.assertEqual(result["fields"]["mortgage_occupancy_year"],2024)
+                self.assertEqual(result["status"],"READY_FOR_EXCEL_CROSSCHECK")
+
     def test_layered_pdf_mortgage_occupancy_n01_date_geometry(self):
         # The housing date must come from the N01 row, not the L01 title.
         house = [

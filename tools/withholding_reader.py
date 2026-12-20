@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from datetime import date
 import csv
 import json
 import math
@@ -112,45 +113,93 @@ def detect_year(text, words=None):
     return next(iter(found)) if len(found) == 1 else None
 
 
-def extract_occupancy_year(text, words=None):
-    """Read the N01 housing-occupancy year even with reordered PDF layers.
+N01_REIWA_ANCHOR = re.compile(r"(?<![0-9０-９])[1１]回目\s*N01\s*令和\s*([0-9０-９]{1,2})(?![0-9０-９])")
+N01_MONTH_DAY = re.compile(
+    r"(?:\s*年\s*|\s+)([0-9０-９]{1,2})(?![0-9０-９])"
+    r"(?:\s*月\s*|\s+)([0-9０-９]{1,2})(?![0-9０-９])"
+)
+N01_NUMBER = re.compile(r"[0-9０-９]{1,2}")
 
-    The fallback requires Reiwa/year/month/day printed beside N01, never
-    the L01 document income year. Conflicting text/layout years are rejected.
-    """
-    matches = re.findall(r"1回目\s*N01\s*令和\s*([0-9０-９]{1,2})", text)
-    years = {2018 + int(x.translate(DIGITS)) for x in matches}
+
+def extract_occupancy_year(text, words=None, *, with_flags=False):
+    """Read an N01 year only when a complete Reiwa calendar date supports it."""
+    seen_text_years, seen_geometry_years, valid_years = set(), set(), set()
+    invalid_date = False
+
+    def record(year, month, day):
+        nonlocal invalid_date
+        year = 2018 + int(year.translate(DIGITS))
+        try:
+            value = date(year, int(month.translate(DIGITS)), int(day.translate(DIGITS)))
+        except ValueError:
+            invalid_date = True
+            return
+        if value < date(2019, 5, 1):
+            invalid_date = True
+            return
+        valid_years.add(year)
+
+    for match in N01_REIWA_ANCHOR.finditer(text):
+        era = match[1]
+        seen_text_years.add(2018 + int(era.translate(DIGITS)))
+        tail = N01_MONTH_DAY.match(text, match.end())
+        if tail:
+            record(era, tail[1], tail[2])
+
     words = words or []
 
     def same_row(a, b):
         return abs((a[1] + a[3] - b[1] - b[3]) / 2) <= 12
 
+    def nearest_after(anchor, row):
+        choices = sorted((word for word in words
+                          if word[4].strip() and anchor[2] < word[0] < anchor[2] + 35
+                          and same_row(row, word)),
+                         key=lambda word: word[0])
+        if not choices:
+            return None, False
+        if len(choices) > 1 and choices[1][0] <= choices[0][2]:
+            return None, True  # Overlapping glyph boxes cannot be ordered safely.
+        return choices[0], False
+
+    def date_number(anchor, row, optional_unit=None):
+        word, unclear = nearest_after(anchor, row)
+        if word is not None and word[4] == optional_unit:
+            word, unclear = nearest_after(word, row)
+        if word is not None and not N01_NUMBER.fullmatch(word[4]):
+            if word[4] in {"年", "月", "日"} or re.fullmatch(r"[GN][0-9]{2}", word[4]):
+                return None, False  # Unfilled printed unit, or next form field; never cross it.
+            return None, True  # Do not skip a garbled token to find a later digit.
+        return word, unclear
+
     for label in words:
         if label[4] != "N01":
             continue
-        for era in words:
-            if (era[4] != "令和" or not label[2] < era[0] < label[2] + 35
-                    or not same_row(label, era)):
-                continue
-            for year in words:
-                if (not re.fullmatch(r"[0-9０-９]{1,2}", year[4])
-                        or not era[2] < year[0] < era[2] + 35
-                        or not same_row(era, year)):
-                    continue
-                months = [w for w in words if re.fullmatch(r"[0-9０-９]{1,2}", w[4])
-                          and year[2] < w[0] < year[2] + 35
-                          and same_row(year, w)
-                          and 1 <= int(w[4].translate(DIGITS)) <= 12]
-                for month in months:
-                    if any(re.fullmatch(r"[0-9０-９]{1,2}", day[4])
-                           and month[2] < day[0] < month[2] + 35
-                           and same_row(month, day)
-                           and 1 <= int(day[4].translate(DIGITS)) <= 31
-                           for day in words):
-                        years.add(2018 + int(year[4].translate(DIGITS)))
-    if len(years) == 1:
-        return {"mortgage_occupancy_year": years.pop()}
-    return {}
+        era, _ = nearest_after(label, label)
+        if era is None or era[4] != "令和":
+            continue
+        year, unclear = date_number(era, label)
+        invalid_date |= unclear
+        if year is None:
+            continue
+        seen_geometry_years.add(2018 + int(year[4].translate(DIGITS)))
+        month, unclear_month = date_number(year, label, "年")
+        day, unclear_day = date_number(month, label, "月") if month else (None, False)
+        invalid_date |= unclear_month or unclear_day
+        if day is not None:
+            record(year[4], month[4], day[4])
+
+    combined = seen_text_years | seen_geometry_years | valid_years
+    flags = []
+    if invalid_date:
+        flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID")
+    if len(combined) > 1:
+        flags.append("CONFLICT_mortgage_occupancy_year")
+    if (seen_text_years or seen_geometry_years) and not valid_years and not invalid_date:
+        flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE")
+    result = ({"mortgage_occupancy_year": next(iter(valid_years))}
+              if len(valid_years) == 1 and not flags else {})
+    return (result, flags) if with_flags else result
 
 
 def _in_code_value_region(code, word, anchors):
@@ -579,8 +628,11 @@ def extract(path,page_number=None,include_recipient_name=False):
         flags.append("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW")
     # Occupancy year is an anchored field, not the document income year.
     # Never override a disagreeing structured value.
-    occupancy=extract_occupancy_year(text, words)
-    if occupancy and "mortgage_occupancy_year" in vals and vals["mortgage_occupancy_year"]!=occupancy["mortgage_occupancy_year"]:
+    occupancy, occupancy_flags = extract_occupancy_year(text, words, with_flags=True)
+    flags.extend(occupancy_flags)
+    if occupancy_flags:
+        vals.pop("mortgage_occupancy_year", None)
+    elif occupancy and "mortgage_occupancy_year" in vals and vals["mortgage_occupancy_year"]!=occupancy["mortgage_occupancy_year"]:
         flags.append("CONFLICT_mortgage_occupancy_year")
         vals.pop("mortgage_occupancy_year",None)
     elif occupancy:
