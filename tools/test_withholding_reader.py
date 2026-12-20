@@ -1536,7 +1536,9 @@ def load_tests(loader, tests, pattern):
     # test_native_personal_relief.py, so append it only for explicit runs.
     if pattern is None:
         from test_native_personal_relief import NativePersonalReliefMarks
+        from test_native_g26_included import NativeG26Included
         tests.addTests(loader.loadTestsFromTestCase(NativePersonalReliefMarks))
+        tests.addTests(loader.loadTestsFromTestCase(NativeG26Included))
     return tests
 
 

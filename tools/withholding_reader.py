@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import unicodedata
 from municipality_hint import recipient_municipality_hint, encode_municipality_name
 from recipient_name import from_e03, encode as encode_name
 
@@ -399,6 +400,130 @@ def pdf_words(text_page, page_top):
     return words
 
 
+def _compact_g26_token(value):
+    return unicodedata.normalize("NFKC", value).strip()
+
+
+_G26_INNER_MARKERS = ("内", "内書", "内書き", "(内)")
+_G26_AMOUNT_CUE = re.compile(r"[0-9,.\-−–—…?*△▲(¥円/]")
+_G26_FUSED_INNER = re.compile(r"(?:内書き?|内|\(内\))[ \t]*[0-9,.\-−–—…?*△▲¥円/]")
+
+
+def _g26_upper_graphics_boxes(x0, x1, y0, y1, codes):
+    # Do not assign marks from a distinct G-code row to this source field.
+    # Keep only unowned slices of the otherwise plausible upper amount band.
+    zones = [(x0, y0, x1, y1)]
+    for code in codes:
+        cy = (code[1] + code[3]) / 2
+        owned_from_x = code[0] - 1
+        updated = []
+        for left, lo, right, hi in zones:
+            overlap_lo, overlap_hi = max(lo, cy - 7), min(hi, cy + 7)
+            if owned_from_x >= right or overlap_lo >= overlap_hi:
+                updated.append((left, lo, right, hi))
+                continue
+            # Keep the unowned left part of the same row as well as its
+            # top/bottom neighbours. A G27 to the right does not own G26.
+            if owned_from_x > left:
+                updated.append((left, overlap_lo, owned_from_x, overlap_hi))
+            if lo < overlap_lo:
+                updated.append((left, lo, right, overlap_lo))
+            if overlap_hi < hi:
+                updated.append((left, overlap_hi, right, hi))
+        zones = updated
+    return [(l, t, r, b) for l, t, r, b in zones if r - l >= 4 and b - t >= 4]
+
+
+def _single_native_g26_review(words, glyphs, page, height):
+    """A nearby upper number can veto; require its explicit "内" to transcribe it."""
+    from two_up_withholding import (
+        G26_INCLUDED_UNVERIFIED, _has_relief_graphics, g26_review_candidate,
+        g26_strict_amount,
+    )
+    codes = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
+             or _fused_g26_token(w[4])]
+    anchors = [w for w in codes if w[4] == "G26"]
+    label_only = not anchors
+    if label_only:
+        # The existing label fallback also reads a native printed total
+        # without G26. This route can veto a bridge value, but may not
+        # diagnose separate source amounts from that looser label geometry.
+        anchors = [w for w in words if re.fullmatch(
+            r"社会保険料等の金額(?::[ \t]*[0-9,]*)?", _compact_g26_token(w[4]))]
+        if not anchors:
+            return None, None
+        codes.extend(w for w in words if w in anchors or
+                     _compact_g26_token(w[4]).rstrip(":") in TEXT_MAP)
+    witnesses = []
+    for code in anchors:
+        cy = (code[1] + code[3]) / 2
+        max_x = code[2] + 125
+        value_left = (code[0] + (code[2] - code[0]) / 3 if label_only else code[2] + 5)
+        nearby = [w for w in words if code[0] - 2 <= w[0] <= max_x]
+        upper = [w for w in nearby if 8 <= cy - (w[1] + w[3]) / 2 <= 23]
+        lower = [w for w in words if number(w[4]) is not None
+                 and _in_code_value_region(code, w, codes)
+                 and abs((w[1] + w[3]) / 2 - cy) <= 4]
+        def other_code_owns(word):
+            y = (word[1] + word[3]) / 2
+            return any(other is not code and other[0] <= word[0]
+                       and abs((other[1] + other[3]) / 2 - y) <= 4 for other in codes)
+        below = [w for w in nearby if 8 <= (w[1] + w[3]) / 2 - cy <= 18]
+        for possible in upper + below:
+            if not other_code_owns(possible) and _G26_FUSED_INNER.match(_compact_g26_token(possible[4])):
+                return G26_INCLUDED_UNVERIFIED, None
+        for marker in (w for w in below if _compact_g26_token(w[4]) in _G26_INNER_MARKERS):
+            if other_code_owns(marker):
+                continue
+            y = (marker[1] + marker[3]) / 2
+            if any(w[0] >= marker[2] and abs((w[1] + w[3]) / 2 - y) <= 4
+                   and _G26_AMOUNT_CUE.match(_compact_g26_token(w[4]))
+                   and not other_code_owns(w) for w in nearby):
+                return G26_INCLUDED_UNVERIFIED, None  # inverted: never classify
+        markers = [w for w in upper if _compact_g26_token(w[4]) in _G26_INNER_MARKERS
+                   and not other_code_owns(w)]
+        if not markers:
+            for word in upper:
+                # With no label, an isolated amount-like token above the
+                # G26 value may be an inner amount, but cannot be classified.
+                if (word[0] >= value_left and not other_code_owns(word)
+                        and _G26_AMOUNT_CUE.match(_compact_g26_token(word[4]))):
+                    return G26_INCLUDED_UNVERIFIED, None
+            left = (max(value_left, lower[0][0] - 7)
+                    if len(lower) == 1 and not label_only else value_left)
+            right = min(max_x, lower[0][2] + 12) if len(lower) == 1 else max_x
+            boxes = _g26_upper_graphics_boxes(left, right, cy - 23, cy - 8, codes)
+            if boxes and _has_relief_graphics(page, height, boxes, short_horizontal_rule=35):
+                return G26_INCLUDED_UNVERIFIED, None
+            continue
+        if len(markers) != 1:
+            return G26_INCLUDED_UNVERIFIED, None
+        marker = markers[0]
+        row_y = (marker[1] + marker[3]) / 2
+        row = [w for w in upper if abs((w[1] + w[3]) / 2 - row_y) <= 4]
+        if any(w in codes for w in row):
+            continue  # A separately marked G-code owns its own upper row.
+        entered = [w for w in row if w != marker and w[4] not in ("円", "千")]
+        bounds = (marker[2] + 1, row_y - 4, max_x, row_y + 4)
+        graphics = _has_relief_graphics(page, height, [bounds], short_horizontal_rule=35)
+        if not entered and not graphics:
+            continue
+        if (label_only or graphics or len(entered) != 1 or entered[0][0] < bounds[0]
+                or entered[0][2] > bounds[2] or any(w[4] in ("円", "千") for w in row)):
+            return G26_INCLUDED_UNVERIFIED, None
+        if len(lower) != 1 or lower[0][2] > bounds[2]:
+            return G26_INCLUDED_UNVERIFIED, None
+        def amount(word):
+            l, t, R, b, _ = word
+            observed = [g for g in glyphs if l <= g[0] <= R and t <= g[1] <= b]
+            value = number(word[4])
+            return value if value is not None and g26_strict_amount(observed) == value else None
+        witnesses.append(g26_review_candidate(amount(entered[0]), amount(lower[0])))
+    if len(witnesses) == 1 and len(anchors) == 1:
+        return witnesses[0]
+    return (G26_INCLUDED_UNVERIFIED, None) if witnesses else (None, None)
+
+
 def pdf_content(path, page_number):
     with open_pdf(path) as doc:
         slots = pdf_slip_slots(doc)
@@ -417,19 +542,21 @@ def pdf_content(path, page_number):
                     raise ValueError("PDF text length outside supported range")
                 if shift is not None:
                     from two_up_withholding import extract as extract_two_up
-                    year, fields, name, flags, hint = extract_two_up(page, text_page, shift)
+                    year, fields, name, flags, hint, g26_review = extract_two_up(page, text_page, shift)
                     return {"year": year, "fields": fields, "name": name,
-                            "flags": flags, "municipality_hint": hint}
+                            "flags": flags, "municipality_hint": hint, "g26_review": g26_review}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
                     from two_up_withholding import TITLE, compact, glyphs, personal_relief_flags
                     flags = []
+                    g26 = (None, None)
+                    words = pdf_words(text_page, page.get_bbox()[3])
                     if TITLE in compact(text):
                         height = page.get_size()[1]
-                        flags = personal_relief_flags(
-                            glyphs(text_page, height), height=height, page=page)
-                    return (text, pdf_words(text_page, page.get_bbox()[3]),
-                            "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT", flags)
+                        items = glyphs(text_page, height)
+                        flags = personal_relief_flags(items, height=height, page=page)
+                        g26 = _single_native_g26_review(words, items, page, height)
+                    return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT", flags, g26)
             finally:
                 text_page.close()
             scale = 2
@@ -608,6 +735,8 @@ def extract(path,page_number=None,include_recipient_name=False):
         report = finish(year, fields, "PDF_PAGE_SELECTED", flags)
         if content.get("municipality_hint"):
             report["municipality_hint"] = content["municipality_hint"]
+        if content.get("g26_review") is not None:
+            report["g26_review"] = content["g26_review"]
         if include_recipient_name and name:
             report["recipient_name_hex"] = encode_name(name)
         return report
@@ -638,7 +767,14 @@ def extract(path,page_number=None,include_recipient_name=False):
             relevant.append(f"CONFLICT_{field}")
         labelled_g26_hold = bool(relevant)
         flags.extend(relevant)
-    if unreadable_g26 or labelled_g26_hold:
+    g26_flag, g26_review = native_diagnostics[1] if len(native_diagnostics) > 1 else (None, None)
+    if g26_flag and (unreadable_g26 or labelled_g26_hold or not g26_review
+                     or vals.get(field) != g26_review["printed_total_including_small_business"]):
+        from two_up_withholding import G26_INCLUDED_UNVERIFIED
+        g26_flag, g26_review = G26_INCLUDED_UNVERIFIED, None
+    if g26_flag:
+        flags.append(g26_flag)
+    if unreadable_g26 or labelled_g26_hold or g26_flag:
         vals.pop(field, None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
@@ -655,7 +791,7 @@ def extract(path,page_number=None,include_recipient_name=False):
     # A visibly blank G26 box is distinct from a missing/garbled PDF field.
     # Transfer a provisional zero only from a native-text page whose G26
     # coordinate anchor exists.  Force source verification; never mark READY.
-    if (has_g26 and not unreadable_g26 and not labelled_g26_hold
+    if (has_g26 and not unreadable_g26 and not labelled_g26_hold and not g26_flag
             and "social_insurance" not in vals
             and {"salary_gross", "income_tax_withheld"}.issubset(vals)
             and not any(f in {"AMBIGUOUS_social_insurance",
@@ -674,6 +810,8 @@ def extract(path,page_number=None,include_recipient_name=False):
     elif occupancy:
         vals.update(occupancy)
     report = finish(detect_year(text, words),vals,mode,flags)
+    if g26_review is not None:
+        report["g26_review"] = g26_review
     # Only batch mode opts into E03; default JSON stays identifier-free.
     if include_recipient_name and mode in ("PDF_TEXT","PDF_PAGE_SELECTED"):
         recipient = from_e03(words)

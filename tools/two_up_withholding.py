@@ -145,10 +145,10 @@ def _is_cell_rule(obj, geometry, box, raw):
                     for a, b in zip(points[:4], points[1:4] + points[:1])))
 
 
-def _has_relief_graphics(page, height, boxes):
+def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None):
     # PDF paths, images and visible annotations can contain a mark with no
     # Unicode text. Their existence permits a review flag, not a classification.
-    from ctypes import byref
+    from ctypes import byref, c_int
     import pypdfium2.raw as raw
     path, img, form = raw.FPDF_PAGEOBJ_PATH, raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM
     for obj in page.get_objects(filter=[path, img, form], max_depth=1):
@@ -166,6 +166,14 @@ def _has_relief_graphics(page, height, boxes):
                 if ((h <= 2.5 and w >= (box[2] - box[0]) * 0.8)
                         or (w <= 2.5 and h >= (box[3] - box[1]) * 0.8)):
                     continue
+                # G26 fonts/amounts can occupy only part of the search band.
+                # A short horizontal rule is ignored only if it is one stroke.
+                if short_horizontal_rule is not None and h <= 2.5 and w >= short_horizontal_rule:
+                    fill, stroke = c_int(), c_int()
+                    if (raw.FPDFPath_CountSegments(obj) == 2
+                            and raw.FPDFPath_GetDrawMode(obj, byref(fill), byref(stroke))
+                            and fill.value == raw.FPDF_FILLMODE_NONE and stroke.value):
+                        continue
                 inset = (box[0] + 1.5, box[1] + 1.5, box[2] - 1.5, box[3] - 1.5)
                 if not _intersects(geometry, inset) or _is_cell_rule(obj, geometry, box, raw):
                     continue
@@ -447,6 +455,62 @@ def extract_regions(items, shift):
     return year, fields, name, flags
 
 
+G26_INCLUDED_REVIEW = "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW"
+G26_INCLUDED_UNVERIFIED = "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED"
+
+
+def g26_review_candidate(inner, total):
+    """Separate a printed part and its whole; never add them or import them."""
+    if not (type(inner) is int and type(total) is int and 0 <= inner <= total < 10**12):
+        return G26_INCLUDED_UNVERIFIED, None
+    return G26_INCLUDED_REVIEW, {
+        "printed_total_including_small_business": total,
+        "printed_small_business_included": inner,
+        "social_insurance_difference_candidate": total - inner,
+    }
+
+
+def g26_strict_amount(items):
+    """One continuous numeric line, not two numbers read as one."""
+    items = sorted(items, key=lambda g: g[0])
+    if (not items or max(g[1] for g in items) - min(g[1] for g in items) > 3.5):
+        return None
+    for left, right in zip(items, items[1:]):
+        gap = right[3] - left[4]
+        width = min(left[4] - left[3], right[4] - right[3])
+        if width <= 0 or gap < -0.35 * width or gap > 4:
+            return None
+    literal = "".join(compact(g[2]) for g in items)
+    if re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})", literal):
+        amount = int(literal.replace(",", ""))
+        if amount < 10**12:
+            return amount
+    return None
+
+
+def _two_up_g26_review(items, shift, page, height, slot_bounds, total):
+    # This profile applies only after detection of the existing known grid.
+    # The upper band lies between the heading and the existing lower value.
+    upper_box = (110, 181, 194, 193)
+    upper = region_glyphs(items, shift, upper_box)
+    marker = [g for g in upper if compact(g[2]) == "内"]
+    ink = [g for g in upper if compact(g[2]) not in ("内", "千", "円")]
+    graphic_boxes = _slot_boxes([(shift + 130, 181, shift + 194, 193)], slot_bounds)
+    if _has_relief_graphics(page, height, graphic_boxes, short_horizontal_rule=35):
+        return G26_INCLUDED_UNVERIFIED, None
+    if not ink:
+        # A blank permanent "内/千/円" legend is not an entered amount.
+        return None, None
+    if (len(marker) != 1 or marker[0][0] - shift > 130
+            or any(g[3] <= marker[0][4] or abs(g[1] - marker[0][1]) > 4 for g in ink)
+            or any(compact(g[2]) in ("千", "円") for g in upper)):
+        return G26_INCLUDED_UNVERIFIED, None
+    lower = g26_strict_amount(region_glyphs(items, shift, REGIONS["social_insurance"]))
+    if lower is None or total != lower:
+        return G26_INCLUDED_UNVERIFIED, None
+    return g26_review_candidate(g26_strict_amount(ink), lower)
+
+
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
@@ -456,7 +520,13 @@ def extract(page, text_page, shift):
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
     flags.extend(personal_relief_flags(
         items, height=height, slot_bounds=slot_bounds, page=page))
+    g26_flag, g26_review = _two_up_g26_review(
+        items, shift, page, height, slot_bounds, fields.get("social_insurance"))
+    if g26_flag:
+        flags = [f for f in flags if f != "BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"]
+        flags.append(g26_flag)
+        fields.pop("social_insurance", None)
     # The recipient address is the upper-left row, never the employer row.
     # Only the existing municipality candidate escapes this function.
     hint = municipality_from_address(region(items, shift, (68, 45, 229, 54)))
-    return year, fields, name, flags, hint
+    return year, fields, name, flags, hint, g26_review
