@@ -51,10 +51,18 @@ class FilingModelTests(unittest.TestCase):
         self.assertEqual(first["status"], "AUTO_REFERENCE")
         self.assertIsNone(first["filing_limit"])
         item["municipality_hint"]["class"] = "STANDARD"
+        # Positive control on exactly the same synthetic declarations except
+        # for the withholding used below. Keep BOTH valid paths covered.
+        self.assertEqual(item["fields"]["income_tax_withheld"], 284_300)
+        confirmed = make_automatic_reference(item, 2026)
+        self.assertEqual((confirmed["status"], confirmed["limit"], confirmed["filing_limit"]),
+                         ("AUTO_REFERENCE", 109_000, 109_000))
         item["fields"]["income_tax_withheld"] = 0
         second = make_automatic_reference(item, 2026)
-        self.assertEqual(second["status"], "AUTO_REFERENCE")
-        self.assertIsNone(second["filing_limit"])
+        # A source amount which contradicts the independent calculation
+        # must suppress BOTH provisional figures, not only the filing one.
+        self.assertEqual(second, {"status": "HOLD",
+                                  "reason": "SOURCE_TAX_NOT_RECONCILED"})
 
     def test_filing_year_and_donation_invalid(self):
         for year, amount in ((2027, 3_000), (2026, 1_000)):
