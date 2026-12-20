@@ -108,6 +108,12 @@ COMPLEX_FIELDS = {
     "mortgage_occupancy_year", "spouse_income_reference",
     "special_relative_count", "special_relative_deduction_reference",
     "income_adjustment",
+    # This narrow direct route reconciles social + basic + insurance only.
+    # Never use an adult dependent as age evidence and then omit their
+    # deduction or headcount. The detailed route handles reviewed claims.
+    "dependent_general_count", "dependent_special_count", "dependent_elderly_count",
+    "dependent_cohabiting_elderly_count", "spouse_deduction_reference",
+    "spouse_eligibility_flag",
 }
 
 
@@ -196,7 +202,15 @@ def evaluate_page(page: int, evidence: dict) -> dict:
         return row
     basic = next((v for limit, v in BASIC[year] if salary_income <= limit), 0)
     try:
-        national_life, resident_life = _life_deductions(fields)
+        if year == 2026 and fields.get("life_new", 0):
+            # The direct batch route used the 2025 default even on 2026 slips.
+            # Consume the same explicit age evidence as the detailed route.
+            from batch_source_deductions import (confirmed_life_deductions,
+                                                 reviewed_family_details)
+            family = reviewed_family_details(fields, year, year)
+            national_life, resident_life = confirmed_life_deductions(fields, year, family)
+        else:
+            national_life, resident_life = _life_deductions(fields, year=year)
     except ValueError:
         row["REASON"] = "LIFE_PREMIUM_SINGLE_ONLY"
         return row

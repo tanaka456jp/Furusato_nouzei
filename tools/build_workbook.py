@@ -105,13 +105,9 @@ def build(source, output, *, integration_review=False):
         f"IF({old_paid}<=50000,ROUNDUP({old_paid}/2+12500,0),"
         f"IF({old_paid}<=100000,ROUNDUP({old_paid}/4+25000,0),50000)))"
     )
-    # Old premiums above 60,000 yen are NOT eligible for the
-    # new+old combined option (NTA No.1140); choose old-only/new-only.
-    special_general = (
-        f"IF({old_paid}>60000,MAX({old_general},{new_special}),"
-        f"MAX({old_general},{new_special},"
-        f"MIN(60000,{old_general}+{new_special})))"
-    )
+    # NTA No.1140 table (3): the enhanced general-life column covers both
+    # old-premium bands. The combined amount is capped at 60,000 yen.
+    special_general = f"MIN(60000,{old_general}+{new_special})"
     original["F19"] = (
         f'=IF(AND({ref("設定・税率", "B4")}=2026,'
         f'{ref(HOME, "B25")}="あり",{new_paid}>0),'

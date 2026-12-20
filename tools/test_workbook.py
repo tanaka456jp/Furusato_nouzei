@@ -139,7 +139,8 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("'操作画面'!B19", general)
         self.assertIn("'操作画面'!B20", general)
         self.assertIn("ROUNDUP(", general)
-        self.assertIn(">60000,MAX(", general)
+        # The enhanced general-life column of NTA 1140 spans BOTH old-paid bands.
+        self.assertNotIn(">60000,MAX(", general[:-len(original[1:])-2])
         self.assertIn("MIN(60000,", general)
         self.assertTrue(general.endswith("," + original[1:] + ")"))
         self.assertLess(len(general), 8192)
