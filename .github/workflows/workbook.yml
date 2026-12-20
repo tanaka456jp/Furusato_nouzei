@@ -641,12 +641,13 @@ jobs:
             throw 'PC1_SOURCE_ONLY_RECEIPT_NOT_SAFE_OR_NOT_PASSED'
           }
           'PC1 source-only synthetic Excel regression PASS. Product acceptance remains HOLD.' >> $env:GITHUB_STEP_SUMMARY
-      - name: Integrated candidate XLSM synthetic parity (REVIEW HOLD only)
+      - name: Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)
+        id: integration_pretest
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel') { throw 'INTEGRATION_WRONG_RUNNER' }
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel' -or $env:RUNNER_ENVIRONMENT -cne 'self-hosted') { throw 'INTEGRATION_WRONG_RUNNER' }
           $head = (git rev-parse HEAD).Trim()
           if ($head -cne '${{ github.event.pull_request.head.sha }}') { throw 'INTEGRATION_WRONG_HEAD' }
           # PR event GITHUB_SHA may be the merge commit; bind to actual checked-out HEAD.
@@ -666,13 +667,62 @@ jobs:
           $book = Join-Path $integration 'Furusato_nouzei.xlsm'
           python tools/integrated_excel_review.py bind $fixtures $book
           if ($LASTEXITCODE -ne 0) { throw 'INTEGRATION_XLSM_HASH_BIND_FAILED' }
-          $hash = (Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash
+          python docs/dot-trial/20261219/capture_integration_pretest.py --checked-out-head $head --expected-head '${{ github.event.pull_request.head.sha }}'
+          if ($LASTEXITCODE -ne 0) { throw 'INTEGRATION_PRETEST_CAPTURE_HOLD' }
+          $receiptPath = Join-Path $work 'integration_pretest_runner_receipt.json'
+          if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf)) { throw 'INTEGRATION_PRETEST_MISSING_HOLD' }
+          $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
+          $hash = (Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($receipt.workbook_sha256 -cne $hash) { throw 'INTEGRATION_PRETEST_DIGEST_HOLD' }
+          $receiptHash = (Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, ("receipt_sha256=" + $receiptHash + "`n"), [Text.UTF8Encoding]::new($false))
+      - name: Preserve integrated pre-parity receipt before Excel comparison (REVIEW HOLD only)
+        id: integration_pretest_upload
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
+        uses: actions/upload-artifact@v4
+        with:
+          name: furusato-integration-pretest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/furusato-${{ github.run_id }}-${{ github.run_attempt }}/integration_pretest_runner_receipt.json
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7
+      - name: Integrated candidate XLSM synthetic parity (REVIEW HOLD only)
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
+        env:
+          PRETEST_UPLOAD_ID: ${{ steps.integration_pretest_upload.outputs.artifact-id }}
+          PRETEST_RECEIPT_SHA: ${{ steps.integration_pretest.outputs.receipt_sha256 }}
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_NAME -cne 'PC1-Furusato-Excel' -or $env:RUNNER_ENVIRONMENT -cne 'self-hosted') { throw 'INTEGRATION_WRONG_RUNNER' }
+          $head = (git rev-parse HEAD).Trim()
+          if ($head -cne '${{ github.event.pull_request.head.sha }}') { throw 'INTEGRATION_WRONG_HEAD' }
+          $env:GITHUB_SHA = $head
+          if ($env:PRETEST_UPLOAD_ID -cnotmatch '^[1-9][0-9]*$' -or $env:PRETEST_RECEIPT_SHA -cnotmatch '^[0-9a-f]{64}$') { throw 'INTEGRATION_PRETEST_UPLOAD_HOLD' }
+          $work = Join-Path $env:RUNNER_TEMP ('furusato-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $integration = Join-Path $work 'integration-review-only'
+          $fixtures = Join-Path $work 'integration-fixtures'
+          $book = Join-Path $integration 'Furusato_nouzei.xlsm'
+          $receiptPath = Join-Path $work 'integration_pretest_runner_receipt.json'
+          if ((Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:PRETEST_RECEIPT_SHA) { throw 'INTEGRATION_PRETEST_RECEIPT_CHANGED_HOLD' }
+          $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($receipt.schema -cne 'furusato-integrated-pretest-runner/v1' -or
+              $receipt.phase -cne 'BEFORE_PARITY' -or $receipt.workbook_role -cne 'INTEGRATED_REVIEW_ONLY' -or
+              $receipt.source_head -cne $head -or $receipt.run_id -cne $env:GITHUB_RUN_ID -or
+              $receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or $receipt.job_key -cne 'excel' -or
+              $receipt.repository -cne 'tanaka456jp/Furusato_nouzei' -or $receipt.workflow -cne '.github/workflows/workbook.yml' -or
+              $receipt.workbook_sha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'INTEGRATION_PRETEST_IDENTITY_HOLD' }
+          $hash = $receipt.workbook_sha256
+          if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'INTEGRATION_PRETEST_BOOK_CHANGED_HOLD' }
+          if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) { throw 'INTEGRATION_EXCEL_BUSY_HOLD' }
           $timer=[Diagnostics.Stopwatch]::StartNew()
           & .\tools\test_salary_source_free_excel.ps1 -FixtureDirectory $fixtures -IntegratedWorkbook $book
           if (-not $?) { throw 'INTEGRATION_SALARY_PARITY_HOLD' }
+          if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'INTEGRATION_XLSM_CHANGED_HOLD' }
+          if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) { throw 'INTEGRATION_EXCEL_BUSY_HOLD' }
           & .\tools\test_direct_taxable_excel_research.ps1 -FixtureDirectory $fixtures -IntegratedWorkbook $book
           if (-not $?) { throw 'INTEGRATION_DIRECT_PARITY_HOLD' }
-          if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash -cne $hash) { throw 'INTEGRATION_XLSM_CHANGED_HOLD' }
+          if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'INTEGRATION_XLSM_CHANGED_HOLD' }
           $timer.Stop()
           [ordered]@{
             schema='furusato-integrated-review-acceptance/v1'
