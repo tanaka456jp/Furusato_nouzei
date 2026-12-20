@@ -202,7 +202,7 @@ def extract_occupancy_year(text, words=None, *, with_flags=False):
     return (result, flags) if with_flags else result
 
 
-G26_FUSED = re.compile(r"G26(?:[0-9０-９,，.．]+|[ \t\-−－–—…?？*＊△▲(（¥￥円/／].*)")
+G26_FUSED = re.compile(r"G26[0-9０-９,，.． \t\-−－–—…?？*＊△▲(（¥￥円/／].*")
 
 
 def _fused_g26_token(value):

@@ -598,7 +598,7 @@ class WithholdingTest(unittest.TestCase):
 
     def test_native_pdf_fused_g26_never_approves_another_fragment(self):
         fitz = pdf_fixture_library()
-        for suffix in ("---", "100", "(100)", "X"):
+        for suffix in ("---", "100", "(100)", "123円", "１，０００円", "1,2X3", ",0O0", "X"):
             with self.subTest(suffix=suffix), TemporaryDirectory() as folder:
                 source = Path(folder)/"synthetic.pdf"
                 with fitz.open() as doc:
@@ -608,7 +608,7 @@ class WithholdingTest(unittest.TestCase):
                     page.insert_text((103,26),"年分",fontname="japan")
                     for y,value in ((60,"G04 5,000,000"), (90,"G08 0"),
                                     (120,"G26 1,000,000"), (150,"G26"+suffix)):
-                        page.insert_text((40,y),value)
+                        page.insert_text((40,y),value, fontname="japan" if y==150 and not value.isascii() else "helv")
                     doc.save(source)
                 result=extract(source)
                 if suffix == "X":
