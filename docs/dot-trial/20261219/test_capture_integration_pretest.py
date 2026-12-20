@@ -100,6 +100,37 @@ class Capture(unittest.TestCase):
             self.invoke()
         self.assertFalse((self.work / RECEIPT).exists())
 
+    def test_empty_required_part_does_not_emit_evidence(self):
+        parts = ("[Content_Types].xml", "xl/workbook.xml", "xl/vbaProject.bin")
+        for empty in parts:
+            with self.subTest(part=empty):
+                with zipfile.ZipFile(self.book, "w") as package:
+                    for part in parts:
+                        package.writestr(part, b"" if part == empty else b"fixture only")
+                with self.assertRaisesRegex(ValueError, "PRETEST_XLSM_PART_HOLD"):
+                    self.invoke()
+                self.assertFalse((self.work / RECEIPT).exists())
+
+    def test_corrupt_inert_required_part_does_not_emit_evidence(self):
+        old = b"inert synthetic data"
+        raw = self.book.read_bytes()
+        self.assertEqual(raw.count(old), 1)
+        self.book.write_bytes(raw.replace(old, b"X" + old[1:], 1))
+        with self.assertRaisesRegex(ValueError, "PRETEST_XLSM_PART_HOLD"):
+            self.invoke()
+        self.assertFalse((self.work / RECEIPT).exists())
+
+    def test_bounded_required_parts_allow_deflate(self):
+        with zipfile.ZipFile(self.book, "w", compression=zipfile.ZIP_DEFLATED) as package:
+            for part in ("[Content_Types].xml", "xl/workbook.xml", "xl/vbaProject.bin"):
+                package.writestr(part, b"fixture only")
+        with patch("capture_integration_pretest.MAX_REQUIRED_PART", 8):
+            with self.assertRaisesRegex(ValueError, "PRETEST_XLSM_PART_HOLD"):
+                self.invoke()
+        self.assertFalse((self.work / RECEIPT).exists())
+        self.assertEqual(self.invoke()["workbook_sha256"],
+                         hashlib.sha256(self.book.read_bytes()).hexdigest())
+
     def test_source_link_is_not_followed(self):
         moved = self.root / "unrelated.xlsm"
         self.book.rename(moved)
