@@ -14,7 +14,7 @@ class NativeG26(unittest.TestCase):
             raise unittest.SkipTest("PDF runtime or fixture writer omitted") from exc
         cls.fixture_writer=fitz
 
-    def read(self, tail, add_neighbor=False):
+    def read(self, tail, add_neighbor=False, labels=()):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/"fixture.pdf"
             with self.fixture_writer.open() as pdf:
@@ -27,6 +27,9 @@ class NativeG26(unittest.TestCase):
                 if add_neighbor:
                     page.insert_text((100,80),"G27")
                     page.insert_text((139,80),"OOPS-neighbor")
+                page.insert_text((30,16),"令和 7 年分",fontname="japan")
+                for n,label in enumerate(labels):
+                    page.insert_text((35,155+n*20),"社会保険料等の金額: "+label,fontname="japan")
                 page.insert_text((38,130),"ANONYMOUS SYNTHETIC FIXTURE NATIVE TEXT LAYER")
                 pdf.save(source)
             r=extract(source)
@@ -64,6 +67,36 @@ class NativeG26(unittest.TestCase):
                 self.assertEqual(r["fields"]["social_insurance"],value)
                 self.assertNotIn("UNSUPPORTED_G26_UNPARSED_AMOUNT",r["warnings"])
                 self.assertNotIn("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW",r["warnings"])
+
+    def test_conflicting_native_label_never_reaches_bridge(self):
+        r,bridge=self.read([(94,"150,000")],labels=("250,000",))
+        self.assertNotIn("social_insurance",r["fields"])
+        self.assertNotIn("social_insurance\t",bridge)
+        self.assertIn("CONFLICT_social_insurance",r["warnings"])
+        self.assertEqual(r["status"],"REQUIRES_REVIEW")
+
+    def test_invalid_label_is_not_silently_ignored_when_g26_is_read(self):
+        r,_=self.read([(94,"150,000")],labels=("150,O00",))
+        self.assertNotIn("social_insurance",r["fields"])
+        self.assertIn("INVALID_LABELLED_social_insurance",r["warnings"])
+
+    def test_text_amount_cannot_turn_blank_geometry_into_provisional_zero(self):
+        r,_=self.read([],labels=("250,000",))
+        self.assertNotIn("social_insurance",r["fields"])
+        self.assertIn("CONFLICT_social_insurance",r["warnings"])
+        self.assertNotIn("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW",r["warnings"])
+
+    def test_agreeing_native_label_preserves_coordinate_candidate(self):
+        r,_=self.read([(94,"150,000")],labels=("150,000",))
+        self.assertEqual(r["fields"]["social_insurance"],150000)
+        self.assertNotIn("CONFLICT_social_insurance",r["warnings"])
+        self.assertEqual(r["status"],"READY_FOR_EXCEL_CROSSCHECK")
+
+    def test_conflicting_duplicate_labels_cannot_reinstate_first_value(self):
+        r,bridge=self.read([(94,"150,000")],labels=("150,000","250,000"))
+        self.assertNotIn("social_insurance",r["fields"])
+        self.assertNotIn("social_insurance\t",bridge)
+        self.assertIn("CONFLICT_social_insurance",r["warnings"])
 
 if __name__=="__main__":
     unittest.main()

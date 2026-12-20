@@ -541,22 +541,36 @@ def extract(path,page_number=None,include_recipient_name=False):
         return report
     text,words,mode=content
     vals,flags=extract_codes(words) if words else ({},[])
+    from_codes=bool(vals)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
     native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
-    unreadable_g26 = native_pdf and g26_has_unparsed_native_text(words)
+    field = "social_insurance"
+    has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+    unreadable_g26 = has_g26 and g26_has_unparsed_native_text(words)
     if unreadable_g26:
         # A valid-looking fragment beside malformed ink is not a whole amount.
-        vals.pop("social_insurance", None)
         flags.append("UNSUPPORTED_G26_UNPARSED_AMOUNT")
+    labelled_g26_hold = False
+    if has_g26 and from_codes:
+        # Text labels may only veto this coordinate candidate. They never
+        # fill or replace a G26 value on a page with detected numeric codes.
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [flag for flag in label_flags
+                    if flag in {f"CONFLICT_{field}", f"INVALID_LABELLED_{field}"}]
+        if field in labels and labels[field] != vals.get(field, 0):
+            relevant.append(f"CONFLICT_{field}")
+        labelled_g26_hold = bool(relevant)
+        flags.extend(relevant)
+    if unreadable_g26 or labelled_g26_hold:
+        vals.pop(field, None)
     # A visibly blank G26 box is distinct from a missing/garbled PDF field.
     # Transfer a provisional zero only from a native-text page whose G26
     # coordinate anchor exists.  Force source verification; never mark READY.
-    if (native_pdf and not unreadable_g26
+    if (has_g26 and not unreadable_g26 and not labelled_g26_hold
             and "social_insurance" not in vals
             and {"salary_gross", "income_tax_withheld"}.issubset(vals)
-            and any(w[4] == "G26" for w in words)
             and not any(f in {"AMBIGUOUS_social_insurance",
                               "CONFLICT_social_insurance"} for f in flags)):
         vals["social_insurance"] = 0
