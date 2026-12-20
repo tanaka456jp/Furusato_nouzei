@@ -39,6 +39,18 @@ jobs:
           python tools/report_formula_wiring.py
           python tools/test_workbook.py
           python tools/test_integrated_excel_review.py
+          # Integrated candidate regressions: synthetic-only, no Excel or reader EXE.
+          python tools/test_four_mode_navigation_ui.py
+          python tools/test_integrated_fixture_binding.py
+          python tools/test_integrated_stage_publication.py
+          python tools/test_integrated_trial_pipeline.py
+          python tools/test_salary_source_free_home_variable.py
+          python tools/test_ci_acceptance_receipt.py
+          python tools/test_g26_native_amount_boundary.py
+          python tools/test_two_up_social_insurance_overlay.py
+          python docs/dot-trial/20261219/test_capture_integration_pretest.py
+          python docs/dot-trial/20261219/test_join_pretest_jobs.py
+          python docs/dot-trial/20261219/test_inspect_integration_receipt.py
           python tools/research_direct_taxable.py
           python tools/research_salary_source_free.py "$RUNNER_TEMP/integration-salary-research-structure.xlsx"
           python tools/test_salary_donation_oracle.py
