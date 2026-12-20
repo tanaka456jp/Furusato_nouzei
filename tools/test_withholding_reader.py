@@ -1531,5 +1531,14 @@ class TwoUpLayoutTest(unittest.TestCase):
                 print("PACKAGED_READER_ABBREVIATED_OCCUPANCY_PASS")
 
 
+def load_tests(loader, tests, pattern):
+    # workbook.yml runs this file directly. Native discovery already finds
+    # test_native_personal_relief.py, so append it only for explicit runs.
+    if pattern is None:
+        from test_native_personal_relief import NativePersonalReliefMarks
+        tests.addTests(loader.loadTestsFromTestCase(NativePersonalReliefMarks))
+    return tests
+
+
 if __name__=="__main__":
     unittest.main(verbosity=2)

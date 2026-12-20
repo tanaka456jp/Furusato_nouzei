@@ -87,6 +87,209 @@ def region(items, shift, rect, spaced=False):
     return compact("".join(g[2] for g in selected))
 
 
+# Only the native printed footer with adjacent vertical 寡婦 / ひとり親 /
+# 勤労学生 labels can yield a marked-field candidate. It cannot establish
+# tax eligibility, a local-tax assessment date, or the meaning of an empty box.
+_RELIEF_LABELS = ("寡婦", "ひとり親", "勤労学生")
+_RELIEF_MARKS = frozenset("○◯〇●✓✔☑■")
+
+
+def _vertical_footer_labels(items, label):
+    by_character = {char: [g for g in items if g[2] == char] for char in label}
+    if any(len(group) > 96 for group in by_character.values()):
+        return []
+    result = []
+    for start in by_character[label[0]]:
+        last = start
+        for char in label[1:]:
+            matches = [g for g in by_character[char]
+                       if abs(g[0] - start[0]) <= 3 and 3 <= g[1] - last[1] <= 33]
+            if len(matches) != 1:
+                break
+            last = matches[0]
+        else:
+            result.append((start[0], start[1], last[1]))
+    return result
+
+
+def _intersects(box, target):
+    return (min(box[2], target[2]) > max(box[0], target[0])
+            and min(box[3], target[3]) > max(box[1], target[1]))
+
+
+def _is_cell_rule(obj, geometry, box, raw):
+    # An ordinary unfilled, straight cell outline can be about as small
+    # as a large mark. Do not mistake its paper ruling for entered content.
+    from ctypes import byref, c_float, c_int
+    left, top, right, bottom = geometry
+    if not (abs(left - box[0]) <= 2 and abs(right - box[2]) <= 2
+            and top <= box[1] + 2 and bottom >= box[3] - 2):
+        return False
+    fill, stroke = c_int(), c_int()
+    if (not raw.FPDFPath_GetDrawMode(obj, byref(fill), byref(stroke))
+            or fill.value != raw.FPDF_FILLMODE_NONE or not stroke.value
+            or raw.FPDFPath_CountSegments(obj) not in (4, 5)):
+        return False
+    points = []
+    for index in range(raw.FPDFPath_CountSegments(obj)):
+        segment = raw.FPDFPath_GetPathSegment(obj, index)
+        x, y = c_float(), c_float()
+        kind = raw.FPDF_SEGMENT_MOVETO if index == 0 else raw.FPDF_SEGMENT_LINETO
+        if (not segment or raw.FPDFPathSegment_GetType(segment) != kind
+                or not raw.FPDFPathSegment_GetPoint(segment, byref(x), byref(y))):
+            return False
+        points.append((x.value, y.value))
+    return (len(set(points)) == 4
+            and (len(points) == 4 or points[-1] == points[0])
+            and all((a[0] == b[0]) != (a[1] == b[1])
+                    for a, b in zip(points[:4], points[1:4] + points[:1])))
+
+
+def _has_relief_graphics(page, height, boxes):
+    # PDF paths, images and visible annotations can contain a mark with no
+    # Unicode text. Their existence permits a review flag, not a classification.
+    from ctypes import byref
+    import pypdfium2.raw as raw
+    path, img, form = raw.FPDF_PAGEOBJ_PATH, raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM
+    for obj in page.get_objects(filter=[path, img, form], max_depth=1):
+        left, bottom, right, top = obj.get_bounds()
+        if not all(map(math.isfinite, (left, bottom, right, top))):
+            return True
+        geometry = (left, height - top, right, height - bottom)
+        for box in boxes:
+            if not _intersects(geometry, box):
+                continue
+            if obj.type == path:
+                # Only thin axis-aligned rules (or the unfilled cell outline)
+                # can be ignored. A diagonal check can cross a cell boundary.
+                w, h = right - left, top - bottom
+                if ((h <= 2.5 and w >= (box[2] - box[0]) * 0.8)
+                        or (w <= 2.5 and h >= (box[3] - box[1]) * 0.8)):
+                    continue
+                inset = (box[0] + 1.5, box[1] + 1.5, box[2] - 1.5, box[3] - 1.5)
+                if not _intersects(geometry, inset) or _is_cell_rule(obj, geometry, box, raw):
+                    continue
+            return True
+    count = raw.FPDFPage_GetAnnotCount(page)
+    if count < 0:
+        return True
+    for i in range(count):
+        annotation = raw.FPDFPage_GetAnnot(page, i)
+        if not annotation:
+            return True
+        try:
+            rect = raw.FS_RECTF()
+            if not raw.FPDFAnnot_GetRect(annotation, byref(rect)):
+                return True
+            box = (rect.left, height - rect.top, rect.right, height - rect.bottom)
+            if not all(map(math.isfinite, box)) or any(_intersects(box, b) for b in boxes):
+                return True
+        finally:
+            raw.FPDFPage_CloseAnnot(annotation)
+    return False
+
+
+def _slot_boxes(boxes, slot_bounds):
+    if slot_bounds is None:
+        return boxes
+    left, right = slot_bounds
+    return [(max(x0, left), y0, min(x1, right), y1) for x0, y0, x1, y1 in boxes
+            if max(x0, left) < min(x1, right)]
+
+
+def _missing_relief_boxes(groups):
+    # Two complete, aligned fields can locate a missing neighbouring box.
+    # A mark there may veto; this geometry cannot supply the missing label.
+    result = set()
+    for missing, group in enumerate(groups):
+        if group:
+            continue
+        i, j = [index for index in range(3) if index != missing]
+        for x0, top0, bottom0 in groups[i]:
+            for x1, top1, bottom1 in groups[j]:
+                gap = (x1 - x0) / (j - i)
+                if (not 10 <= gap <= 32 or abs(top1 - top0) > 5
+                        or abs(bottom1 - bottom0) > 5):
+                    continue
+                x = x0 + gap * (missing - i)
+                y = max(bottom0, bottom1) + 3
+                result.add((x - gap / 2, y, x + gap / 2, y + 17))
+                if len(result) > 24:
+                    return result
+    return result
+
+
+def _partial_relief_candidate(footer, groups, height, page, slot_bounds):
+    # Missing or garbled anchors cannot identify a category. Still allow a
+    # local mark to veto automatic treatment rather than silently assuming
+    # the field is empty. A lone kana is too common to anchor even a veto.
+    known = [(x - 8, bottom + 3, x + 8, bottom + 20)
+             for group in groups[:2] for x, _, bottom in group]
+    known.extend(_missing_relief_boxes(groups))
+    known_boxes = _slot_boxes(known, slot_bounds)
+    boxes = []
+    for label in ("ひと", "勤労学"):
+        boxes.extend((x - 8, top + 23, x + 8, top + 52)
+                     for x, top, _ in _vertical_footer_labels(footer, label))
+    orphan_starts = [(x, y) for x, y, char, _, _ in footer
+                     if char == "寡" and height * 0.68 <= y < height - 42]
+    if len(known_boxes) + len(boxes) + len(orphan_starts) > 24:
+        return True  # conflicting/implausibly crowded footer evidence
+    for x, y in orphan_starts:
+        # Only an isolated vertical-style glyph, not a note containing
+        # the same kanji in a horizontal word.
+        if not any(0 < abs(s - x) < 12 and abs(t - y) <= 2
+                   for s, t, _, _, _ in footer):
+            boxes.append((x - 8, y + 13, x + 8, y + 52))
+    boxes = _slot_boxes(boxes, slot_bounds)
+    if not known_boxes and not boxes:
+        return False
+    for x, y, char, _, _ in footer:
+        if any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in known_boxes):
+            return True  # even unfamiliar ink in a fully established cell
+        if ((compact(char) in _RELIEF_MARKS or compact(char) == "レ") and
+                any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)):
+            return True
+    return page is not None and _has_relief_graphics(page, height, known_boxes + boxes)
+
+
+def personal_relief_flags(items, *, height, slot_bounds=None, page=None):
+    """Return fixed diagnostic codes only, never auto-confirmed field values."""
+    footer = [g for g in items if g[1] >= height * 0.55
+              and (slot_bounds is None or slot_bounds[0] <= g[0] < slot_bounds[1])]
+    groups = [_vertical_footer_labels(footer, label) for label in _RELIEF_LABELS]
+    matches = [(a, b, c) for a in groups[0] for b in groups[1] for c in groups[2]
+               if 10 <= b[0] - a[0] <= 32 and 10 <= c[0] - b[0] <= 32
+               and max(a[1], b[1], c[1]) - min(a[1], b[1], c[1]) <= 5
+               and max(a[2], b[2], c[2]) - min(a[2], b[2], c[2]) <= 5]
+    if len(matches) != 1:
+        if matches or _partial_relief_candidate(footer, groups, height, page, slot_bounds):
+            return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT"]
+        return []
+    labels = matches[0]
+    gap = min(labels[1][0] - labels[0][0], labels[2][0] - labels[1][0])
+    start_y = max(label[2] for label in labels) + 3
+    boxes = _slot_boxes(
+        [(x - gap / 2, start_y, x + gap / 2, start_y + 17) for x, _, _ in labels],
+        slot_bounds)
+    if page is not None and _has_relief_graphics(page, height, boxes):
+        return ["UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"]
+    seen = []
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        tokens = [g for g in footer if y0 <= g[1] < y1 and g[3] < x1 and g[4] > x0]
+        if not tokens:
+            continue
+        if (len(tokens) != 1 or compact(tokens[0][2]) not in _RELIEF_MARKS
+                or tokens[0][3] < x0 or tokens[0][4] > x1 or i == 2):
+            return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"]
+        seen.append(i)
+    if len(seen) > 1:
+        return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"]
+    if not seen:
+        return []
+    return [("UNSUPPORTED_WIDOW_MARK_REVIEW", "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW")[seen[0]]]
+
+
 def detect(page, text_page):
     """Return two form origins, None for single, or reject ambiguous layout."""
     width, height = page.get_size()
@@ -246,8 +449,13 @@ def extract_regions(items, shift):
 
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
-    items = glyphs(text_page, page.get_size()[1])
+    width, height = page.get_size()
+    items = glyphs(text_page, height)
     year, fields, name, flags = extract_regions(items, shift)
+    middle = width / 2
+    slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    flags.extend(personal_relief_flags(
+        items, height=height, slot_bounds=slot_bounds, page=page))
     # The recipient address is the upper-left row, never the employer row.
     # Only the existing municipality candidate escapes this function.
     hint = municipality_from_address(region(items, shift, (68, 45, 229, 54)))

@@ -422,8 +422,14 @@ def pdf_content(path, page_number):
                             "flags": flags, "municipality_hint": hint}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
+                    from two_up_withholding import TITLE, compact, glyphs, personal_relief_flags
+                    flags = []
+                    if TITLE in compact(text):
+                        height = page.get_size()[1]
+                        flags = personal_relief_flags(
+                            glyphs(text_page, height), height=height, page=page)
                     return (text, pdf_words(text_page, page.get_bbox()[3]),
-                            "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT")
+                            "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT", flags)
             finally:
                 text_page.close()
             scale = 2
@@ -605,9 +611,11 @@ def extract(path,page_number=None,include_recipient_name=False):
         if include_recipient_name and name:
             report["recipient_name_hex"] = encode_name(name)
         return report
-    text,words,mode=content
+    text,words,mode,*native_diagnostics=content
     native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
     vals,flags=extract_codes(words, fused_g26_boundary=native_pdf) if words else ({},[])
+    if native_diagnostics:
+        flags.extend(native_diagnostics[0])
     from_codes=bool(vals)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
