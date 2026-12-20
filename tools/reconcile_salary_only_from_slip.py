@@ -7,7 +7,10 @@ NOT formulas imported from the distributed workbook.
 
 This strict v2 supports independently confirmed life/earthquake insurance
 premiums when the optional `insurance` record is supplied. Income adjustments,
-mortgage and other tax credits remain NOT COMPARABLE. No real identifiers.
+mortgage and other tax credits remain NOT COMPARABLE. Optional R8 personal
+relief verifies national withholding and an R9 income levy only, never a
+real donation ceiling. A non-exempt levy comparison additionally requires
+standard component tax rates and an independently verified adjustment class. No real identifiers.
 """
 import argparse
 import json
@@ -15,8 +18,10 @@ from pathlib import Path
 
 from audit_withholding_reconciliation import reconcile
 from audit_insurance_deductions import calculate_insurance
+from research_r8_personal_relief import personal_relief
 from audit_salary_donation_limit import (
     independent_salary_ceiling,
+    standard_resident_levy_parts,
     independent_nta_fifth_table_salary_income,
     verified_family_deductions,
 )
@@ -53,7 +58,8 @@ def compare_case(case):
     """Return categorical findings only. Do not expose tax values or IDs."""
     def hold(reason):
         return {"status": "NOT_COMPARABLE", "reason": reason}
-    if not isinstance(case, dict) or set(case) not in (set(ROOT_KEYS), set(ROOT_KEYS) | {"insurance"}):
+    if (not isinstance(case, dict) or not set(ROOT_KEYS) <= set(case)
+            or set(case) - set(ROOT_KEYS) - {"insurance", "r8_personal_relief"}):
         return hold("UNEXPECTED_CASE_FIELDS")
     year = case["year"]
     if type(year) is not int or year not in (2025, 2026):
@@ -109,7 +115,54 @@ def compare_case(case):
         deductions = verified_family_deductions(
             year=year, salary_income=income,
             social_insurance=source["social_insurance"], **family)
-        if deductions["resident_income_levy_exempt"]:
+        relief = None
+        if "r8_personal_relief" in case:
+            # This is a separate, explicitly confirmed numeric-only route.
+            # Never derive eligibility from marital status, family count,
+            # the withholding amount, or a missing field on a PDF.
+            r = case["r8_personal_relief"]
+            keys = {"resident_year", "national_category", "resident_category",
+                    "exemption_date_category", "ordinary_resident_confirmed",
+                    "date_specific_eligibility_confirmed"}
+            if (not isinstance(r, dict) or not keys <= set(r)
+                    or set(r) - keys - {"resident_adjustment_class", "standard_rates_confirmed",
+                                       "qualifying_child_inventory"}
+                    or r["ordinary_resident_confirmed"] is not True
+                    or r["date_specific_eligibility_confirmed"] is not True
+                    or r["national_category"] not in ("widow", "single_parent")
+                    or r["resident_category"] != r["national_category"]
+                    or r["exemption_date_category"] != r["national_category"]
+                    or family["spouse"] != "none"):
+                return hold("R8_PERSONAL_RELIEF_ELIGIBILITY_UNCONFIRMED")
+            # An independently verified single-parent category does NOT prove
+            # the eligible child is in this case's dependent inventory. A
+            # different dependent (e.g. an elderly parent) cannot substitute.
+            # The national/levy totals alone cannot detect an omitted under-16.
+            if r["national_category"] == "single_parent":
+                child = r.get("qualifying_child_inventory")
+                if (not isinstance(child, dict)
+                        or set(child) != {"complete_inventory_match_confirmed",
+                                          "deduction_date_bucket", "exemption_date_bucket"}
+                        or child["complete_inventory_match_confirmed"] is not True
+                        or child["deduction_date_bucket"] not in ("under16", "general", "special", "elderly")
+                        or child["exemption_date_bucket"] != child["deduction_date_bucket"]
+                        or family[child["deduction_date_bucket"]] <= 0):
+                    return hold("R8_SINGLE_PARENT_CHILD_NOT_IN_VERIFIED_FAMILY")
+            elif "qualifying_child_inventory" in r:
+                return hold("R8_PERSONAL_RELIEF_ELIGIBILITY_UNCONFIRMED")
+            classes = (("widow",) if r["resident_category"] == "widow"
+                       else ("single_parent_mother", "single_parent_father"))
+            if ("resident_adjustment_class" in r and r["resident_adjustment_class"] not in classes
+                    or "standard_rates_confirmed" in r and type(r["standard_rates_confirmed"]) is not bool):
+                return hold("R8_RESIDENT_RATES_OR_ADJUSTMENT_CLASS_UNCONFIRMED")
+            relief = personal_relief(
+                income_year=year, resident_year=r["resident_year"],
+                national_total_income=income, resident_total_income=income,
+                national_category=r["national_category"],
+                resident_category=r["resident_category"],
+                exemption_date_category=r["exemption_date_category"])
+            deductions["national_deductions"] += relief["national_deduction"]
+        elif deductions["resident_income_levy_exempt"]:
             return hold("RESIDENT_INCOME_LEVY_EXEMPT")
         if (deductions["national_deductions"] + ins["national_life"]
                 + ins["national_earthquake"] != source["deductions_reference"]):
@@ -117,6 +170,41 @@ def compare_case(case):
         source_check = reconcile(year, source)
         if source_check["source_tax"] != "MATCH":
             return hold("SOURCE_YEAR_END_TAX_NOT_RECONCILED")
+        if relief is not None:
+            # Independently verified ordinary-family exemption and the
+            # 1.35m-yen personal exemption are alternative tests. False for
+            # one is never evidence of a positive levy or donation ceiling.
+            exempt = (relief["special_resident_exemption"]
+                      or deductions["resident_income_levy_exempt"])
+            expected_levy = 0
+            if not exempt:
+                adjustment_class = r.get("resident_adjustment_class")
+                if (r.get("standard_rates_confirmed") is not True
+                        or adjustment_class not in classes):
+                    return {**hold("R8_RESIDENT_RATES_OR_ADJUSTMENT_CLASS_UNCONFIRMED"),
+                            "source_tax": "MATCH", "donation_limit": "NOT_VERIFIED"}
+                # Kyoto City's published statutory adjustment difference:
+                # widow/father 10,000; mother 50,000. Do not subtract the
+                # two nominal deductions (that would overstate a father's).
+                diff = 50_000 if adjustment_class == "single_parent_mother" else 10_000
+                resident_deductions = (deductions["resident_deductions"]
+                                       + relief["resident_deduction"]
+                                       + ins["resident_life"] + ins["resident_earthquake"])
+                # Nonpositive rounded taxable income is distinct from
+                # exemption by personal status or family-income threshold.
+                taxable = max(0, income - resident_deductions) // 1000 * 1000
+                expected_levy = sum(standard_resident_levy_parts(
+                    taxable=taxable, personal_difference=deductions["personal_difference"] + diff,
+                    municipality=case["municipality"]))
+            matches = workbook["resident_income_levy"] == expected_levy
+            reason = ("R8_PERSONAL_EXEMPT_RESIDENT_LEVY_ONLY" if exempt
+                      else "R8_PERSONAL_CALCULATED_RESIDENT_LEVY_ONLY")
+            return {"status": "NOT_COMPARABLE" if matches else "MISMATCH",
+                    "reason": reason if matches else "R8_PERSONAL_RESIDENT_LEVY_MISMATCH",
+                    "source_tax": "MATCH",
+                    "resident_income_levy": ("MATCH_ZERO" if expected_levy == 0
+                                             else "MATCH_POSITIVE") if matches else "MISMATCH",
+                    "donation_limit": "NOT_VERIFIED"}
         independent = independent_salary_ceiling(
             year=year, salary_income=income,
             resident_deductions=(deductions["resident_deductions"]

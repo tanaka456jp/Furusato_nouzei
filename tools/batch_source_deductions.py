@@ -64,6 +64,29 @@ def reviewed_family_details(fields, source_year, target_year):
     }
 
 
+def confirmed_life_deductions(fields, year, family):
+    """Use the source-year rule, without treating missing ages as ineligible.
+
+    The old and enhanced amounts may be numerically identical (e.g. a small
+    new premium alone). Only a material difference needs additional evidence.
+    """
+    ordinary = _life_deductions(fields, year=year)
+    if year != 2026:
+        return ordinary
+    enhanced = _life_deductions(fields, year=year, eligible_under23=True)
+    if family["has_eligible_under23"]:
+        return enhanced
+    if ordinary == enhanced or fields.get("under23_life_eligible_flag") == 0:
+        return ordinary
+    # All five source counts must actually be present to infer there are no
+    # potential under-23 dependents; an unrestricted general dependent may
+    # be age 16–18. Disputed flags/counts are rejected in reviewed_family_details.
+    if (all(key in fields for key in (*_FAMILY_RATES, "under16_count"))
+            and fields["dependent_general_count"] == 0):
+        return ordinary
+    raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+
+
 def reconcile_mortgage_deductions(fields, source_year, target_year,
                                   source_basic, source_salary, target_salary):
     if source_year not in (2025, 2026) or target_year not in (2025, 2026):
@@ -90,13 +113,12 @@ def reconcile_mortgage_deductions(fields, source_year, target_year,
         raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
     # Entered family counts remain a next-year projection assumption.
     family = reviewed_family_details(fields, source_year, target_year)
-    source_under23 = source_year == 2026 and family["has_eligible_under23"]
     target_under23 = target_year == 2026 and family["has_eligible_under23"]
     try:
-        source_life, _ = _life_deductions(
-            fields, year=source_year, eligible_under23=source_under23)
-        target_life, target_resident_life = _life_deductions(
-            fields, year=target_year, eligible_under23=target_under23)
+        source_life, _ = confirmed_life_deductions(fields, source_year, family)
+        target_life, target_resident_life = confirmed_life_deductions(fields, target_year, family)
+    except MortgageDeductionError:
+        raise
     except (ValueError, TypeError):
         raise MortgageDeductionError("MORTGAGE_LIFE_PREMIUM_REVIEW") from None
     if fields.get("life_deduction_reference", 0) != source_life:

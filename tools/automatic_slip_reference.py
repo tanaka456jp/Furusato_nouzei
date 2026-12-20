@@ -71,6 +71,13 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     mortgage_keys = ("mortgage_credit", "mortgage_possible_credit",
                      "mortgage_occupancy_year", "mortgage_claim_count")
     mortgage_present = any(fields.get(k) not in (None, 0) for k in mortgage_keys)
+    # An explicitly mismatching source-year tax is evidence for review,
+    # not grounds to return a source-based number. Zero remains valid when
+    # it reconciles. Housing keeps its existing specialized review path.
+    if not mortgage_present:
+        from audit_withholding_reconciliation import reconcile
+        if reconcile(source_year, fields)["source_tax"] != "MATCH":
+            return hold("SOURCE_TAX_NOT_RECONCILED")
     # Source-year deductions are reconciled after salary projection so the
     # target-year basic/insurance rules cannot contaminate the source check.
     mortgage_deductions = None

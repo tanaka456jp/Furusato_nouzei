@@ -44,25 +44,40 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def glyphs(text_page, height):
+def glyphs(text_page, height, *, remark_spaces=None):
     import pypdfium2.raw as raw
     count = text_page.count_chars()
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
     result = []
+    pending_space = False
     for index in range(count):
         code = raw.FPDFText_GetUnicode(text_page, index)
         if not 0 < code <= 0x10ffff:
             continue
         char = chr(code)
-        if char.isspace() or raw.FPDFText_IsGenerated(text_page, index) == 1:
+        generated = raw.FPDFText_IsGenerated(text_page, index) == 1
+        if char.isspace():
+            if remark_spaces is not None and char in (" ", "　", "\u00a0") and not generated:
+                pending_space = True
+            continue
+        if generated:
             continue
         left, bottom, right, top = text_page.get_charbox(index)
         if (right <= left or top <= bottom or
                 not all(map(math.isfinite, (left, bottom, right, top)))):
             continue
-        result.append(((left+right)/2, height-(bottom+top)/2,
-                       char, left, right))
+        center_y = height - (bottom+top)/2
+        if pending_space and result and remark_spaces is not None:
+            previous = result[-1]
+            if (compact(previous[2]).isdigit() and compact(char).isdigit()
+                    and abs(previous[1] - center_y) <= 3 and 0 < left - previous[4] <= 22):
+                # Preserve an actual printed digit-to-digit separator only
+                # in the remarks stream, never in a monetary field.
+                remark_spaces.append(((previous[4] + left)/2, (previous[1] + center_y)/2,
+                                      " ", previous[4], left))
+        pending_space = False
+        result.append(((left+right)/2, center_y, char, left, right))
     return result
 
 
@@ -85,6 +100,315 @@ def region(items, shift, rect, spaced=False):
             prev = g[4]
         return result
     return compact("".join(g[2] for g in selected))
+
+
+# Only the native printed footer with adjacent vertical 寡婦 / ひとり親 /
+# 勤労学生 labels can yield a marked-field candidate. It cannot establish
+# tax eligibility, a local-tax assessment date, or the meaning of an empty box.
+_RELIEF_LABELS = ("寡婦", "ひとり親", "勤労学生")
+_RELIEF_MARKS = frozenset("○◯〇●✓✔☑■")
+
+
+
+# A printed remark can disclose facts outside the ordinary salary-only
+# calculation. This is a veto, never a legal finding or a new tax field.
+# NTA withholding-slip instructions, item (18)(ホ)(ル)(ワ).
+_REMARKS_SPECIAL = re.compile(
+    r"(?:租税特別措置法|措置法|措法)(?:第)?41(?:条)?の3の12(?![0-9の])"
+    r"|(?:租税特別措置法|措置法|措法)(?:第)?41(?:条)?の15の5(?:第)?1項適用"
+    r"|所得金額調整控除(?:額|適用|:?[0-9])"
+    r"|乙欄適用者"
+    r"|租税条約(?:の規定)?(?:により|による|適用により|適用による)?(?:所得税(?:の)?)?(?:免除|免税)"
+    r"|条約(?:第)?[0-9]{1,3}条(?:の[0-9]{1,3})?(?:(?:第)?[0-9]{1,3}項)?(?:に?該当|適用)"
+)
+_REMARKS_LABEL = re.compile(r"^\(摘要\)|^摘要(?::|$)")
+_REMARKS_END = re.compile(r"^(?:新生命保険料|旧生命保険料|介護医療保険料|住宅借入金等特別控除可能額)")
+
+
+def _remarks_lines(items):
+    # Join glyphs on the same row, but do not invent a phrase by bridging
+    # large visual gaps or concatenating the printed columns.
+    rows = []
+    for g in sorted(items, key=lambda g: (g[1], g[0])):
+        if not rows or g[1] - rows[-1][0] > 3:
+            rows.append((g[1], []))
+        rows[-1][1].append(g)
+    lines = []
+    for y, glyph_row in rows:
+        glyph_row.sort(key=lambda g: g[0])
+        chunks = []
+        previous_right = None
+        for g in glyph_row:
+            if previous_right is None or g[3] - previous_right > 14:
+                chunks.append((g[3], []))
+            chunks[-1][1].append(g[2])
+            previous_right = g[4]
+        lines.append((y, [(x, unicodedata.normalize("NFKC", "".join(chars))) for x, chars in chunks]))
+    return lines
+
+
+def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None):
+    if shift is not None:
+        # This window follows the already checked two-up grid only.
+        left, right = slot_bounds
+        lines = _remarks_lines(g for g in items
+                               if max(left, shift + 26) <= g[0] < min(right, shift + 409)
+                               and 202 <= g[1] < 253)
+    else:
+        lines = _remarks_lines(g for g in items
+                               if 0 <= g[0] < width and height * .12 <= g[1] <= height * .82)
+        labels = [(y, x) for y, chunks in lines for x, text in chunks
+                  if x <= width * .45 and _REMARKS_LABEL.match(text)]
+        if len(labels) != 1:
+            # In an already identified single slip, missing/duplicated labels
+            # are not proof that a visible exception belongs to no one.
+            # Use only explicit, same-line evidence from the body as a veto;
+            # the ordinary printed adjustment heading is not entered evidence.
+            unlocated = [(y, [(x, text) for x, text in chunks if width * .02 <= x <= width * .9])
+                         for y, chunks in lines if height * .15 <= y <= height * .62]
+            return (["UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"]
+                    if _has_remarks_exception(unlocated, without_anchor=True) else [])
+        start, left = labels[0]
+        bottom = start + min(62, height * .1)
+        for y, chunks in lines:
+            if start + 4 < y < bottom and any(_REMARKS_END.match(text) for _, text in chunks):
+                bottom = y
+                break
+        lines = [(y, [(x, text) for x, text in chunks if left - 3 <= x < width * .97])
+                 for y, chunks in lines if start - 2 <= y < bottom]
+    return ["UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW"] if _has_remarks_exception(lines) else []
+
+
+def _has_remarks_exception(lines, *, without_anchor=False):
+    def entered(text):
+        # Short working notes are only cues within a located remarks field,
+        # not ordinary printed "乙欄" labels elsewhere in the slip.
+        if not without_anchor and re.fullmatch(
+                r"乙欄(?:適用)?", _REMARKS_LABEL.sub("", text, count=1).lstrip(":")):
+            return True
+        for match in _REMARKS_SPECIAL.finditer(text):
+            if (match.group() == "所得金額調整控除額"
+                    and not re.match(r":? *[0-9]", text[match.end():])):
+                continue
+            return True
+        return False
+    previous = None
+    for y, chunks in lines:
+        for x, text in chunks:
+            if entered(text):
+                return True
+            # A wrapped statement can be a veto only across adjacent lines
+            # in the same visual column. Never expose raw remark text.
+            if previous is not None and 3 < y - previous[0] <= 15:
+                for old_x, old_text in previous[1]:
+                    if abs(old_x - x) <= 12 and entered(old_text + text):
+                        return True
+        previous = (y, chunks)
+    return False
+
+
+def _vertical_footer_labels(items, label):
+    by_character = {char: [g for g in items if g[2] == char] for char in label}
+    if any(len(group) > 96 for group in by_character.values()):
+        return []
+    result = []
+    for start in by_character[label[0]]:
+        last = start
+        for char in label[1:]:
+            matches = [g for g in by_character[char]
+                       if abs(g[0] - start[0]) <= 3 and 3 <= g[1] - last[1] <= 33]
+            if len(matches) != 1:
+                break
+            last = matches[0]
+        else:
+            result.append((start[0], start[1], last[1]))
+    return result
+
+
+def _intersects(box, target):
+    return (min(box[2], target[2]) > max(box[0], target[0])
+            and min(box[3], target[3]) > max(box[1], target[1]))
+
+
+def _is_cell_rule(obj, geometry, box, raw):
+    # An ordinary unfilled, straight cell outline can be about as small
+    # as a large mark. Do not mistake its paper ruling for entered content.
+    from ctypes import byref, c_float, c_int
+    left, top, right, bottom = geometry
+    if not (abs(left - box[0]) <= 2 and abs(right - box[2]) <= 2
+            and top <= box[1] + 2 and bottom >= box[3] - 2):
+        return False
+    fill, stroke = c_int(), c_int()
+    if (not raw.FPDFPath_GetDrawMode(obj, byref(fill), byref(stroke))
+            or fill.value != raw.FPDF_FILLMODE_NONE or not stroke.value
+            or raw.FPDFPath_CountSegments(obj) not in (4, 5)):
+        return False
+    points = []
+    for index in range(raw.FPDFPath_CountSegments(obj)):
+        segment = raw.FPDFPath_GetPathSegment(obj, index)
+        x, y = c_float(), c_float()
+        kind = raw.FPDF_SEGMENT_MOVETO if index == 0 else raw.FPDF_SEGMENT_LINETO
+        if (not segment or raw.FPDFPathSegment_GetType(segment) != kind
+                or not raw.FPDFPathSegment_GetPoint(segment, byref(x), byref(y))):
+            return False
+        points.append((x.value, y.value))
+    return (len(set(points)) == 4
+            and (len(points) == 4 or points[-1] == points[0])
+            and all((a[0] == b[0]) != (a[1] == b[1])
+                    for a, b in zip(points[:4], points[1:4] + points[:1])))
+
+
+def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None):
+    # PDF paths, images and visible annotations can contain a mark with no
+    # Unicode text. Their existence permits a review flag, not a classification.
+    from ctypes import byref, c_int
+    import pypdfium2.raw as raw
+    path, img, form = raw.FPDF_PAGEOBJ_PATH, raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM
+    for obj in page.get_objects(filter=[path, img, form], max_depth=1):
+        left, bottom, right, top = obj.get_bounds()
+        if not all(map(math.isfinite, (left, bottom, right, top))):
+            return True
+        geometry = (left, height - top, right, height - bottom)
+        for box in boxes:
+            if not _intersects(geometry, box):
+                continue
+            if obj.type == path:
+                # Only thin axis-aligned rules (or the unfilled cell outline)
+                # can be ignored. A diagonal check can cross a cell boundary.
+                w, h = right - left, top - bottom
+                if ((h <= 2.5 and w >= (box[2] - box[0]) * 0.8)
+                        or (w <= 2.5 and h >= (box[3] - box[1]) * 0.8)):
+                    continue
+                # G26 fonts/amounts can occupy only part of the search band.
+                # A short horizontal rule is ignored only if it is one stroke.
+                if short_horizontal_rule is not None and h <= 2.5 and w >= short_horizontal_rule:
+                    fill, stroke = c_int(), c_int()
+                    if (raw.FPDFPath_CountSegments(obj) == 2
+                            and raw.FPDFPath_GetDrawMode(obj, byref(fill), byref(stroke))
+                            and fill.value == raw.FPDF_FILLMODE_NONE and stroke.value):
+                        continue
+                inset = (box[0] + 1.5, box[1] + 1.5, box[2] - 1.5, box[3] - 1.5)
+                if not _intersects(geometry, inset) or _is_cell_rule(obj, geometry, box, raw):
+                    continue
+            return True
+    count = raw.FPDFPage_GetAnnotCount(page)
+    if count < 0:
+        return True
+    for i in range(count):
+        annotation = raw.FPDFPage_GetAnnot(page, i)
+        if not annotation:
+            return True
+        try:
+            rect = raw.FS_RECTF()
+            if not raw.FPDFAnnot_GetRect(annotation, byref(rect)):
+                return True
+            box = (rect.left, height - rect.top, rect.right, height - rect.bottom)
+            if not all(map(math.isfinite, box)) or any(_intersects(box, b) for b in boxes):
+                return True
+        finally:
+            raw.FPDFPage_CloseAnnot(annotation)
+    return False
+
+
+def _slot_boxes(boxes, slot_bounds):
+    if slot_bounds is None:
+        return boxes
+    left, right = slot_bounds
+    return [(max(x0, left), y0, min(x1, right), y1) for x0, y0, x1, y1 in boxes
+            if max(x0, left) < min(x1, right)]
+
+
+def _missing_relief_boxes(groups):
+    # Two complete, aligned fields can locate a missing neighbouring box.
+    # A mark there may veto; this geometry cannot supply the missing label.
+    result = set()
+    for missing, group in enumerate(groups):
+        if group:
+            continue
+        i, j = [index for index in range(3) if index != missing]
+        for x0, top0, bottom0 in groups[i]:
+            for x1, top1, bottom1 in groups[j]:
+                gap = (x1 - x0) / (j - i)
+                if (not 10 <= gap <= 32 or abs(top1 - top0) > 5
+                        or abs(bottom1 - bottom0) > 5):
+                    continue
+                x = x0 + gap * (missing - i)
+                y = max(bottom0, bottom1) + 3
+                result.add((x - gap / 2, y, x + gap / 2, y + 17))
+                if len(result) > 24:
+                    return result
+    return result
+
+
+def _partial_relief_candidate(footer, groups, height, page, slot_bounds):
+    # Missing or garbled anchors cannot identify a category. Still allow a
+    # local mark to veto automatic treatment rather than silently assuming
+    # the field is empty. A lone kana is too common to anchor even a veto.
+    known = [(x - 8, bottom + 3, x + 8, bottom + 20)
+             for group in groups[:2] for x, _, bottom in group]
+    known.extend(_missing_relief_boxes(groups))
+    known_boxes = _slot_boxes(known, slot_bounds)
+    boxes = []
+    for label in ("ひと", "勤労学"):
+        boxes.extend((x - 8, top + 23, x + 8, top + 52)
+                     for x, top, _ in _vertical_footer_labels(footer, label))
+    orphan_starts = [(x, y) for x, y, char, _, _ in footer
+                     if char == "寡" and height * 0.68 <= y < height - 42]
+    if len(known_boxes) + len(boxes) + len(orphan_starts) > 24:
+        return True  # conflicting/implausibly crowded footer evidence
+    for x, y in orphan_starts:
+        # Only an isolated vertical-style glyph, not a note containing
+        # the same kanji in a horizontal word.
+        if not any(0 < abs(s - x) < 12 and abs(t - y) <= 2
+                   for s, t, _, _, _ in footer):
+            boxes.append((x - 8, y + 13, x + 8, y + 52))
+    boxes = _slot_boxes(boxes, slot_bounds)
+    if not known_boxes and not boxes:
+        return False
+    for x, y, char, _, _ in footer:
+        if any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in known_boxes):
+            return True  # even unfamiliar ink in a fully established cell
+        if ((compact(char) in _RELIEF_MARKS or compact(char) == "レ") and
+                any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)):
+            return True
+    return page is not None and _has_relief_graphics(page, height, known_boxes + boxes)
+
+
+def personal_relief_flags(items, *, height, slot_bounds=None, page=None):
+    """Return fixed diagnostic codes only, never auto-confirmed field values."""
+    footer = [g for g in items if g[1] >= height * 0.55
+              and (slot_bounds is None or slot_bounds[0] <= g[0] < slot_bounds[1])]
+    groups = [_vertical_footer_labels(footer, label) for label in _RELIEF_LABELS]
+    matches = [(a, b, c) for a in groups[0] for b in groups[1] for c in groups[2]
+               if 10 <= b[0] - a[0] <= 32 and 10 <= c[0] - b[0] <= 32
+               and max(a[1], b[1], c[1]) - min(a[1], b[1], c[1]) <= 5
+               and max(a[2], b[2], c[2]) - min(a[2], b[2], c[2]) <= 5]
+    if len(matches) != 1:
+        if matches or _partial_relief_candidate(footer, groups, height, page, slot_bounds):
+            return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT"]
+        return []
+    labels = matches[0]
+    gap = min(labels[1][0] - labels[0][0], labels[2][0] - labels[1][0])
+    start_y = max(label[2] for label in labels) + 3
+    boxes = _slot_boxes(
+        [(x - gap / 2, start_y, x + gap / 2, start_y + 17) for x, _, _ in labels],
+        slot_bounds)
+    if page is not None and _has_relief_graphics(page, height, boxes):
+        return ["UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"]
+    seen = []
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        tokens = [g for g in footer if y0 <= g[1] < y1 and g[3] < x1 and g[4] > x0]
+        if not tokens:
+            continue
+        if (len(tokens) != 1 or compact(tokens[0][2]) not in _RELIEF_MARKS
+                or tokens[0][3] < x0 or tokens[0][4] > x1 or i == 2):
+            return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"]
+        seen.append(i)
+    if len(seen) > 1:
+        return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"]
+    if not seen:
+        return []
+    return [("UNSUPPORTED_WIDOW_MARK_REVIEW", "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW")[seen[0]]]
 
 
 def detect(page, text_page):
@@ -184,6 +508,10 @@ def overlapping_amount_digits(items, shift, rect):
     # between substantially overlapping visible digit boxes.
     digits = [g for g in region_glyphs(items, shift, rect)
               if re.fullmatch(r"[0-9]", compact(g[2]))]
+    # Two rows in the amount box are not one amount. Do not add or
+    # concatenate inner figures and totals, even if their x positions differ.
+    if digits and max(g[1] for g in digits) - min(g[1] for g in digits) > 4:
+        return True
     for left, right in zip(digits, digits[1:]):
         overlap = min(left[4], right[4]) - max(left[3], right[3])
         narrower = min(left[4] - left[3], right[4] - right[3])
@@ -240,11 +568,81 @@ def extract_regions(items, shift):
     return year, fields, name, flags
 
 
+G26_INCLUDED_REVIEW = "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW"
+G26_INCLUDED_UNVERIFIED = "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED"
+
+
+def g26_review_candidate(inner, total):
+    """Separate a printed part and its whole; never add them or import them."""
+    if not (type(inner) is int and type(total) is int and 0 <= inner <= total < 10**12):
+        return G26_INCLUDED_UNVERIFIED, None
+    return G26_INCLUDED_REVIEW, {
+        "printed_total_including_small_business": total,
+        "printed_small_business_included": inner,
+        "social_insurance_difference_candidate": total - inner,
+    }
+
+
+def g26_strict_amount(items):
+    """One continuous numeric line, not two numbers read as one."""
+    items = sorted(items, key=lambda g: g[0])
+    if (not items or max(g[1] for g in items) - min(g[1] for g in items) > 3.5):
+        return None
+    for left, right in zip(items, items[1:]):
+        gap = right[3] - left[4]
+        width = min(left[4] - left[3], right[4] - right[3])
+        if width <= 0 or gap < -0.35 * width or gap > 4:
+            return None
+    literal = "".join(compact(g[2]) for g in items)
+    if re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})", literal):
+        amount = int(literal.replace(",", ""))
+        if amount < 10**12:
+            return amount
+    return None
+
+
+def _two_up_g26_review(items, shift, page, height, slot_bounds, total):
+    # This profile applies only after detection of the existing known grid.
+    # The upper band lies between the heading and the existing lower value.
+    upper_box = (110, 181, 194, 193)
+    upper = region_glyphs(items, shift, upper_box)
+    marker = [g for g in upper if compact(g[2]) == "内"]
+    ink = [g for g in upper if compact(g[2]) not in ("内", "千", "円")]
+    graphic_boxes = _slot_boxes([(shift + 130, 181, shift + 194, 193)], slot_bounds)
+    if _has_relief_graphics(page, height, graphic_boxes, short_horizontal_rule=35):
+        return G26_INCLUDED_UNVERIFIED, None
+    if not ink:
+        # A blank permanent "内/千/円" legend is not an entered amount.
+        return None, None
+    if (len(marker) != 1 or marker[0][0] - shift > 130
+            or any(g[3] <= marker[0][4] or abs(g[1] - marker[0][1]) > 4 for g in ink)
+            or any(compact(g[2]) in ("千", "円") for g in upper)):
+        return G26_INCLUDED_UNVERIFIED, None
+    lower = g26_strict_amount(region_glyphs(items, shift, REGIONS["social_insurance"]))
+    if lower is None or total != lower:
+        return G26_INCLUDED_UNVERIFIED, None
+    return g26_review_candidate(g26_strict_amount(ink), lower)
+
+
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
-    items = glyphs(text_page, page.get_size()[1])
+    width, height = page.get_size()
+    remark_spaces = []
+    items = glyphs(text_page, height, remark_spaces=remark_spaces)
     year, fields, name, flags = extract_regions(items, shift)
+    middle = width / 2
+    slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    flags.extend(personal_relief_flags(
+        items, height=height, slot_bounds=slot_bounds, page=page))
+    flags.extend(remarks_review_flags(
+        items + remark_spaces, height=height, width=width, shift=shift, slot_bounds=slot_bounds))
+    g26_flag, g26_review = _two_up_g26_review(
+        items, shift, page, height, slot_bounds, fields.get("social_insurance"))
+    if g26_flag:
+        flags = [f for f in flags if f != "BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"]
+        flags.append(g26_flag)
+        fields.pop("social_insurance", None)
     # The recipient address is the upper-left row, never the employer row.
     # Only the existing municipality candidate escapes this function.
     hint = municipality_from_address(region(items, shift, (68, 45, 229, 54)))
-    return year, fields, name, flags, hint
+    return year, fields, name, flags, hint, g26_review

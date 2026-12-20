@@ -122,6 +122,7 @@ class AutoReferenceTests(unittest.TestCase):
             salary_reference=5_200_000, basic_reference=670_000,
             social_insurance=1_000_000,
             life_new=120_000, life_deduction_reference=40_000,
+            under23_life_eligible_flag=0,  # explicitly confirmed in this synthetic ordinary case
             deductions_reference=1_710_000, income_tax_withheld=0,
             mortgage_possible_credit=300_000, mortgage_credit=270_500,
             mortgage_claim_count=1, mortgage_occupancy_year=2024)
@@ -131,6 +132,10 @@ class AutoReferenceTests(unittest.TestCase):
         self.assertEqual(
             accepted["report_trace"]["R_RESIDENT_DEDUCTIONS"], 1_458_000)
         self.assertGreater(accepted["limit"], 0)
+        unconfirmed = dict(insured, fields=dict(insured["fields"]))
+        del unconfirmed["fields"]["under23_life_eligible_flag"]
+        self.assertEqual(make_automatic_reference(unconfirmed, 2026), {
+            "status": "HOLD", "reason": "MORTGAGE_FAMILY_DEDUCTION_REVIEW"})
         # Nonreconciling the printed national deduction cannot be silently
         # mistaken for identical local and national life relief.
         insured["fields"]["life_deduction_reference"] = 39_999

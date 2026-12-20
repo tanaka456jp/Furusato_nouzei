@@ -105,13 +105,9 @@ def build(source, output, *, integration_review=False):
         f"IF({old_paid}<=50000,ROUNDUP({old_paid}/2+12500,0),"
         f"IF({old_paid}<=100000,ROUNDUP({old_paid}/4+25000,0),50000)))"
     )
-    # Old premiums above 60,000 yen are NOT eligible for the
-    # new+old combined option (NTA No.1140); choose old-only/new-only.
-    special_general = (
-        f"IF({old_paid}>60000,MAX({old_general},{new_special}),"
-        f"MAX({old_general},{new_special},"
-        f"MIN(60000,{old_general}+{new_special})))"
-    )
+    # NTA No.1140 table (3): the enhanced general-life column covers both
+    # old-premium bands. The combined amount is capped at 60,000 yen.
+    special_general = f"MIN(60000,{old_general}+{new_special})"
     original["F19"] = (
         f'=IF(AND({ref("設定・税率", "B4")}=2026,'
         f'{ref(HOME, "B25")}="あり",{new_paid}>0),'
@@ -276,6 +272,9 @@ def build(source, output, *, integration_review=False):
         (38, "特定親族の人数（源泉票G72・照合）", None, None),
         (39, "特定親族特別控除額（源泉票G74・照合）", None, None),
         (40, "配偶者の合計所得（源泉票G43・照合）", None, None),
+        (50, "所得金額調整控除：当年の適用要件", "未確認",
+         ("未確認", "2025 特別障害該当を確認", "2025 双方非該当を確認",
+          "2026 特別障害該当を確認", "2026 双方非該当を確認")),
     )
     for row, label, initial, choices in extra_items:
         extra[f"A{row}"] = label
@@ -432,6 +431,13 @@ def build(source, output, *, integration_review=False):
     # without TEXTJOIN/_xlfn compatibility risks and stay under 8,192 chars.
     snapshot_segments = [f'LEN({cell})&":"&{cell}' for cell in fingerprint_fields]
     snapshot_formula = "=" + '&"|"&'.join(snapshot_segments)
+    # Only a high-income review may depend on this new confirmation.
+    # Preserve previously reviewed low-income snapshots byte-for-byte.
+    adjustment_confirmation = ref(ADVANCED, "B50")
+    snapshot_formula += (
+        f'&IF(N({ref(HOME,"B12")})>8500000,'
+        f'"|"&LEN({adjustment_confirmation})&":"&{adjustment_confirmation},"")'
+    )
     if len(snapshot_formula) > 8192:
         raise AssertionError("Source review fingerprint exceeded Excel's formula length limit")
     extra["B42"] = snapshot_formula
@@ -1048,11 +1054,39 @@ def build(source, output, *, integration_review=False):
     # current-year tax determination. Restrict references and source-tax
     # sanity checks to the same income year throughout the calculator.
     same_source_year = 'IFERROR(1*B11,0)=D4'
+    # NTA No.1411 / resident income: statutory under-23 dependent OR verified
+    # special disability of taxpayer, eligible spouse or dependent. Counts
+    # and last year's slip are not proof of the current disability criterion.
+    adjustment = ref(ADVANCED, "B51")
+    gross_ref, young_ref = ref(HOME, "B12"), ref(HOME, "B25")
+    recorded_special_counts = f'SUM({ref(HOME,"D20")},{ref(HOME,"D21")})'
+    adjustment_year = ref("設定・税率", "B4")
+    confirmation_yes = f'({adjustment_year}&" 特別障害該当を確認")'
+    confirmation_no = f'({adjustment_year}&" 双方非該当を確認")'
+    extra["A51"] = "所得金額調整控除：子ども・特別障害（当年・自動）"
+    extra["A52"] = "給与850万円超。特別障害は法定判定日の本人・同一生計配偶者・扶養親族で確認。判定日が不明・状況変更時は「未確認」で個別確認。「双方非該当」は23歳未満の扶養要件も非該当の場合のみ。"
+    extra.merge_cells("A52:D52")
+    extra["A52"].alignment = Alignment(wrap_text=True, vertical="center")
+    extra.row_dimensions[52].height = 42
+    extra["A51"].alignment = Alignment(wrap_text=True, vertical="center")
+    extra["B51"] = (
+        f'=IF(OR(NOT(ISNUMBER({gross_ref})),'
+        f'AND({ref("設定・税率","B4")}<>2025,{ref("設定・税率","B4")}<>2026)),"",'
+        f'IF({gross_ref}<=8500000,0,'
+        f'IF(OR(AND({adjustment_confirmation}<>"未確認",{adjustment_confirmation}<>"",'
+        f'{adjustment_confirmation}<>{confirmation_yes},{adjustment_confirmation}<>{confirmation_no}),'
+        f'AND({adjustment_confirmation}={confirmation_no},OR({recorded_special_counts}>0,{young_ref}="あり"))),"",'
+        f'IF(OR({young_ref}="あり",{adjustment_confirmation}={confirmation_yes}),'
+        f'ROUNDUP((MIN({gross_ref},10000000)-8500000)/10,0),'
+        f'IF(AND({young_ref}="なし",{adjustment_confirmation}={confirmation_no}),0,"")))))'
+    )
+    extra["B51"].protection = Protection(locked=True)
+    extra["B51"].number_format = '#,##0'
     # Salary and premiums are user inputs; corresponding deductions are
     # calculated from approved year masters, not retyped.
     derived = {
         "B13": (f'=IF(AND(IFERROR(1*B11,0)=D4,ISNUMBER({ref(ADVANCED,"B15")})),'
-                 f'{ref(ADVANCED,"B15")},IF(B12="","",MAX(0,'
+                 f'{ref(ADVANCED,"B15")},IF(OR(B12="",NOT(ISNUMBER({adjustment}))),"",MAX(0,'
                  'IF(B12<6600000,'
                  'IF(B12<=IF(D4=2025,1900000,2200000),'
                  # Income Tax Act / Special Measures Act 2026 NTA No.1410 note (2).
@@ -1067,11 +1101,7 @@ def build(source, output, *, integration_review=False):
                   'IF(AND(D4=2025,B12<651000),0,MAX(0,B12-IF(D4=2025,650000,740000)))),'
                  'ROUNDDOWN(B12/4000,0)*4000*'
                  'IF(B12<=3600000,0.7,0.8)-IF(B12<=3600000,80000,440000)),'
-                 f'{ref(INPUT,"B34")})-'
-                 f'IF(AND({same_source_year},ISNUMBER({ref(ADVANCED,"B13")})),'
-                 f'{ref(ADVANCED,"B13")},'
-                 'IF(AND(B12>8500000,B25="あり"),'
-                 'ROUNDUP((MIN(B12,10000000)-8500000)/10,0),0)))))'),
+                 f'{ref(INPUT,"B34")})-{adjustment})))'),
         "B17": f'=IF(AND(IFERROR(1*B11,0)=D4,ISNUMBER({ref(ADVANCED,"B16")})),{ref(ADVANCED,"B16")},IF(B12="","",{ref(ENGINE, "F24")}))',
         "B18": f'=IF(AND(IFERROR(1*B11,0)=D4,ISNUMBER({ref(ADVANCED,"B17")})),{ref(ADVANCED,"B17")},IF(B12="","",{ref(ENGINE, "F25")}))',
         "B14": '=IF(D25<>"",IF(ISNUMBER(D25),D25,""),B31)',
@@ -1444,6 +1474,15 @@ def build(source, output, *, integration_review=False):
         f'N(B33)<>MIN(N(B34),N({ref(MORTGAGE_RETURN,"B3")})),'
         f'N({ref(MORTGAGE_RETURN,"B2")})<=0)'
     )
+    expected_salary_income = f'B12-1950000-{adjustment}'
+    source_salary_income = ref(ADVANCED, "B15")  # G05; do not check only derived B13.
+    source_salary_adjustment = ref(ADVANCED, "B13")  # G73.
+
+    def present_source_yen_differs(cell, expected):
+        # Pasted text, fractional yen and Excel errors are not missing data.
+        return (f'IFERROR(IF({cell}="",FALSE,OR(NOT(ISNUMBER({cell})),'
+                f'{cell}<0,{cell}<>INT({cell}),{cell}<>{expected})),TRUE)')
+
     status = [
         ('B44<>"給与・通常"', "詳細設定の55行目以降で状態と試算額を確認してください。"),
         (f'NOT(OR({standard_city},{designated_city}))',
@@ -1478,6 +1517,8 @@ def build(source, output, *, integration_review=False):
          "SAFE-TAX-031 前年の住宅ローン控除を流用できません。当年の適用額・可能額・入居年を確認してください"),
         (f'AND({filing_housing},{housing_unverified})',
          "SAFE-TAX-035 要確認。確定申告と住宅ローン控除の併用は、国税の適用額、他所得、その他の税額控除を個別に照合してください。"),
+        (f'AND(ISNUMBER(B12),B12>8500000,NOT(ISNUMBER({adjustment})))',
+         "SAFE-TAX-040 給与850万円超。「例外・分離課税」B50の当年の特別障害・扶養要件を確認してください。"),
         ('OR(COUNT(B12:B18)<>7,AND(B25<>"あり",B25<>"なし"),'
          'AND(D24<>"ワンストップ",D24<>"確定申告"),'
          'AND(D22<>"該当なし",D22<>"寡婦",D22<>"ひとり親（母）",D22<>"ひとり親（父）",D22<>"勤労学生"))',
@@ -1488,11 +1529,12 @@ def build(source, output, *, integration_review=False):
          "SAFE-TAX-038 要確認。手入力控除を含む通常試算は保留します。控除内訳を確認し、自動計算に戻してください。"),
         (unverified_additional_income,
          "SAFE-TAX-039 要確認。年金・事業・不動産・雑所得を含む通常試算は保留します。総所得と控除を個別照合してください。"),
-        (f'OR(ABS({ref(INPUT,"B34")}-B13-'
-         f'IF(AND({same_source_year},ISNUMBER({ref(ADVANCED,"B13")})),'
-         f'{ref(ADVANCED,"B13")},'
-         'IF(AND(B12>8500000,B25="あり"),'
-         'ROUNDUP((MIN(B12,10000000)-8500000)/10,0),0)))>10000,'
+        (f'AND(ISNUMBER(B12),ISNUMBER({adjustment}),OR('
+         f'AND(B12>8500000,B13<>{expected_salary_income}),IF({same_source_year},OR('
+         f'IF(B12>8500000,{present_source_yen_differs(source_salary_income, expected_salary_income)},FALSE),'
+         f'{present_source_yen_differs(source_salary_adjustment, adjustment)}),FALSE)))',
+         "SAFE-TAX-041 当年の給与所得・所得金額調整控除の原票と、確認済みの計算額が一致しません。"),
+        (f'OR(ABS({ref(INPUT,"B34")}-B13-{adjustment})>10000,'
          f'{ref(RESIDENT,"B16")}<=0)',
          "警告：給与所得または住民税所得割を個別に照合してください"),
         (f'AND(N({ref(ADVANCED,"B24")})>0,'

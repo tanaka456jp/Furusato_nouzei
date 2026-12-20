@@ -57,6 +57,14 @@ class AmountOverlay(unittest.TestCase):
                 self.assertNotIn("social_insurance", fields)
                 self.assertIn("INVALID_MULTIFORM_social_insurance", flags)
 
+    def test_separated_vertical_amounts_are_not_concatenated(self):
+        bad = [(122, 197, "12", "Helvetica"), (155, 203, "340", "Helvetica")]
+        good = [(122,200,"12,340","Helvetica")]
+        (fields, flags), (other, _) = read_cells(bad,good)
+        self.assertNotIn("social_insurance",fields)
+        self.assertIn("INVALID_MULTIFORM_social_insurance",flags)
+        self.assertEqual(other["social_insurance"],12340)
+
     def test_clean_number_and_visible_blank_unchanged(self):
         for font in ("Helvetica", "Courier", "Times-Roman"):
             with self.subTest(font=font):

@@ -1,0 +1,182 @@
+"""Native PDF remark guards: invented records only; no Excel or OCR."""
+import csv
+import io
+import unittest
+
+from automatic_slip_reference import make_automatic_reference
+from bulk_salary_only import all_page_rows
+import test_native_personal_relief
+from withholding_reader import extract, pdf_page_count, _write_bridge_rows
+
+
+class NativeWithholdingRemarks(unittest.TestCase):
+    code = "UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW"
+
+    @classmethod
+    def setUpClass(cls):
+        fixture_class = test_native_personal_relief.NativePersonalReliefMarks
+        fixture_class.setUpClass()
+        cls.fixture = fixture_class()
+
+    def text(self, page, x, y, text):
+        self.fixture._put(page, x, y, text, size=7)
+
+    def single(self, pdf, lines=(), *, title=True):
+        page = pdf.new_page(width=595.28, height=841.89)
+        self.fixture._single(page)
+        if title:
+            self.text(page, 35, 214, "（摘要）")
+        for x, y, text in lines:
+            self.text(page, x, y, text)
+        return page
+
+    def check(self, pdf, page=None):
+        with self.fixture._contents(pdf) as path:
+            read = extract(path, page_number=page)
+            row = all_page_rows(path, target_year=2026)[(page or 1) - 1]
+            read["automatic_reference"] = make_automatic_reference(read, 2026)
+            rendered = io.StringIO()
+            _write_bridge_rows(read, csv.writer(rendered, delimiter="\t"))
+            return read, row, dict(csv.reader(io.StringIO(rendered.getvalue()), delimiter="\t")), rendered.getvalue()
+
+    def assert_held(self, payload):
+        result, row, bridge, raw = payload
+        self.assertIn(self.code, result["warnings"])
+        self.assertEqual(result["status"], "REQUIRES_REVIEW")
+        self.assertEqual(row["STATUS"], "HOLD")
+        self.assertEqual(row["REFERENCE_LIMIT"], "")
+        self.assertEqual(bridge["AUTO_STATUS"], "HOLD")
+        self.assertNotIn("AUTO_LIMIT", bridge)
+        self.assertFalse(any(k in raw for k in ("乙欄適用者", "措置法", "架空摘要メモ", "所得税免除")))
+        self.assertEqual(result["fields"].get("salary_gross"), 3200000)
+        return result
+
+    def assert_normal(self, payload):
+        result, row, bridge, _ = payload
+        self.assertNotIn(self.code, result["warnings"])
+        self.assertEqual(row["STATUS"], "PROVISIONAL")
+        self.assertEqual(row["REFERENCE_LIMIT"], 34000)
+        self.assertEqual(bridge["AUTO_STATUS"], "AUTO_REFERENCE")
+        return result
+
+    def test_specific_remarks_are_review_only_even_when_amounts_reconcile(self):
+        for remark in ("租税特別措置法第４１条の３の１２適用 架空摘要メモ",
+                       "措法４１の３の１２",
+                       "所得金額調整控除額：１０００円",
+                       "乙欄適用者",
+                       "租税条約の規定により所得税免除",
+                       "日米租税条約第２０条該当 免税額１２，０００円",
+                       "日米条約２０条第２項該当",
+                       "日米条約第２０条に該当",
+                       "租税条約により免税",
+                       "乙欄",
+                       "乙欄適用",
+                       "租税特別措置法第４１条の１５の５第１項適用",
+                       "所得金額調整控除１０００円"):
+            with self.subTest(remark=remark), self.fixture.fitz.open() as pdf:
+                self.single(pdf, ((65, 227, remark),))
+                result = self.assert_held(self.check(pdf))
+                self.assertEqual(result["fields"]["social_insurance"], 310000)
+                self.assertNotIn("income_adjustment", result["fields"])
+
+    def test_same_row_and_aligned_wrapped_remarks_hold(self):
+        for lines in (((70, 214, "乙欄適用者"),),
+                      ((66, 226, "租税特別措置法第41条の"), (66, 237, "3の12適用"))):
+            with self.subTest(lines=lines), self.fixture.fitz.open() as pdf:
+                self.single(pdf, lines)
+                self.assert_held(self.check(pdf))
+
+    def test_unanchored_ordinary_or_unaligned_text_never_synthesizes_a_flag(self):
+        controls = (
+            (True, ((65, 227, "備考室 合成確認済"),)),
+            (True, ((65, 227, "租税条約の名称は空欄"),)),
+            (True, ((65, 227, "条約第２０条の資料"),)),
+            (True, ((65, 227, "乙欄適用なし"),)),
+            (True, ((65, 227, "合成年調済"), (326, 232, "所得金額調整控除額"))),
+            (True, ((65, 227, "租税特別措置法第41条の3の120"),)),
+            (True, ((66, 226, "租税特別措置法第41条の"), (66, 237, "3の12620147"))),
+            (True, ((65, 226, "租税特別措置法第41条の"), (232, 237, "3の12"))),
+            (True, ((65, 227, "新生命保険料の情報"), (65, 239, "乙欄適用者"))),
+            (True, ((65, 297, "乙欄適用者"),)),
+            (False, ((65, 227, "架空の一般注記"),)),
+            (False, ((65, 227, "乙欄"),)),
+            (False, ((65, 227, "所得金額調整控除額"),)),
+            (False, ((65, 719, "乙欄適用者"),)),
+        )
+        for label, lines in controls:
+            with self.subTest(label=label, lines=lines), self.fixture.fitz.open() as pdf:
+                self.single(pdf, lines, title=label)
+                self.assert_normal(self.check(pdf))
+
+    def test_missing_or_repeated_label_is_review_only_for_explicit_body_evidence(self):
+        flag = "UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"
+        for labels in (False, True):
+            with self.subTest(labels=labels), self.fixture.fitz.open() as pdf:
+                page = self.single(pdf, ((105, 203, "租税条約により所得税免除"),), title=labels)
+                if labels:
+                    self.text(page, 50, 365, "（摘要）")
+                result, row, bridge, raw = self.check(pdf)
+                self.assertIn(flag, result["warnings"])
+                self.assertNotIn(self.code, result["warnings"])
+                self.assertEqual(row["STATUS"], "HOLD")
+                self.assertEqual(row["REFERENCE_LIMIT"], "")
+                self.assertEqual(bridge["AUTO_STATUS"], "HOLD")
+                self.assertNotIn("AUTO_LIMIT", bridge)
+                self.assertNotIn("所得税免除", raw)
+                self.assertNotIn("income_adjustment", result["fields"])
+        with self.fixture.fitz.open() as pdf:
+            page = self.single(pdf, ((65, 228, "架空の一般注記"),))
+            self.text(page, 50, 365, "（摘要）")
+            self.assert_normal(self.check(pdf))
+
+    def test_number_and_amount_separation_and_unanchored_aligned_wrap(self):
+        with self.fixture.fitz.open() as pdf:
+            spread = pdf.new_page(width=841.89, height=595.28)
+            self.fixture._grid(spread, 0, "合成甲")
+            self.fixture._grid(spread, 418.1, "合成乙")
+            self.text(spread, 55, 223, "租税特別措置法第41条の")
+            self.text(spread, 55, 233, "3の12 620147")
+            self.assert_held(self.check(pdf, 1))
+            self.assert_normal(self.check(pdf, 2))
+        with self.fixture.fitz.open() as pdf:
+            self.single(pdf, ((105, 203, "乙欄"), (105, 215, "適用者")), title=False)
+            result, row, bridge, raw = self.check(pdf)
+            self.assertIn("UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW", result["warnings"])
+            self.assertNotIn(self.code, result["warnings"])
+            self.assertEqual(row["STATUS"], "HOLD")
+            self.assertEqual(bridge["AUTO_STATUS"], "HOLD")
+            self.assertNotIn("AUTO_LIMIT", bridge)
+            self.assertNotIn("適用者", raw)
+
+    def test_both_spread_sides_and_terminal_single_are_isolated(self):
+        for special_side in (0, 1):
+            with self.subTest(special_side=special_side), self.fixture.fitz.open() as pdf:
+                page = pdf.new_page(width=841.89, height=595.28)
+                self.fixture._grid(page, 0, "合成甲")
+                self.fixture._grid(page, 418.1, "合成乙")
+                self.text(page, 32, 213, "（摘要）")
+                self.text(page, 450, 213, "（摘要）")
+                self.text(page, 45 + special_side * 418.1, 232, "乙欄適用者")
+                self.single(pdf, ((65, 228, "措法41の3の12"),))
+                with self.fixture._contents(pdf) as path:
+                    self.assertEqual(pdf_page_count(path), 3)
+                self.assert_held(self.check(pdf, special_side + 1))
+                self.assert_normal(self.check(pdf, 2 - special_side))
+                self.assert_held(self.check(pdf, 3))
+
+    def test_existing_ambiguous_source_and_personal_relief_are_not_erased(self):
+        with self.fixture.fitz.open() as pdf:
+            page = self.single(pdf, ((65, 227, "租税条約により所得税免除"),))
+            self.fixture._footer(page, marks=((1, "○"),), y=610)
+            self.fixture._put(page, 50, 285, "源泉徴収税額: 41301", 11)
+            self.fixture._put(page, 145, 150, "oops", 9, "helv")
+            result = self.assert_held(self.check(pdf))
+            self.assertIn("UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW", result["warnings"])
+            self.assertIn("CONFLICT_income_tax_withheld", result["warnings"])
+            self.assertIn("UNSUPPORTED_G26_UNPARSED_AMOUNT", result["warnings"])
+            self.assertNotIn("social_insurance", result["fields"])
+            self.assertNotIn("income_tax_withheld", result["fields"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -64,6 +64,11 @@ def _salary_components(year,gross,social,municipality,confirmed,*,spouse='none',
         raise ValueError("UNDER23_FAMILY_CONFIRMATION_CONFLICT")
     insurance=premium_deductions(year=year,premiums={k:0 for k in PREMIUM_KEYS} if premiums is None else premiums,
         distinct_contracts=True,under23_eligible=under23_eligible)
+    # A verified under-16 or statutory special dependent is necessarily
+    # under 23; an ordinary dependent alone does not establish age.
+    if (year == 2026 and under23_eligible is False and (under16 or special)
+            and premiums is not None and premiums["new_life"] > 0):
+        raise ValueError("UNDER23_FAMILY_CONFIRMATION_CONFLICT")
     d["national_deductions"]+=insurance["national_life"]+insurance["national_earthquake"]
     d["resident_deductions"]+=insurance["resident_life"]+insurance["resident_earthquake"]
     dn,dr,dd={"none":(0,0,0),"ordinary":(270000,260000,10000),"special":(400000,300000,100000)}[self_disability]
@@ -531,7 +536,7 @@ def add_sheets(wb):
     dv=DataValidation(type="list",formula1='"未確認,対象外,対象"',showErrorMessage=True)
     s.add_data_validation(dv);dv.add(s["D20"])
     s["A12"]="入力状態"
-    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,AND(OR(D20="対象外",D20="対象",SUM(D13:D14)=0),OR(D20<>"対象",SUM(D5:D6,D9)>0)),D20<>"対象"),COUNT(D22:D23)=COUNTA(D22:D23),OR(N(D22)=0,AND(D4="なし",D22>IF(B4=2025,580000,620000),D22<=1330000,MOD(D22,1)=0)),OR(N(D23)=0,AND(D23>IF(B4=2025,580000,620000),D23<=1230000,MOD(D23,1)=0)),OR(B51="なし",B51="一般",B51="特別"),COUNT(B52:B53)=2,MIN(B52:B53)>=0,MAX(B52:B53)<=100000000,MOD(B52,1)=0,MOD(B53,1)=0,OR(B54="ワンストップ",B54="確定申告"),ISNUMBER(B56),OR(B54="確定申告",B56=0)),IF(AND(B25>B35,OR(B51="なし",B25>1350000),B25>B26+B6+B32+B36+B38+B58+B56,B25>430000+B6+B33+B37+B39+B59+B56,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
+    s["B12"]='=IFERROR(IF(AND(ISNUMBER(B4),OR(B4=2025,B4=2026),COUNT(B5:B6)=2,B5>=0,B5<=8500000,B6>=0,B6<=B5,MOD(B5,1)=0,MOD(B6,1)=0,OR(B7="標準市町村",B7="標準指定都市"),B8="照合済",OR(D4="なし",D4="一般",D4="老人"),COUNT(D5:D9)=COUNTA(D5:D9),MIN(D5:D9)>=0,MAX(D5:D9)<=30,SUM(D5:D9)<=30,SUMPRODUCT(--(IFERROR(MOD(D5:D9,1),0)<>0))=0,COUNT(D13:D19)=COUNTA(D13:D19),MIN(D13:D19)>=0,MAX(D13:D19)<=1000000000,SUMPRODUCT(--(IFERROR(MOD(D13:D19,1),0)<>0))=0,OR(D20="未確認",D20="対象外",D20="対象"),IF(B4=2026,AND(OR(D20="対象外",D20="対象",SUM(D13:D14)=0),OR(D20<>"対象",SUM(D5:D6,D9)>0),OR(N(D13)=0,SUM(D6,D9)=0,D20="対象")),D20<>"対象"),COUNT(D22:D23)=COUNTA(D22:D23),OR(N(D22)=0,AND(D4="なし",D22>IF(B4=2025,580000,620000),D22<=1330000,MOD(D22,1)=0)),OR(N(D23)=0,AND(D23>IF(B4=2025,580000,620000),D23<=1230000,MOD(D23,1)=0)),OR(B51="なし",B51="一般",B51="特別"),COUNT(B52:B53)=2,MIN(B52:B53)>=0,MAX(B52:B53)<=100000000,MOD(B52,1)=0,MOD(B53,1)=0,OR(B54="ワンストップ",B54="確定申告"),ISNUMBER(B56),OR(B54="確定申告",B56=0)),IF(AND(B25>B35,OR(B51="なし",B25>1350000),B25>B26+B6+B32+B36+B38+B58+B56,B25>430000+B6+B33+B37+B39+B59+B56,B28>0,B30>0),"研究試算可能","非課税等・研究対象外"),"条件未確認・入力待ち"),"入力エラー")'
     s["B61"]=s["B12"].value
     s["B12"]='=IF(B54="ワンストップ",B61,"確定申告は下欄の研究試算")'
     s.row_dimensions[61].hidden=True
@@ -595,8 +600,9 @@ def add_sheets(wb):
         if not resident:gen=f"IF({enhanced},{premium_formula('D13',(30000,60000,120000),(15000,30000,60000))},{gen})"
         for row,expr in ((40,gen),(41,premium_formula("D14",ob,ov)),(42,premium_formula("D15",nb,nv)),(43,premium_formula("D16",nb,nv)),(44,premium_formula("D17",ob,ov))):
             s[f"{col}{row}"]="="+expr
-        gen_cap=cap if resident else f"IF({enhanced},60000,40000)"
-        general=life_category(col+"40",col+"41",gen_cap,"D14")
+        general=life_category(col+"40",col+"41",cap,"D14")
+        if not resident:
+            general=f"IF({enhanced},MIN(60000,{col}40+{col}41),{general})"
         pension=life_category(col+"43",col+"44",cap,"D17")
         s[f"B{37 if resident else 36}"]=f"=MIN({general}+{col}42+{pension},{70000 if resident else 120000})"
         old_long="IF(D19<=5000,N(D19),IF(D19<=15000,ROUNDUP(D19/2+2500,0),10000))" if resident else "IF(D19<=10000,N(D19),IF(D19<=20000,ROUNDUP(D19/2+5000,0),15000))"
