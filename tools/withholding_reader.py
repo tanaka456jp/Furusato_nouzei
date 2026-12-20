@@ -649,6 +649,26 @@ def write_bridge(result,output):
         staged.unlink(missing_ok=True)
 
 
+def require_distinct_io_paths(input_path, output_path, bridge_path=None):
+    """Reject accidental aliases before any CLI output, not a concurrent lock."""
+    declared = [input_path, output_path]
+    if bridge_path is not None:
+        declared.append(bridge_path)
+    seen = []
+    for entry in declared:
+        current = Path(entry).resolve()
+        for older in seen:
+            equal = current == older
+            if not equal:
+                try:
+                    equal = current.samefile(older)
+                except FileNotFoundError:
+                    pass  # A not-yet-created path cannot be an existing hard link.
+            if equal:
+                raise ValueError("INPUT_AND_OUTPUT_PATHS_MUST_BE_DISTINCT")
+        seen.append(current)
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input",required=True,type=Path)
@@ -666,6 +686,7 @@ if __name__=="__main__":
                     help="automatic provisional per-page target year")
     args=ap.parse_args()
     try:
+        require_distinct_io_paths(args.input,args.output,args.bridge)
         if args.batch_recalculate:
             if (args.batch_bridge or args.page is not None or
                     args.bridge is not None or args.page_count or
