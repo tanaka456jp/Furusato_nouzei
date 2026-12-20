@@ -450,8 +450,8 @@ def build(source, output, *, integration_review=False):
     note(home, 6, '="税制版 "&B29&" ｜ "&B30&IF(F50="",""," ｜ 個別試算："&F50)')
     home["B29"] = "2026-11-05-bundled"
     home.merge_cells("A2:D2")
-    home["A2"] = "源泉票なしの試算はこちら → 所得・分離課税入力"
-    home["A2"].hyperlink = Hyperlink(ref="A2", location="'操作画面'!A42")
+    home["A2"] = "何から始める？ 源泉票あり・源泉票なしの入口 →"
+    home["A2"].hyperlink = Hyperlink(ref="A2", location="'操作画面'!A95")
     home["A2"].style = "Hyperlink"
     home["A2"].alignment = Alignment(vertical="center")
     home.row_dimensions[2].height = 25
@@ -1395,6 +1395,32 @@ def build(source, output, *, integration_review=False):
         f'IF(D24="ワンストップ",1,MAX(0,1-N({rate})*1.021))'
     )
     add_separate_tax(book, home, field, bar, note, income_tax_progressive)
+    # A navigation-only entry on the same sheet, outside all report areas.
+    # No new input cells, mode flags, formulas or automatic data mutation.
+    # Until dedicated salary-only/direct-taxable engines pass, those paths
+    # are visibly unavailable rather than routed to a different engine.
+    bar(home, 95, "使える入口を選ぶ（2つ利用可・2つ開発中）")
+    note(home, 96, "青い入口は入力欄への移動のみ。計算方法や入力は自動で変更しません。別人の試算は新規案件から始めてください。")
+    home.row_dimensions[96].height = 48
+    for row, label, detail_text, target in (
+        (97, "① 源泉徴収票がある", "移動先で源泉徴収票の項目を入力、または読取結果を確認します。", "A10"),
+        (99, "② 給与年収だけ分かる", "利用不可：給与年収だけでは、この入口から試算できません。", None),
+        (101, "③ 申告分離の所得金額が分かる", "条件付き：移動先の「計算する案件」で「申告分離」を選び、控除前の所得と税目別所得控除を入力します。", "A42"),
+        (103, "④ 控除後の課税所得だけ分かる", "利用不可：控除後の課税所得を③の控除前所得欄には入力しないでください。", None),
+    ):
+        home.merge_cells(start_row=row,start_column=1,end_row=row,end_column=4)
+        cell=home.cell(row,1,label+("  →" if target else "  ｜ 開発中"))
+        cell.fill=PatternFill("solid",fgColor="E2F2FF" if target else "EEEEEE")
+        cell.font=Font(name="Yu Gothic",bold=True,size=14,color="163A56" if target else "626262",underline="single" if target else None)
+        cell.alignment=Alignment(vertical="center",indent=1)
+        if target:
+            cell.hyperlink=Hyperlink(ref=cell.coordinate,location="'操作画面'!"+target)
+        home.row_dimensions[row].height=33
+        note(home,row+1,detail_text)
+        home.row_dimensions[row+1].height=38
+    note(home,105,"操作画面の先頭へ戻る →")
+    home["A105"].hyperlink=Hyperlink(ref="A105",location="'操作画面'!A1")
+    home["A105"].font=Font(name="Yu Gothic",color="163A56",underline="single",bold=True)
     # D72:D77 belong exclusively to the split-tax reviewed model.  If any
     # separate-case credit remains populated in ordinary salary mode, the
     # ordinary donation estimate does NOT account for it and must not show.
