@@ -539,6 +539,59 @@ class WithholdingTest(unittest.TestCase):
                 self.assertEqual(result["fields"]["mortgage_occupancy_year"],2024)
                 self.assertEqual(result["status"],"READY_FOR_EXCEL_CROSSCHECK")
 
+    def test_n01_same_year_date_conflict_cannot_become_a_trusted_year(self):
+        first="1回目 N01 令和 5 年 7 月 15 日"
+        different="1回目 N01 令和 5 年 7 月 16 日"
+        fullwidth_same="１回目 N01 令和 ５ 年 ７ 月 １５ 日"
+        def row(label, day, y):
+            return [(20+i*21,y,34+i*21,y+6,value)
+                    for i,value in enumerate((label,"令和","5","7",day))]
+        warn="CONFLICT_mortgage_occupancy_date"
+        self.assertEqual(extract_occupancy_year(first+"\n"+different,with_flags=True),
+                         ({},[warn]))
+        self.assertEqual(extract_occupancy_year(first,row("N01","16",80),with_flags=True),
+                         ({},[warn]))
+        self.assertEqual(extract_occupancy_year("",row("N01","15",80)+row("N01","16",120),
+                                                with_flags=True),({},[warn]))
+        self.assertEqual(extract_occupancy_year(first+"\n"+fullwidth_same,row("N01","15",80),
+                                                with_flags=True),({"mortgage_occupancy_year":2023},[]))
+        self.assertEqual(extract_occupancy_year(first,row("N01","15",80)+row("N02","16",120),
+                                                with_flags=True),({"mortgage_occupancy_year":2023},[]))
+        fields="\n令和 7年分\n支払金額：5,000,000\n社会保険料等の金額：1,000,000\n源泉徴収税額：0"
+        with TemporaryDirectory() as folder:
+            source=Path(folder)/"synthetic.pdf"
+            source.write_bytes(b"SYNTHETIC MOCK")
+            with patch("withholding_reader.document_content",return_value=(
+                    first+"\n"+different+fields,[],"PDF_TEXT")):
+                report=extract(source)
+            self.assertEqual(report["status"],"REQUIRES_REVIEW")
+            self.assertIn(warn,report["warnings"])
+            self.assertNotIn("mortgage_occupancy_year",report["fields"])
+            bridge=Path(folder)/"result.tsv"
+            write_bridge(report,bridge)
+            self.assertNotIn("mortgage_occupancy_year\t",bridge.read_text(encoding="utf-8"))
+
+    def test_native_pdf_n01_day_conflict_holds_but_repeated_or_n02_passes(self):
+        fitz=pdf_fixture_library()
+        for second_label,second_day,conflict in (("N01","16",True),("N01","15",False),("N02","16",False)):
+            with self.subTest(label=second_label, day=second_day), TemporaryDirectory() as folder:
+                source=Path(folder)/"synthetic-occupancy.pdf"
+                with fitz.open() as doc:
+                    page=doc.new_page()
+                    for x,word in ((40,"令和"),(84,"7"),(103,"年分")):
+                        page.insert_text((x,26),word,fontname="japan" if not word.isascii() else "helv")
+                    for y,value in ((60,"G04 5,000,000"),(85,"G08 0"),(110,"G26 1,000,000")):
+                        page.insert_text((40,y),value)
+                    for y,label,day in ((160,"N01","15"),(200,second_label,second_day)):
+                        for x,word in ((40,label),(62,"令和"),(90,"5"),(108,"7"),(130,day)):
+                            page.insert_text((x,y),word,fontsize=9,
+                                             fontname="japan" if not word.isascii() else "helv")
+                    doc.save(source)
+                report=extract(source)
+                self.assertEqual(report["format"],"PDF_TEXT")
+                self.assertEqual(report["status"],"REQUIRES_REVIEW" if conflict else "READY_FOR_EXCEL_CROSSCHECK")
+                self.assertEqual(report["fields"].get("mortgage_occupancy_year"),None if conflict else 2023)
+
     def test_layered_pdf_mortgage_occupancy_n01_date_geometry(self):
         # The housing date must come from the N01 row, not the L01 title.
         house = [

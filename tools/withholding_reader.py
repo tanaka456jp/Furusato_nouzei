@@ -123,7 +123,7 @@ N01_NUMBER = re.compile(r"[0-9０-９]{1,2}")
 
 def extract_occupancy_year(text, words=None, *, with_flags=False):
     """Read an N01 year only when a complete Reiwa calendar date supports it."""
-    seen_text_years, seen_geometry_years, valid_years = set(), set(), set()
+    seen_text_years, seen_geometry_years, valid_dates = set(), set(), set()
     invalid_date = False
 
     def record(year, month, day):
@@ -137,7 +137,7 @@ def extract_occupancy_year(text, words=None, *, with_flags=False):
         if value < date(2019, 5, 1):
             invalid_date = True
             return
-        valid_years.add(year)
+        valid_dates.add(value)
 
     for match in N01_REIWA_ANCHOR.finditer(text):
         era = match[1]
@@ -189,12 +189,15 @@ def extract_occupancy_year(text, words=None, *, with_flags=False):
         if day is not None:
             record(year[4], month[4], day[4])
 
+    valid_years = {value.year for value in valid_dates}
     combined = seen_text_years | seen_geometry_years | valid_years
     flags = []
     if invalid_date:
         flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID")
     if len(combined) > 1:
         flags.append("CONFLICT_mortgage_occupancy_year")
+    elif len(valid_dates) > 1:
+        flags.append("CONFLICT_mortgage_occupancy_date")
     if (seen_text_years or seen_geometry_years) and not valid_years and not invalid_date:
         flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE")
     result = ({"mortgage_occupancy_year": next(iter(valid_years))}
