@@ -101,6 +101,20 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
             self.bind()
         self.assertEqual(self.outputs(), [])
 
+    def test_duplicate_non_macro_package_parts_never_bind(self):
+        for member in ("xl/workbook.xml", "xl/worksheets/sheet1.xml",
+                       "xl/_rels/workbook.xml.rels"):
+            with self.subTest(member=member):
+                self.make_workbook()
+                with ZipFile(self.workbook, "a") as zipped, warnings.catch_warnings():
+                    warnings.filterwarnings("ignore", message="Duplicate name:.*")
+                    zipped.writestr(member, zipped.read(member))
+                with patch("integrated_excel_review.load_workbook") as read:
+                    with self.assertRaisesRegex(ValueError, "INTEGRATION_DUPLICATE_PACKAGE_MEMBER"):
+                        self.bind()
+                    read.assert_not_called()
+                self.assertEqual(self.outputs(), [])
+
     def test_salary_case_requires_complete_input_fields(self):
         data = json.loads((self.root / "salary-expected.json").read_text())
         del data["cases"][0]["cells"]["D20"]

@@ -282,11 +282,16 @@ def bind_fixtures(folder, workbook):
     # Scope validation and the recorded digest must describe the same snapshot.
     staged_bytes = workbook.read_bytes()
     with ZipFile(BytesIO(staged_bytes)) as z:
-        projects = [entry for entry in z.infolist() if entry.filename == "xl/vbaProject.bin"]
+        entries = z.infolist()
+        projects = [entry for entry in entries if entry.filename == "xl/vbaProject.bin"]
         if not projects:
             raise ValueError("INTEGRATION_VBA_PROJECT_MISSING")
         if len(projects) != 1 or projects[0].is_dir() or projects[0].file_size <= 0:
             raise ValueError("INTEGRATION_VBA_PROJECT_AMBIGUOUS_OR_EMPTY")
+        # A hash identifies the bytes, not which duplicate member a reader
+        # selects. Do not bind fixture expectations to an ambiguous package.
+        if len({entry.filename for entry in entries}) != len(entries):
+            raise ValueError("INTEGRATION_DUPLICATE_PACKAGE_MEMBER")
         project = projects[0]
         if project.file_size > MAX_REVIEW_VBA_BYTES:
             raise ValueError("INTEGRATION_VBA_PROJECT_TOO_LARGE")
