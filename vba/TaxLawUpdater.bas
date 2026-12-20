@@ -1688,6 +1688,7 @@ Public Sub ImportWithholding()
     extra.Range("B38:B40").ClearContents
     extra.Range("B43:B44").ClearContents
     extra.Range("B45:B49").ClearContents ' discard prior source-only estimate
+    extra.Range("B50").ClearContents ' New source never inherits the previous person's adjustment evidence.
     extra.Range("B41").ClearContents ' Replacing source invalidates any prior attestation.
     extra.Range("B32").ClearContents
     ' B4 and home B26 are calculated indicators: never overwrite formulas.
@@ -2371,7 +2372,7 @@ Private Sub ResetSingleCaseInputs()
         ' B4 is calculated from B24, and must survive NewCase.
         .Range("B8").ClearContents
         .Range("B19:B20").ClearContents
-        .Range("B40,B43:B44,B45:B49").ClearContents
+        .Range("B40,B43:B44,B45:B50").ClearContents ' Reset evidence; preserve calculated B51.
     End With
     Application.Calculate
     RevealVerifiedResults

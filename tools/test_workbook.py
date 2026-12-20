@@ -148,6 +148,48 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(self.book[ENGINE]["F24"].value,
                          self.baseline[ENGINE]["F24"].value)
 
+    def test_salary_adjustment_requires_current_confirmed_family_disability_basis(self):
+        home, detail = self.book[HOME], self.book[ADVANCED]
+        self.assertEqual(detail["B50"].value, "未確認")
+        self.assertIn("法定判定日", detail["A52"].value)
+        self.assertIn("状況変更時は「未確認」", detail["A52"].value)
+        self.assertNotIn("所得年末", detail["A52"].value)
+        adjustment = detail["B51"].value
+        self.assertIn('&" 双方非該当を確認"', adjustment)
+        self.assertIn('&" 特別障害該当を確認"', adjustment)
+        self.assertTrue(any(detail["B50"].coordinate in dv and
+                            "2025 特別障害該当を確認" in dv.formula1 and
+                            "2026 双方非該当を確認" in dv.formula1
+                            for dv in detail.data_validations.dataValidation))
+        self.assertIn('"あり"', adjustment)
+        self.assertIn('8500000', adjustment)
+        self.assertIn('10000000', adjustment)
+        self.assertIn('ROUNDUP(', adjustment)
+        self.assertIn("B51", home["B13"].value)
+        gate = home["B28"].value
+        self.assertLess(gate.index("SAFE-TAX-040"), gate.index("COUNT(B12:B18)"))
+        self.assertIn("SAFE-TAX-041", gate)
+        self.assertIn('B13<>B12-1950000-', gate)
+        # The optional same-year source values must be checked directly.
+        # B13 may fall back to the computed amount and hide malformed G05.
+        ref_g05, ref_g73, ref_adjustment = (f"'{ADVANCED}'!{cell}"
+                                           for cell in ("B15", "B13", "B51"))
+        def guarded_source(cell, expected):
+            return (f'IFERROR(IF({cell}="",FALSE,OR(NOT(ISNUMBER({cell})),'
+                    f'{cell}<0,{cell}<>INT({cell}),{cell}<>{expected})),TRUE)')
+        expected_checks = (
+            "IF(IFERROR(1*B11,0)=D4,OR(IF(B12>8500000,"
+            + guarded_source(ref_g05, f"B12-1950000-{ref_adjustment}") + ",FALSE),"
+            + guarded_source(ref_g73, ref_adjustment) + "),FALSE)"
+        )
+        self.assertLess(gate.index("SAFE-TAX-039"), gate.index(expected_checks))
+        self.assertIn(expected_checks, gate)
+        self.assertLess(gate.index(expected_checks), gate.index("SAFE-TAX-041"))
+        self.assertIn('B50', detail["B42"].value)
+        self.assertNotIn(f"'{ADVANCED}'!B51", detail["B42"].value)
+        for address in ("B13", "B28"):
+            self.assertLess(len(home[address].value), 8192)
+
     def test_multi_person_salary_only_overview_is_isolated(self):
         batch = self.book["一括計算一覧"]
         home = self.book[HOME]
@@ -304,7 +346,8 @@ class WorkbookTest(unittest.TestCase):
             self.assertIn("<=1000000,410000",resident)
         fingerprint=self.book[ADVANCED]["B42"].value
         self.assertTrue(fingerprint.startswith("=LEN("), "Snapshots must length-prefix every input")
-        self.assertEqual(fingerprint.count("LEN("), 102)
+        self.assertEqual(fingerprint.count("LEN("), 103)
+        self.assertIn(f'IF(N(\'{HOME}\'!B12)>8500000,"|"&LEN(\'{ADVANCED}\'!B50)', fingerprint)
         for addr in ("F49", "F50"):
             self.assertIn(f"LEN('操作画面'!{addr})", fingerprint)
         self.assertLess(len(fingerprint), 8192, "Excel formula length must remain supported")
@@ -770,8 +813,10 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("IF(AND(D4=2026,B12<2200000)", home["B13"].value)
         # The >8.5m salary income adjustment must ROUND UP to a whole yen.
         # Without this, 8,500,001 gross produces a fractional salary income.
-        self.assertIn("ROUNDUP((MIN(B12,10000000)-8500000)/10,0)",home["B13"].value)
-        self.assertNotIn("(MIN(B12,10000000)-8500000)*0.1",home["B13"].value)
+        self.assertIn(f"'{ADVANCED}'!B51", home["B13"].value)
+        adjustment = self.book[ADVANCED]["B51"].value
+        self.assertIn(f"ROUNDUP((MIN('{HOME}'!B12,10000000)-8500000)/10,0)", adjustment)
+        self.assertNotIn(")*0.1", adjustment)
         self.assertIn("IF(B12<2191000,B12-740000", home["B13"].value)
         # A prior withholding slip is evidence, not a 2026 tax value.
         self.assertIn("IFERROR(1*B11,0)=D4",home["B13"].value)
@@ -799,7 +844,8 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("'操作画面'!D33",self.book[ADVANCED]["B42"].value)
         vb=(ROOT/"vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig")
         self.assertIn('home.Range("D33").Value2 = "未確認"',vb)
-        self.assertIn('.Range("B40,B43:B44,B45:B49").ClearContents',vb)
+        self.assertIn('.Range("B40,B43:B44,B45:B50").ClearContents',vb)
+        self.assertNotIn('.Range("B40,B43:B44,B45:B51").ClearContents',vb)
         self.assertIn("isProjection = (year = 2025 And CLng(home.Range",vb)
         self.assertNotIn('home.Range("B4").Value2 = year',vb)
         self.assertIn('If Not isProjection Then home.Range("B33")',vb)
@@ -809,7 +855,8 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn('    If Not isProjection Then',vb)
         self.assertIn('        ValidateSpouseSource home, extra',vb)
         self.assertIn('ValidateSpecialRelativeSource home, extra, relatives',vb)
-        self.assertIn('ROUNDUP((MIN(B12,10000000)-8500000)/10,0)',home["B28"].value)
+        self.assertIn(f"B13<>B12-1950000-'{ADVANCED}'!B51",home["B28"].value)
+        self.assertIn("SAFE-TAX-041",home["B28"].value)
         self.assertIn("IF(B12<2193000,1451000", home["B13"].value)
         self.assertIn("IF(B12<2196000,1453000,1456000)", home["B13"].value)
         self.assertIn("MAX(0,B12-IF(D4=2025,650000,740000))", home["B13"].value)
@@ -821,7 +868,8 @@ class WorkbookTest(unittest.TestCase):
             "MAX(0,B12-IF(D4=2025,650000,740000)))",
             home["B13"].value,
         )
-        self.assertIn("'例外・分離課税'!B13", home["B13"].value)
+        self.assertNotIn("'例外・分離課税'!B13", home["B13"].value)
+        self.assertIn("'例外・分離課税'!B13", home["B28"].value)
         self.assertEqual(home["B14"].value,
                          '=IF(D25<>"",IF(ISNUMBER(D25),D25,""),B31)')
         self.assertIn("'ふるさと納税限度額計算'!F15", home["B31"].value)

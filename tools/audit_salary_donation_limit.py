@@ -87,6 +87,30 @@ def independent_under23_salary_adjustment(salary_gross, *, has_eligible_under23)
     return (amount + 9) // 10
 
 
+def independent_family_salary_adjustment(year, salary_gross, *,
+                                         has_eligible_under23, verified_special_disability):
+    """NTA 1411 / resident salary adjustment; no eligibility inference.
+
+    True is independently confirmed for the income year. None is unknown.
+    Disability means a statutory special disability of taxpayer, same-
+    livelihood spouse or dependent, not a generic disability deduction.
+    """
+    if type(year) is not int or year not in (2025, 2026):
+        raise ValueError("UNAPPROVED_YEAR")
+    if type(salary_gross) is not int or not 0 <= salary_gross <= 20_000_000:
+        raise ValueError("INVALID_YEAR_END_SALARY_GROSS")
+    if any(v is not None and type(v) is not bool
+           for v in (has_eligible_under23, verified_special_disability)):
+        raise ValueError("INVALID_ADJUSTMENT_EVIDENCE")
+    if salary_gross <= 8_500_000:
+        return 0
+    if has_eligible_under23 is True or verified_special_disability is True:
+        return independent_under23_salary_adjustment(salary_gross, has_eligible_under23=True)
+    if has_eligible_under23 is False and verified_special_disability is False:
+        return 0
+    raise ValueError("UNVERIFIED_ADJUSTMENT_ELIGIBILITY")
+
+
 def standard_resident_levy_parts(*, taxable, personal_difference, municipality):
     """R8/R9 salary-only reference under confirmed standard component rates.
 
