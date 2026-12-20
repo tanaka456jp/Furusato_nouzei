@@ -32,7 +32,7 @@ def parse(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
-def inspect(evidence, receipt=None, pretest=PRETEST_NOT_PROVIDED):
+def inspect(evidence, receipt=None, pretest=PRETEST_NOT_PROVIDED, *, require_pretest=False):
     result = {"synthetic_excel_step":"NOT_VERIFIED", "gate":"HOLD",
               "release":"HOLD", "reader_exe":"NOT_VERIFIED",
               "artifact_authenticity":"NOT_VERIFIED"}
@@ -59,6 +59,12 @@ def inspect(evidence, receipt=None, pretest=PRETEST_NOT_PROVIDED):
         return result | {"reason":"OBSERVED_STEP_NOT_SUCCESSFUL"}
     if evidence.get("job_status") != "completed":
         return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
+    # Legacy inspections never claim release and may omit an old witness.
+    # New exact-candidate paths can refuse synthetic receipt matching outright
+    # unless a separate pre-parity witness was supplied.
+    if require_pretest and pretest is PRETEST_NOT_PROVIDED:
+        return result | {"reason":"REQUIRED_PRETEST_NOT_PROVIDED",
+                         "pretest_identity":"NOT_OBSERVED"}
     if pretest is not PRETEST_NOT_PROVIDED:
         witness_issue = _pretest_reason(evidence, pretest)
         if witness_issue is not None:
@@ -117,7 +123,18 @@ if __name__ == "__main__":
     parser.add_argument("evidence",type=Path)
     parser.add_argument("--receipt",type=Path)
     parser.add_argument("--pretest",type=Path,help="separately acquired pre-parity identity metadata")
+    parser.add_argument("--require-pretest", action="store_true",
+                        help="require a separate pre-parity witness for synthetic receipt matching")
     args = parser.parse_args()
-    print(json.dumps(inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None,
-                             parse(args.pretest) if args.pretest else PRETEST_NOT_PROVIDED),
-                     ensure_ascii=False, indent=2))
+    try:
+        result = inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None,
+                         parse(args.pretest) if args.pretest else PRETEST_NOT_PROVIDED,
+                         require_pretest=args.require_pretest)
+    except (ValueError, OSError, RecursionError):
+        print(json.dumps({"reason": "EVIDENCE_INPUT_UNREADABLE_OR_MALFORMED",
+                          "gate": "HOLD", "release": "HOLD", "reader_exe": "NOT_VERIFIED",
+                          "artifact_authenticity": "NOT_VERIFIED"}))
+        raise SystemExit(2)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.require_pretest and result["reason"] != "SYNTHETIC_RECEIPT_MATCH_ONLY":
+        raise SystemExit(3)

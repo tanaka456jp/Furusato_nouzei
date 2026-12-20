@@ -74,6 +74,54 @@ class IntegrationReceiptTest(unittest.TestCase):
         self.assertEqual((out["gate"],out["release"],out["artifact_authenticity"]),("HOLD","HOLD","NOT_VERIFIED"))
         self.assertIsNone(evidence["workbook_sha256"])
 
+    def test_new_candidate_cannot_match_without_an_independent_pretest_input(self):
+        # The later job/receipt hash is not a substitute for the separate input.
+        out = inspect(self.e, self.r, require_pretest=True)
+        self.assertEqual(out["reason"], "REQUIRED_PRETEST_NOT_PROVIDED")
+        self.assertEqual(out["pretest_identity"], "NOT_OBSERVED")
+        self.assertEqual((out["gate"], out["release"], out["artifact_authenticity"]),
+                         ("HOLD", "HOLD", "NOT_VERIFIED"))
+        self.assertNotIn("receipt_scope", out)
+        self.assertEqual(inspect(self.e, self.r)["reason"], "SYNTHETIC_RECEIPT_MATCH_ONLY")
+
+    def test_new_candidate_exact_witness_matches_fields_only(self):
+        out = inspect(self.e, self.r, self.pretest_witness(), require_pretest=True)
+        self.assertEqual(out["reason"], "SYNTHETIC_RECEIPT_MATCH_ONLY")
+        self.assertEqual(out["pretest_identity"], "FIELDS_MATCH_ONLY")
+        self.assertEqual(out["artifact_authenticity"], "NOT_VERIFIED")
+        self.assertEqual(out["release"], "HOLD")
+        corrupt = self.pretest_witness() | {"workbook_sha256": "c"*64}
+        self.assertEqual(inspect(self.e, self.r, corrupt, require_pretest=True)["reason"],
+                         "PRETEST_DIGEST_CONFLICT")
+        self.assertEqual(inspect(self.e, self.r, None, require_pretest=True)["reason"],
+                         "INVALID_PRETEST_IDENTITY")
+
+    def test_new_candidate_historical_failure_is_not_masked_by_missing_witness(self):
+        self.e["observed_steps"][0]["conclusion"] = "failure"
+        out = inspect(self.e, self.r, require_pretest=True)
+        self.assertEqual(out["reason"], "OBSERVED_STEP_NOT_SUCCESSFUL")
+        self.assertEqual(out["synthetic_excel_step"], "FAILURE")
+
+    def test_new_candidate_requirement_is_wired_in_cli(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            evidence, receipt, witness = (root/name for name in ("e.json", "r.json", "w.json"))
+            for path, val in ((evidence, self.e), (receipt, self.r), (witness, self.pretest_witness())):
+                path.write_text(json.dumps(val))
+            command = [sys.executable, "-B", str(Path(__file__).with_name("inspect_integration_receipt.py")),
+                       str(evidence), "--receipt", str(receipt), "--require-pretest"]
+            no = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(no.returncode, 3)
+            yes = subprocess.run(command + ["--pretest", str(witness)],
+                                 check=True, capture_output=True, text=True)
+            self.assertEqual(json.loads(no.stdout)["reason"], "REQUIRED_PRETEST_NOT_PROVIDED")
+            self.assertEqual(json.loads(yes.stdout)["pretest_identity"], "FIELDS_MATCH_ONLY")
+            witness.write_text('{"phase":"BEFORE_PARITY","phase":"AFTER_PARITY"}')
+            bad = subprocess.run(command + ["--pretest", str(witness)], capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 2)
+            self.assertEqual(json.loads(bad.stdout)["reason"], "EVIDENCE_INPUT_UNREADABLE_OR_MALFORMED")
+            self.assertNotIn(str(root), bad.stdout + bad.stderr)
+
     def test_pretest_cannot_be_replaced_by_receipt_or_another_workbook(self):
         witness = self.pretest_witness()
         self.assertEqual(inspect(self.e,self.r,self.r)["reason"],"INVALID_PRETEST_IDENTITY")
