@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from capture_integration_pretest import capture, RECEIPT
+from capture_integration_pretest import capture, regular_stable_book_hash, RECEIPT
 from join_pretest_jobs import RAW_FIELDS, join_pretest, REPOSITORY, WORKFLOW, WORKFLOW_ID, WORKFLOW_NAME, STEP
 
 HEAD = "a" * 40
@@ -110,7 +110,7 @@ class Capture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "NOT_REGULAR"):
             self.invoke()
 
-    def test_file_change_between_hash_and_publish_is_rejected(self):
+    def test_file_replacement_while_capturing_is_rejected(self):
         original = zipfile.ZipFile
         def open_then_replace(stream):
             package = original(stream)
@@ -119,6 +119,19 @@ class Capture(unittest.TestCase):
             self.book.write_bytes(moved.read_bytes())
             return package
         with patch("capture_integration_pretest.zipfile.ZipFile", side_effect=open_then_replace):
+            with self.assertRaisesRegex(ValueError, "BOOK_CHANGED"):
+                self.invoke()
+        self.assertFalse((self.work / RECEIPT).exists())
+
+
+    def test_post_digest_replacement_before_publication_is_rejected(self):
+        def after_digest(book):
+            receipt_values = regular_stable_book_hash(book)
+            moved = self.stage / "earlier.xlsm"
+            self.book.rename(moved)
+            self.book.write_bytes(moved.read_bytes())
+            return receipt_values
+        with patch("capture_integration_pretest.regular_stable_book_hash", side_effect=after_digest):
             with self.assertRaisesRegex(ValueError, "BOOK_CHANGED"):
                 self.invoke()
         self.assertFalse((self.work / RECEIPT).exists())

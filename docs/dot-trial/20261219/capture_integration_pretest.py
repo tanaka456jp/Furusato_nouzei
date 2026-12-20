@@ -47,7 +47,7 @@ def regular_stable_book_hash(book):
         require(count == before.st_size
                 and signature(os.fstat(stream.fileno())) == signature(before)
                 and signature(book.lstat()) == signature(before), "PRETEST_BOOK_CHANGED_HOLD")
-    return digest.hexdigest()
+    return digest.hexdigest(), signature(before)
 
 
 def capture(temp, env, *, checked_out_head, expected_head):
@@ -69,7 +69,7 @@ def capture(temp, env, *, checked_out_head, expected_head):
     book = stage / "Furusato_nouzei.xlsm"
     out = work / RECEIPT
     require(not out.exists() and not out.is_symlink(), "PRETEST_RECEIPT_ALREADY_EXISTS")
-    digest = regular_stable_book_hash(book)
+    digest, captured_signature = regular_stable_book_hash(book)
     row = {"schema": RAW_SCHEMA, "phase": PHASE, "workbook_role": ROLE,
            "source_head": checked_out_head, "run_id": run, "run_attempt": attempt,
            "job_key": LOGICAL_JOB, "workbook_sha256": digest,
@@ -82,6 +82,7 @@ def capture(temp, env, *, checked_out_head, expected_head):
             stream.flush()
             os.fsync(stream.fileno())
         # No fallback that might overwrite or expose partial evidence.
+        require(signature(book.lstat()) == captured_signature, "PRETEST_BOOK_CHANGED_HOLD")
         os.link(verified, out)
     return row
 
