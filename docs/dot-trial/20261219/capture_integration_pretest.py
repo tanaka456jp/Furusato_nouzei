@@ -11,12 +11,14 @@ from pathlib import Path
 import stat
 import tempfile
 import zipfile
+from zlib import error as zip_inflate_error
 
 from join_pretest_jobs import ID, LOGICAL_JOB, PHASE, RAW_SCHEMA, REPOSITORY, ROLE, RUNNER_NAME, SHA, WORKFLOW
 
 MAX_BOOK = 128 * 1024 * 1024
 RECEIPT = "integration_pretest_runner_receipt.json"
 REQUIRED_PARTS = {"[Content_Types].xml", "xl/workbook.xml", "xl/vbaProject.bin"}
+MAX_REQUIRED_PART = 25 * 1024 * 1024
 
 
 def require(ok, code):
@@ -28,6 +30,27 @@ def signature(st):
     return st.st_dev, st.st_ino, st.st_mode, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
+def check_required_parts(package):
+    """Read only bounded required entries to verify ZIP integrity, not VBA/XML semantics."""
+    names = package.namelist()
+    require(len(names) <= 4096 and len(names) == len(set(names))
+            and REQUIRED_PARTS <= set(names), "PRETEST_XLSM_PACKAGE_HOLD")
+    for name in sorted(REQUIRED_PARTS):
+        entry = package.getinfo(name)
+        require(not entry.is_dir() and 0 < entry.file_size <= MAX_REQUIRED_PART
+                and not entry.flag_bits & 1 and entry.compress_type in (
+                    zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), "PRETEST_XLSM_PART_HOLD")
+        count = 0
+        try:
+            with package.open(entry) as source:
+                while chunk := source.read(64 * 1024):
+                    count += len(chunk)
+                    require(count <= entry.file_size, "PRETEST_XLSM_PART_HOLD")
+        except (zipfile.BadZipFile, EOFError, NotImplementedError, RuntimeError, zip_inflate_error):
+            raise ValueError("PRETEST_XLSM_PART_HOLD") from None
+        require(count == entry.file_size, "PRETEST_XLSM_PART_HOLD")
+
+
 def regular_stable_book_hash(book):
     before = book.lstat()
     require(stat.S_ISREG(before.st_mode) and 0 < before.st_size <= MAX_BOOK, "PRETEST_XLSM_NOT_REGULAR_OR_BOUNDED")
@@ -36,9 +59,7 @@ def regular_stable_book_hash(book):
     with book.open("rb") as stream:
         require(signature(os.fstat(stream.fileno())) == signature(before), "PRETEST_BOOK_CHANGED_HOLD")
         with zipfile.ZipFile(stream) as package:
-            names = package.namelist()
-            require(len(names) <= 4096 and len(names) == len(set(names))
-                    and REQUIRED_PARTS <= set(names), "PRETEST_XLSM_PACKAGE_HOLD")
+            check_required_parts(package)
         stream.seek(0)
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             count += len(chunk)
