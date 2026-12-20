@@ -1537,8 +1537,10 @@ def load_tests(loader, tests, pattern):
     if pattern is None:
         from test_native_personal_relief import NativePersonalReliefMarks
         from test_native_g26_included import NativeG26Included
+        from test_native_withholding_remarks import NativeWithholdingRemarks
         tests.addTests(loader.loadTestsFromTestCase(NativePersonalReliefMarks))
         tests.addTests(loader.loadTestsFromTestCase(NativeG26Included))
+        tests.addTests(loader.loadTestsFromTestCase(NativeWithholdingRemarks))
     return tests
 
 

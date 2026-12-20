@@ -44,25 +44,40 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def glyphs(text_page, height):
+def glyphs(text_page, height, *, remark_spaces=None):
     import pypdfium2.raw as raw
     count = text_page.count_chars()
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
     result = []
+    pending_space = False
     for index in range(count):
         code = raw.FPDFText_GetUnicode(text_page, index)
         if not 0 < code <= 0x10ffff:
             continue
         char = chr(code)
-        if char.isspace() or raw.FPDFText_IsGenerated(text_page, index) == 1:
+        generated = raw.FPDFText_IsGenerated(text_page, index) == 1
+        if char.isspace():
+            if remark_spaces is not None and char in (" ", "　", "\u00a0") and not generated:
+                pending_space = True
+            continue
+        if generated:
             continue
         left, bottom, right, top = text_page.get_charbox(index)
         if (right <= left or top <= bottom or
                 not all(map(math.isfinite, (left, bottom, right, top)))):
             continue
-        result.append(((left+right)/2, height-(bottom+top)/2,
-                       char, left, right))
+        center_y = height - (bottom+top)/2
+        if pending_space and result and remark_spaces is not None:
+            previous = result[-1]
+            if (compact(previous[2]).isdigit() and compact(char).isdigit()
+                    and abs(previous[1] - center_y) <= 3 and 0 < left - previous[4] <= 22):
+                # Preserve an actual printed digit-to-digit separator only
+                # in the remarks stream, never in a monetary field.
+                remark_spaces.append(((previous[4] + left)/2, (previous[1] + center_y)/2,
+                                      " ", previous[4], left))
+        pending_space = False
+        result.append(((left+right)/2, center_y, char, left, right))
     return result
 
 
@@ -92,6 +107,104 @@ def region(items, shift, rect, spaced=False):
 # tax eligibility, a local-tax assessment date, or the meaning of an empty box.
 _RELIEF_LABELS = ("寡婦", "ひとり親", "勤労学生")
 _RELIEF_MARKS = frozenset("○◯〇●✓✔☑■")
+
+
+
+# A printed remark can disclose facts outside the ordinary salary-only
+# calculation. This is a veto, never a legal finding or a new tax field.
+# NTA withholding-slip instructions, item (18)(ホ)(ル)(ワ).
+_REMARKS_SPECIAL = re.compile(
+    r"(?:租税特別措置法|措置法|措法)(?:第)?41(?:条)?の3の12(?![0-9の])"
+    r"|(?:租税特別措置法|措置法|措法)(?:第)?41(?:条)?の15の5(?:第)?1項適用"
+    r"|所得金額調整控除(?:額|適用|:?[0-9])"
+    r"|乙欄適用者"
+    r"|租税条約(?:の規定)?(?:により|による|適用により|適用による)?(?:所得税(?:の)?)?(?:免除|免税)"
+    r"|条約(?:第)?[0-9]{1,3}条(?:の[0-9]{1,3})?(?:(?:第)?[0-9]{1,3}項)?(?:に?該当|適用)"
+)
+_REMARKS_LABEL = re.compile(r"^\(摘要\)|^摘要(?::|$)")
+_REMARKS_END = re.compile(r"^(?:新生命保険料|旧生命保険料|介護医療保険料|住宅借入金等特別控除可能額)")
+
+
+def _remarks_lines(items):
+    # Join glyphs on the same row, but do not invent a phrase by bridging
+    # large visual gaps or concatenating the printed columns.
+    rows = []
+    for g in sorted(items, key=lambda g: (g[1], g[0])):
+        if not rows or g[1] - rows[-1][0] > 3:
+            rows.append((g[1], []))
+        rows[-1][1].append(g)
+    lines = []
+    for y, glyph_row in rows:
+        glyph_row.sort(key=lambda g: g[0])
+        chunks = []
+        previous_right = None
+        for g in glyph_row:
+            if previous_right is None or g[3] - previous_right > 14:
+                chunks.append((g[3], []))
+            chunks[-1][1].append(g[2])
+            previous_right = g[4]
+        lines.append((y, [(x, unicodedata.normalize("NFKC", "".join(chars))) for x, chars in chunks]))
+    return lines
+
+
+def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None):
+    if shift is not None:
+        # This window follows the already checked two-up grid only.
+        left, right = slot_bounds
+        lines = _remarks_lines(g for g in items
+                               if max(left, shift + 26) <= g[0] < min(right, shift + 409)
+                               and 202 <= g[1] < 253)
+    else:
+        lines = _remarks_lines(g for g in items
+                               if 0 <= g[0] < width and height * .12 <= g[1] <= height * .82)
+        labels = [(y, x) for y, chunks in lines for x, text in chunks
+                  if x <= width * .45 and _REMARKS_LABEL.match(text)]
+        if len(labels) != 1:
+            # In an already identified single slip, missing/duplicated labels
+            # are not proof that a visible exception belongs to no one.
+            # Use only explicit, same-line evidence from the body as a veto;
+            # the ordinary printed adjustment heading is not entered evidence.
+            unlocated = [(y, [(x, text) for x, text in chunks if width * .02 <= x <= width * .9])
+                         for y, chunks in lines if height * .15 <= y <= height * .62]
+            return (["UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"]
+                    if _has_remarks_exception(unlocated, without_anchor=True) else [])
+        start, left = labels[0]
+        bottom = start + min(62, height * .1)
+        for y, chunks in lines:
+            if start + 4 < y < bottom and any(_REMARKS_END.match(text) for _, text in chunks):
+                bottom = y
+                break
+        lines = [(y, [(x, text) for x, text in chunks if left - 3 <= x < width * .97])
+                 for y, chunks in lines if start - 2 <= y < bottom]
+    return ["UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW"] if _has_remarks_exception(lines) else []
+
+
+def _has_remarks_exception(lines, *, without_anchor=False):
+    def entered(text):
+        # Short working notes are only cues within a located remarks field,
+        # not ordinary printed "乙欄" labels elsewhere in the slip.
+        if not without_anchor and re.fullmatch(
+                r"乙欄(?:適用)?", _REMARKS_LABEL.sub("", text, count=1).lstrip(":")):
+            return True
+        for match in _REMARKS_SPECIAL.finditer(text):
+            if (match.group() == "所得金額調整控除額"
+                    and not re.match(r":? *[0-9]", text[match.end():])):
+                continue
+            return True
+        return False
+    previous = None
+    for y, chunks in lines:
+        for x, text in chunks:
+            if entered(text):
+                return True
+            # A wrapped statement can be a veto only across adjacent lines
+            # in the same visual column. Never expose raw remark text.
+            if previous is not None and 3 < y - previous[0] <= 15:
+                for old_x, old_text in previous[1]:
+                    if abs(old_x - x) <= 12 and entered(old_text + text):
+                        return True
+        previous = (y, chunks)
+    return False
 
 
 def _vertical_footer_labels(items, label):
@@ -514,12 +627,15 @@ def _two_up_g26_review(items, shift, page, height, slot_bounds, total):
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
-    items = glyphs(text_page, height)
+    remark_spaces = []
+    items = glyphs(text_page, height, remark_spaces=remark_spaces)
     year, fields, name, flags = extract_regions(items, shift)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
     flags.extend(personal_relief_flags(
         items, height=height, slot_bounds=slot_bounds, page=page))
+    flags.extend(remarks_review_flags(
+        items + remark_spaces, height=height, width=width, shift=shift, slot_bounds=slot_bounds))
     g26_flag, g26_review = _two_up_g26_review(
         items, shift, page, height, slot_bounds, fields.get("social_insurance"))
     if g26_flag:

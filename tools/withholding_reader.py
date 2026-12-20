@@ -547,14 +547,19 @@ def pdf_content(path, page_number):
                             "flags": flags, "municipality_hint": hint, "g26_review": g26_review}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
-                    from two_up_withholding import TITLE, compact, glyphs, personal_relief_flags
+                    from two_up_withholding import (
+                        TITLE, compact, glyphs, personal_relief_flags, remarks_review_flags,
+                    )
                     flags = []
                     g26 = (None, None)
                     words = pdf_words(text_page, page.get_bbox()[3])
                     if TITLE in compact(text):
-                        height = page.get_size()[1]
-                        items = glyphs(text_page, height)
+                        width, height = page.get_size()
+                        remark_spaces = []
+                        items = glyphs(text_page, height, remark_spaces=remark_spaces)
                         flags = personal_relief_flags(items, height=height, page=page)
+                        flags.extend(remarks_review_flags(
+                            items + remark_spaces, height=height, width=width))
                         g26 = _single_native_g26_review(words, items, page, height)
                     return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT", flags, g26)
             finally:
