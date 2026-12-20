@@ -596,6 +596,52 @@ class WithholdingTest(unittest.TestCase):
                              explicit["warnings"])
             self.assertEqual(explicit["status"], "READY_FOR_EXCEL_CROSSCHECK")
 
+    def test_native_pdf_fused_g26_never_approves_another_fragment(self):
+        fitz = pdf_fixture_library()
+        for suffix in ("---", "100", "(100)", "X"):
+            with self.subTest(suffix=suffix), TemporaryDirectory() as folder:
+                source = Path(folder)/"synthetic.pdf"
+                with fitz.open() as doc:
+                    page=doc.new_page()
+                    page.insert_text((40,26),"令和",fontname="japan")
+                    page.insert_text((84,26),"7")
+                    page.insert_text((103,26),"年分",fontname="japan")
+                    for y,value in ((60,"G04 5,000,000"), (90,"G08 0"),
+                                    (120,"G26 1,000,000"), (150,"G26"+suffix)):
+                        page.insert_text((40,y),value)
+                    doc.save(source)
+                result=extract(source)
+                if suffix == "X":
+                    self.assertEqual(result["status"],"READY_FOR_EXCEL_CROSSCHECK")
+                    self.assertEqual(result["fields"]["social_insurance"],1_000_000)
+                else:
+                    self.assertEqual(result["status"],"REQUIRES_REVIEW")
+                    self.assertIn("UNSUPPORTED_G26_UNPARSED_AMOUNT",result["warnings"])
+                    self.assertNotIn("social_insurance",result["fields"])
+                    bridge=Path(folder)/"synthetic.tsv"
+                    write_bridge(result,bridge)
+                    self.assertNotIn("social_insurance\t",bridge.read_text(encoding="utf-8"))
+
+    def test_fused_g26_stops_a_preceding_g_code_from_borrowing_a_number(self):
+        words=[(40,60,52,68,"G04"), (78,60,111,68,"G26---"), (127,60,139,68,"800")]
+        previous,_=extract_codes(words)
+        self.assertEqual(previous["salary_gross"],800)  # OCR path remains unchanged.
+        result,_=extract_codes(words, fused_g26_boundary=True)
+        self.assertNotIn("salary_gross",result)
+        fitz = pdf_fixture_library()
+        with TemporaryDirectory() as folder:
+            source=Path(folder)/"synthetic-boundary.pdf"
+            with fitz.open() as doc:
+                page=doc.new_page()
+                for x,value in ((40,"G04"),(78,"G26---"),(127,"800")):
+                    page.insert_text((x,60),value)
+                page.insert_text((40,160),"ONLY A SYNTHETIC NATIVE PDF FIXTURE")
+                doc.save(source)
+            result=extract(source)
+            self.assertEqual(result["format"],"PDF_TEXT")
+            self.assertIn("UNSUPPORTED_G26_UNPARSED_AMOUNT",result["warnings"])
+            self.assertNotIn("salary_gross",result["fields"])
+
     def test_g_codes_with_nearby_amounts(self):
         words=[
             (104,218,115,223,"G04"),(178,215,233,226,"5,000,000"),

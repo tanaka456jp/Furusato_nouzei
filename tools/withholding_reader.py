@@ -202,6 +202,14 @@ def extract_occupancy_year(text, words=None, *, with_flags=False):
     return (result, flags) if with_flags else result
 
 
+G26_FUSED = re.compile(r"G26(?:[0-9０-９,，.．]+|[ \t\-−－–—…?？*＊△▲(（¥￥円/／].*)")
+
+
+def _fused_g26_token(value):
+    """Recognize a native G26 code joined to amount-like or damaged ink."""
+    return G26_FUSED.fullmatch(value.strip()) is not None
+
+
 def _in_code_value_region(code, word, anchors):
     if not code[2]+1 <= word[0] <= code[2]+125:
         return False
@@ -220,10 +228,11 @@ def g26_has_unparsed_native_text(words):
                for code in anchors if code[4] == "G26" for word in words)
 
 
-def extract_codes(words):
+def extract_codes(words, *, fused_g26_boundary=False):
     """A value must be a *single* numeric token right of its G-code in same row."""
     out, flags = {}, []
-    anchors = [w for w in words if re.fullmatch(r"G[0-9]{2}",w[4])]
+    anchors = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
+               or (fused_g26_boundary and _fused_g26_token(w[4]))]
     nums = [w for w in words if number(w[4]) is not None]
     for code in anchors:
         # G73 is the secondary special-relative count, not the under-16 count.
@@ -591,15 +600,16 @@ def extract(path,page_number=None,include_recipient_name=False):
             report["recipient_name_hex"] = encode_name(name)
         return report
     text,words,mode=content
-    vals,flags=extract_codes(words) if words else ({},[])
+    native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
+    vals,flags=extract_codes(words, fused_g26_boundary=native_pdf) if words else ({},[])
     from_codes=bool(vals)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
-    native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
     field = "social_insurance"
     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
-    unreadable_g26 = has_g26 and g26_has_unparsed_native_text(words)
+    fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
+    unreadable_g26 = fused_g26 or (has_g26 and g26_has_unparsed_native_text(words))
     if unreadable_g26:
         # A valid-looking fragment beside malformed ink is not a whole amount.
         flags.append("UNSUPPORTED_G26_UNPARSED_AMOUNT")
