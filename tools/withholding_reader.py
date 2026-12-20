@@ -6,9 +6,11 @@ from contextlib import contextmanager
 import csv
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 from municipality_hint import recipient_municipality_hint, encode_municipality_name
 from recipient_name import from_e03, encode as encode_name
 
@@ -43,6 +45,7 @@ TEXT_MAP = {
     "住宅借入金等特別控除適用数":"mortgage_claim_count",
     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
 }
+STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
 AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
 YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
 DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
@@ -403,15 +406,14 @@ def finish(year,fields,mode,warnings=None):
         year=None
     if not isinstance(fields,dict):
         raise ValueError("Malformed structured fields")
-    allowed=set(CODE_MAP.values())|set(TEXT_MAP.values())
     # A recognized optional field with an invalid numeric value must not
     # disappear while the remaining fields are marked crosscheck-ready.
     # Unknown identifier-like keys are never transferred to Excel.
-    if any(k in allowed and (type(v) is not int or not 0<=v<=10**12)
+    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
            for k,v in fields.items()):
         warnings.append("INVALID_STRUCTURED_FIELD")
     fields={k:v for k,v in fields.items()
-            if k in allowed and type(v) is int and 0<=v<=10**12}
+            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
     needed={"salary_gross","income_tax_withheld","social_insurance"}
     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
@@ -503,7 +505,7 @@ def extract(path,page_number=None,include_recipient_name=False):
         try: year=int(raw.get("year",""))
         except ValueError: year=None
         fields={k:number(v) for k,v in raw.items()
-                if k!="year" and k in CODE_MAP.values()}
+                if k in STRUCTURED_FIELDS}
         return finish(year,fields,"STRUCTURED_TEXT")
     content = document_content(path, page_number=page_number)
     if isinstance(content, dict):
@@ -598,37 +600,81 @@ def extract(path,page_number=None,include_recipient_name=False):
     return report
 
 
+def _write_bridge_rows(result,writer):
+    writer.writerow(["STATUS",result["status"]])
+    writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
+    # ASCII warnings, not raw personal data. The VBA UI can show precisely
+    # why the extracted document is only a *provisional* import.
+    writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
+    auto = result.get("automatic_reference")
+    if auto is not None:
+        if auto.get("status") == "AUTO_REFERENCE":
+            amount, year = auto["limit"], auto["target_year"]
+            if type(amount) is not int or not 0 <= amount <= 10**9:
+                raise ValueError("INVALID_AUTOMATIC_LIMIT")
+            if type(year) is not int or year not in (2025, 2026):
+                raise ValueError("INVALID_AUTOMATIC_YEAR")
+            writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
+            writer.writerow(["AUTO_LIMIT", amount])
+            writer.writerow(["AUTO_YEAR", year])
+            writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
+            writer.writerow(["AUTO_WARNINGS", auto["reason"]])
+        else:
+            writer.writerow(["AUTO_STATUS", "HOLD"])
+    hint = result.get("municipality_hint")
+    if isinstance(hint, dict) and hint.get("class") in (
+            "STANDARD", "DESIGNATED", "SPECIAL"):
+        writer.writerow(["MUNI_CLASS", hint["class"]])
+        writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
+    for key,val in sorted(result["fields"].items()):
+        writer.writerow([key,val])
+
+
+def _write_atomic(output, writer, *, encoding, prefix, newline=None):
+    """Replace one output only after a complete same-directory staged write."""
+    target = Path(output)
+    opened = tempfile.NamedTemporaryFile(
+        mode="w", encoding=encoding, newline=newline, dir=target.parent,
+        prefix=prefix, suffix=".tmp", delete=False,
+    )
+    staged = Path(opened.name)
+    try:
+        with opened:
+            writer(opened)
+            opened.flush()
+            os.fsync(opened.fileno())
+        # The file is closed before replacement for Windows compatibility.
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def write_bridge(result,output):
-    """Allowlisted numeric rows only. Explicit status prevents implicit OCR use."""
-    with Path(output).open("w",encoding="utf-8",newline="") as f:
-        writer=csv.writer(f,delimiter="\t")
-        writer.writerow(["STATUS",result["status"]])
-        writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
-        # ASCII warnings, not raw personal data. The VBA UI can show precisely
-        # why the extracted document is only a *provisional* import.
-        writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
-        auto = result.get("automatic_reference")
-        if auto is not None:
-            if auto.get("status") == "AUTO_REFERENCE":
-                amount, year = auto["limit"], auto["target_year"]
-                if type(amount) is not int or not 0 <= amount <= 10**9:
-                    raise ValueError("INVALID_AUTOMATIC_LIMIT")
-                if type(year) is not int or year not in (2025, 2026):
-                    raise ValueError("INVALID_AUTOMATIC_YEAR")
-                writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
-                writer.writerow(["AUTO_LIMIT", amount])
-                writer.writerow(["AUTO_YEAR", year])
-                writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
-                writer.writerow(["AUTO_WARNINGS", auto["reason"]])
-            else:
-                writer.writerow(["AUTO_STATUS", "HOLD"])
-        hint = result.get("municipality_hint")
-        if isinstance(hint, dict) and hint.get("class") in (
-                "STANDARD", "DESIGNATED", "SPECIAL"):
-            writer.writerow(["MUNI_CLASS", hint["class"]])
-            writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
-        for key,val in sorted(result["fields"].items()):
-            writer.writerow([key,val])
+    """Publish a complete TSV of allowlisted fields, never a partial target."""
+    def write_rows(stream):
+        _write_bridge_rows(result, csv.writer(stream, delimiter="\t"))
+    _write_atomic(output, write_rows, encoding="utf-8",
+                  prefix=".withholding-bridge-", newline="")
+
+
+def require_distinct_io_paths(input_path, output_path, bridge_path=None):
+    """Reject accidental aliases before any CLI output, not a concurrent lock."""
+    declared = [input_path, output_path]
+    if bridge_path is not None:
+        declared.append(bridge_path)
+    seen = []
+    for entry in declared:
+        current = Path(entry).resolve()
+        for older in seen:
+            equal = current == older
+            if not equal:
+                try:
+                    equal = current.samefile(older)
+                except FileNotFoundError:
+                    pass  # A not-yet-created path cannot be an existing hard link.
+            if equal:
+                raise ValueError("INPUT_AND_OUTPUT_PATHS_MUST_BE_DISTINCT")
+        seen.append(current)
 
 
 if __name__=="__main__":
@@ -648,6 +694,7 @@ if __name__=="__main__":
                     help="automatic provisional per-page target year")
     args=ap.parse_args()
     try:
+        require_distinct_io_paths(args.input,args.output,args.bridge)
         if args.batch_recalculate:
             if (args.batch_bridge or args.page is not None or
                     args.bridge is not None or args.page_count or
@@ -671,7 +718,9 @@ if __name__=="__main__":
         if args.page_count:
             if args.page is not None or args.bridge is not None:
                 raise ValueError("Page-count mode does not accept --page or --bridge")
-            args.output.write_text(str(pdf_page_count(args.input))+"\n",encoding="ascii")
+            count = str(pdf_page_count(args.input))+"\n"
+            _write_atomic(args.output, lambda stream: stream.write(count),
+                          encoding="ascii", prefix=".withholding-count-")
             print("PAGE_COUNT_READY")
             sys.exit(0)
         data=extract(args.input,page_number=args.page)
@@ -681,7 +730,9 @@ if __name__=="__main__":
             from automatic_slip_reference import make_automatic_reference
             data["automatic_reference"] = make_automatic_reference(
                 data,args.auto_reference_year)
-        args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        report = json.dumps(data,ensure_ascii=False,indent=2)+"\n"
+        _write_atomic(args.output, lambda stream: stream.write(report),
+                      encoding="utf-8", prefix=".withholding-json-")
         if args.bridge: write_bridge(data,args.bridge)
         print("READER_"+data["status"])
     except Exception as exc:

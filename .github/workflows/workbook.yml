@@ -52,6 +52,11 @@ jobs:
           python docs/dot-trial/20261219/test_join_pretest_jobs.py
           python docs/dot-trial/20261219/test_inspect_integration_receipt.py
           node tools/test_integrated_pretest_workflow.cjs
+          python docs/dot-trial/20261219/test_pretest_capture_diagnostic.py
+          python tools/test_withholding_bridge_atomic.py
+          python tools/test_withholding_cli_atomic.py
+          python tools/test_withholding_distinct_outputs.py
+          python tools/test_withholding_structured_allowlist.py
           python tools/research_direct_taxable.py
           python tools/research_salary_source_free.py "$RUNNER_TEMP/integration-salary-research-structure.xlsx"
           python tools/test_salary_donation_oracle.py
