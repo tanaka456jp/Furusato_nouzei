@@ -59,6 +59,10 @@ def inspect(evidence, receipt=None, pretest=PRETEST_NOT_PROVIDED, *, require_pre
         return result | {"reason":"OBSERVED_STEP_NOT_SUCCESSFUL"}
     if evidence.get("job_status") != "completed":
         return result | {"reason":"OBSERVED_JOB_NOT_COMPLETED"}
+    if require_pretest and evidence.get("job_conclusion") != "success":
+        # A known job failure is evidence; missing supplemental proof cannot
+        # replace it with a less informative input error.
+        return result | {"reason":"OBSERVED_JOB_NOT_SUCCESSFUL"}
     # Legacy inspections never claim release and may omit an old witness.
     # New exact-candidate paths can refuse synthetic receipt matching outright
     # unless a separate pre-parity witness was supplied.
@@ -127,9 +131,15 @@ if __name__ == "__main__":
                         help="require a separate pre-parity witness for synthetic receipt matching")
     args = parser.parse_args()
     try:
-        result = inspect(parse(args.evidence), parse(args.receipt) if args.receipt else None,
-                         parse(args.pretest) if args.pretest else PRETEST_NOT_PROVIDED,
-                         require_pretest=args.require_pretest)
+        evidence = parse(args.evidence)
+        observation = inspect(evidence)
+        if args.require_pretest and observation["reason"] in (
+                "OBSERVED_STEP_NOT_SUCCESSFUL", "OBSERVED_JOB_NOT_SUCCESSFUL"):
+            result = observation
+        else:
+            result = inspect(evidence, parse(args.receipt) if args.receipt else None,
+                             parse(args.pretest) if args.pretest else PRETEST_NOT_PROVIDED,
+                             require_pretest=args.require_pretest)
     except (ValueError, OSError, RecursionError):
         print(json.dumps({"reason": "EVIDENCE_INPUT_UNREADABLE_OR_MALFORMED",
                           "gate": "HOLD", "release": "HOLD", "reader_exe": "NOT_VERIFIED",

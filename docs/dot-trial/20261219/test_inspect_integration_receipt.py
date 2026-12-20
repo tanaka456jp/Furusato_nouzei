@@ -101,6 +101,12 @@ class IntegrationReceiptTest(unittest.TestCase):
         out = inspect(self.e, self.r, require_pretest=True)
         self.assertEqual(out["reason"], "OBSERVED_STEP_NOT_SUCCESSFUL")
         self.assertEqual(out["synthetic_excel_step"], "FAILURE")
+        self.e["observed_steps"][0]["conclusion"] = "success"
+        self.e["job_conclusion"] = "failure"
+        for witness in (None, self.pretest_witness() | {"phase":"wrong"}):
+            out = inspect(self.e, self.r, witness, require_pretest=True)
+            self.assertEqual(out["reason"], "OBSERVED_JOB_NOT_SUCCESSFUL")
+            self.assertNotIn("earlier_step_receipt", out)
 
     def test_new_candidate_requirement_is_wired_in_cli(self):
         with tempfile.TemporaryDirectory() as root:
@@ -121,6 +127,10 @@ class IntegrationReceiptTest(unittest.TestCase):
             self.assertEqual(bad.returncode, 2)
             self.assertEqual(json.loads(bad.stdout)["reason"], "EVIDENCE_INPUT_UNREADABLE_OR_MALFORMED")
             self.assertNotIn(str(root), bad.stdout + bad.stderr)
+            evidence.write_text(json.dumps(self.e | {"job_conclusion":"failure"}))
+            known = subprocess.run(command + ["--pretest", str(witness)], capture_output=True, text=True)
+            self.assertEqual(known.returncode, 3)
+            self.assertEqual(json.loads(known.stdout)["reason"], "OBSERVED_JOB_NOT_SUCCESSFUL")
 
     def test_pretest_cannot_be_replaced_by_receipt_or_another_workbook(self):
         witness = self.pretest_witness()
