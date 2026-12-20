@@ -20,6 +20,16 @@ WORKFLOW_NAME = "Workbook checks"
 LOGICAL_JOB = "excel"  # Existing job uses the key as its display name.
 RUNNER_NAME = "PC1-Furusato-Excel"
 STEP = "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)"
+CAPTURE_STEPS = (
+    ("prepare", "Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)"),
+    ("upload", "Preserve integrated pre-parity receipt before Excel comparison (REVIEW HOLD only)"),
+    ("readback", "Read back preserved pre-parity receipt (REVIEW HOLD only)"),
+    ("parity", STEP),
+)
+ENTERED = (("in_progress", None), ("completed", "success"),
+           ("completed", "failure"), ("completed", "timed_out"))
+RECOGNIZED = ENTERED + (("queued", None), ("pending", None), ("completed", "skipped"),
+                        ("completed", "cancelled"))
 RAW_FIELDS = {"schema", "phase", "workbook_role", "source_head", "run_id",
               "run_attempt", "job_key", "workbook_sha256", "repository", "workflow"}
 SHA = re.compile(r"[0-9a-f]{40}\Z")
@@ -40,8 +50,8 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 
 
-def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
-    """Return the existing witness format; refuse ambiguity and missing fields."""
+def _bound_excel_job(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
+    """Validate the request, raw receipt and independent attempt/job identity."""
     if not all(type(v) is str and p.fullmatch(v) for v, p in (
         (source_head, SHA), (run_id, ID), (run_attempt, ID),
     )):
@@ -91,20 +101,61 @@ def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
     job = candidates[0]
     if job.get("head_sha") != source_head or job.get("runner_name") != RUNNER_NAME or job.get("workflow_name") != WORKFLOW_NAME:
         raise ValueError("JOB_SHA_OR_RUNNER_MISMATCH")
+    return job
+
+
+def _valid_step_numbers(steps):
+    return (type(steps) is list and
+            all(type(s) is dict and type(s.get("number")) is int and s["number"] > 0 for s in steps)
+            and len({s["number"] for s in steps}) == len(steps))
+
+
+def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
+    """Return the existing witness format; refuse ambiguity and missing fields."""
+    job = _bound_excel_job(raw, run, observed_jobs, source_head=source_head,
+                          run_id=run_id, run_attempt=run_attempt)
     steps = job.get("steps")
-    if (type(steps) is not list or any(type(s) is not dict or type(s.get("number")) is not int
-                                      or s["number"] <= 0 for s in steps)
-            or len({s["number"] for s in steps}) != len(steps)
-            or sum(s.get("name") == STEP for s in steps) != 1):
+    if not _valid_step_numbers(steps) or sum(s.get("name") == STEP for s in steps) != 1:
         raise ValueError("MISSING_OR_AMBIGUOUS_PARITY_STEP")
     step = next(s for s in steps if s.get("name") == STEP)
     state = step.get("status"), step.get("conclusion")
-    if "conclusion" not in step or state not in (("in_progress", None), ("completed", "success"),
-                                               ("completed", "failure"), ("completed", "timed_out")):
+    if "conclusion" not in step or state not in ENTERED:
         raise ValueError("PARITY_STEP_NOT_OBSERVED_EXECUTING")
     return {"schema": JOINED_SCHEMA, "phase": PHASE, "workbook_role": ROLE,
             "source_head": source_head, "run_id": run_id, "run_attempt": run_attempt,
             "job_id": job["id"], "workbook_sha256": raw["workbook_sha256"]}
+
+
+def diagnose_capture(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
+    """Describe R2 step metadata without creating a parity-linked witness."""
+    job = _bound_excel_job(raw, run, observed_jobs, source_head=source_head,
+                          run_id=run_id, run_attempt=run_attempt)
+    steps = job.get("steps")
+    if not _valid_step_numbers(steps):
+        raise ValueError("MISSING_OR_AMBIGUOUS_CAPTURE_STEP")
+    diagnostics = {}
+    previous = 0
+    prereqs_succeeded = True
+    for role, name in CAPTURE_STEPS:
+        hits = [s for s in steps if s.get("name") == name]
+        if len(hits) != 1 or hits[0]["number"] <= previous:
+            raise ValueError("MISSING_AMBIGUOUS_OR_OUT_OF_ORDER_CAPTURE_STEP")
+        step = hits[0]
+        previous = step["number"]
+        state = step.get("status"), step.get("conclusion")
+        if "conclusion" not in step or state not in RECOGNIZED:
+            raise ValueError("UNRECOGNIZED_CAPTURE_STEP_STATE")
+        if state in ENTERED and not prereqs_succeeded:
+            raise ValueError("CAPTURE_STEP_PREREQUISITE_CONTRADICTION")
+        diagnostics[role] = {"status": state[0], "conclusion": state[1],
+                             "execution_observed_in_metadata": state in ENTERED}
+        prereqs_succeeded = prereqs_succeeded and state == ("completed", "success")
+    return {"classification": "CAPTURE_STEP_DIAGNOSTIC_ONLY", "gate": "HOLD",
+            "source_head": source_head, "run_id": run_id, "run_attempt": run_attempt,
+            "job_id": job["id"], "steps": diagnostics,
+            "observation_authenticity": "NOT_VERIFIED",
+            "artifact_presence_and_authenticity": "NOT_VERIFIED",
+            "excel_acceptance": "NOT_VERIFIED", "release_allowed": False}
 
 
 if __name__ == "__main__":
@@ -116,9 +167,12 @@ if __name__ == "__main__":
     p.add_argument("--head", required=True)
     p.add_argument("--run", required=True)
     p.add_argument("--attempt", required=True)
+    p.add_argument("--capture-diagnostic", action="store_true",
+                   help="describe R2 capture/upload/readback metadata without a parity witness")
     a = p.parse_args()
+    operation = diagnose_capture if a.capture_diagnostic else join_pretest
     try:
-        result = join_pretest(load(a.runner_pretest), load(a.attempt_run), load(a.observed_attempt_jobs),
+        result = operation(load(a.runner_pretest), load(a.attempt_run), load(a.observed_attempt_jobs),
                               source_head=a.head, run_id=a.run, run_attempt=a.attempt)
     except (OSError, ValueError) as error:
         p.exit(2, "HOLD: " + (str(error) if str(error).isupper() and " " not in str(error)
