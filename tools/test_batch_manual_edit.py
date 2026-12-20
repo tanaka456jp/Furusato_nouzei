@@ -411,6 +411,53 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertEqual(actual["R_RESIDENT_DEDUCTIONS"], "1760000")
         self.assertEqual(actual["STATUS"], "PROVISIONAL", actual["REASON"])
 
+    def test_blank_physical_record_is_not_silently_skipped(self):
+        for placement in (1,2,3):
+            with self.subTest(placement=placement):
+                path,out=self.make_files([data_row(1,source()),data_row(2,source())])
+                rows=path.read_bytes().splitlines(keepends=True)
+                rows.insert(placement,b"\n")
+                path.write_bytes(b"".join(rows))
+                with self.assertRaisesRegex(ValueError,"EDIT_ROW_COLUMNS_INVALID"):
+                    recalculate_file(path,out)
+                self.assertFalse(out.exists())
+
+    def test_final_truncated_columns_are_not_a_complete_record(self):
+        path,out=self.make_files([data_row(1,source()),data_row(2,source())])
+        rows=path.read_bytes().splitlines()
+        rows[-1]=rows[-1].rsplit(b"\t",2)[0]
+        path.write_bytes(b"\n".join(rows))
+        with self.assertRaisesRegex(ValueError,"EDIT_ROW_COLUMNS_INVALID"):
+            recalculate_file(path,out)
+        self.assertFalse(out.exists())
+
+    def test_unterminated_quote_never_becomes_an_empty_optional_value(self):
+        path,out=self.make_files([data_row(1,source())])
+        payload=path.read_bytes().rstrip(b"\n")
+        self.assertTrue(payload.endswith(b"\t"))
+        path.write_bytes(payload+b'"')
+        with self.assertRaisesRegex(ValueError,"EDIT_TSV_SYNTAX_INVALID"):
+            recalculate_file(path,out)
+        self.assertFalse(out.exists())
+
+    def test_multiline_quoted_cell_is_not_a_single_taxpayer_record(self):
+        path,out=self.make_files([data_row(1,source())])
+        data=path.read_bytes().replace(b"PDF_TEXT",b'"PDF_\nTEXT"')
+        self.assertNotEqual(data,path.read_bytes())
+        path.write_bytes(data)
+        with self.assertRaisesRegex(ValueError,"EDIT_ROW_COLUMNS_INVALID"):
+            recalculate_file(path,out)
+        self.assertFalse(out.exists())
+
+    def test_normal_windows_and_unterminated_final_line_are_supported(self):
+        for separator,terminal in ((b"\r\n",True),(b"\n",False)):
+            with self.subTest(separator=separator,terminal=terminal):
+                path,out=self.make_files([data_row(1,source()),data_row(2,source())])
+                path.write_bytes(separator.join(path.read_bytes().splitlines()) +
+                                 (separator if terminal else b""))
+                self.assertEqual(recalculate_file(path,out),2)
+                self.assertTrue(out.is_file())
+
     def test_formula_and_duplicate_columns_are_rejected(self):
         row = data_row(1, source())
         row["EDIT_SALARY_GROSS"] = "=1+2"

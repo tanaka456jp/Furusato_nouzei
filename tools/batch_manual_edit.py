@@ -242,6 +242,23 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
     return row
 
 
+def _edit_records(handle):
+    """The private edit wire format has exactly one physical line per record."""
+    reader = csv.reader(handle, delimiter="\t", strict=True)
+    try:
+        header = next(reader, None)
+        if header != list(INPUT_COLUMNS) or reader.line_num != 1:
+            fail("EDIT_HEADER_INVALID")
+        previous_line = reader.line_num
+        for fields in reader:
+            if reader.line_num != previous_line + 1 or len(fields) != len(INPUT_COLUMNS):
+                fail("EDIT_ROW_COLUMNS_INVALID")
+            previous_line = reader.line_num
+            yield dict(zip(INPUT_COLUMNS, fields, strict=True))
+    except csv.Error:
+        raise ValueError("EDIT_TSV_SYNTAX_INVALID") from None
+
+
 def recalculate_file(source: Path, destination: Path):
     source, destination = Path(source), Path(destination)
     if (not source.is_file() or source.is_symlink() or
@@ -249,12 +266,9 @@ def recalculate_file(source: Path, destination: Path):
             destination.exists() or source.resolve() == destination.resolve()):
         fail("EDIT_FILES_INVALID")
     with source.open("r", encoding="ascii", newline="") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
-        if reader.fieldnames != list(INPUT_COLUMNS):
-            fail("EDIT_HEADER_INVALID")
         results = []
-        for record in reader:
-            if None in record or len(results) == 100:
+        for record in _edit_records(handle):
+            if len(results) == 100:
                 fail("EDIT_ROW_COLUMNS_INVALID")
             page = parse_integer(record["PAGE"])
             if page != len(results) + 1:
