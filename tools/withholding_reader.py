@@ -6,9 +6,11 @@ from contextlib import contextmanager
 import csv
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 from municipality_hint import recipient_municipality_hint, encode_municipality_name
 from recipient_name import from_e03, encode as encode_name
 
@@ -598,37 +600,53 @@ def extract(path,page_number=None,include_recipient_name=False):
     return report
 
 
+def _write_bridge_rows(result,writer):
+    writer.writerow(["STATUS",result["status"]])
+    writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
+    # ASCII warnings, not raw personal data. The VBA UI can show precisely
+    # why the extracted document is only a *provisional* import.
+    writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
+    auto = result.get("automatic_reference")
+    if auto is not None:
+        if auto.get("status") == "AUTO_REFERENCE":
+            amount, year = auto["limit"], auto["target_year"]
+            if type(amount) is not int or not 0 <= amount <= 10**9:
+                raise ValueError("INVALID_AUTOMATIC_LIMIT")
+            if type(year) is not int or year not in (2025, 2026):
+                raise ValueError("INVALID_AUTOMATIC_YEAR")
+            writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
+            writer.writerow(["AUTO_LIMIT", amount])
+            writer.writerow(["AUTO_YEAR", year])
+            writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
+            writer.writerow(["AUTO_WARNINGS", auto["reason"]])
+        else:
+            writer.writerow(["AUTO_STATUS", "HOLD"])
+    hint = result.get("municipality_hint")
+    if isinstance(hint, dict) and hint.get("class") in (
+            "STANDARD", "DESIGNATED", "SPECIAL"):
+        writer.writerow(["MUNI_CLASS", hint["class"]])
+        writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
+    for key,val in sorted(result["fields"].items()):
+        writer.writerow([key,val])
+
+
 def write_bridge(result,output):
-    """Allowlisted numeric rows only. Explicit status prevents implicit OCR use."""
-    with Path(output).open("w",encoding="utf-8",newline="") as f:
-        writer=csv.writer(f,delimiter="\t")
-        writer.writerow(["STATUS",result["status"]])
-        writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
-        # ASCII warnings, not raw personal data. The VBA UI can show precisely
-        # why the extracted document is only a *provisional* import.
-        writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
-        auto = result.get("automatic_reference")
-        if auto is not None:
-            if auto.get("status") == "AUTO_REFERENCE":
-                amount, year = auto["limit"], auto["target_year"]
-                if type(amount) is not int or not 0 <= amount <= 10**9:
-                    raise ValueError("INVALID_AUTOMATIC_LIMIT")
-                if type(year) is not int or year not in (2025, 2026):
-                    raise ValueError("INVALID_AUTOMATIC_YEAR")
-                writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
-                writer.writerow(["AUTO_LIMIT", amount])
-                writer.writerow(["AUTO_YEAR", year])
-                writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
-                writer.writerow(["AUTO_WARNINGS", auto["reason"]])
-            else:
-                writer.writerow(["AUTO_STATUS", "HOLD"])
-        hint = result.get("municipality_hint")
-        if isinstance(hint, dict) and hint.get("class") in (
-                "STANDARD", "DESIGNATED", "SPECIAL"):
-            writer.writerow(["MUNI_CLASS", hint["class"]])
-            writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
-        for key,val in sorted(result["fields"].items()):
-            writer.writerow([key,val])
+    """Publish a complete TSV of allowlisted fields, never a partial target."""
+    target = Path(output)
+    opened = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="", dir=target.parent,
+        prefix=".withholding-bridge-", suffix=".tmp", delete=False,
+    )
+    staged = Path(opened.name)
+    try:
+        with opened:
+            _write_bridge_rows(result, csv.writer(opened, delimiter="\t"))
+            opened.flush()
+            os.fsync(opened.fileno())
+        # The file is closed before replacement for Windows compatibility.
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 if __name__=="__main__":
