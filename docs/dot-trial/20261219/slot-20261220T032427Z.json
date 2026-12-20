@@ -1,0 +1,17 @@
+{
+  "scheduled": "2026-12-20T03:24:27Z",
+  "start": "2026-12-20T03:23:55.700Z",
+  "end": "2026-12-20T03:26:23.295Z",
+  "elapsedSeconds": 148,
+  "activeSeconds": null,
+  "candidate": "ff4024f9cb3e31faf30b6850bd09ed764acbf54d",
+  "tests": {
+    "nativeSyntheticAndExisting": 14,
+    "reproducedOldFailureContrasts": 4
+  },
+  "windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "readerExe": "NOT_RUN",
+  "distribution": "HOLD",
+  "externalDelegation": false
+}
