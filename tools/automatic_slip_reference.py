@@ -165,6 +165,16 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                                 target_year, gross) - adjustment)
         if projected_salary < 0 or projected_salary > gross:
             return hold("PROJECTED_SALARY_INVALID")
+        # Both dates matter: the statutory salary deduction can move the
+        # same gross wage across the 450k threshold in the projected year.
+        # A presumptive local exemption cannot validate other source amounts.
+        blank_g26_low = ("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW" in warnings
+                         and min(gross_source_income, projected_salary) <= 450_000)
+        if blank_g26_low and social != 0:
+            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
+        if (blank_g26_low and "life_deduction_reference" in fields
+                and type(fields["life_deduction_reference"]) is not int):
+            return hold("MORTGAGE_LIFE_PREMIUM_REVIEW")
         # A verified family count requires recomputation of LOCAL deductions,
         # never the source national nonbasic amount carried into local tax.
         family_details_entered = any(fields.get(k, 0) for k in (
@@ -175,7 +185,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             "spouse_eligibility_flag", "life_new", "life_old",
             "medical_care", "annuity_new", "annuity_old",
             "earthquake_deduction_reference"))
-        if mortgage_present or family_details_entered:
+        if mortgage_present or family_details_entered or blank_g26_low:
             try:
                 mortgage_deductions = reconcile_mortgage_deductions(
                     fields, source_year, target_year, source_basic,

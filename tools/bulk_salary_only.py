@@ -198,13 +198,22 @@ def evaluate_page(page: int, evidence: dict) -> dict:
         row["REASON"] = "MORTGAGE_BASIC_DEDUCTION_REVIEW"
         return row
     if extra_warnings:
-        if salary_income <= 450_000 and fields["income_tax_withheld"] == 0:
-            row["REFERENCE_LIMIT"] = 0
-            row["STATUS"] = "PROVISIONAL"
-            row["REASON"] = "INCOME_LEVY_EXEMPT_SALARY_ONLY"
+        # A visibly blank G26 is a limited zero-premium hypothesis, not
+        # evidence that unrelated deduction boxes are consistent. Continue
+        # through the normal G27, G06, source-tax and family checks below.
+        if (salary_income > 450_000 or fields["income_tax_withheld"] != 0
+                or fields["social_insurance"] != 0):
+            row["REASON"] = "SOURCE_REVIEW_REQUIRED"
             return row
-        row["REASON"] = "SOURCE_REVIEW_REQUIRED"
-        return row
+        if ("life_deduction_reference" in fields
+                and type(fields["life_deduction_reference"]) is not int):
+            row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
+            return row
+        if ("old_long_premium_reference" in fields
+                and (type(fields["old_long_premium_reference"]) is not int
+                     or fields["old_long_premium_reference"] != 0)):
+            row["REASON"] = "COMPLEX_DEDUCTIONS_SINGLE_ONLY"
+            return row
     try:
         if year == 2026 and fields.get("life_new", 0):
             # The direct batch route used the 2025 default even on 2026 slips.
