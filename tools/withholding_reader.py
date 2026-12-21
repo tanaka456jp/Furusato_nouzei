@@ -44,6 +44,7 @@ TEXT_MAP = {
     "住宅借入金等特別控除の額":"mortgage_credit",
     "住宅借入金等特別控除可能額":"mortgage_possible_credit",
     "配偶者の合計所得":"spouse_income_reference",
+    "基礎控除の額":"basic_reference",
     "住宅借入金等特別控除適用数":"mortgage_claim_count",
     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
 }
@@ -214,6 +215,30 @@ def _fused_g26_token(value):
     return G26_FUSED.fullmatch(value.strip()) is not None
 
 
+def _fused_g46_token(value):
+    # A code joined to a sign, digits or other non-label ink is not
+    # independent evidence of an amount, but still bounds its neighbour.
+    return re.fullmatch(r"G46[^A-Za-z].*", value.strip()) is not None
+
+
+G46_UNPARSED = "UNSUPPORTED_G46_UNPARSED_AMOUNT"
+G46_UNOBSERVED = "UNSUPPORTED_G46_UNOBSERVED_AMOUNT"
+
+
+def _native_g46_amount(code, words, anchors):
+    # Unlike ordinary code lookup, inspect all native tokens in its bounded
+    # cell: a surviving digit token cannot erase a sign or unknown ink.
+    entries = sorted((w for w in words if _in_code_value_region(code, w, anchors)),
+                     key=lambda w: w[0])
+    if not entries:
+        return None, G46_UNOBSERVED
+    # Preserve a separate trailing 円 label as a unit, never a missing value.
+    if len(entries) == 2 and entries[1][4] == "円":
+        entries.pop()
+    value = number(entries[0][4]) if len(entries) == 1 else None
+    return (None, G46_UNPARSED) if value is None else (value, None)
+
+
 def _in_code_value_region(code, word, anchors):
     if not code[2]+1 <= word[0] <= code[2]+125:
         return False
@@ -221,27 +246,43 @@ def _in_code_value_region(code, word, anchors):
         return False
     return not any(other is not code and code[0] < other[0] <= word[0]
                    and (abs(other[1]-code[1]) <= 9
-                        or (_fused_g26_token(other[4])
+                        or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4]))
                             and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9))
                    for other in anchors)
 
 
 def g26_has_unparsed_native_text(words):
     """An occupied native amount box must not fall back to a provisional zero."""
-    anchors = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])]
+    anchors = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])
+               or _fused_g46_token(word[4])]
     return any(word[4].strip() not in {"", "円"}
                and number(word[4]) is None
                and _in_code_value_region(code, word, anchors)
                for code in anchors if code[4] == "G26" for word in words)
 
 
-def extract_codes(words, *, fused_g26_boundary=False):
+def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False):
     """A value must be a *single* numeric token right of its G-code in same row."""
     out, flags = {}, []
     anchors = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
-               or (fused_g26_boundary and _fused_g26_token(w[4]))]
+               or (fused_g26_boundary and _fused_g26_token(w[4]))
+               or (strict_native_g46 and _fused_g46_token(w[4]))]
+    native_basic = [code for code in anchors
+                    if strict_native_g46 and (code[4] == "G46" or _fused_g46_token(code[4]))]
+    if native_basic:
+        code = native_basic[0]
+        if len(native_basic) != 1 or code[4] != "G46":
+            flags.append(G46_UNPARSED)
+        else:
+            val, flag = _native_g46_amount(code, words, anchors)
+            if flag:
+                flags.append(flag)
+            else:
+                out["basic_reference"] = val
     nums = [w for w in words if number(w[4]) is not None]
     for code in anchors:
+        if code in native_basic:
+            continue
         # G73 is the secondary special-relative count, not the under-16 count.
         # G20 is the correct under-16 field in both attached form years.
         key = ("special_relative_subordinate_count" if code[4] == "G73"
@@ -352,7 +393,36 @@ def pdf_page_count(path):
         return len(pdf_slip_slots(doc))
 
 
-def pdf_words(text_page, page_top):
+def _unsafe_native_amount_glyphs(text_page, indices):
+    # Loose boxes intentionally allow PDF words to join. Check the actual
+    # ink boxes in text order before a numeric word can be G46 evidence.
+    prior = None
+    for index in indices:
+        left, bottom, right, top = text_page.get_charbox(index)
+        if (not all(map(math.isfinite, (left, bottom, right, top)))
+                or left >= right or bottom >= top):
+            return True
+        if prior is not None:
+            prev_left, prev_right = prior
+            narrower = min(right - left, prev_right - prev_left)
+            if left <= prev_left or prev_right - left > 0.35 * narrower:
+                return True
+        prior = (left, right)
+    return False
+
+
+def _g46_has_unsafe_amount_word(words, unsafe_amount_words):
+    if not unsafe_amount_words:
+        return False
+    codes = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
+             or _fused_g26_token(w[4]) or _fused_g46_token(w[4])]
+    g46 = [w for w in codes if w[4] == "G46" or _fused_g46_token(w[4])]
+    # Absent/ambiguous/fused anchors retain their existing independent guard.
+    return (len(g46) == 1 and g46[0][4] == "G46"
+            and any(_in_code_value_region(g46[0], word, codes) for word in unsafe_amount_words))
+
+
+def pdf_words(text_page, page_top, *, unsafe_amount_words=None):
     """Return word boxes in points from the page top for same-row matching."""
     import pypdfium2.raw as pdfium
 
@@ -360,14 +430,21 @@ def pdf_words(text_page, page_top):
     letters = []
     boxes = []
 
+    indices = []
+
     def finish_word():
         if not letters:
             return
-        words.append((min(box[0] for box in boxes), min(box[1] for box in boxes),
-                      max(box[2] for box in boxes), max(box[3] for box in boxes),
-                      "".join(letters)))
+        word = (min(box[0] for box in boxes), min(box[1] for box in boxes),
+                max(box[2] for box in boxes), max(box[3] for box in boxes),
+                "".join(letters))
+        words.append(word)
+        if (unsafe_amount_words is not None and number(word[4]) is not None
+                and _unsafe_native_amount_glyphs(text_page, indices)):
+            unsafe_amount_words.add(word)
         letters.clear()
         boxes.clear()
+        indices.clear()
 
     count = text_page.count_chars()
     if count < 0 or count > 100_000:
@@ -396,6 +473,8 @@ def pdf_words(text_page, page_top):
                 finish_word()
         letters.append(char)
         boxes.append(box)
+        if unsafe_amount_words is not None:
+            indices.append(index)
     finish_word()
     return words
 
@@ -441,7 +520,7 @@ def _single_native_g26_review(words, glyphs, page, height):
         g26_strict_amount,
     )
     codes = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
-             or _fused_g26_token(w[4])]
+             or _fused_g26_token(w[4]) or _fused_g46_token(w[4])]
     anchors = [w for w in codes if w[4] == "G26"]
     label_only = not anchors
     if label_only:
@@ -552,7 +631,9 @@ def pdf_content(path, page_number):
                     )
                     flags = []
                     g26 = (None, None)
-                    words = pdf_words(text_page, page.get_bbox()[3])
+                    unsafe_amount_words = set()
+                    words = pdf_words(text_page, page.get_bbox()[3],
+                                      unsafe_amount_words=unsafe_amount_words)
                     if TITLE in compact(text):
                         width, height = page.get_size()
                         remark_spaces = []
@@ -561,6 +642,10 @@ def pdf_content(path, page_number):
                         flags.extend(remarks_review_flags(
                             items + remark_spaces, height=height, width=width))
                         g26 = _single_native_g26_review(words, items, page, height)
+                    # Send a fixed diagnostic, not raw glyphs/words, to
+                    # the existing native-result path. No other field changes.
+                    if _g46_has_unsafe_amount_word(words, unsafe_amount_words):
+                        flags.append(G46_UNPARSED)
                     return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT", flags, g26)
             finally:
                 text_page.close()
@@ -747,7 +832,8 @@ def extract(path,page_number=None,include_recipient_name=False):
         return report
     text,words,mode,*native_diagnostics=content
     native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
-    vals,flags=extract_codes(words, fused_g26_boundary=native_pdf) if words else ({},[])
+    vals,flags=extract_codes(words, fused_g26_boundary=native_pdf,
+                             strict_native_g46=native_pdf) if words else ({},[])
     if native_diagnostics:
         flags.extend(native_diagnostics[0])
     from_codes=bool(vals)
@@ -781,6 +867,18 @@ def extract(path,page_number=None,include_recipient_name=False):
         flags.append(g26_flag)
     if unreadable_g26 or labelled_g26_hold or g26_flag:
         vals.pop(field, None)
+    # Labelled text can independently veto, but cannot repair a blank,
+    # ambiguous or unreadable native G46 field. Keep explicit numeric zero.
+    basic = "basic_reference"
+    if native_pdf and any(w[4] == "G46" or _fused_g46_token(w[4]) for w in words):
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [f for f in label_flags
+                    if f in {f"CONFLICT_{basic}", f"INVALID_LABELLED_{basic}"}]
+        if basic in labels and labels[basic] != vals.get(basic):
+            relevant.append(f"CONFLICT_{basic}")
+        flags.extend(relevant)
+        if relevant or any(f in flags for f in (G46_UNPARSED, G46_UNOBSERVED)):
+            vals.pop(basic, None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

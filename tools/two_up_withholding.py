@@ -3,6 +3,7 @@
 The layout is recognized by independent headings and geometry, not by names
 or amounts. Unknown layouts fail closed. Logical slots are left then right.
 """
+from ctypes import cast, c_void_p
 from datetime import date
 import math
 import re
@@ -44,13 +45,16 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def glyphs(text_page, height, *, remark_spaces=None):
+def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None):
     import pypdfium2.raw as raw
+    get_text_object = (getattr(raw, "FPDFText_GetTextObject", None)
+                       if g46_run_marks is not None else None)
     count = text_page.count_chars()
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
     result = []
     pending_space = False
+    generated_run_blanks = 0
     for index in range(count):
         code = raw.FPDFText_GetUnicode(text_page, index)
         if not 0 < code <= 0x10ffff:
@@ -58,6 +62,10 @@ def glyphs(text_page, height, *, remark_spaces=None):
         char = chr(code)
         generated = raw.FPDFText_IsGenerated(text_page, index) == 1
         if char.isspace():
+            if generated and g46_run_marks is not None:
+                # PDFium may synthesize a blank for an unprinted TJ pen
+                # adjustment. It is not a separator in the source text.
+                generated_run_blanks += 1
             if remark_spaces is not None and char in (" ", "　", "\u00a0") and not generated:
                 pending_space = True
             continue
@@ -72,12 +80,19 @@ def glyphs(text_page, height, *, remark_spaces=None):
             previous = result[-1]
             if (compact(previous[2]).isdigit() and compact(char).isdigit()
                     and abs(previous[1] - center_y) <= 3 and 0 < left - previous[4] <= 22):
-                # Preserve an actual printed digit-to-digit separator only
-                # in the remarks stream, never in a monetary field.
+                # Preserve an actual printed digit-to-digit separator as
+                # independent evidence. It can veto G46, never join digits.
                 remark_spaces.append(((previous[4] + left)/2, (previous[1] + center_y)/2,
                                       " ", previous[4], left))
         pending_space = False
-        result.append(((left+right)/2, center_y, char, left, right))
+        item = ((left+right)/2, center_y, char, left, right)
+        result.append(item)
+        if (g46_run_marks is not None and char in _G46_RUN_SYMBOLS
+                and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3]):
+            # The optional native page handle is borrowed. Keep only an
+            # in-call identity and never return it as source evidence.
+            ident = cast(get_text_object(text_page, index), c_void_p).value if get_text_object else None
+            g46_run_marks.append((index - generated_run_blanks, item, ident))
     return result
 
 
@@ -524,7 +539,61 @@ def overlapping_amount_digits(items, shift, rect):
     return False
 
 
-def extract_regions(items, shift):
+_G46_EDGE_DIGITS = frozenset("0123456789０１２３４５６７８９")
+_G46_EDGE_SIGNS = frozenset("+-±−－＋–—△▲")
+_G46_RUN_SYMBOLS = _G46_EDGE_DIGITS | _G46_EDGE_SIGNS | frozenset(",，")
+
+
+def _g46_cuts_connected_glyph(items, shift, box, ink):
+    # region_glyphs assigns ownership by center. A numeric run clipped
+    # across a vertical cell edge must not silently lose a digit or sign.
+    # This is a veto only: nothing outside the G46 region becomes its value.
+    inside_digits = [g for g in ink if g[2] in _G46_EDGE_DIGITS]
+    if not inside_digits:
+        return False
+    left, top, right, bottom = box
+    edges = (shift + left, shift + right)
+    tolerance = 0.05
+    for g in items:
+        if (not top <= g[1] < bottom
+                or g[2] not in _G46_EDGE_DIGITS and g[2] not in _G46_EDGE_SIGNS
+                or not any(g[3] + tolerance < x < g[4] - tolerance for x in edges)):
+            continue
+        # No inferred attachment to the next field or a different line.
+        # Treat a close same-row physical join as ambiguous, even at equal x.
+        if any(abs(g[1] - d[1]) <= 3.5 and
+               max(g[3], d[3]) - min(g[4], d[4]) <= 4
+               for d in inside_digits):
+            return True
+    return False
+
+
+def _g46_run_crosses_edge(marks, shift, box):
+    left, _, right, _ = box
+    lo, hi = shift + left, shift + right
+    for (a_index, a, a_object), (b_index, b, b_object) in zip(marks, marks[1:]):
+        # Only PDFium-generated blanks have been taken out of this ordinal.
+        # An actual source space or unknown source glyph still breaks a run.
+        if b_index != a_index + 1 or not (a[0] < b[0]) or abs(a[1] - b[1]) > 3.5:
+            continue
+        a_inside, b_inside = lo <= a[0] < hi, lo <= b[0] < hi
+        if a_inside == b_inside:
+            continue
+        if a_object is not None and b_object is not None:
+            if a_object != b_object:
+                continue
+            # Genuine adjacent glyphs of one source object cross this
+            # cell edge even when an unprinted TJ move makes a wide gap.
+        elif b[3] - a[4] > 4:
+            # Without known object identity, preserve only the existing
+            # conservative veto for immediately adjacent ambiguous ink.
+            continue
+        # Do not assign any outside glyph to either amount.
+        return True
+    return False
+
+
+def extract_regions(items, shift, *, digit_spaces=(), g46_run_marks=()):
     fields, flags = {}, []
     for key, box in REGIONS.items():
         if key == "social_insurance" and overlapping_amount_digits(items, shift, box):
@@ -540,6 +609,17 @@ def extract_regions(items, shift):
             elif key == "under16_count":
                 fields[key] = 0
             continue
+        if key == "basic_reference":
+            ink = region_glyphs(items, shift, box)
+            # Do not let region() concatenate independent pieces of a
+            # printed basic deduction. Stay in this slip's fixed rectangle.
+            if (region_glyphs(digit_spaces, shift, box)
+                    or any(not re.fullmatch(r"[0-9０-９,，]", g[2]) for g in ink)
+                    or g26_strict_amount(ink) is None
+                    or _g46_cuts_connected_glyph(items, shift, box, ink)
+                    or _g46_run_crosses_edge(g46_run_marks, shift, box)):
+                flags.append("INVALID_MULTIFORM_" + key)
+                continue
         if not re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})", value):
             flags.append("INVALID_MULTIFORM_" + key)
             continue
@@ -632,8 +712,10 @@ def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
     remark_spaces = []
-    items = glyphs(text_page, height, remark_spaces=remark_spaces)
-    year, fields, name, flags = extract_regions(items, shift)
+    g46_run_marks = []
+    items = glyphs(text_page, height, remark_spaces=remark_spaces, g46_run_marks=g46_run_marks)
+    year, fields, name, flags = extract_regions(
+        items, shift, digit_spaces=remark_spaces, g46_run_marks=g46_run_marks)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
     flags.extend(personal_relief_flags(
