@@ -59,6 +59,16 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
             or not 0 <= social <= gross_deductions
             or not 0 <= fields["income_tax_withheld"] <= gross):
         return hold("INVALID_INCOME_OR_DEDUCTIONS")
+    # For ordinary salary at/below 8.5m there is no year-end family
+    # salary adjustment. A zero (or even matching positive) withholding
+    # total cannot validate G05; use the original slip's statutory table,
+    # not the donation year's table or a value inferred from deductions.
+    # Other regimes, such as an early R8 settlement, require manual review.
+    if gross <= 8_500_000 and (
+            gross_source_income != independent_nta_fifth_table_salary_income(source_year, gross)
+            or type(fields.get("income_adjustment", 0)) is not int
+            or fields.get("income_adjustment", 0) != 0):
+        return hold("SALARY_REFERENCE_NOT_RECONCILED")
     # G46 is national, and belongs to the slip's year, not the donation year.
     # G05 is only a proxy for total income within this salary-only hypothesis.
     expected_basic = next((v for upper, v in BASIC[source_year]
