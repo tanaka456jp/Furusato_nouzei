@@ -195,7 +195,11 @@ def _has_remarks_exception(lines, *, without_anchor=False):
     previous = None
     for y, chunks in lines:
         for x, text in chunks:
-            if entered(text):
+            # The NTA's R8 remarks example appends "(調整)" after a name.
+            # An exact printed token is only a review cue in a located
+            # remarks field, not proof of the named person, amount, or eligibility.
+            # Unlike a longer phrase, do not synthesize this short token across rows.
+            if entered(text) or (not without_anchor and "(調整)" in text):
                 return True
             # A wrapped statement can be a veto only across adjacent lines
             # in the same visual column. Never expose raw remark text.

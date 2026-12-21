@@ -164,6 +164,82 @@ class NativeWithholdingRemarks(unittest.TestCase):
                 self.assert_normal(self.check(pdf, 2 - special_side))
                 self.assert_held(self.check(pdf, 3))
 
+    def test_official_short_adjustment_mark_is_review_only(self):
+        for remark in ("（調整）", "合成氏名（調整）", "架空扶養親族(調整)(年少)",
+                       "合成氏名（ 調 整 ）", "合成氏名（調整） 628147"):
+            with self.subTest(remark=remark), self.fixture.fitz.open() as pdf:
+                self.single(pdf, ((65, 227, remark),))
+                result, row, bridge, raw = self.check(pdf)
+                self.assert_held((result, row, bridge, raw))
+                self.assertNotIn("income_adjustment", result["fields"])
+                self.assertEqual(result["fields"]["salary_reference"], 2160000)
+                self.assertEqual(result["fields"]["social_insurance"], 310000)
+                self.assertEqual(row["EDIT_INCOME_ADJUSTMENT"], "")
+                for private in ("合成氏名", "架空扶養親族", "628147", "（調整）", "(調整)"):
+                    self.assertNotIn(private, str(result))
+                    self.assertNotIn(private, str(row))
+                    self.assertNotIn(private, raw)
+
+    def test_short_mark_respects_parentheses_atomic_line_and_known_location(self):
+        controls = (
+            (True, ((65, 227, "調整"),)),
+            (True, ((65, 227, "通常の調整"),)),
+            (True, ((65, 227, "記録（調整中）"),)),
+            (True, ((65, 227, "給与所得控除後（調整控除後）"),)),
+            (True, ((65, 227, "合成氏名［調整］"),)),
+            (True, ((65, 227, "合成氏名（調整"),)),
+            (True, ((65, 226, "（調"), (65, 237, "整）"))),
+            (True, ((65, 227, "新生命保険料"), (65, 239, "合成氏名（調整）"))),
+            (True, ((65, 301, "合成氏名（調整）"),)),
+            (False, ((65, 227, "合成氏名（調整）"),)),
+            (True, ((65, 227, "合成氏名（調整）"), (50, 365, "（摘要）"))),
+        )
+        for label, lines in controls:
+            with self.subTest(label=label, lines=lines), self.fixture.fitz.open() as pdf:
+                self.single(pdf, lines, title=label)
+                self.assert_normal(self.check(pdf))
+
+    def test_short_mark_uses_only_its_spread_side_or_terminal_single(self):
+        for side in (0, 1):
+            with self.subTest(side=side), self.fixture.fitz.open() as pdf:
+                page = pdf.new_page(width=841.89, height=595.28)
+                self.fixture._grid(page, 0, "合成甲")
+                self.fixture._grid(page, 418.1, "合成乙")
+                self.text(page, 55 + side * 418.1, 231, "合成氏名（調整）")
+                self.text(page, 70 + (1 - side) * 418.1, 231, "通常処理（調整中）")
+                self.single(pdf, ((65, 228, "（調整）"),))
+                with self.fixture._contents(pdf) as path:
+                    self.assertEqual(pdf_page_count(path), 3)
+                self.assert_held(self.check(pdf, side + 1))
+                self.assert_normal(self.check(pdf, 2 - side))
+                self.assert_held(self.check(pdf, 3))
+
+    def test_short_mark_does_not_join_across_spread_boundary(self):
+        with self.fixture.fitz.open() as pdf:
+            page = pdf.new_page(width=841.89, height=595.28)
+            self.fixture._grid(page, 0, "合成甲")
+            self.fixture._grid(page, 418.1, "合成乙")
+            self.text(page, 371, 231, "（調")
+            self.text(page, 465, 231, "整）")
+            self.text(page, 65, 292, "（調整）")
+            self.assert_normal(self.check(pdf, 1))
+            self.assert_normal(self.check(pdf, 2))
+
+    def test_short_mark_keeps_g08_g26_and_personal_review_evidence(self):
+        with self.fixture.fitz.open() as pdf:
+            page = self.single(pdf, ((65, 227, "合成氏名（調整）"),))
+            self.fixture._footer(page, marks=((0, "○"),), y=610)
+            self.fixture._put(page, 50, 285, "源泉徴収税額: 41301", 11)
+            self.fixture._put(page, 78, 136, "内", 7)
+            self.fixture._put(page, 110, 136, "100000", 9, "helv")
+            result = self.assert_held(self.check(pdf))
+            self.assertIn("CONFLICT_income_tax_withheld", result["warnings"])
+            self.assertIn("UNSUPPORTED_WIDOW_MARK_REVIEW", result["warnings"])
+            self.assertIn("UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW", result["warnings"])
+            self.assertNotIn("income_tax_withheld", result["fields"])
+            self.assertNotIn("social_insurance", result["fields"])
+            self.assertNotIn("income_adjustment", result["fields"])
+
     def test_existing_ambiguous_source_and_personal_relief_are_not_erased(self):
         with self.fixture.fitz.open() as pdf:
             page = self.single(pdf, ((65, 227, "租税条約により所得税免除"),))
