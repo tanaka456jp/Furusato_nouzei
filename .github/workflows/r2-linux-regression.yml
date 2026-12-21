@@ -20,6 +20,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install openpyxl==3.1.5 pymupdf==1.26.4 pypdfium2==5.15.2 Pillow==13.0.0
+      - name: Additional synthetic HOLD regression
+        run: |
+          python tools/test_batch_zero_filing_note.py
+          python tools/test_low_blank_social_source.py
+          python tools/test_native_basic_amount.py
+          python tools/test_native_income_adjustment.py
+          python tools/test_oracle_resident_basic_tiers.py
+          python tools/test_r8_life_family_consistency.py
+          python tools/test_source_basic_reference.py
+          python tools/test_source_salary_fifth_table.py
+          python tools/test_source_salary_high_adjustment.py
+          python tools/test_zero_national_filing_reference.py
       - run: |
           python tools/audit_pdf_layout.py --self-test
           python tools/test_display_contract.py

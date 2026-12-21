@@ -1236,6 +1236,17 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
                         End If
                 End Select
             Next col
+            ' Append guidance to K only. I and T remain independent:
+            ' no status, amount, approval, or TSV schema is changed here.
+            If status = "PROVISIONAL" And CStr(pieces(9)) = "AUTO_SOURCE_ASSUMPTION" Then
+                If (CStr(record(24)) = "PDF_TEXT" Or CStr(record(24)) = "PDF_PAGE_SELECTED") And _
+                   Len(CStr(record(20))) = 0 And CDbl(record(3)) = 2026 And CDbl(record(12)) = 2026 And _
+                   CDbl(record(7)) = 0 And CDbl(record(6)) > CDbl(record(5)) And CDbl(record(16)) > 0 Then
+                    record(11) = CStr(record(11)) & _
+                        "／申告欄：原票の16歳未満人数・所得金額調整控除と年金など他所得の有無、" & _
+                        "翌年1月1日の住所地・住民税所得割を確認"
+                End If
+            End If
         End If
         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
             If record(21) <> record(3) Or record(22) <> record(3) Or _

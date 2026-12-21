@@ -192,15 +192,28 @@ def evaluate_page(page: int, evidence: dict) -> dict:
     if salary_income != independent_nta_fifth_table_salary_income(year, salary_gross):
         row["REASON"] = "SALARY_REFERENCE_NOT_RECONCILED"
         return row
-    if extra_warnings:
-        if salary_income <= 450_000 and fields["income_tax_withheld"] == 0:
-            row["REFERENCE_LIMIT"] = 0
-            row["STATUS"] = "PROVISIONAL"
-            row["REASON"] = "INCOME_LEVY_EXEMPT_SALARY_ONLY"
-            return row
-        row["REASON"] = "SOURCE_REVIEW_REQUIRED"
+    # Check the original year's G46 before the low-income blank-G26 shortcut.
+    basic = next((v for limit, v in BASIC[year] if salary_income <= limit), None)
+    if basic is None or fields["basic_reference"] != basic:
+        row["REASON"] = "MORTGAGE_BASIC_DEDUCTION_REVIEW"
         return row
-    basic = next((v for limit, v in BASIC[year] if salary_income <= limit), 0)
+    if extra_warnings:
+        # A visibly blank G26 is a limited zero-premium hypothesis, not
+        # evidence that unrelated deduction boxes are consistent. Continue
+        # through the normal G27, G06, source-tax and family checks below.
+        if (salary_income > 450_000 or fields["income_tax_withheld"] != 0
+                or fields["social_insurance"] != 0):
+            row["REASON"] = "SOURCE_REVIEW_REQUIRED"
+            return row
+        if ("life_deduction_reference" in fields
+                and type(fields["life_deduction_reference"]) is not int):
+            row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
+            return row
+        if ("old_long_premium_reference" in fields
+                and (type(fields["old_long_premium_reference"]) is not int
+                     or fields["old_long_premium_reference"] != 0)):
+            row["REASON"] = "COMPLEX_DEDUCTIONS_SINGLE_ONLY"
+            return row
     try:
         if year == 2026 and fields.get("life_new", 0):
             # The direct batch route used the 2025 default even on 2026 slips.
@@ -217,9 +230,7 @@ def evaluate_page(page: int, evidence: dict) -> dict:
     if fields.get("life_deduction_reference", 0) != national_life:
         row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
         return row
-    if (fields["basic_reference"] != basic or
-            fields["deductions_reference"] != (
-                fields["social_insurance"] + basic + national_life)):
+    if fields["deductions_reference"] != fields["social_insurance"] + basic + national_life:
         row["REASON"] = "NATIONAL_DEDUCTIONS_SINGLE_ONLY"
         return row
     if reconcile(year, fields)["source_tax"] != "MATCH":
@@ -314,6 +325,7 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                     row["REFERENCE_LIMIT"] = ""
                     row["STATUS"] = "HOLD"
                     reviewed = {
+                        "SALARY_REFERENCE_NOT_RECONCILED",
                         "SOURCE_TAX_NOT_RECONCILED",
                         "MORTGAGE_POSSIBLE_AMOUNT_MISSING",
                         "MORTGAGE_DEDUCTION_DETAIL_REVIEW",

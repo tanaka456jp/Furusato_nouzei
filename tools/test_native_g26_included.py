@@ -221,7 +221,10 @@ class NativeG26Included(TestCase):
                     for y, label, value in (
                             (53, "支払金額", 3200000), (77, "給与所得控除後の金額", 2160000),
                             (101, "所得控除の額の合計額", 1350000), (125, "源泉徴収税額", 41300),
-                            (151, "社会保険料等の金額", 310000)):
+                            (151, "社会保険料等の金額", 310000),
+                            # A normal provisional case must independently
+                            # establish G46 too; don't relax the G26 verdict.
+                            (205, "基礎控除の額", 1040000)):
                         self.base._put(p, 50, y, f"{label}{delimiter}{value}", 11)
                     if case == "fused":
                         self.base._put(p, 150, 137, "内100000", 9, "japan")

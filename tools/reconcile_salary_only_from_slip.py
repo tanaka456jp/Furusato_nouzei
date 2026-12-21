@@ -93,6 +93,20 @@ def compare_case(case):
         # Spouse/elderly relatives alone cannot prove an eligible under-23
         # dependent. Age within the general class still needs separate proof.
         return hold("UNDER23_DEPENDENT_NOT_IN_VERIFIED_FAMILY")
+    # A verified under-16 or statutory *dependent* aged 19–22 contradicts
+    # a blanket assertion that the R8 new-general-life exception is absent.
+    # It does not establish what was applied on the employer's return: check
+    # the submitted insurance declaration, contract class and slip remarks.
+    # A general dependent may be >=23; do not determine age from that bucket.
+    insurance = case.get("insurance")
+    if (year == 2026 and isinstance(insurance, dict)
+            and type(insurance.get("new_life")) is int
+            and 0 < insurance["new_life"] <= 10**9
+            and insurance.get("no_2026_under23_life_exception_confirmed") is True
+            and insurance.get("verified_2026_under23_dependent", False) is False
+            and any(type(family[k]) is int and 0 < family[k] <= 30
+                    for k in ("under16", "special"))):
+        return hold("R8_NEW_LIFE_DECLARATION_AND_DEPENDENT_REVIEW")
     if source["salary_gross"] > 20_000_000:
         return hold("NOT_YEAR_END_ADJUSTMENT_ELIGIBLE")
     if source["salary_gross"] <= 0 or source["salary_reference"] > source["salary_gross"]:
@@ -248,7 +262,11 @@ def evaluate(cases, min_cases=5):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(epilog=(
+        "R8_NEW_LIFE_DECLARATION_AND_DEPENDENT_REVIEW: 令和8年分の新一般生命保険料、"
+        "保険料控除申告書の23歳未満の扶養親族欄、源泉徴収票の摘要・生命保険料の控除額と"
+        "扶養区分を手元で照合し、確認できた入力のみを訂正して再実行してください。"
+        "未申告・選択・不明を人数だけで適用に変更しないでください。"))
     parser.add_argument("--input", type=Path, required=True,
                         help="Private local numeric-only JSON; NEVER upload to public CI")
     parser.add_argument("--summary", type=Path,
