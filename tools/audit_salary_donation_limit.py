@@ -270,7 +270,12 @@ def verified_family_deductions(*, year, salary_income, social_insurance,
                       ("dependent_cohabiting_elderly",cohabiting_elderly)):
         components.extend([FAMILY[key]]*count)
     national=social_insurance+basic+sum(item[0] for item in components)
-    resident=social_insurance+430_000+sum(item[1] for item in components)
+    # Kyoto City's resident basic deduction is a different table from NTA
+    # No.1199: inclusive thresholds for the prior calendar year's total income.
+    # The independent salary-only oracle already rejects income above 25m.
+    resident_basic = (430_000 if salary_income <= 24_000_000 else
+                      290_000 if salary_income <= 24_500_000 else 150_000)
+    resident=social_insurance+resident_basic+sum(item[1] for item in components)
     difference=50_000+sum(item[2] for item in components)
     family_count=(int(spouse!="none")+general+special+elderly+
                   cohabiting_elderly+under16)
