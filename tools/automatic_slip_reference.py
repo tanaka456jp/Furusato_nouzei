@@ -59,12 +59,22 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
             or not 0 <= social <= gross_deductions
             or not 0 <= fields["income_tax_withheld"] <= gross):
         return hold("INVALID_INCOME_OR_DEDUCTIONS")
-    source_basic = fields.get("basic_reference")
-    if source_basic is None:
-        source_basic = next((v for upper, v in BASIC[source_year]
-                             if gross_source_income <= upper), None)
-    if type(source_basic) is not int or source_basic < 0:
+    # G46 is national, and belongs to the slip's year, not the donation year.
+    # G05 is only a proxy for total income within this salary-only hypothesis.
+    expected_basic = next((v for upper, v in BASIC[source_year]
+                           if gross_source_income <= upper), None)
+    if expected_basic is None:
         return hold("BASIC_DEDUCTION_UNKNOWN")
+    if ("basic_reference" not in fields and extracted["format"] not in
+            ("STRUCTURED_JSON", "STRUCTURED_TEXT")):
+        # A missing extraction is not an assertion that the source omitted G46.
+        # Native/label readers can lose an explicit zero or unreadable amount.
+        return hold("MORTGAGE_BASIC_DEDUCTION_REVIEW")
+    source_basic = fields.get("basic_reference", expected_basic)
+    if type(source_basic) is not int or source_basic != expected_basic:
+        # Reuse the bridge's existing localized basic-deduction review reason.
+        # Other income, residence or pre-reform treatment can legitimately differ.
+        return hold("MORTGAGE_BASIC_DEDUCTION_REVIEW")
     nonbasic = gross_deductions - source_basic
     if nonbasic < social:
         return hold("SOURCE_DEDUCTIONS_INCONSISTENT")
@@ -242,6 +252,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
     locality = (extracted.get("municipality_hint") or {}).get("class")
+    if "basic_reference" not in fields:
+        caveats.append("SOURCE_BASIC_ASSUMED_NOT_READ")
     if locality in ("STANDARD", "DESIGNATED"):
         caveats.append("MUNICIPALITY_FROM_DOCUMENT_ASSUMED")
     else:

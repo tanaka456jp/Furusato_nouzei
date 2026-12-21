@@ -17,8 +17,9 @@ def source(year=2025, **overrides):
               "salary_reference": 6_850_000,
               "deductions_reference": 2_871_190,
               "social_insurance": 2_183_340,
-              "income_tax_withheld": 383_900,
-              "basic_reference": 630_000}
+              # Taxable 3,978,000 -> 368,100 x 102.1%, truncated to 100 yen.
+              "income_tax_withheld": 375_800,
+              "basic_reference": 580_000 if year == 2025 else 620_000}
     fields.update(overrides)
     return {"year": year, "fields": fields, "format": "PDF_TEXT", "warnings": []}
 
@@ -47,11 +48,19 @@ class AutoReferenceTests(unittest.TestCase):
         self.assertEqual(special["status"], "AUTO_REFERENCE")
         self.assertIn("MUNICIPALITY_RATE_UNCERTAIN", special["reason"])
 
+    def test_old_fixture_conflicts_are_still_blocked_separately(self):
+        # Preserve the old mismatches as two negative controls, not a
+        # relaxed tolerance or an updated expected result for bad data.
+        for change, code in (({"basic_reference": 630000}, "MORTGAGE_BASIC_DEDUCTION_REVIEW"),
+                             ({"income_tax_withheld": 383900}, "SOURCE_TAX_NOT_RECONCILED")):
+            self.assertEqual(make_automatic_reference(source(**change), 2026),
+                             {"status": "HOLD", "reason": code})
+
     def test_numeric_trace_matches_the_same_selected_model(self):
         result = make_automatic_reference(source(), 2026)
         trace = result["report_trace"]
         self.assertEqual(trace["R_SOURCE_YEAR"], 2025)
-        self.assertEqual(trace["R_SOURCE_BASIC"], 630000)
+        self.assertEqual(trace["R_SOURCE_BASIC"], 580000)
         self.assertEqual(trace["R_SPECIAL_CAP"], trace["R_RESIDENT_LEVY"] // 5)
         self.assertGreater(trace["R_RESIDENT_TAXABLE"], 0)
         self.assertGreater(trace["R_SPECIAL_RATIO_PPM"], 0)
@@ -251,7 +260,8 @@ class AutoReferenceTests(unittest.TestCase):
             self.assertNotIn("limit", report)
 
     def test_native_blank_g26_is_only_a_provisional_zero_hypothesis(self):
-        original = source(social_insurance=0, deductions_reference=630000)
+        original = source(social_insurance=0, deductions_reference=580000,
+                          income_tax_withheld=843800)
         original["warnings"] = ["BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"]
         proposed = make_automatic_reference(original, 2026)
         self.assertEqual(proposed["status"], "AUTO_REFERENCE")
