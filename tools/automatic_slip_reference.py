@@ -69,6 +69,18 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
             or type(fields.get("income_adjustment", 0)) is not int
             or fields.get("income_adjustment", 0) != 0):
         return hold("SALARY_REFERENCE_NOT_RECONCILED")
+    if gross > 8_500_000:
+        # No family fact is inferred. An ordinary year-end salary slip can
+        # record no adjustment or the entire statutory amount (rounded UP
+        # to one yen), NEVER an arbitrary portion below the 150k maximum.
+        # A pension adjustment is a different final-return calculation.
+        source_adjustment = fields.get("income_adjustment", 0)
+        full_adjustment = (min(gross, 10_000_000) - 8_500_000 + 9) // 10
+        if (type(source_adjustment) is not int
+                or source_adjustment not in (0, full_adjustment)
+                or gross_source_income !=
+                    independent_nta_fifth_table_salary_income(source_year, gross) - source_adjustment):
+            return hold("SALARY_REFERENCE_NOT_RECONCILED")
     # G46 is national, and belongs to the slip's year, not the donation year.
     # G05 is only a proxy for total income within this salary-only hypothesis.
     expected_basic = next((v for upper, v in BASIC[source_year]
