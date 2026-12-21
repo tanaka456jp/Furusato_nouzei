@@ -19,7 +19,46 @@ FATAL_WARNINGS = ("INVALID_", "CONFLICT_", "AMBIGUOUS_", "UNSUPPORTED_",
                   "YEAR_NOT_APPROVED")
 
 
-def make_automatic_reference(extracted, target_year, filing_trial_donation=None):
+def _plain_zero_national_source(extracted, fields, source_year, target_year, confirmations):
+    # Only an explicit structured comparison can use the extra reference.
+    # PDF blank/fused fields can look like a literal zero after extraction.
+    # The companion confirmations are supplied by a caller that has separately
+    # reviewed the stated facts; they are never loaded from a PDF or inferred.
+    needed = {"salary_only_no_pension_or_other_income",
+              "no_other_credits_or_personal_reliefs", "no_dependents_or_spouse_relief",
+              "under16_count_zero_checked", "salary_adjustment_zero_checked",
+              "basic_and_social_only_checked"}
+    if (extracted.get("format") not in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
+            or extracted.get("schema") != "furusato-withholding-extract/v1"
+            or extracted.get("status") != "READY_FOR_EXCEL_CROSSCHECK"
+            or extracted.get("warnings") != [] or type(confirmations) is not dict
+            or confirmations.keys() != needed
+            or any(value is not True for value in confirmations.values())):
+        return False
+    # Scope admission only. Unknown/present special fields do not prove
+    # ordinary eligibility; an unobserved under-16 count is not zero.
+    # Keep the result conditional on the existing salary/residence assumptions.
+    required = set(REQUIRED) | {"basic_reference", "under16_count", "income_adjustment"}
+    ordinary_zero = {"dependent_general_count", "dependent_special_count",
+                     "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+                     "special_relative_count", "special_relative_deduction_reference",
+                     "spouse_eligibility_flag", "spouse_deduction_reference",
+                     "under23_life_eligible_flag", "life_deduction_reference",
+                     "life_new", "life_old", "medical_care", "annuity_new", "annuity_old",
+                     "earthquake_deduction_reference", "old_long_premium_reference",
+                     "income_adjustment"}
+    if not (source_year == target_year == 2026 and required <= fields.keys()
+            and fields.keys() <= required | ordinary_zero
+            and all(type(v) is int for v in fields.values())
+            and fields["income_tax_withheld"] == fields["under16_count"] == 0
+            and fields["deductions_reference"] == fields["basic_reference"] + fields["social_insurance"]
+            and all(fields[k] == 0 for k in fields.keys() & ordinary_zero)):
+        return False
+    return True
+
+
+def make_automatic_reference(extracted, target_year, filing_trial_donation=None, *,
+                             structured_zero_filing_checks=None):
     """Return only a safe numeric hypothetical or a no-number HOLD code."""
     def hold(reason):
         return {"status": "HOLD", "reason": reason}
@@ -191,6 +230,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     first_year_filing_only = False
     filing_trial_amount = None
     filing_trial_burden = None
+    zero_filing_evidence_missing = False
     if not mortgage_present and model is not None:
         # Compute the tax-return pathway independently, not by copying I.
         # A source-year income-tax match and reconciled target-year resident
@@ -207,13 +247,23 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                     and projected["target_resident"] == resident_deductions
                     and (extracted.get("municipality_hint") or {}).get("class")
                     in ("STANDARD", "DESIGNATED")):
-                filing_limit = independent_salary_filing_ceiling(
-                    year=target_year, salary_income=projected_salary,
-                    national_deductions=projected["target_national"],
-                    resident_deductions=projected["target_resident"],
-                    municipality=places[0],
-                    personal_difference=projected["personal_difference"]
-                )["tax_return_thousand_yen_reference"]
+                if projected["target_national"] >= projected_salary:
+                    if not _plain_zero_national_source(extracted, fields, source_year, target_year,
+                                                       structured_zero_filing_checks):
+                        zero_filing_evidence_missing = True
+                        raise ValueError("ZERO_NATIONAL_FILING_SOURCE_UNCONFIRMED")
+                    from audit_salary_filing import zero_national_salary_filing_reference
+                    filing_limit = zero_national_salary_filing_reference(
+                        year=target_year, salary_income=projected_salary, basic=source_basic,
+                        social=social, municipality=places[0])
+                else:
+                    filing_limit = independent_salary_filing_ceiling(
+                        year=target_year, salary_income=projected_salary,
+                        national_deductions=projected["target_national"],
+                        resident_deductions=projected["target_resident"],
+                        municipality=places[0],
+                        personal_difference=projected["personal_difference"]
+                    )["tax_return_thousand_yen_reference"]
                 if filing_limit > amount:
                     filing_higher = filing_limit
         except (MortgageDeductionError, ValueError, TypeError, KeyError):
@@ -274,6 +324,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
     locality = (extracted.get("municipality_hint") or {}).get("class")
+    if zero_filing_evidence_missing:
+        caveats.append("FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW")
     if "basic_reference" not in fields:
         caveats.append("SOURCE_BASIC_ASSUMED_NOT_READ")
     if locality in ("STANDARD", "DESIGNATED"):

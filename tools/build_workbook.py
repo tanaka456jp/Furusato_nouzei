@@ -1193,7 +1193,6 @@ def build(source, output, *, integration_review=False):
         +f'N({ref(ADVANCED,"B21")})>0,'
         +f'{ref(ADVANCED,"B20")}="REQUIRES_REVIEW",'
         +f'AND({ref(ADVANCED,"B40")}<>"",{ref(ADVANCED,"B20")}<>"VERIFIED_AFTER_CORRECTION"),'
-        +f'AND({same_source_year},D24="確定申告",B15=0,B34="",N({ref(ADVANCED,"B24")})=0),'
         f'{income_levy_basis}<=IF({eligible_family_count}=0,450000,'
         f'350000*(1+{eligible_family_count})+420000),'
         f'AND(OR(SUM(D19:D21)>0,D22<>"該当なし"),'
@@ -1536,6 +1535,8 @@ def build(source, output, *, integration_review=False):
         (f'{ref(ADVANCED,"B20")}="REQUIRES_REVIEW"',
          "警告：源泉徴収票の読取内容を確認してください"),
         (unsupported, "警告：入力内容から個別照合が必要と判定しました"),
+        (f'AND({same_source_year},D24="確定申告",B15=0,B34="",N({ref(ADVANCED,"B24")})=0)',
+         "確定申告の確認：源泉税0円だけでは寄附上限は決まりません。原票の16歳未満人数・所得金額調整控除、年金など他所得と翌年度の住民税所得割を確認してください。原票PDFだけではこの申告参考額は出しません。"),
         (f'AND(N({ref(ADVANCED,"B24")})>0,N(B34)>0)',
          "警告：分離課税と住宅ローン控除の併用は税額控除の再配分検証が必要です"),
         (f'AND(N({ref(ADVANCED,"B24")})>0,N(B34)>0,ISNUMBER(B38),B38>0,{remaining_levy}<{donation_resident})',

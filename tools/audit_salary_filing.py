@@ -67,3 +67,42 @@ def independent_salary_filing_ceiling(*, year, salary_income,
     return {"scope": "SYNTHETIC_ONLY", "donation_limit": "NOT_VERIFIED",
             "tax_return_thousand_yen_reference": ceiling,
             "stop_on_first_failure": True}
+
+
+def zero_national_salary_filing_reference(*, year, salary_income, basic, social,
+                                          municipality):
+    """Conservative R8 salary-only final-return comparison (never one-stop).
+
+    Only basic + verified social deductions, no household deduction or
+    other income/credits. The caller separately reconciles the source.
+    This is a 1,000-yen-grid *conditional reference*, not a certified cap.
+    NTA 1155/2662; Kyoto City pages 54663, 28147 and 28121.
+    """
+    if (type(year) is not int or year != 2026
+            or any(type(v) is not int for v in (salary_income, basic, social))
+            or not 1_350_000 < salary_income <= 4_890_000 or basic != 1_040_000
+            or not 0 <= social <= salary_income
+            or municipality not in ("standard", "designated")):
+        raise ValueError("ZERO_NATIONAL_FILING_OUTSIDE_SCOPE")
+    # Strictly negative difference, not a zero withholding entry or
+    # the year-end 100-yen rounding case. There is no national tax saving.
+    if salary_income >= basic + social:
+        raise ValueError("ZERO_NATIONAL_FILING_NOT_ESTABLISHED")
+    model = independent_salary_ceiling(
+        year=year, salary_income=salary_income, resident_deductions=430_000+social,
+        personal_difference=50_000, municipality=municipality)
+    if model["special_ratio"] != Fraction(9, 10):
+        raise ValueError("ZERO_NATIONAL_FILING_RATE_NOT_ESTABLISHED")
+    # For each city/prefecture share separately, (D-2000)*9*s/100
+    # must fit the post-adjustment 20% cap. Even if a pooled cap
+    # fits in these grid examples, never infer the split from its sum.
+    # The 100-yen truncated levies give conservative, not inflated, caps.
+    shares = (6, 4) if municipality == "standard" else (8, 2)
+    upper = salary_income * 3 // 10
+    for levy, share in zip(model["resident_income_levy_parts"], shares):
+        upper = min(upper, 2_000 + levy * 20 // (9 * share),
+                    2_000 + levy * 10 // share)
+    ref = upper // 1_000 * 1_000
+    if ref <= 2_000:
+        raise ValueError("NO_MEANINGFUL_ZERO_NATIONAL_FILING_REFERENCE")
+    return ref
