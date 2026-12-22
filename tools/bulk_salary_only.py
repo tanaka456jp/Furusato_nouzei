@@ -144,6 +144,42 @@ def _life_deductions(fields: dict, *, year=2025, eligible_under23=False) -> tupl
     return results[0], results[1]
 
 
+# Diagnostic display only, never admission or tax calculation. Explicit
+# known reader enums only: an unknown/free-text value is not shown verbatim.
+NATIVE_REVIEW_REASONS = {
+    "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE": "PDF_RELIEF_TEXT_REVIEW",
+    "UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE": "PDF_REMARKS_TEXT_REVIEW",
+    "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED": "PDF_G26_INCLUDED_REVIEW",
+    "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW": "PDF_G26_INCLUDED_REVIEW",
+    "UNSUPPORTED_G26_UNPARSED_AMOUNT": "PDF_G26_INCLUDED_REVIEW",
+    "UNSUPPORTED_G46_UNPARSED_AMOUNT": "PDF_G46_AMOUNT_REVIEW",
+    "UNSUPPORTED_G46_UNOBSERVED_AMOUNT": "PDF_G46_AMOUNT_REVIEW",
+    "UNSUPPORTED_G47_UNPARSED_AMOUNT": "PDF_G47_AMOUNT_REVIEW",
+    "INVALID_LABELLED_basic_reference": "PDF_G46_AMOUNT_REVIEW",
+    "INVALID_LABELLED_income_adjustment": "PDF_G47_AMOUNT_REVIEW",
+    "INVALID_MULTIFORM_basic_reference": "PDF_G46_AMOUNT_REVIEW",
+    "INVALID_MULTIFORM_income_adjustment": "PDF_G47_AMOUNT_REVIEW",
+    "UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT": "PDF_FORM_DEPTH_REVIEW",
+    "UNSUPPORTED_NATIVE_FORM_OWNERSHIP_UNVERIFIED": "PDF_FORM_SCOPE_REVIEW",
+    "UNSUPPORTED_NATIVE_FORM_SCAN_BUDGET": "PDF_FORM_BUDGET_REVIEW",
+}
+
+
+def native_hold_reason(evidence: dict) -> str:
+    if evidence.get("format") not in ("PDF_TEXT", "PDF_PAGE_SELECTED"):
+        return "AUTO_SOURCE_HOLD"
+    warnings = evidence.get("warnings")
+    if not isinstance(warnings, list) or any(type(w) is not str for w in warnings):
+        return "AUTO_SOURCE_HOLD"
+    known = {NATIVE_REVIEW_REASONS[w] for w in warnings if w in NATIVE_REVIEW_REASONS}
+    unknown = set(warnings) - NATIVE_REVIEW_REASONS.keys() - ALLOWED_SOURCE_WARNINGS
+    if not known:
+        return "AUTO_SOURCE_HOLD"
+    if unknown or len(known) > 1:
+        return "PDF_MULTIPLE_SOURCE_REVIEW"
+    return next(iter(known))
+
+
 def evaluate_page(page: int, evidence: dict) -> dict:
     """Return a whitelisted numeric row; never promise a verified tax limit."""
     fields = evidence.get("fields") or {}
@@ -342,7 +378,7 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                     code = reference.get("reason")
                     row["REASON"] = (
                         code if isinstance(code, str) and code in reviewed
-                        else "AUTO_SOURCE_HOLD")
+                        else native_hold_reason(result))
             rows.append(row)
         except Exception:
             # Do not write the exception, PDF text, name, amount, or filename.
