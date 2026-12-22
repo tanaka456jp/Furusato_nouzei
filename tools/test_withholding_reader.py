@@ -1538,9 +1538,11 @@ def load_tests(loader, tests, pattern):
         from test_native_personal_relief import NativePersonalReliefMarks
         from test_native_g26_included import NativeG26Included
         from test_native_withholding_remarks import NativeWithholdingRemarks
+        from test_native_font_profile import NativeFontProfile
         tests.addTests(loader.loadTestsFromTestCase(NativePersonalReliefMarks))
         tests.addTests(loader.loadTestsFromTestCase(NativeG26Included))
         tests.addTests(loader.loadTestsFromTestCase(NativeWithholdingRemarks))
+        tests.addTests(loader.loadTestsFromTestCase(NativeFontProfile))
     return tests
 
 

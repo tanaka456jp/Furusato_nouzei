@@ -320,12 +320,53 @@ def _in_code_value_region(code, word, anchors):
         return False
     if abs((word[1]+word[3])/2 - (code[1]+code[3])/2) > 9:
         return False
-    return not any(other is not code and code[0] < other[0] <= word[0]
-                   and (abs(other[1]-code[1]) <= 9
-                        or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4])
-                             or _fused_g47_token(other[4]))
-                            and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9))
+    return not any(other[0] <= word[0] and _next_native_code_on_row(code, other)
                    for other in anchors)
+
+
+def _next_native_code_on_row(code, other):
+    return (other is not code and code[0] < other[0]
+            and (abs(other[1]-code[1]) <= 9
+                 or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4])
+                      or _fused_g47_token(other[4]))
+                     and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
+
+
+def _lost_native_amount_flags(page, page_top, words, ink_rows):
+    """Only a uniquely anchored native value lane can veto its own field.
+
+    The object origin is a baseline, not the center of an extracted glyph.
+    Use the code's own row band, rightward span and next same-row anchor.
+    No dropped object can supply a sign, a digit, a zero, or a deduction.
+    """
+    from two_up_withholding import has_unavailable_native_text
+    anchors = _native_code_anchors(words, fused_g26_boundary=True,
+                                   strict_native_g46=True, strict_native_g47=True,
+                                   native_g47_ink_rows=ink_rows)
+    flags = []
+    for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
+                             ("G47", _fused_g47_token, G47_UNPARSED)):
+        hits = [w for w in anchors if w[4] == tag or fused(w[4])]
+        if len(hits) != 1 or hits[0][4] != tag:
+            continue  # Existing missing/duplicate/damaged-anchor rules are unchanged.
+        code = hits[0]
+        end = min((other[0] for other in anchors if _next_native_code_on_row(code, other)),
+                  default=math.inf)
+        left, right = code[2] + 1, min(end, math.nextafter(code[2] + _NATIVE_VALUE_SPAN, math.inf))
+        if left >= right:
+            continue
+        bands = [(left, code[1], right, code[3])]
+        # An accepted value can have another baseline within the same-row
+        # tolerance. Its actual word band, not only the label, owns that value.
+        accepted_words = (w for w in words if left <= w[0] < right
+                          and abs(w[1]+w[3]-code[1]-code[3]) <= 18
+                          and number(w[4]) is not None)
+        first = next(accepted_words, None)
+        if first is not None and next(accepted_words, None) is None:
+            bands.append((left, first[1], right, first[3]))
+        if has_unavailable_native_text(page, page_top, bands, amount_x_domain=(code[2], right)):
+            flags.append(flag)
+    return flags
 
 
 def g26_has_unparsed_native_text(words):
@@ -649,6 +690,14 @@ def _single_native_g26_review(words, glyphs, page, height):
         for possible in upper + below:
             if not other_code_owns(possible) and _G26_FUSED_INNER.match(_compact_g26_token(possible[4])):
                 return G26_INCLUDED_UNVERIFIED, None
+        # A standalone non-embedded CJK "内" may disappear from PDFium's
+        # character array when no substitute font is available. The remaining
+        # lower-band amount is evidence of ambiguity, never of its category,
+        # a confirmed deduction or a zero. Exclude separately owned rows.
+        if any(w[0] >= value_left and not other_code_owns(w)
+               and _compact_g26_token(w[4]) not in ("千", "円")
+               and _G26_AMOUNT_CUE.match(_compact_g26_token(w[4])) for w in below):
+            return G26_INCLUDED_UNVERIFIED, None
         for marker in (w for w in below if _compact_g26_token(w[4]) in _G26_INNER_MARKERS):
             if other_code_owns(marker):
                 continue
@@ -725,9 +774,10 @@ def pdf_content(path, page_number):
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
                     from two_up_withholding import (
-                        TITLE, compact, glyphs, personal_relief_flags, remarks_review_flags,
+                        TITLE, compact, glyphs, native_form_scan_warnings,
+                        personal_relief_flags, remarks_review_flags,
                     )
-                    flags = []
+                    flags = native_form_scan_warnings(page, page.get_height())
                     g26 = (None, None)
                     unsafe_amount_words = set()
                     native_g47_ink_rows = {}
@@ -738,10 +788,13 @@ def pdf_content(path, page_number):
                         width, height = page.get_size()
                         remark_spaces = []
                         items = glyphs(text_page, height, remark_spaces=remark_spaces)
-                        flags = personal_relief_flags(items, height=height, page=page)
+                        flags.extend(personal_relief_flags(items, height=height, page=page))
                         flags.extend(remarks_review_flags(
-                            items + remark_spaces, height=height, width=width))
+                            items + remark_spaces, height=height, width=width,
+                            page=page))
                         g26 = _single_native_g26_review(words, items, page, height)
+                    flags.extend(_lost_native_amount_flags(
+                        page, page.get_bbox()[3], words, native_g47_ink_rows))
                     # Only recognized native boxes can acquire a generic warning.
                     for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
                                              ("G47", _fused_g47_token, G47_UNPARSED)):

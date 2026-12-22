@@ -174,13 +174,14 @@ def _remarks_lines(items):
     return lines
 
 
-def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None):
+def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None, page=None):
     if shift is not None:
         # This window follows the already checked two-up grid only.
         left, right = slot_bounds
         lines = _remarks_lines(g for g in items
                                if max(left, shift + 26) <= g[0] < min(right, shift + 409)
                                and 202 <= g[1] < 253)
+        bounds = (max(left, shift + 26), 202, min(right, shift + 409), 253)
         pension_lines = lines
     else:
         lines = _remarks_lines(g for g in items
@@ -194,8 +195,14 @@ def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None):
             # the ordinary printed adjustment heading is not entered evidence.
             unlocated = [(y, [(x, text) for x, text in chunks if width * .02 <= x <= width * .9])
                          for y, chunks in lines if height * .15 <= y <= height * .62]
-            return (["UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"]
-                    if _has_remarks_exception(unlocated, without_anchor=True) else [])
+            if _has_remarks_exception(unlocated, without_anchor=True):
+                return ["UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"]
+            # No reliable title: do not call the lost text a remark. A painted
+            # unreadable object in the same plausible body area prevents clearance.
+            if page is not None and has_unavailable_native_text(page, height,
+                    [(width * .02, height * .15, width * .9, height * .62)]):
+                return ["UNSUPPORTED_NATIVE_BODY_TEXT_UNREADABLE"]
+            return []
         start, left = labels[0]
         bottom = start + min(62, height * .1)
         for y, chunks in lines:
@@ -207,10 +214,15 @@ def remarks_review_flags(items, *, height, width, shift=None, slot_bounds=None):
         # is local to this exact pension cue, not other remarks parsing.
         pension_lines = [(y, [(x, text) for x, text in chunks if left - 7 <= x < width * .97])
                          for y, chunks in lines if start - 2 <= y < bottom]
+        bounds = (left - 7, start - 2, width * .97, bottom)
         lines = [(y, [(x, text) for x, text in chunks if left - 3 <= x < width * .97])
                  for y, chunks in lines if start - 2 <= y < bottom]
     hold = _has_remarks_exception(lines) or _has_positive_pension_remark(pension_lines)
-    return ["UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW"] if hold else []
+    if hold:
+        return ["UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW"]
+    if page is not None and has_unavailable_native_text(page, height, [bounds]):
+        return ["UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE"]
+    return []
 
 
 def _has_positive_pension_remark(lines):
@@ -366,6 +378,258 @@ def _slot_boxes(boxes, slot_bounds):
             if max(x0, left) < min(x1, right)]
 
 
+def has_unavailable_native_text(page, height, boxes, *, amount_x_domain=None):
+    """Recognize one lost native-text signal in the caller's checked regions."""
+    from ctypes import byref, c_float, c_uint
+    import pypdfium2.raw as raw
+
+    def matrix_of(obj):
+        m = raw.FS_MATRIX()
+        if not raw.FPDFPageObj_GetMatrix(obj, byref(m)):
+            return None
+        if (not all(map(math.isfinite, (m.a, m.b, m.c, m.d, m.e, m.f)))
+                or m.a * m.d == m.b * m.c):
+            return None
+        return m
+
+    def has_zero_alpha(getter, obj):
+        r, g, b, alpha = c_uint(), c_uint(), c_uint(), c_uint()
+        return getter(obj, byref(r), byref(g), byref(b), byref(alpha)) and alpha.value == 0
+
+    def candidate_reaches_box(obj, font, x, y, linear):
+        # A vanished horizontal CJK character can start outside an amount
+        # rectangle even though its original ink overlaps the rectangle.
+        # Use the object's font size, vertical font metrics and full affine
+        # placement to bound ONE plausible em of ink. This only vetoes;
+        # neither the missing character nor a tax value is reconstructed.
+        size, asc, desc = c_float(), c_float(), c_float()
+        if not raw.FPDFTextObj_GetFontSize(obj, byref(size)) or not math.isfinite(size.value):
+            return True  # No measurable extent to clear this owned amount.
+        if size.value == 0:
+            return False
+        em = abs(size.value)
+        top = (max(em, asc.value) if raw.FPDFFont_GetAscent(font, em, byref(asc))
+               and math.isfinite(asc.value) else em)
+        below = (min(0, desc.value) if raw.FPDFFont_GetDescent(font, em, byref(desc))
+                 and math.isfinite(desc.value) else -em)
+        a, b, c, d = linear if size.value > 0 else tuple(-v for v in linear)
+        corners = [(x + a*u + c*v, y - b*u - d*v)
+                   for u in (0, em) for v in (below, top)]
+        if not all(math.isfinite(z) for pt in corners for z in pt):
+            return True
+        # Separating axes of both convex quadrilaterals. Do not veto an
+        # unrelated cell in the unused corner of a rotated/sheared AABB.
+        for x0, y0, x1, y1 in boxes:
+            cell = ((x0, y0), (x1, y0), (x0, y1), (x1, y1))
+            for nx, ny in ((1,0), (0,1), (b,a), (d,c)):
+                glyph_proj = [px*nx + py*ny for px,py in corners]
+                cell_proj = [px*nx + py*ny for px,py in cell]
+                if max(glyph_proj) <= min(cell_proj) or max(cell_proj) <= min(glyph_proj):
+                    break
+            else:
+                return True
+        return False
+
+    fill_modes = (raw.FPDF_TEXTRENDERMODE_FILL, raw.FPDF_TEXTRENDERMODE_FILL_STROKE,
+                  raw.FPDF_TEXTRENDERMODE_FILL_CLIP, raw.FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP)
+    stroke_modes = (raw.FPDF_TEXTRENDERMODE_STROKE, raw.FPDF_TEXTRENDERMODE_FILL_STROKE,
+                    raw.FPDF_TEXTRENDERMODE_STROKE_CLIP, raw.FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP)
+    text_page = None
+    try:
+        for obj in page.get_objects(filter=[raw.FPDF_PAGEOBJ_TEXT], max_depth=8):
+            left, bottom, right, top = obj.get_bounds()
+            if not all(map(math.isfinite, (left, bottom, right, top))):
+                continue
+            # A substituted font can omit the glyph entirely. The text
+            # object survives, but its ink box then collapses to its origin.
+            if left != right or bottom != top:
+                continue
+            local = matrix_of(obj)
+            if local is None or abs(local.e - left) > 0.01 or abs(local.f - bottom) > 0.01:
+                continue
+            # A child's collapsed bbox is in its container coordinates,
+            # not page coordinates. Apply each containing Form's full
+            # affine transform exactly once, from innermost to outermost.
+            x, ink_y = left, bottom
+            a, b, c, d = local.a, local.b, local.c, local.d
+            container = obj.container
+            transform_valid = True
+            for _ in range(obj.level):
+                if container is None or (parent := matrix_of(container)) is None:
+                    transform_valid = False
+                    break
+                x, ink_y = (parent.a * x + parent.c * ink_y + parent.e,
+                            parent.b * x + parent.d * ink_y + parent.f)
+                if amount_x_domain is not None:
+                    a, b, c, d = (parent.a*a + parent.c*b, parent.b*a + parent.d*b,
+                                  parent.a*c + parent.c*d, parent.b*c + parent.d*d)
+                container = container.container
+            if not transform_valid or container is not None or not all(map(math.isfinite, (x, ink_y))):
+                continue
+            y = height - ink_y
+            inside = any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes)
+            if amount_x_domain is not None and not amount_x_domain[0] <= x < amount_x_domain[1]:
+                continue
+            if not inside and amount_x_domain is None:
+                continue
+            mode = raw.FPDFTextObj_GetTextRenderMode(obj)
+            fills, strokes = mode in fill_modes, mode in stroke_modes
+            if not (fills or strokes):
+                continue
+            if ((not fills or has_zero_alpha(raw.FPDFPageObj_GetFillColor, obj))
+                    and (not strokes or has_zero_alpha(raw.FPDFPageObj_GetStrokeColor, obj))):
+                continue
+            font = raw.FPDFTextObj_GetFont(obj)
+            if not font or raw.FPDFFont_GetIsEmbedded(font) != 0:
+                continue
+            # PDF font-descriptor bit 3 is Symbolic. Ordinary Latin or
+            # embedded whitespace is not evidence that a mark disappeared.
+            flags = raw.FPDFFont_GetFlags(font)
+            if flags < 0 or not flags & 4:
+                continue
+            if text_page is None:
+                text_page = page.get_textpage()
+            if raw.FPDFTextObj_GetText(obj, text_page, None, 0) > 2:
+                continue
+            # This is a renderer coverage probe, not a guess at the lost
+            # character. A normal Japanese font may have zero-width ink
+            # for spaces. A missing core Japanese path makes that same
+            # observation insufficient to decide the footer was unmarked.
+            if any(not raw.FPDFFont_GetGlyphPath(font, ord(ch), 7)
+                   for ch in "寡ひ勤○"):
+                if inside or candidate_reaches_box(obj, font, x, y, (a, b, c, d)):
+                    return True
+        return False
+    finally:
+        if text_page is not None:
+            text_page.close()
+
+
+_NATIVE_FORM_SCAN_DEPTH = 8
+_NATIVE_FORM_SCAN_OBJECTS = 4_096
+_NATIVE_FORM_SCAN_LIMIT = "UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT"
+_NATIVE_FORM_SCAN_OWNERSHIP = "UNSUPPORTED_NATIVE_FORM_OWNERSHIP_UNVERIFIED"
+_NATIVE_FORM_SCAN_BUDGET = "UNSUPPORTED_NATIVE_FORM_SCAN_BUDGET"
+
+
+def native_form_scan_warnings(page, height, slot_bounds=None):
+    """A bounded absence of observation does not certify a blank tax region."""
+    from ctypes import byref, c_float
+    import pypdfium2.raw as raw
+
+    left, right = slot_bounds if slot_bounds is not None else (0, page.get_width())
+    if not all(map(math.isfinite, (left, right, height))) or not (left < right and height > 0):
+        return [_NATIVE_FORM_SCAN_OWNERSHIP]
+    visited = 0
+
+    def matrix(obj):
+        value = raw.FS_MATRIX()
+        if not raw.FPDFPageObj_GetMatrix(obj, byref(value)):
+            return None
+        m = value.a, value.b, value.c, value.d, value.e, value.f
+        if not all(map(math.isfinite, m)) or m[0] * m[3] == m[1] * m[2]:
+            return None
+        return m
+
+    def direct_rect_clip(obj, m):
+        # Only an exposed, single rectangular clip of a top-level object
+        # with identity matrix is accepted as a page-space exclusion.
+        if m != (1, 0, 0, 1, 0, 0):
+            return None
+        clip = raw.FPDFPageObj_GetClipPath(obj)
+        if not clip or raw.FPDFClipPath_CountPaths(clip) != 1:
+            return None
+        size = raw.FPDFClipPath_CountPathSegments(clip, 0)
+        if size not in (4, 5):
+            return None
+        points = []
+        closed = False
+        for i in range(size):
+            segment = raw.FPDFClipPath_GetPathSegment(clip, 0, i)
+            x, y = c_float(), c_float()
+            expected = raw.FPDF_SEGMENT_MOVETO if i == 0 else raw.FPDF_SEGMENT_LINETO
+            if (not segment or raw.FPDFPathSegment_GetType(segment) != expected
+                    or not raw.FPDFPathSegment_GetPoint(segment, byref(x), byref(y))
+                    or not all(map(math.isfinite, (x.value, y.value)))):
+                return None
+            points.append((x.value, y.value))
+            closed = bool(raw.FPDFPathSegment_GetClose(segment))
+            if closed and i != size - 1:
+                return None
+        if size == 5:
+            if points.pop() != points[0]:
+                return None
+        elif not closed:
+            return None
+        xs, ys = zip(*points)
+        a, b, c, d = min(xs), min(ys), max(xs), max(ys)
+        if (not a < c or not b < d or set(points) != {(a, b), (a, d), (c, b), (c, d)}
+                or any((x == X) == (y == Y)
+                       for (x, y), (X, Y) in zip(points, points[1:] + points[:1]))):
+            return None
+        return a, height - d, c, height - b
+
+    def observed_frontier_has_placement(obj, parents):
+        # Bounds already include this Form's own transform. A point/line
+        # is usable for diagnosis, never proof of the full omitted extent.
+        x0, y0, x1, y1 = [c_float() for _ in range(4)]
+        if (not raw.FPDFPageObj_GetBounds(obj, byref(x0), byref(y0), byref(x1), byref(y1))
+                or any(m is None for m in parents)
+                or not (x0.value <= x1.value and y0.value <= y1.value)):
+            return False
+        for x, y in ((x0.value, y0.value), (x0.value, y1.value),
+                     (x1.value, y0.value), (x1.value, y1.value)):
+            for a, b, c, d, e, f in reversed(parents):
+                x, y = a * x + c * y + e, b * x + d * y + f
+            if not all(map(math.isfinite, (x, y))):
+                return False
+        return True
+
+    def walk(container, size, level, parents, clip):
+        nonlocal visited
+        if size < 0:
+            return _NATIVE_FORM_SCAN_OWNERSHIP
+        for index in range(size):
+            if visited >= _NATIVE_FORM_SCAN_OBJECTS:
+                return _NATIVE_FORM_SCAN_BUDGET
+            visited += 1
+            obj = (raw.FPDFPage_GetObject(page, index) if container is None
+                   else raw.FPDFFormObj_GetObject(container, index))
+            if not obj:
+                return _NATIVE_FORM_SCAN_OWNERSHIP
+            kind = raw.FPDFPageObj_GetType(obj)
+            if kind <= raw.FPDF_PAGEOBJ_UNKNOWN:
+                return _NATIVE_FORM_SCAN_OWNERSHIP
+            if kind != raw.FPDF_PAGEOBJ_FORM:
+                continue
+            m = matrix(obj)
+            own_clip = direct_rect_clip(obj, m) if level == 0 else clip
+            if own_clip is not None:
+                a, b, c, d = own_clip
+                if c <= left or right <= a or d <= 0 or height <= b:
+                    continue  # proven outside this logical slip
+            children = raw.FPDFFormObj_CountObjects(obj)
+            if children < 0:
+                return _NATIVE_FORM_SCAN_OWNERSHIP
+            if children == 0:
+                continue
+            if level + 1 == _NATIVE_FORM_SCAN_DEPTH:
+                # If the clip is unknown or spans slots, a native object
+                # bounding point does not prove ownership or exclusion.
+                if (m is None or not observed_frontier_has_placement(obj, parents)
+                        or slot_bounds is not None and
+                        (own_clip is None or own_clip[0] < left or own_clip[2] > right)):
+                    return _NATIVE_FORM_SCAN_OWNERSHIP
+                return _NATIVE_FORM_SCAN_LIMIT
+            warning = walk(obj, children, level + 1, (*parents, m), own_clip)
+            if warning:
+                return warning
+        return None
+
+    warning = walk(None, raw.FPDFPage_CountObjects(page), 0, (), None)
+    return [warning] if warning else []
+
+
 def _missing_relief_boxes(groups):
     # Two complete, aligned fields can locate a missing neighbouring box.
     # A mark there may veto; this geometry cannot supply the missing label.
@@ -434,6 +698,10 @@ def personal_relief_flags(items, *, height, slot_bounds=None, page=None):
     if len(matches) != 1:
         if matches or _partial_relief_candidate(footer, groups, height, page, slot_bounds):
             return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT"]
+        if page is not None:
+            lower_slot = _slot_boxes([(0, height * 0.55, page.get_width(), height)], slot_bounds)
+            if has_unavailable_native_text(page, height, lower_slot):
+                return ["UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE"]
         return []
     labels = matches[0]
     gap = min(labels[1][0] - labels[0][0], labels[2][0] - labels[1][0])
@@ -455,6 +723,8 @@ def personal_relief_flags(items, *, height, slot_bounds=None, page=None):
     if len(seen) > 1:
         return ["UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"]
     if not seen:
+        if page is not None and has_unavailable_native_text(page, height, boxes):
+            return ["UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE"]
         return []
     return [("UNSUPPORTED_WIDOW_MARK_REVIEW", "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW")[seen[0]]]
 
@@ -744,6 +1014,19 @@ def _two_up_g26_review(items, shift, page, height, slot_bounds, total):
     graphic_boxes = _slot_boxes([(shift + 130, 181, shift + 194, 193)], slot_bounds)
     if _has_relief_graphics(page, height, graphic_boxes, short_horizontal_rule=35):
         return G26_INCLUDED_UNVERIFIED, None
+    # A collapsed object's *source origin* has no readable ink box.
+    # Do not infer its character or glyph centre from the neighbouring
+    # amount's alignment or font. If its origin belongs to this slip's
+    # fixed lower G26 cell, it can invalidate even a plausible clean total.
+    # Use the existing half-open cell, never the adjacent remarks/columns.
+    if total is not None:
+        lower_box = REGIONS["social_insurance"]
+        lower_ink = region_glyphs(items, shift, lower_box)
+        if lower_ink and g26_strict_amount(lower_ink) == total:
+            x0, y0, x1, y1 = lower_box
+            boxes = _slot_boxes([(shift + x0, y0, shift + x1, y1)], slot_bounds)
+            if has_unavailable_native_text(page, height, boxes):
+                return G26_INCLUDED_UNVERIFIED, None
     if not ink:
         # A blank permanent "内/千/円" legend is not an entered amount.
         return None, None
@@ -769,10 +1052,20 @@ def extract(page, text_page, shift):
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    for key in ("basic_reference", "income_adjustment"):
+        if "INVALID_MULTIFORM_" + key in flags:
+            continue
+        left, top, right, bottom = REGIONS[key]
+        boxes = _slot_boxes([(shift + left, top, shift + right, bottom)], slot_bounds)
+        if has_unavailable_native_text(page, height, boxes, amount_x_domain=slot_bounds):
+            fields.pop(key, None)
+            flags.append("INVALID_MULTIFORM_" + key)
+    flags.extend(native_form_scan_warnings(page, height, slot_bounds))
     flags.extend(personal_relief_flags(
         items, height=height, slot_bounds=slot_bounds, page=page))
     flags.extend(remarks_review_flags(
-        items + remark_spaces, height=height, width=width, shift=shift, slot_bounds=slot_bounds))
+        items + remark_spaces, height=height, width=width, shift=shift, slot_bounds=slot_bounds,
+        page=page))
     g26_flag, g26_review = _two_up_g26_review(
         items, shift, page, height, slot_bounds, fields.get("social_insurance"))
     if g26_flag:

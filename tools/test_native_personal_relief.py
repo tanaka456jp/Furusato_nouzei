@@ -1,10 +1,19 @@
 """Real in-memory native-PDF parsing; only synthetic names and amounts."""
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from unittest import TestCase, mock
 
 from bulk_salary_only import all_page_rows
 from withholding_reader import extract, pdf_page_count
+
+
+@lru_cache(maxsize=1)
+def fixture_cjk_font():
+    import fitz
+    # The independent fixture writer bundles this font. No font asset is
+    # copied into the repository or obtained from an external service.
+    return fitz.Font("cjk").buffer
 
 
 class NativePersonalReliefMarks(TestCase):
@@ -20,11 +29,22 @@ class NativePersonalReliefMarks(TestCase):
         cls.pdfium = pypdfium2
 
     @staticmethod
-    def _put(page, x, y, text, size=7, font="japan"):
+    def _put(page, x, y, text, size=7, font="fixture-cjk"):
+        # For positive native-text fixtures, embed the independent writer's
+        # bundled CJK font instead of depending on the reader host's fallback.
+        # The generated documents contain only synthetic text. Keep explicit
+        # nonembedded-font fixtures as separate fail-closed controls. An
+        # explicitly supplied "japan" remains the original PDF font,
+        # including the G46/G47 sign and grouping negative controls.
+        if font == "fixture-cjk":
+            font = "FixtureCJK"
+            page.insert_font(fontname=font, fontbuffer=fixture_cjk_font())
+        elif font == "japan-unembedded":
+            font = "japan"  # Explicit host-dependent negative-control fixture.
         page.insert_text((x, y), text, fontsize=size, fontname=font)
 
     def _grid(self, page, shift, name):
-        def put(x, y, text, size=7, font="japan"):
+        def put(x, y, text, size=7, font="fixture-cjk"):
             self._put(page, shift + x, y, text, size, font)
         put(103.5, 23, "令和８年分", 13)
         put(192.2, 23, "給与所得の源泉徴収票", 13)
@@ -97,6 +117,22 @@ class NativePersonalReliefMarks(TestCase):
             with self._contents(doc) as path:
                 self.assertEqual(pdf_page_count(path), 1)
                 return extract(path), all_page_rows(path, target_year=2026)[0]
+
+    def test_fixture_font_profile_is_explicit(self):
+        # Check only fixture provenance here, not tax classification. The
+        # real-reader positive and absent-font veto controls stay separate.
+        with self.fitz.open() as doc:
+            page = doc.new_page()
+            self._put(page, 40, 40, "寡婦")
+            self._put(page, 40, 80, "寡婦", font="japan-unembedded")
+            self._put(page, 40, 120, "−", font="japan")
+            fonts = doc.get_page_fonts(0)
+            embedded = [row for row in fonts if row[4] == "FixtureCJK"]
+            self.assertEqual(len(embedded), 1)
+            self.assertGreater(len(doc.extract_font(embedded[0][0])[3]), 0)
+            controls = [row for row in fonts if row[4] == "japan"]
+            self.assertEqual(len(controls), 1)
+            self.assertEqual(len(doc.extract_font(controls[0][0])[3]), 0)
 
     def test_unmarked_and_marks_outside_cells_leave_source_fields_unchanged(self):
         blank, blank_row = self._single_result()
