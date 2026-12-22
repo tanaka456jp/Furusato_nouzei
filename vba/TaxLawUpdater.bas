@@ -950,7 +950,7 @@ Public Function RecalculateBatchFromEditor( _
         Err.Raise vbObjectError + 473, , _
             "修正値の検証・再計算に失敗しました。元の一覧は変更していません。"
     mBatchRecalcLastStage = 6
-    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut)
+    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut, total)
     If RecalculateBatchFromEditor <> total Then _
         Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     mBatchRecalcLastStage = 7
@@ -1036,7 +1036,8 @@ Private Function BatchEditFieldHeaderTrial() As String
                                "EDIT_TRIAL_DONATION"
 End Function
 
-Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
+Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+        Optional ByVal expectedCount As Long = 0) As Long
     Dim fso As Object, inputFile As Object, target As Worksheet
     Dim rows As Collection, pieces As Variant, record As Variant
     Dim line As String, requiredHeader As String, status As String
@@ -1273,6 +1274,10 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
     inputFile.Close
     Set inputFile = Nothing
     If rows.Count < 1 Then Err.Raise vbObjectError + 358, , "ページがありません。"
+    If expectedCount < 0 Or expectedCount > 100 Then _
+        Err.Raise vbObjectError + 474, , "再計算人数の指定が不正です。"
+    If expectedCount > 0 And rows.Count <> expectedCount Then _
+        Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     Set target = ThisWorkbook.Worksheets("一括計算一覧")
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
     target.Unprotect
