@@ -240,6 +240,43 @@ class NativeWithholdingRemarks(unittest.TestCase):
             self.assertNotIn("social_insurance", result["fields"])
             self.assertNotIn("income_adjustment", result["fields"])
 
+    def test_unembedded_separate_character_objects_do_not_clear_an_exception(self):
+        def print_separate(page, x, y, s):
+            for i, char in enumerate(s):
+                page.insert_text((x + 7*i, y), char, fontsize=7, fontname="japan")
+        def held_or_unreadable(payload):
+            result, row, bridge, raw = payload
+            self.assertTrue(set(result["warnings"]).intersection({
+                self.code, "UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW",
+                "UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE", "UNSUPPORTED_NATIVE_BODY_TEXT_UNREADABLE"}))
+            self.assertEqual(result["status"], "REQUIRES_REVIEW")
+            self.assertEqual(row["STATUS"], "HOLD")
+            self.assertEqual(row["REFERENCE_LIMIT"], "")
+            self.assertEqual(bridge["AUTO_STATUS"], "HOLD")
+            self.assertNotIn("AUTO_LIMIT", bridge)
+            self.assertNotIn("乙欄適用者", raw)
+        for split_label in (False, True):
+            with self.subTest(split_label=split_label), self.fixture.fitz.open() as pdf:
+                page = self.single(pdf, title=False)
+                if split_label:
+                    print_separate(page, 35, 214, "（摘要）")
+                else:
+                    self.text(page, 35, 214, "（摘要）")
+                print_separate(page, 65, 227, "乙欄適用者")
+                held_or_unreadable(self.check(pdf))
+        for side in (0, 1):
+            with self.subTest(side=side), self.fixture.fitz.open() as pdf:
+                p = pdf.new_page(width=841.89, height=595.28)
+                self.fixture._grid(p, 0, "合成甲")
+                self.fixture._grid(p, 418.1, "合成乙")
+                print_separate(p, 55 + side*418.1, 229, "乙欄適用者")
+                held_or_unreadable(self.check(pdf, 1 + side))
+                self.assert_normal(self.check(pdf, 2 - side))
+        with self.fixture.fitz.open() as pdf:
+            p = self.single(pdf)
+            print_separate(p, 65, 315, "乙欄適用者")  # below the located remark band
+            self.assert_normal(self.check(pdf))
+
     def test_existing_ambiguous_source_and_personal_relief_are_not_erased(self):
         with self.fixture.fitz.open() as pdf:
             page = self.single(pdf, ((65, 227, "租税条約により所得税免除"),))

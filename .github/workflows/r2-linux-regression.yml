@@ -32,6 +32,13 @@ jobs:
           python tools/test_source_salary_fifth_table.py
           python tools/test_source_salary_high_adjustment.py
           python tools/test_zero_national_filing_reference.py
+      - name: Native PDF safety regressions
+        run: |
+          python tools/test_native_amount_unavailable.py
+          python tools/test_native_font_profile.py
+          python tools/test_native_form_frontiers.py
+          python tools/test_native_hold_reason_labels.py
+          python tools/test_native_personal_relief_unavailable.py
       - run: |
           python tools/audit_pdf_layout.py --self-test
           python tools/test_display_contract.py

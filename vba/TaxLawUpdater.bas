@@ -629,6 +629,22 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "住宅控除を含む仮の参考額／配偶者控除額は原票の所得控除合計との差額から仮定（要確認）"
         Case "AUTO_SOURCE_HOLD"
             BatchReasonLabel = "原票の必須項目欠落・不一致等で自動目安は保留"
+        Case "PDF_RELIEF_TEXT_REVIEW"
+            BatchReasonLabel = "寡婦・ひとり親等の印字を読取できません。原票の該当欄を確認"
+        Case "PDF_REMARKS_TEXT_REVIEW"
+            BatchReasonLabel = "摘要欄の印字を読取できません。文字を埋め込んだ原票PDFを確認"
+        Case "PDF_G26_INCLUDED_REVIEW"
+            BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
+        Case "PDF_G46_AMOUNT_REVIEW"
+            BatchReasonLabel = "基礎控除額の印字または符号に不確実性。原票を確認"
+        Case "PDF_G47_AMOUNT_REVIEW"
+            BatchReasonLabel = "所得金額調整控除額の印字または符号に不確実性。原票を確認"
+        Case "PDF_FORM_DEPTH_REVIEW", "PDF_FORM_BUDGET_REVIEW"
+            BatchReasonLabel = "PDF内部構造の検査限界。発行元の文字埋込済みPDFまたは原票を確認"
+        Case "PDF_FORM_SCOPE_REVIEW"
+            BatchReasonLabel = "PDF内の印字がどの票に属するか未確認。該当ページを個別確認"
+        Case "PDF_MULTIPLE_SOURCE_REVIEW"
+            BatchReasonLabel = "複数の読取・確認項目が保留。原票と各入力欄を個別確認"
         Case "MORTGAGE_POSSIBLE_AMOUNT_MISSING"
             BatchReasonLabel = "住宅ローン控除可能額が不明。源泉票の記載を確認"
         Case "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
@@ -950,7 +966,7 @@ Public Function RecalculateBatchFromEditor( _
         Err.Raise vbObjectError + 473, , _
             "修正値の検証・再計算に失敗しました。元の一覧は変更していません。"
     mBatchRecalcLastStage = 6
-    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut)
+    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut, total)
     If RecalculateBatchFromEditor <> total Then _
         Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     mBatchRecalcLastStage = 7
@@ -1036,7 +1052,8 @@ Private Function BatchEditFieldHeaderTrial() As String
                                "EDIT_TRIAL_DONATION"
 End Function
 
-Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
+Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+        Optional ByVal expectedCount As Long = 0) As Long
     Dim fso As Object, inputFile As Object, target As Worksheet
     Dim rows As Collection, pieces As Variant, record As Variant
     Dim line As String, requiredHeader As String, status As String
@@ -1273,6 +1290,10 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
     inputFile.Close
     Set inputFile = Nothing
     If rows.Count < 1 Then Err.Raise vbObjectError + 358, , "ページがありません。"
+    If expectedCount < 0 Or expectedCount > 100 Then _
+        Err.Raise vbObjectError + 474, , "再計算人数の指定が不正です。"
+    If expectedCount > 0 And rows.Count <> expectedCount Then _
+        Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     Set target = ThisWorkbook.Worksheets("一括計算一覧")
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
     target.Unprotect
