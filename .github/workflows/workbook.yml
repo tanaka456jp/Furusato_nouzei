@@ -61,6 +61,22 @@ jobs:
           python tools/research_salary_source_free.py "$RUNNER_TEMP/integration-salary-research-structure.xlsx"
           python tools/test_salary_donation_oracle.py
           python tools/test_mortgage_filing.py
+          python tools/test_batch_zero_filing_note.py
+          python tools/test_low_blank_social_source.py
+          python tools/test_native_basic_amount.py
+          python tools/test_native_income_adjustment.py
+          python tools/test_oracle_resident_basic_tiers.py
+          python tools/test_r8_life_family_consistency.py
+          python tools/test_source_basic_reference.py
+          python tools/test_source_salary_fifth_table.py
+          python tools/test_source_salary_high_adjustment.py
+          python tools/test_zero_national_filing_reference.py
+          python tools/test_native_amount_unavailable.py
+          python tools/test_native_font_profile.py
+          python tools/test_native_form_frontiers.py
+          python tools/test_native_hold_reason_labels.py
+          python tools/test_native_personal_relief_unavailable.py --empty-native-fonts
+          python tools/test_batch_field_number_hold_bridge.py
           python tools/test_batch_mortgage_one_stop.py
           python tools/test_insurance_deductions.py
           python tools/test_reconcile_salary_only_from_slip.py
