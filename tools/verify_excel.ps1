@@ -117,7 +117,15 @@ try {
     Assert-MacroAction ([string]$homeSheet.Buttons().Item('btnTaxLawUpdate').OnAction) 'FurusatoQA.xlsm!TaxLawUpdater.TaxLawUpdate' 'Main case macro ownership'
     $splitLink = $homeSheet.Range('A2')
     Assert-Value $splitLink.Hyperlinks.Count 1 'Split settings link available at A2'
-    Assert-Value ([string]$splitLink.Hyperlinks.Item(1).SubAddress) "'操作画面'!A42" 'Split settings link target'
+    Assert-Value ([string]$splitLink.Hyperlinks.Item(1).SubAddress) "'操作画面'!A95" 'Four-mode menu link target'
+    foreach ($route in @(@{Cell='A97'; Target='A10'}, @{Cell='A101'; Target='A42'}, @{Cell='A105'; Target='A1'})) {
+        $routeCell = $homeSheet.Range($route.Cell)
+        Assert-Value $routeCell.Hyperlinks.Count 1 ("Menu link count " + $route.Cell)
+        Assert-Value ([string]$routeCell.Hyperlinks.Item(1).SubAddress) ("'操作画面'!" + $route.Target) ("Menu link target " + $route.Cell)
+    }
+    foreach ($disabledCell in @('A99','A103')) {
+        Assert-Value $homeSheet.Range($disabledCell).Hyperlinks.Count 0 ("Unavailable mode must not link " + $disabledCell)
+    }
     $linkBottom = [double]$splitLink.Top + [double]$splitLink.Height
     $controls = $homeSheet.Buttons()
     for ($i=1; $i -le $controls.Count; $i++) {
