@@ -619,6 +619,22 @@ Rejected:
     TryLoadBatchFromTsvForTest = False
 End Function
 
+' Existing ASCII reason grammar; four field-number codes are display-only HOLDs.
+' Never treat a numeric field identifier as authority for a provisional result.
+Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As String) As Boolean
+    If Len(code) = 0 Or Len(code) > 64 Then Exit Function
+    If Not (code Like "*[!A-Z_]*") Then
+        BatchWireReasonAllowed = True
+        Exit Function
+    End If
+    If StrComp(status, "HOLD", vbBinaryCompare) <> 0 Then Exit Function
+    Select Case code
+        Case "PDF_G26_INCLUDED_REVIEW", "PDF_G46_AMOUNT_REVIEW", _
+             "PDF_G47_AMOUNT_REVIEW", "UNDER16_REVIEW_REQUIRED"
+            BatchWireReasonAllowed = True
+    End Select
+End Function
+
 Private Function BatchReasonLabel(ByVal code As String) As String
     Select Case code
         Case "AUTO_SOURCE_ASSUMPTION"
@@ -1143,9 +1159,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
            ((Len(CStr(pieces(7))) = 0 And CStr(pieces(9)) <> "EDIT_FIRST_YEAR_FILING_ONLY") Or pieces(1) = "") Then
             Err.Raise vbObjectError + 356, , "参考額の根拠がありません。"
         End If
-        If Len(CStr(pieces(9))) = 0 Or _
-            Len(CStr(pieces(9))) > 64 Or _
-            CStr(pieces(9)) Like "*[!A-Z_]*" Then
+        If Not BatchWireReasonAllowed(status, CStr(pieces(9))) Then
             Err.Raise vbObjectError + 357, , "一覧の理由コードが不正です。"
         End If
         ReDim record(1 To 55)

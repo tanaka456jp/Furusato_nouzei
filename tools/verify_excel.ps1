@@ -225,6 +225,47 @@ try {
     if ($badAccepted) { throw 'Batch HOLD row with a limit was improperly accepted' }
     Assert-Value $batchSheet.Range('I6').Value2 55000 'Previous list survives failed batch'
     Assert-Value $batchSheet.Range('B10').Value2 5 'No rows lost on bad batch'
+    # Approved numeric reason codes identify the unresolved field, not a limit.
+    # Four reasons in one valid mixed batch: each HOLD remains visible while
+    # the neighboring PROVISIONAL row retains its own amount. No re-calculation.
+    $fieldReasons = @('PDF_G26_INCLUDED_REVIEW','PDF_G46_AMOUNT_REVIEW',
+                      'PDF_G47_AMOUNT_REVIEW','UNDER16_REVIEW_REQUIRED')
+    $fieldLabels = @('社会保険料等の内書き','基礎控除額の印字',
+                     '所得金額調整控除額の印字','16歳未満の扶養人数')
+    $fieldLines = @($batchLines)
+    for ($k=0; $k -lt 4; $k++) {
+        $fieldLines[2 + $k] = $fieldLines[2 + $k].Replace(
+            'COMPLEX_DEDUCTIONS_SINGLE_ONLY', $fieldReasons[$k])
+    }
+    $fieldPath = Join-Path $dir 'synthetic-field-number-holds.tsv'
+    [IO.File]::WriteAllLines($fieldPath, [string[]]$fieldLines, [Text.Encoding]::ASCII)
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$fieldPath))) {
+        throw 'BATCH_FIELD_NUMBER_HOLD_REJECTED'
+    }
+    for ($k=0; $k -lt 4; $k++) {
+        $r = 7 + $k
+        Assert-Value ([string]$batchSheet.Range("I$r").Value2) '' 'Field HOLD has no limit'
+        Assert-Value ([string]$batchSheet.Range("J$r").Value2) 'HOLD／要確認' 'Field HOLD'
+        if (-not ([string]$batchSheet.Range("K$r").Value2).Contains($fieldLabels[$k])) {
+            throw 'BATCH_FIELD_HOLD_GUIDANCE_LOST'
+        }
+    }
+    foreach ($badCase in @('UNKNOWN_FIELD','PROVISIONAL_WITH_HOLD_REASON')) {
+        $badField = @($fieldLines)
+        if ($badCase -eq 'UNKNOWN_FIELD') {
+            $badField[5] = $badField[5].Replace($fieldReasons[3], 'PDF_G48_AMOUNT_REVIEW')
+        } else {
+            $badField[1] = $badField[1].Replace('SALARY_ONLY_HYPOTHESIS',$fieldReasons[0])
+        }
+        [IO.File]::WriteAllLines($fieldPath, [string[]]$badField, [Text.Encoding]::ASCII)
+        if ([bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$fieldPath))) {
+            throw 'BATCH_NUMERIC_REASON_SCOPE_EXPANDED'
+        }
+        Assert-Value $batchSheet.Range('I6').Value2 55000 'Prior valid row preserved'
+        if (-not ([string]$batchSheet.Range('K10').Value2).Contains($fieldLabels[3])) {
+            throw 'BATCH_FIELD_HOLD_ROLLBACK_LOST'
+        }
+    }
     # Client case files must never contain unrelated bulk salary rows.
     $leakTarget = Join-Path $dir 'must-not-leak-other-taxpayers.xlsm'
     Assert-Value ([bool]($excel.Run('TaxLawUpdater.TrySaveCaseToFileForTest', $leakTarget))) $false 'Case save refuses a nonempty bulk list'
