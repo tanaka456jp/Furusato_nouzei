@@ -1,0 +1,156 @@
+{
+  "pins": {
+    "research_r8_personal_salary_check.py": "7615a584714e3318863960b86807cf51c3ce25d4",
+    "test_research_r8_personal_salary_check.py": "1bc08cba2012272fffb77e737f4847664af08e85",
+    "research_r8_personal_facts.py": "3822bc1c119b49eb0c143f1d33856efa7299afef",
+    "research_r8_personal_relief.py": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+    "research_kyoto_r9_levy_exemption.py": "2adf0cced3479e5a0de8a4668242efefd2d9eb2d",
+    "audit_salary_donation_limit.py": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+    "audit_withholding_reconciliation.py": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+  },
+  "counts": {
+    "numeric": 22437,
+    "zero_national_positive_resident": 3901,
+    "rejection": 94,
+    "jan1_exemption_numeric": 63,
+    "dependent_fact_rejection": 4,
+    "family_fact_rejection": 4,
+    "additional_scope_rejection": 4
+  },
+  "errors": [],
+  "dependent_fact_conflicts_accepted": [],
+  "examples": [
+    {
+      "gross": 1500000,
+      "social": 200000,
+      "case": "none",
+      "national": 0,
+      "resident": 10500,
+      "actual": {
+        "status": "REFERENCE_CROSSCHECK_ONLY",
+        "authority": "NONE",
+        "donation_limit": "NOT_EVALUATED",
+        "salary_income": 760000,
+        "national_deductions": 1240000,
+        "national_taxable": 0,
+        "year_end_tax": 0,
+        "source_tax": "MATCH",
+        "resident_deductions": 630000,
+        "resident_taxable": 130000,
+        "resident_income_levy_parts": [
+          8400,
+          2100
+        ],
+        "resident_income_levy": 10500,
+        "statutory_income_levy_non_taxable": false,
+        "filing_or_one_stop_tax_credit": "NOT_EVALUATED"
+      }
+    },
+    {
+      "gross": 2090000,
+      "social": 40000,
+      "case": "widow",
+      "national": 0,
+      "resident": 0,
+      "actual": {
+        "status": "REFERENCE_CROSSCHECK_ONLY",
+        "authority": "NONE",
+        "donation_limit": "NOT_EVALUATED",
+        "salary_income": 1350000,
+        "national_deductions": 1350000,
+        "national_taxable": 0,
+        "year_end_tax": 0,
+        "source_tax": "MATCH",
+        "resident_deductions": 730000,
+        "resident_taxable": 620000,
+        "resident_income_levy_parts": [
+          0,
+          0
+        ],
+        "resident_income_levy": 0,
+        "statutory_income_levy_non_taxable": true,
+        "filing_or_one_stop_tax_credit": "NOT_EVALUATED"
+      }
+    },
+    {
+      "gross": 2090001,
+      "social": 40000,
+      "case": "widow",
+      "national": 0,
+      "resident": 59000,
+      "actual": {
+        "status": "REFERENCE_CROSSCHECK_ONLY",
+        "authority": "NONE",
+        "donation_limit": "NOT_EVALUATED",
+        "salary_income": 1350001,
+        "national_deductions": 1350000,
+        "national_taxable": 0,
+        "year_end_tax": 0,
+        "source_tax": "MATCH",
+        "resident_deductions": 730000,
+        "resident_taxable": 620000,
+        "resident_income_levy_parts": [
+          47200,
+          11800
+        ],
+        "resident_income_levy": 59000,
+        "statutory_income_levy_non_taxable": false,
+        "filing_or_one_stop_tax_credit": "NOT_EVALUATED"
+      }
+    },
+    {
+      "gross": 2260000,
+      "social": 130000,
+      "case": "mother",
+      "national": 0,
+      "resident": 59100,
+      "actual": {
+        "status": "REFERENCE_CROSSCHECK_ONLY",
+        "authority": "NONE",
+        "donation_limit": "NOT_EVALUATED",
+        "salary_income": 1502000,
+        "national_deductions": 1520000,
+        "national_taxable": 0,
+        "year_end_tax": 0,
+        "source_tax": "MATCH",
+        "resident_deductions": 860000,
+        "resident_taxable": 642000,
+        "resident_income_levy_parts": [
+          47300,
+          11800
+        ],
+        "resident_income_levy": 59100,
+        "statutory_income_levy_non_taxable": false,
+        "filing_or_one_stop_tax_credit": "NOT_EVALUATED"
+      }
+    },
+    {
+      "gross": 2260000,
+      "social": 130000,
+      "case": "father",
+      "national": 0,
+      "resident": 61100,
+      "actual": {
+        "status": "REFERENCE_CROSSCHECK_ONLY",
+        "authority": "NONE",
+        "donation_limit": "NOT_EVALUATED",
+        "salary_income": 1502000,
+        "national_deductions": 1520000,
+        "national_taxable": 0,
+        "year_end_tax": 0,
+        "source_tax": "MATCH",
+        "resident_deductions": 860000,
+        "resident_taxable": 642000,
+        "resident_income_levy_parts": [
+          48900,
+          12200
+        ],
+        "resident_income_levy": 61100,
+        "statutory_income_levy_non_taxable": false,
+        "filing_or_one_stop_tax_credit": "NOT_EVALUATED"
+      }
+    }
+  ],
+  "scope": "Synthetic salary-only/no other deductions/credits, official numeric model; no documents/UI/real donation limit",
+  "verdict": "LIMITED_REVIEWED"
+}
