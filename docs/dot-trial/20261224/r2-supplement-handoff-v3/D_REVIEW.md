@@ -1,0 +1,2 @@
+# D 独立審査（限定）
+固定dedicated d003540da、R2 7320f1f、V2/V3対象3 blob及び両比較環境の固定62ファイルを実ファイルGit ID照合。内部6.2 Astra/Ultra指定1体、実モデルbackend・利用枠/費用テレメトリ未確認。2年×独自給与3×G47条件3×控除3；独自給与・源泉・住民控除の期待値を別式で用意。618/618一致、内訳54 supported-auto,54 neutral-combination,432 inconsistent-or-malformed,48 direct-source-boundary,30 direct-narrow。V2不一致90（automatic72/direct18）、V3 0。G47陽性の先行家族HOLD維持。D_CROSS.py/D_V2.json/D_V3.jsonに再現。V3の対象3ファイル統合と試験範囲 LIMITED_REVIEWED、実Excel/Windows/PDF抽出/11名/Web/税務最終は対象外。ROOT_EDITOR_FOLLOWUPは別の本体発見で独立再審査未実施、正式受入HOLD。

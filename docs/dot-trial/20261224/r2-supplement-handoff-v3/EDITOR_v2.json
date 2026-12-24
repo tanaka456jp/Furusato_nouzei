@@ -1,0 +1,30 @@
+{
+  "control": {
+    "initial_status": "AUTO_REFERENCE",
+    "initial_reason": "SALARY_ONLY_ASSUMED;LOCAL_TAX_RESIDENCE_UNCONFIRMED;NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED;NO_OTHER_CREDITS_ASSUMED;NO_TAX_RETURN_ONE_STOP_ASSUMED;MUNICIPALITY_RATE_UNCERTAIN",
+    "source_warnings": [],
+    "editor_original_g27_available": false,
+    "unchanged_editor_recalc": {
+      "STATUS": "PROVISIONAL",
+      "REASON": "EDIT_SCENARIO",
+      "REFERENCE_LIMIT": "157000",
+      "FILING_LIMIT": "",
+      "SOURCE_TAX": "631400",
+      "TOTAL_DEDUCTIONS": "1820000"
+    }
+  },
+  "printed_g27_unmatched": {
+    "initial_status": "AUTO_REFERENCE",
+    "initial_reason": "SALARY_ONLY_ASSUMED;LOCAL_TAX_RESIDENCE_UNCONFIRMED;NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED;NO_OTHER_CREDITS_ASSUMED;NO_TAX_RETURN_ONE_STOP_ASSUMED;MUNICIPALITY_RATE_UNCERTAIN",
+    "source_warnings": [],
+    "editor_original_g27_available": false,
+    "unchanged_editor_recalc": {
+      "STATUS": "PROVISIONAL",
+      "REASON": "EDIT_SCENARIO",
+      "REFERENCE_LIMIT": "157000",
+      "FILING_LIMIT": "",
+      "SOURCE_TAX": "631400",
+      "TOTAL_DEDUCTIONS": "1820000"
+    }
+  }
+}

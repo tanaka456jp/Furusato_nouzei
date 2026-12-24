@@ -1,0 +1,1 @@
+{"cases": {"supported-auto": 54, "neutral-combination": 54, "inconsistent-or-malformed": 432, "direct-source-boundary": 48, "direct-narrow": 30}, "mismatches": 90, "mismatch_groups": {"inconsistent-or-malformed": 72, "direct-narrow": 18}, "unsafe_status": 72}
