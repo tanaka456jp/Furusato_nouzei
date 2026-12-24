@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "scope": "Furusato native reader: last page with a single occupied half following an established landscape double-slip page, synthetic only",
+  "branch": "dots/furusato-excel-autonomous-20261219",
+  "parent": "93710d12d659fbfbee47a71571d64e13a0a75313",
+  "other_refs_observed": {
+    "main": "7c502c997c2851f50398a9a2df831156c8b3ae51",
+    "formal_pr9": "4c911faf1b23d28625535a249ec526272535d027",
+    "separate_r2": "ce1e08e6ba51fbcc43b47a547ba535455c21ddbb"
+  },
+  "candidate": {
+    "tools/two_up_withholding.py": {
+      "old": "77fe0ddf24c121ed4871b71e58259e3bad02e671",
+      "new": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "bytes": 61394
+    },
+    "tools/withholding_reader.py": {
+      "old": "a0535d0a2d280cb2d7f2f81b1b03d2c0e404d30e",
+      "new": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "bytes": 61048
+    },
+    "tools/test_terminal_single_spread.py": {
+      "old": null,
+      "new": "f9a5cf751020763f219e1cc8fe289a0e0531bf2a",
+      "bytes": 10579
+    },
+    "tools/test_withholding_reader.py": {
+      "old": "7ff6293f354a5465b3affd9338bf3f1c5d29848b",
+      "new": "73fa76b90fa4059bdf97206d38e723dd3ebedcaa",
+      "bytes": 88164
+    }
+  },
+  "patch_sha256": "886280d56fe59141ae573a872da6cc2c306272a797ec17373c657f5079659fb2",
+  "linux_environment": {
+    "python": "3.12.16",
+    "pypdfium2": "5.13.0",
+    "pymupdf": "1.26.6",
+    "pillow": "13.0.0",
+    "install_performed": false
+  },
+  "before": {
+    "final_left_and_right": 2,
+    "third_person_before": "AUTO_SOURCE_HOLD",
+    "earlier_siblings": "PROVISIONAL",
+    "new_tax_rule": false
+  },
+  "after": {
+    "unique_invented_names": 11,
+    "profiles": [
+      "five prior pairs + left final",
+      "five prior pairs + right final"
+    ],
+    "TSV_columns": 55,
+    "status": "PROVISIONAL for the positive controls, not acceptance of a taxpayer's tax value",
+    "ambiguous_count": "document output TSV unchanged on structural error",
+    "known_count_untrusted_occupied_ink": "only affected record HOLD/PAGE_READ_ERROR, previous rows preserved"
+  },
+  "tests": {
+    "formal_entrypoint": {
+      "command": "python -B tools/test_withholding_reader.py",
+      "status": "PASS",
+      "tests": 102,
+      "seconds": 73.886
+    },
+    "extra_modules": {
+      "cwd": "tools",
+      "command": "python -B -m unittest -v test_batch_field_number_hold_bridge test_batch_manual_edit test_native_amount_unavailable test_native_basic_amount test_native_form_frontiers test_native_hold_reason_labels test_native_income_adjustment test_native_personal_relief_unavailable test_withholding_cli_atomic test_withholding_bridge_atomic test_two_up_social_insurance_overlay",
+      "status": "PASS",
+      "tests": 91,
+      "seconds": 54.945
+    },
+    "distinct_pinned_unittest_methods": 193,
+    "explicit_loader_new_case_count": 6,
+    "discover_duplicate_via_old_entrypoint": 0,
+    "discover_direct_new_case_count": 6,
+    "extra_real_CLI_cases": {
+      "pass": 8,
+      "control_provisional": 2,
+      "source_uncertain_person_only_hold": 6
+    },
+    "fuzz_zero_patch_match": 4
+  },
+  "independent": {
+    "reviewer_D": {
+      "status": "REVIEWED only for pinned synthetic native terminal transport and row isolation",
+      "assertions_passed": 52
+    },
+    "root_independent_native_cases_passed": 36,
+    "previous_versions_rejected": [
+      "V2 hidden source digit",
+      "V3 tiny / anisotropic digits and crossing thin strike"
+    ]
+  },
+  "limits": {
+    "windows": "NOT_RUN",
+    "excel": "NOT_RUN",
+    "official_reader_package": "NOT_RUN",
+    "private_actual_11": "NOT_RUN",
+    "independent_tax_correctness": "NOT_REVIEWED",
+    "web_parity": "NOT_REVIEWED",
+    "arbitrary_pdf_semantics": "NOT_CLAIMED",
+    "workflows_or_runners_started": 0,
+    "formal_integration": "NOT_PERFORMED",
+    "charge_or_credits": "UNMEASURED",
+    "backend_identity": "UNCONFIRMED"
+  }
+}
