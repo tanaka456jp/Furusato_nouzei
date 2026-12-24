@@ -1,0 +1,6 @@
+{"side": 0, "type": "same", "status": "REJECTED", "source_unchanged": true}
+{"side": 0, "type": "hardlink", "status": "REJECTED", "source_unchanged": true}
+{"side": 0, "type": "symlink", "status": "REJECTED", "source_unchanged": true}
+{"side": 1, "type": "same", "status": "REJECTED", "source_unchanged": true}
+{"side": 1, "type": "hardlink", "status": "REJECTED", "source_unchanged": true}
+{"side": 1, "type": "symlink", "status": "REJECTED", "source_unchanged": true}

@@ -1,0 +1,13 @@
+{
+  "verdict": "REVIEWED for pinned synthetic terminal-native transport/row isolation only",
+  "asserted": 52,
+  "v3": "HOLD",
+  "physical_windows": "NOT_RUN",
+  "actual_11": "NOT_RUN",
+  "tax_correctness": "NOT_REVIEWED",
+  "source_blobs": [
+    "381b5258208771a7c8f48a66a41f4933af3fec75",
+    "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+    "f9a5cf751020763f219e1cc8fe289a0e0531bf2a"
+  ]
+}

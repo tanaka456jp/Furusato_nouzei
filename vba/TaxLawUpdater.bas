@@ -635,6 +635,22 @@ Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As St
     End Select
 End Function
 
+Private Function BatchYearOrderWarningClear(ByVal source As String) As Boolean
+    Dim warning As Variant, code As String, prefix As Variant
+    If Len(source) > 250 Then Exit Function
+    If Len(source) > 0 Then
+        For Each warning In Split(source, "|")
+            code = CStr(warning)
+            If Len(code) = 0 Or Len(code) > 64 Or code Like "*[!A-Z0-9_]*" Then Exit Function
+            For Each prefix In Array("INVALID_", "CONFLICT_", "AMBIGUOUS_", _
+                                     "UNSUPPORTED_", "YEAR_NOT_APPROVED")
+                If StrComp(Left$(code, Len(CStr(prefix))), CStr(prefix), vbBinaryCompare) = 0 Then Exit Function
+            Next prefix
+        Next warning
+    End If
+    BatchYearOrderWarningClear = True
+End Function
+
 Private Function BatchReasonLabel(ByVal code As String) As String
     Select Case code
         Case "AUTO_SOURCE_ASSUMPTION"
@@ -747,6 +763,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "手修正欄による試算／住宅控除の所得税・住民税配分を再計算"
         Case "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
             BatchReasonLabel = "手修正試算の住宅控除可能額を入力・確認してください"
+        Case "EDIT_SOURCE_YEAR_AFTER_TARGET"
+            BatchReasonLabel = "原票の年分が計算対象年より後です。「一括入力修正」で原票年・対象年を確認し再計算"
         Case "EDIT_SOURCE_TAX_MISMATCH"
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
@@ -1147,6 +1165,14 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
         End If
         If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then
             Err.Raise vbObjectError + 355, , "保留行に限度額が含まれています。"
+        End If
+        If CStr(pieces(9)) = "EDIT_SOURCE_YEAR_AFTER_TARGET" Then
+            If status <> "HOLD" Or Not withEdit Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由が不正です。"
+            If pieces(20) <> "2026" Or pieces(21) <> "2025" Or pieces(1) <> "2025" Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由と入力年が一致しません。"
+            If Not BatchYearOrderWarningClear(CStr(pieces(24))) Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由より優先する注意コードがあります。"
         End If
         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
             If status <> "PROVISIONAL" Or Not withEdit Or Not withFiling Or _

@@ -24,6 +24,7 @@ jobs:
         run: |
           python tools/test_batch_zero_filing_note.py
           python tools/test_batch_field_number_hold_bridge.py
+          python -m unittest discover -s tools -p test_edit_year_order_diagnostic.py
           python tools/test_low_blank_social_source.py
           python tools/test_native_basic_amount.py
           python tools/test_native_income_adjustment.py

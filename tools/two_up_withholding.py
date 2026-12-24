@@ -729,8 +729,173 @@ def personal_relief_flags(items, *, height, slot_bounds=None, page=None):
     return [("UNSUPPORTED_WIDOW_MARK_REVIEW", "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW")[seen[0]]]
 
 
-def detect(page, text_page):
-    """Return two form origins, None for single, or reject ambiguous layout."""
+def _blank_opposite_half(page, side, width, height):
+    """Prove the *unused* half is empty before treating a last spread as one.
+
+    This exception is intentionally narrower than ordinary two-up admission:
+    simple native text/paths in an origin-zero, unrotated page only. Even
+    invisible text, a full-width rule or a cropped XObject cannot stand in
+    for an empty half. Rendering is a second veto, not sole evidence.
+    """
+    import pypdfium2.raw as raw
+    try:
+        if (page.get_rotation() != 0 or
+                not all(tuple(box) == (0, 0, width, height) for box in
+                        (page.get_bbox(), page.get_mediabox(), page.get_cropbox())) or
+                raw.FPDFPage_GetAnnotCount(page) != 0):
+            return False
+        n = raw.FPDFPage_CountObjects(page)
+        if not 1 <= n <= 4096:
+            return False
+        seen = 0
+        for obj in page.get_objects(max_depth=1):
+            seen += 1
+            if obj.type not in (raw.FPDF_PAGEOBJ_TEXT, raw.FPDF_PAGEOBJ_PATH):
+                return False
+            left, bottom, right, top = obj.get_bounds()
+            if (not all(math.isfinite(v) for v in (left,bottom,right,top))
+                    or not 0 <= left <= right <= width or not 0 <= bottom <= top <= height
+                    or (right >= width/2 if side == 0 else left <= width/2)):
+                return False
+        if seen != n:
+            return False
+        bitmap = page.render(scale=1, may_draw_forms=False)
+        try:
+            with bitmap.to_pil() as image:
+                middle = image.width // 2
+                box = (middle, 0, image.width, image.height) if side == 0 else (0, 0, middle, image.height)
+                with image.crop(box) as other, other.convert("RGB") as rgb:
+                    return all(lo == hi == 255 for lo, hi in rgb.getextrema())
+        finally:
+            bitmap.close()
+    except (ValueError, RuntimeError, OSError, AttributeError):
+        return False
+
+
+class TerminalOrigin(float):
+    """An exact spread origin on the narrowly recognized terminal singleton."""
+
+
+def _terminal_glyph_visibility(page, text_page, path_boxes):
+    """Veto unreadable native type, strike-through and absent digit ink.
+
+    Narrow new print profile only; never infer a replacement value from
+    raster pixels. Source authenticity and general visual OCR are not proved.
+    """
+    import pypdfium2.raw as raw
+    from ctypes import byref
+    count = text_page.count_chars()
+    if not 0 < count <= 2500 or len(path_boxes) > 160:
+        return False
+    height = page.get_height()
+    occupied, numbers = [], []
+    for i in range(count):
+        cp = raw.FPDFText_GetUnicode(text_page, i)
+        if raw.FPDFText_IsGenerated(text_page,i) == 1:
+            continue
+        if not 0 < cp <= 0x10ffff:
+            return False
+        char = chr(cp)
+        if char.isspace():
+            continue
+        matrix = raw.FS_MATRIX()
+        if (not raw.FPDFText_GetMatrix(text_page, i, byref(matrix)) or
+                not all(math.isfinite(v) for v in (matrix.a,matrix.b,matrix.c,matrix.d)) or
+                matrix.a <= 0 or matrix.d <= 0 or abs(matrix.b) > 0.0001 or abs(matrix.c) > 0.0001):
+            return False
+        x,y,X,Y = text_page.get_charbox(i)
+        if not all(math.isfinite(v) for v in (x,y,X,Y)) or X-x < 0.3 or Y-y < 0.3:
+            return False
+        # Compare actual transformed ink extents, not just the declared
+        # font size. The test profile is a readable, horizontal form.
+        numeric = char.isdecimal()
+        if numeric and (X-x < 1.4 or Y-y < 3.2):
+            return False
+        box=(x,y,X,Y)
+        if any(px0 < X and px1 > x and py0 < Y and py1 > y
+               for px0,py0,px1,py1 in path_boxes):
+            return False
+        occupied.append((x,X,y,Y,i,numeric))
+        if numeric:
+            numbers.append(box)
+    if not numbers:
+        return False
+    active=[]
+    for x,X,y,Y,idx,numeric in sorted(occupied):
+        active=[q for q in active if q[1]-x > 0.2]
+        # Avoid reading multiple superimposed digit/text layers as one
+        # salary field. Touching adjacent glyphs are not superimposition.
+        if len(active)>160 or any((numeric or q[-1]) and min(Y,q[3])-max(y,q[2])>0.2
+                                  and min(X,q[1])-x>0.2 for q in active):
+            return False
+        active.append((x,X,y,Y,idx,numeric))
+    bitmap=page.render(scale=2,may_draw_forms=False)
+    try:
+        with bitmap.to_pil() as image, image.convert("L") as gray:
+            for x,y,X,Y in numbers:
+                box=(math.floor(x*2),math.floor((height-Y)*2),
+                     math.ceil(X*2),math.ceil((height-y)*2))
+                with gray.crop(box) as roi:
+                    hist=roi.histogram()
+                    if sum(hist[:128]) < 3 or hist[255] == 0:
+                        return False
+    finally:
+        bitmap.close()
+    return True
+
+
+def _plain_terminal_ink(page, text_page):
+    """New singleton read path only: require plain, opaque printed objects.
+
+    Object location proves the number of templates, not the visibility of
+    the numbers. White or invisible native text may still be extractable.
+    Keep such a taxpayer as one review row without reading their amounts.
+    This is a conservative supported print profile, not OCR or authenticity.
+    """
+    from ctypes import byref, c_float, c_int, c_uint
+    import pypdfium2.raw as raw
+
+    def black(getter, obj):
+        rgba = [c_uint() for _ in range(4)]
+        return (getter(obj, *(byref(c) for c in rgba)) and
+                [c.value for c in rgba] == [0, 0, 0, 255])
+
+    try:
+        path_boxes = []
+        for obj in page.get_objects(max_depth=1):
+            active = c_int()
+            clip = raw.FPDFPageObj_GetClipPath(obj)
+            if (not raw.FPDFPageObj_GetIsActive(obj, byref(active)) or not active.value
+                    or raw.FPDFPageObj_CountMarks(obj) != 0
+                    or raw.FPDFPageObj_HasTransparency(obj)
+                    or (clip and raw.FPDFClipPath_CountPaths(clip) > 0)):
+                return False
+            if obj.type == raw.FPDF_PAGEOBJ_TEXT:
+                if (raw.FPDFTextObj_GetTextRenderMode(obj) != raw.FPDF_TEXTRENDERMODE_FILL
+                        or not black(raw.FPDFPageObj_GetFillColor, obj)):
+                    return False
+            elif obj.type == raw.FPDF_PAGEOBJ_PATH:
+                fill, stroke, width = c_int(), c_int(), c_float()
+                if (not raw.FPDFPath_GetDrawMode(obj, byref(fill), byref(stroke))
+                        or fill.value != raw.FPDF_FILLMODE_NONE or not stroke.value
+                        or not black(raw.FPDFPageObj_GetStrokeColor, obj)
+                        or not raw.FPDFPageObj_GetStrokeWidth(obj, byref(width))
+                        or not 0 < width.value <= 1):
+                    return False
+                x,y,X,Y=obj.get_bounds()
+                # Expand conservatively; close but nonintersecting rules
+                # still qualify, a rule across a figure is not evidence.
+                w=width.value/2
+                path_boxes.append((x-w,y-w,X+w,Y+w))
+            else:
+                return False
+        return _terminal_glyph_visibility(page,text_page,path_boxes)
+    except (ValueError, RuntimeError, OSError, AttributeError):
+        return False
+
+
+def detect(page, text_page, *, terminal_after_pair=False):
+    """Return native spread origin(s), None for legacy single, or reject."""
     width, height = page.get_size()
     if not 0 <= text_page.count_chars() <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
@@ -738,14 +903,30 @@ def detect(page, text_page):
     title_count = text.count(TITLE)
     repeated_grid = all(text.count(label) >= 2 for label in
                         ("支払金額", "所得控除の額の合計額", "源泉徴収税額"))
+    halves = ((0, width/2), (width/2, width))
+    last_single = title_count == 1 and not repeated_grid
     if title_count < 2 and not repeated_grid:
-        return None
-    if (title_count != 2 or abs(width-841.89) > 2 or
+        if (not terminal_after_pair or not last_single
+                or abs(width-841.89) > 2 or abs(height-595.28) > 2):
+            return None
+        # Locate a complete native header in just one half. A portrait or
+        # whole-page single with different geometry stays on the old route.
+        half_texts = (compact(text_page.get_text_bounded(a, 0, b, height)) for a, b in halves)
+        occupied = [side for side, half_text in enumerate(half_texts)
+                    if all(label in half_text for label in (TITLE, *LABELS))]
+        if len(occupied) != 1:
+            return None
+        # Single-form machine field labels belong to a different reader.
+        # On a lookalike spread, never choose one of two field namespaces.
+        if re.search(r"G[0-9]{2}", text, flags=re.ASCII):
+            raise ValueError("UNVERIFIED_TERMINAL_FIELD_LAYOUT")
+        halves = (halves[occupied[0]],)
+    elif (title_count != 2 or abs(width-841.89) > 2 or
             abs(height-595.28) > 2):
         raise ValueError("UNSUPPORTED_MULTIFORM_LAYOUT")
     items = glyphs(text_page, height)
     shifts = []
-    for start, end in ((0, width/2), (width/2, width)):
+    for start, end in halves:
         half = compact(text_page.get_text_bounded(start, 0, end, height))
         if half.count(TITLE) != 1 or not all(label in half for label in LABELS):
             raise ValueError("UNSUPPORTED_MULTIFORM_LAYOUT")
@@ -770,7 +951,13 @@ def detect(page, text_page):
                 # Fixed structural diagnostic only; never include source text.
                 raise ValueError(f"UNSUPPORTED_MULTIFORM_GRID_ANCHOR_{anchor_index}")
         shifts.append(shift)
-    return shifts
+    if last_single and not _blank_opposite_half(page, occupied[0], width, height):
+        # The recognized terminal template is present, but we cannot count
+        # people safely. Never route an uncertain second half through the
+        # unrestricted whole-page parser. This is a document structure
+        # failure, not a zero limit or a confirmed one-person result.
+        raise ValueError("UNVERIFIED_TERMINAL_OPPOSITE_HALF")
+    return [TerminalOrigin(shifts[0])] if last_single else shifts
 
 
 def extract_modern_occupancy(items, shift, year, fields):

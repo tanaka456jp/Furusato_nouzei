@@ -495,12 +495,15 @@ def pdf_slip_slots(doc):
     """Logical source indices: physical pages in order, left then right."""
     from two_up_withholding import detect
     slots = []
+    previous_pair = False
     for index in range(len(doc)):
         page = doc[index]
         try:
             text_page = page.get_textpage()
             try:
-                shifts = detect(page, text_page)
+                shifts = detect(page, text_page, terminal_after_pair=(
+                    previous_pair and index == len(doc) - 1))
+                previous_pair = shifts is not None and len(shifts) == 2
                 slots.extend((index, shift) for shift in
                              (shifts if shifts is not None else (None,)))
             finally:
@@ -767,7 +770,11 @@ def pdf_content(path, page_number):
                 if not 0 <= text_page.count_chars() <= 100_000:
                     raise ValueError("PDF text length outside supported range")
                 if shift is not None:
-                    from two_up_withholding import extract as extract_two_up
+                    from two_up_withholding import TerminalOrigin, _plain_terminal_ink, extract as extract_two_up
+                    if isinstance(shift, TerminalOrigin) and not _plain_terminal_ink(page, text_page):
+                        # Count known; scope/appearance of this person's source
+                        # is not. Batch retains siblings and blanks this row.
+                        raise ValueError("UNVERIFIED_TERMINAL_PRINT")
                     year, fields, name, flags, hint, g26_review = extract_two_up(page, text_page, shift)
                     return {"year": year, "fields": fields, "name": name,
                             "flags": flags, "municipality_hint": hint, "g26_review": g26_review}

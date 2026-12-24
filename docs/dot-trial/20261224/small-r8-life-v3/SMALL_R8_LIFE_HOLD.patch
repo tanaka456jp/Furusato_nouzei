@@ -1,0 +1,120 @@
+--- a/tools/batch_source_deductions.py
++++ b/tools/batch_source_deductions.py
+@@ -26,9 +26,10 @@
+ def reviewed_family_details(fields, source_year, target_year):
+     """Do not guess a dependent's age or source/target eligibility.
+ 
+-    A general dependent may be 16-18 OR 23+, so a new-life premium in 2026
+-    needs an explicit 0/1 under-23 confirmation unless an under-16 or
+-    special dependent already proves the age condition.
++    A general dependent may be 16-18 OR 23+. Where the ordinary and
++    enhanced combined R8 deductions differ, explicit 0/1 under-23
++    confirmation is needed unless another reviewed dependent proves the
++    age condition. Equal amounts do not establish eligibility.
+     """
+     counts = {}
+     for key in _FAMILY_RATES:
+@@ -52,7 +53,16 @@
+     if (flag is None and counts["dependent_general_count"] > 0
+             and not known and fields.get("life_new", 0)
+             and 2026 in (source_year, target_year)):
+-        raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
++        # Unknown age matters only where the *combined* R8 national/local
++        # deduction changes. Compare both already-supported outcomes; do
++        # not assume eligibility, nor use a premium-size shortcut.
++        try:
++            ordinary = _life_deductions(fields, year=2026)
++            enhanced = _life_deductions(fields, year=2026, eligible_under23=True)
++        except (TypeError, ValueError):
++            raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW") from None
++        if ordinary != enhanced:
++            raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+     return {
+         "national": sum(counts[k] * v[0] for k, v in _FAMILY_RATES.items()),
+         "resident": sum(counts[k] * v[1] for k, v in _FAMILY_RATES.items()),
+@@ -121,7 +131,8 @@
+         raise
+     except (ValueError, TypeError):
+         raise MortgageDeductionError("MORTGAGE_LIFE_PREMIUM_REVIEW") from None
+-    if fields.get("life_deduction_reference", 0) != source_life:
++    source_life_reference = fields.get("life_deduction_reference", 0)
++    if type(source_life_reference) is not int or source_life_reference != source_life:
+         raise MortgageDeductionError("MORTGAGE_LIFE_PREMIUM_REVIEW")
+ 
+     quake = fields.get("earthquake_deduction_reference", 0)
+--- a/tools/test_batch_manual_edit.py
++++ b/tools/test_batch_manual_edit.py
+@@ -352,6 +352,46 @@
+         self.assertNotEqual(confirmed["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
+         self.assertEqual(confirmed["TOTAL_DEDUCTIONS"], "2110000")
+ 
++    def test_small_life_age_unknown_only_when_amounts_equal(self):
++        for premium, expected in ((1, "PROVISIONAL"), (20000, "PROVISIONAL"),
++                                  (20001, "PROVISIONAL"), (20002, "HOLD"),
++                                  (30000, "HOLD")):
++            for age in (None, 0, 1):
++                item = source()
++                item["fields"].update(life_new=premium, dependent_general_count=1)
++                if age is not None:
++                    item["fields"]["under23_life_eligible_flag"] = age
++                first = data_row(1, item)
++                inp, out = self.make_files([first, data_row(2, source())])
++                recalculate_file(inp, out)
++                with out.open(encoding="ascii", newline="") as stream:
++                    a, b = list(csv.DictReader(stream, delimiter="\t"))
++                self.assertEqual(a["STATUS"], expected if age is None else "PROVISIONAL",
++                                 (premium, age, a["REASON"]))
++                self.assertEqual(b["STATUS"], "PROVISIONAL")
++                self.assertEqual(a["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"], "" if age is None else str(age))
++                if a["STATUS"] == "HOLD":
++                    self.assertEqual(a["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
++                    self.assertEqual((a["REFERENCE_LIMIT"], a["FILING_LIMIT"]), ("", ""))
++
++    def test_r8_age_unknown_mixed_or_total_cap(self):
++        for amounts, expected in ((dict(life_new=10000, life_old=100000), "HOLD"),
++                                  (dict(life_new=80000,medical_care=80000,annuity_new=80000),
++                                   "PROVISIONAL")):
++            item = source()
++            item["fields"].update(dependent_general_count=1, **amounts)
++            inp, out = self.make_files([data_row(1,item),data_row(2,source())])
++            recalculate_file(inp,out)
++            with out.open(encoding="ascii",newline="") as stream:
++                a,b = list(csv.DictReader(stream,delimiter="\t"))
++            self.assertEqual(a["STATUS"],expected,a["REASON"])
++            self.assertEqual(b["STATUS"],"PROVISIONAL")
++            self.assertEqual(a["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"], "")
++            if expected == "HOLD":
++                self.assertEqual(a["REFERENCE_LIMIT"],"")
++            else:
++                self.assertEqual(a["TOTAL_DEDUCTIONS"],"2170000")
++
+     def test_invalid_family_count_does_not_affect_second_person(self):
+         first, second = data_row(1, source()), data_row(2, source())
+         first["EDIT_DEPENDENT_SPECIAL_COUNT"] = "31"
+--- a/tools/test_automatic_slip_reference.py
++++ b/tools/test_automatic_slip_reference.py
+@@ -66,6 +66,24 @@
+         self.assertGreater(trace["R_SPECIAL_RATIO_PPM"], 0)
+         self.assertEqual(trace["R_MODEL_LOCALITY"], "UNCERTAIN")
+         self.assertNotIn("name", str(trace).lower())
++
++    def test_small_r8_life_reference_requires_integer_evidence(self):
++        from audit_withholding_reconciliation import progressive_income_tax
++        for premium, invalid in ((1, True), (10000, 10000.0)):
++            total = 2050000 + premium
++            taxable = (5200000 - total) // 1000 * 1000
++            withheld = progressive_income_tax(taxable) * 1021 // 100000 * 100
++            item = source(year=2026, salary_gross=7000000,
++                          salary_reference=5200000, basic_reference=670000,
++                          social_insurance=1000000, dependent_general_count=1,
++                          life_new=premium, life_deduction_reference=premium,
++                          deductions_reference=total, income_tax_withheld=withheld)
++            good = make_automatic_reference(item, 2026)
++            self.assertEqual(good["status"], "AUTO_REFERENCE", good)
++            item["fields"]["life_deduction_reference"] = invalid
++            bad = make_automatic_reference(item, 2026)
++            self.assertEqual(bad, {"status":"HOLD", "reason":"MORTGAGE_LIFE_PREMIUM_REVIEW"})
++            self.assertNotIn("limit", bad)
+ 
+     def test_unverified_housing_is_hold_not_an_undiscounted_limit(self):
+         result = make_automatic_reference(

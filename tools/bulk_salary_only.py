@@ -77,6 +77,22 @@ def editor_warning_codes(warnings):
     return joined if len(joined) <= 250 else "INVALID_EDITOR_WARNING_OVERFLOW"
 
 
+def year_order_diagnostic_warnings_clear(value):
+    """New year-order reason cannot mask invalid or fatal editor warnings.
+
+    Validate the exact serialized code list; unknown source details must
+    never be inferred from this display-only diagnostic.
+    """
+    if type(value) is not str or len(value) > 250:
+        return False
+    if not value:
+        return True
+    fatal_prefixes = ("INVALID_", "CONFLICT_", "AMBIGUOUS_",
+                      "UNSUPPORTED_", "YEAR_NOT_APPROVED")
+    return all(re.fullmatch(r"[A-Z0-9_]{1,64}", code) and
+               not code.startswith(fatal_prefixes) for code in value.split("|"))
+
+
 def pack_editor_source(evidence, target_year):
     """Whitelisted, source-annotated inputs; never original PDF or address."""
     fields = evidence.get("fields") or {}
@@ -443,6 +459,14 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
                 raise ValueError("INVALID_BATCH_STATUS")
             if status == "HOLD" and row.get("REFERENCE_LIMIT") not in ("", None):
                 raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
+            if row.get("REASON") == "EDIT_SOURCE_YEAR_AFTER_TARGET" and (
+                    status != "HOLD" or not with_edit or
+                    any(type(row.get(k)) is not int
+                        for k in ("EDIT_SOURCE_YEAR", "EDIT_TARGET_YEAR", "YEAR")) or
+                    (row.get("EDIT_SOURCE_YEAR"), row.get("EDIT_TARGET_YEAR"), row.get("YEAR"))
+                    != (2026, 2025, 2025) or
+                    not year_order_diagnostic_warnings_clear(row.get("EDIT_WARNINGS"))):
+                raise ValueError("INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC")
             filing_only = row.get("REASON") == "EDIT_FIRST_YEAR_FILING_ONLY"
             if filing_only and (status != "PROVISIONAL" or not with_edit or
                     not with_filing or row.get("REFERENCE_LIMIT") not in ("", None) or

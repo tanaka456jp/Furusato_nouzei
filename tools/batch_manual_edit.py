@@ -13,7 +13,8 @@ from audit_salary_donation_limit import BASIC, independent_nta_fifth_table_salar
 from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
-    write_batch_bridge, pack_editor_source,
+    write_batch_bridge, pack_editor_source, editor_warning_codes,
+    year_order_diagnostic_warnings_clear,
 )
 from automatic_slip_reference import make_automatic_reference
 from batch_source_deductions import (
@@ -233,8 +234,15 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
         else:
             specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
-            row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
-                             else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+            if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+                    and type(record["year"]) is int and type(target) is int
+                    and record["year"] == 2026 and target == 2025
+                    and year_order_diagnostic_warnings_clear(
+                        editor_warning_codes(record.get("warnings")))):
+                row["REASON"] = "EDIT_SOURCE_YEAR_AFTER_TARGET"
+            else:
+                row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
+                                 else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     row.update(pack_editor_source(record, target))
     # Preserve the user's independent donation scenario across re-import.
     trial = record.get("filing_trial_donation")

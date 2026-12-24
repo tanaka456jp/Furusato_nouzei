@@ -77,6 +77,7 @@ jobs:
           python tools/test_native_hold_reason_labels.py
           python tools/test_native_personal_relief_unavailable.py --empty-native-fonts
           python tools/test_batch_field_number_hold_bridge.py
+          python -m unittest discover -s tools -p test_edit_year_order_diagnostic.py
           python tools/test_batch_mortgage_one_stop.py
           python tools/test_insurance_deductions.py
           python tools/test_reconcile_salary_only_from_slip.py
