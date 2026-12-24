@@ -1,0 +1,110 @@
+diff --git a/tools/automatic_slip_reference.py b/tools/automatic_slip_reference.py
+index b2bdfba..75ea108 100644
+--- a/tools/automatic_slip_reference.py
++++ b/tools/automatic_slip_reference.py
+@@ -205,6 +205,12 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+                     gross_source_income, projected_salary)
+             except MortgageDeductionError as exc:
+                 return hold(str(exc))
++        elif source_year == target_year == 2026 and nonbasic != social:
++            # A matched source withholding (G08), even zero, proves only
++            # arithmetic against G06. With no reviewed deduction detail,
++            # do not copy its unexplained surplus to resident-tax relief.
++            # No personal/family category is inferred from a residual.
++            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
+         resident_deductions = (mortgage_deductions["target_resident"]
+                                if mortgage_deductions is not None
+                                else nonbasic + 430_000)
+diff --git a/tools/test_automatic_slip_reference.py b/tools/test_automatic_slip_reference.py
+index b15127a..9113b03 100644
+--- a/tools/test_automatic_slip_reference.py
++++ b/tools/test_automatic_slip_reference.py
+@@ -48,6 +48,65 @@ class AutoReferenceTests(unittest.TestCase):
+         self.assertEqual(special["status"], "AUTO_REFERENCE")
+         self.assertIn("MUNICIPALITY_RATE_UNCERTAIN", special["reason"])
+ 
++    def test_r8_unexplained_g06_never_infers_personal_relief(self):
++        from audit_salary_donation_limit import BASIC, independent_nta_fifth_table_salary_income
++        from audit_withholding_reconciliation import progressive_income_tax, reconcile
++        # Synthetic cases include low income/zero withholding and positive
++        # withholding. The same residual can have several explanations.
++        # Amount 270k/350k is never proof of a widow or single parent.
++        for gross in (2_000_000, 4_000_000, 7_000_000):
++            salary = independent_nta_fifth_table_salary_income(2026, gross)
++            basic = next(v for ceiling, v in BASIC[2026] if salary <= ceiling)
++            for extra in (0, 1, 100_000, 270_000, 350_000, 380_000):
++                with self.subTest(gross=gross, extra=extra):
++                    total = basic + 300_000 + extra
++                    taxable = max(0, salary - total) // 1000 * 1000
++                    withheld = progressive_income_tax(taxable) * 1021 // 100000 * 100
++                    item = source(year=2026, salary_gross=gross,
++                                  salary_reference=salary, basic_reference=basic,
++                                  social_insurance=300_000, income_adjustment=0,
++                                  deductions_reference=total, income_tax_withheld=withheld)
++                    self.assertEqual(reconcile(2026, item["fields"])["source_tax"], "MATCH")
++                    for fmt in ("PDF_TEXT", "STRUCTURED_JSON"):
++                        item["format"] = fmt
++                        result = make_automatic_reference(item, 2026)
++                        if extra:
++                            self.assertEqual(result, {"status": "HOLD",
++                                              "reason": "MORTGAGE_DEDUCTION_DETAIL_REVIEW"})
++                        else:
++                            self.assertEqual(result["status"], "AUTO_REFERENCE", result)
++                            self.assertEqual(result["report_trace"]["R_RESIDENT_DEDUCTIONS"], 730_000)
++        # The R7 to R8 provisional carry-forward path is an existing,
++        # separate hypothesis, not admission of same-year R8 relief.
++        prior = make_automatic_reference(source(), 2026)
++        self.assertEqual(prior["status"], "AUTO_REFERENCE")
++        self.assertIn("PRIOR_YEAR_CONDITIONS_CARRIED_FORWARD", prior["reason"])
++
++    def test_r8_unexplained_g06_batch_hold_has_no_limit_or_trace(self):
++        from bulk_salary_only import REPORT_COLUMNS, write_batch_bridge
++        import csv
++        valid = source(year=2026, salary_gross=2_000_000, salary_reference=1_260_000,
++                       basic_reference=1_040_000, social_insurance=300_000,
++                       deductions_reference=1_340_000, income_tax_withheld=0)
++        unknown = {**valid, "fields": {**valid["fields"],
++                                      "deductions_reference": 1_610_000}}
++        with patch("withholding_reader.pdf_page_count", return_value=3), \
++             patch("withholding_reader.extract", side_effect=[valid, unknown, valid]):
++            rows = all_page_rows(Path("synthetic.pdf"), target_year=2026)
++        self.assertEqual([r["STATUS"] for r in rows], ["PROVISIONAL", "HOLD", "PROVISIONAL"])
++        self.assertEqual(rows[0]["REFERENCE_LIMIT"], rows[2]["REFERENCE_LIMIT"])
++        self.assertEqual(rows[1]["REASON"], "MORTGAGE_DEDUCTION_DETAIL_REVIEW")
++        self.assertEqual(rows[1]["REFERENCE_LIMIT"], "")
++        self.assertEqual(rows[1]["FILING_LIMIT"], "")
++        self.assertTrue(all(rows[1][k] == "" for k in REPORT_COLUMNS))
++        with TemporaryDirectory() as folder:
++            target = Path(folder) / "batch.tsv"
++            write_batch_bridge(rows, target)
++            with target.open(encoding="ascii", newline="") as handle:
++                observed = list(csv.DictReader(handle, delimiter="\t"))
++        self.assertEqual(observed[1]["REFERENCE_LIMIT"], "")
++        self.assertEqual(observed[0]["REFERENCE_LIMIT"], observed[2]["REFERENCE_LIMIT"])
++
+     def test_old_fixture_conflicts_are_still_blocked_separately(self):
+         # Preserve the old mismatches as two negative controls, not a
+         # relaxed tolerance or an updated expected result for bad data.
+@@ -315,7 +374,22 @@ class AutoReferenceTests(unittest.TestCase):
+     def test_v4_mortgage_filing_amount_is_numeric_and_never_in_hold(self):
+         import csv
+         from bulk_salary_only import write_batch_bridge
++        # The historical generic fixture contains unexplained same-year
++        # G06 excess; preserve it as a negative control, not a real filing case.
++        from audit_withholding_reconciliation import progressive_income_tax
++        unexplained = source(year=2026)
++        tax = progressive_income_tax((unexplained["fields"]["salary_reference"]
++                    - unexplained["fields"]["deductions_reference"]) // 1000 * 1000)
++        unexplained["fields"]["income_tax_withheld"] = tax * 1021 // 100000 * 100
++        self.assertEqual(make_automatic_reference(unexplained, 2026),
++                         {"status": "HOLD", "reason": "MORTGAGE_DEDUCTION_DETAIL_REVIEW"})
++        # This transport-only positive fixture has exact basic/social-only G06
++        # and an independently reconstructed matching G08.
+         valid = source(year=2026)
++        f = valid["fields"]
++        f["deductions_reference"] = f["basic_reference"] + f["social_insurance"]
++        taxable = (f["salary_reference"] - f["deductions_reference"]) // 1000 * 1000
++        f["income_tax_withheld"] = progressive_income_tax(taxable) * 1021 // 100000 * 100
+         with patch("withholding_reader.pdf_page_count", return_value=2), \
+              patch("withholding_reader.extract", side_effect=[valid, valid]), \
+              patch("automatic_slip_reference.make_automatic_reference") as model:

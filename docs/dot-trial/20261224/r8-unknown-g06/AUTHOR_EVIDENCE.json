@@ -1,0 +1,26 @@
+{
+  "parent": "3f884e92372df9cf05644c568bbc39a4ba1f6888",
+  "patch_sha256": "317a42c27612c30dce1c60c7f816b0e43baa03668217d992dc23641dc7fba57c",
+  "candidates": {
+    "automatic_slip_reference.py": "75ea1084c1b29f5302965ec6fdba1883411dd018",
+    "test_automatic_slip_reference.py": "9113b0337a99ca564b535386a919ffd1bb5f7eca"
+  },
+  "fixed_blobs": {
+    "automatic_slip_reference.py": "b2bdfbabe7e56bfd707d2030a5e2680906a3bdb6",
+    "test_automatic_slip_reference.py": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c"
+  },
+  "before_after_actual_synthetic": {
+    "unmodified_exact_results": 810,
+    "existing_2025_or_prior_carry_unchanged": 756,
+    "total": 1134,
+    "same_year_r8_explained_unchanged": 54,
+    "same_year_unexplained_reference_removed": 324,
+    "zero_tax_removed": 132,
+    "positive_tax_removed": 192
+  },
+  "full_candidate_unittest": "139/139 PASS; see FULL_FINAL.log",
+  "source_review_only_vba": true,
+  "no_real_data": true,
+  "windows_excel": "NOT_RUN",
+  "reason": "Same-year R8 no-detail fallback only; no numerical limit if G06-G46 != G26. G08 match is not deduction-type proof. Existing explicit category branches and R7 projection unchanged. No personal status inferred, typed review research remains separate and not wired."
+}

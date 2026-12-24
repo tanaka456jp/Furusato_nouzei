@@ -205,6 +205,12 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                     gross_source_income, projected_salary)
             except MortgageDeductionError as exc:
                 return hold(str(exc))
+        elif source_year == target_year == 2026 and nonbasic != social:
+            # A matched source withholding (G08), even zero, proves only
+            # arithmetic against G06. With no reviewed deduction detail,
+            # do not copy its unexplained surplus to resident-tax relief.
+            # No personal/family category is inferred from a residual.
+            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
         resident_deductions = (mortgage_deductions["target_resident"]
                                if mortgage_deductions is not None
                                else nonbasic + 430_000)

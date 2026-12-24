@@ -1,0 +1,25 @@
+{
+  "base_product": "b2bdfbabe7e56bfd707d2030a5e2680906a3bdb6",
+  "product": "75ea1084c1b29f5302965ec6fdba1883411dd018",
+  "test": "9113b0337a99ca564b535386a919ffd1bb5f7eca",
+  "counts": {
+    "ordinary_unchanged": 140,
+    "ordinary_numeric_unchanged": 140,
+    "unexplained_hold": 700,
+    "withholding_zero_hold": 200,
+    "old_numeric_now_held": 700,
+    "withholding_positive_hold": 500,
+    "prior_year_unchanged": 224,
+    "prior_year_number_unchanged": 224,
+    "earlier_error_order_unchanged": 6,
+    "detailed_verified_number_unchanged": 7,
+    "detailed_residual_hold_unchanged": 6,
+    "old_transport_fixture_explicit_negative": 1,
+    "actual_mixed_tsv_rows": 8,
+    "actual_mixed_tsv_holds": 3
+  },
+  "scope": "LIMITED_SOURCE_DERIVED_SYNTHETIC_ONLY",
+  "actual_slips": "NOT_RUN",
+  "tax_acceptance": "NOT_RUN",
+  "windows_excel": "NOT_RUN"
+}
