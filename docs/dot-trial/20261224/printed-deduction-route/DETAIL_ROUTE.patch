@@ -1,0 +1,119 @@
+--- a/tools/automatic_slip_reference.py
++++ b/tools/automatic_slip_reference.py
+@@ -190,7 +190,21 @@
+             return hold("MORTGAGE_LIFE_PREMIUM_REVIEW")
+         # A verified family count requires recomputation of LOCAL deductions,
+         # never the source national nonbasic amount carried into local tax.
+-        family_details_entered = any(fields.get(k, 0) for k in (
++        # A printed G27, G45, G72 or G74 is evidence even if all other
++        # detailed fields are blank. Never let an unsupported claim take
++        # the no-detail shortcut. Only an absent field or a strict integer
++        # zero is neutral; False/0.0/null are not original numeric values.
++        detail_checks = (
++            ("life_deduction_reference", "MORTGAGE_LIFE_PREMIUM_REVIEW"),
++            ("old_long_premium_reference", "MORTGAGE_EARTHQUAKE_REVIEW"),
++            ("special_relative_count", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
++            ("special_relative_deduction_reference", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
++        )
++        for key, reason in detail_checks:
++            if key in fields and type(fields[key]) is not int:
++                return hold(reason)
++        printed_detail = any(fields.get(key, 0) != 0 for key, _ in detail_checks)
++        family_details_entered = printed_detail or any(fields.get(k, 0) for k in (
+             "under16_count", "dependent_general_count", "dependent_special_count",
+             "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+             "under23_life_eligible_flag",
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -119,7 +119,8 @@
+     "MULTIPAGE_SELECTED_PAGE_REVIEW", "INCOMPLETE_OR_UNVERIFIED",
+ }
+ COMPLEX_FIELDS = {
+-    "earthquake_paid", "earthquake_deduction_reference", "mortgage_credit",
++    "earthquake_paid", "earthquake_deduction_reference", "old_long_premium_reference",
++    "mortgage_credit",
+     "mortgage_possible_credit", "mortgage_claim_count",
+     "mortgage_occupancy_year", "spouse_income_reference",
+     "special_relative_count", "special_relative_deduction_reference",
+@@ -292,7 +293,8 @@
+     except ValueError:
+         row["REASON"] = "LIFE_PREMIUM_SINGLE_ONLY"
+         return row
+-    if fields.get("life_deduction_reference", 0) != national_life:
++    source_life = fields.get("life_deduction_reference", 0)
++    if type(source_life) is not int or source_life != national_life:
+         row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
+         return row
+     if fields["deductions_reference"] != fields["social_insurance"] + basic + national_life:
+--- a/tools/test_automatic_slip_reference.py
++++ b/tools/test_automatic_slip_reference.py
+@@ -25,6 +25,69 @@
+ 
+ 
+ class AutoReferenceTests(unittest.TestCase):
++    def test_printed_deduction_detail_cannot_bypass_review(self):
++        from withholding_reader import finish
++        reasons = {
++            "special_relative_count": "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
++            "special_relative_deduction_reference": "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
++            "old_long_premium_reference": "MORTGAGE_EARTHQUAKE_REVIEW",
++            "life_deduction_reference": "MORTGAGE_LIFE_PREMIUM_REVIEW",
++        }
++        r8 = source(year=2026, salary_gross=2_000_000, salary_reference=1_260_000,
++                    basic_reference=1_040_000, social_insurance=300_000,
++                    deductions_reference=1_340_000, income_tax_withheld=0)
++        for item, target in ((source(), 2025), (source(), 2026), (r8, 2026)):
++            base = finish(item["year"], item["fields"], "STRUCTURED_JSON")
++            original = make_automatic_reference(base, target)
++            self.assertEqual(original["status"], "AUTO_REFERENCE")
++            for key, code in reasons.items():
++                with self.subTest(year=item["year"], target=target, field=key):
++                    bad = finish(item["year"], {**item["fields"], key: 1}, "STRUCTURED_JSON")
++                    self.assertEqual(make_automatic_reference(bad, target),
++                                     {"status": "HOLD", "reason": code})
++                    empty = finish(item["year"], {**item["fields"], key: 0}, "STRUCTURED_JSON")
++                    self.assertEqual(make_automatic_reference(empty, target), original)
++                    for malformed in (None, False, 0.0, ""):
++                        raw = {**base, "fields": {**base["fields"], key: malformed}}
++                        self.assertEqual(make_automatic_reference(raw, target),
++                                         {"status": "HOLD", "reason": code})
++
++    def test_printed_details_real_json_reader_and_batch_isolation(self):
++        from withholding_reader import extract
++        from bulk_salary_only import REPORT_COLUMNS, evaluate_page, write_batch_bridge
++        import csv
++        base = source(year=2026, salary_gross=7_000_000,
++                      salary_reference=5_200_000, basic_reference=670_000,
++                      social_insurance=1_000_000, deductions_reference=1_670_000,
++                      income_tax_withheld=284_300)
++        # Five synthetic source documents, read through the actual JSON reader.
++        variants = ({}, {"special_relative_count": 1}, {"old_long_premium_reference": 2000},
++                    {"life_deduction_reference": 5000}, {})
++        with TemporaryDirectory() as tmp:
++            d = Path(tmp)
++            items = []
++            for i, extra in enumerate(variants):
++                p = d / f"person{i}.json"
++                p.write_text(json.dumps({"schema":"furusato-withholding/v1", "year":2026,
++                    "fields":{**base["fields"], **extra}}), encoding="utf-8")
++                items.append(extract(p))
++            # Batch PDF extraction is injected; actual routing and TSV writing run unchanged.
++            with patch("withholding_reader.pdf_page_count", return_value=len(items)), \
++                 patch("withholding_reader.extract", side_effect=items):
++                rows = all_page_rows(d / "synthetic.pdf", target_year=2026)
++            bridge = d / "rows.tsv"
++            write_batch_bridge(rows, bridge)
++            with bridge.open(encoding="ascii", newline="") as handle:
++                out = list(csv.DictReader(handle, delimiter="\t"))
++            self.assertEqual([r["STATUS"] for r in out], ["PROVISIONAL","HOLD","HOLD","HOLD","PROVISIONAL"])
++            self.assertEqual(out[0]["REFERENCE_LIMIT"], out[-1]["REFERENCE_LIMIT"])
++            for r in out[1:4]:
++                self.assertTrue(all(r[k] == "" for k in ("REFERENCE_LIMIT","FILING_LIMIT",*REPORT_COLUMNS)))
++            self.assertEqual(evaluate_page(1, items[2])["STATUS"], "HOLD")
++            for malformed in (False, 0.0):
++                bad = {**items[0], "fields":{**items[0]["fields"], "life_deduction_reference":malformed}}
++                self.assertEqual(evaluate_page(1, bad)["REASON"], "LIFE_DEDUCTION_NOT_RECONCILED")
++
+     def test_reading_alone_returns_2026_number_as_explicit_hypothesis(self):
+         result = make_automatic_reference(source(), 2026)
+         self.assertEqual(result["status"], "AUTO_REFERENCE")

@@ -190,7 +190,21 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             return hold("MORTGAGE_LIFE_PREMIUM_REVIEW")
         # A verified family count requires recomputation of LOCAL deductions,
         # never the source national nonbasic amount carried into local tax.
-        family_details_entered = any(fields.get(k, 0) for k in (
+        # A printed G27, G45, G72 or G74 is evidence even if all other
+        # detailed fields are blank. Never let an unsupported claim take
+        # the no-detail shortcut. Only an absent field or a strict integer
+        # zero is neutral; False/0.0/null are not original numeric values.
+        detail_checks = (
+            ("life_deduction_reference", "MORTGAGE_LIFE_PREMIUM_REVIEW"),
+            ("old_long_premium_reference", "MORTGAGE_EARTHQUAKE_REVIEW"),
+            ("special_relative_count", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
+            ("special_relative_deduction_reference", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
+        )
+        for key, reason in detail_checks:
+            if key in fields and type(fields[key]) is not int:
+                return hold(reason)
+        printed_detail = any(fields.get(key, 0) != 0 for key, _ in detail_checks)
+        family_details_entered = printed_detail or any(fields.get(k, 0) for k in (
             "under16_count", "dependent_general_count", "dependent_special_count",
             "dependent_elderly_count", "dependent_cohabiting_elderly_count",
             "under23_life_eligible_flag",

@@ -1,0 +1,35 @@
+.........................................................................................................................................E..E..........................................................
+======================================================================
+ERROR: test_special_relative_vba_bridge_contract (test_withholding_reader.WithholdingTest.test_special_relative_vba_bridge_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-checkout>/tools/test_withholding_reader.py", line 1142, in test_special_relative_vba_bridge_contract
+    code=(root/"vba"/"TaxLawUpdater.bas").read_text(encoding="utf-8")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-checkout>/vba/TaxLawUpdater.bas'
+
+======================================================================
+ERROR: test_vba_skips_warning_metadata_for_numeric_import (test_withholding_reader.WithholdingTest.test_vba_skips_warning_metadata_for_numeric_import)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-checkout>/tools/test_withholding_reader.py", line 795, in test_vba_skips_warning_metadata_for_numeric_import
+    code = (Path(__file__).resolve().parents[1] / "vba" / "TaxLawUpdater.bas").read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-checkout>/vba/TaxLawUpdater.bas'
+
+----------------------------------------------------------------------
+Ran 199 tests in 75.519s
+
+FAILED (errors=2)

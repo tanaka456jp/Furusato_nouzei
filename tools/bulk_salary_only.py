@@ -119,7 +119,8 @@ ALLOWED_SOURCE_WARNINGS = {
     "MULTIPAGE_SELECTED_PAGE_REVIEW", "INCOMPLETE_OR_UNVERIFIED",
 }
 COMPLEX_FIELDS = {
-    "earthquake_paid", "earthquake_deduction_reference", "mortgage_credit",
+    "earthquake_paid", "earthquake_deduction_reference", "old_long_premium_reference",
+    "mortgage_credit",
     "mortgage_possible_credit", "mortgage_claim_count",
     "mortgage_occupancy_year", "spouse_income_reference",
     "special_relative_count", "special_relative_deduction_reference",
@@ -292,7 +293,8 @@ def evaluate_page(page: int, evidence: dict) -> dict:
     except ValueError:
         row["REASON"] = "LIFE_PREMIUM_SINGLE_ONLY"
         return row
-    if fields.get("life_deduction_reference", 0) != national_life:
+    source_life = fields.get("life_deduction_reference", 0)
+    if type(source_life) is not int or source_life != national_life:
         row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
         return row
     if fields["deductions_reference"] != fields["social_insurance"] + basic + national_life:

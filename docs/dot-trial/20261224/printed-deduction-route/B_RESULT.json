@@ -1,0 +1,245 @@
+{
+  "selected_tests": "======================================================================\nERROR: test_actual_static_guards_against_independent_visibility_table (test_batch_zero_filing_note.BatchFilingNote.test_actual_static_guards_against_independent_visibility_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated-checkout>/tools/test_batch_zero_filing_note.py\", line 34, in test_actual_static_guards_against_independent_visibility_table\n    code=label_predicate()\n         ^^^^^^^^^^^^^^^^^\n  File \"<isolated-checkout>/tools/test_batch_zero_filing_note.py\", line 14, in label_predicate\n    vba=(Path(__file__).resolve().parents[1]/\"vba\"/\"TaxLawUpdater.bas\").read_text()\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<python-stdlib>/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<python-stdlib>/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '<isolated-checkout>/vba/TaxLawUpdater.bas'\n\n======================================================================\nERROR: test_vba_has_fail_closed_label_and_checks_before_render (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_vba_has_fail_closed_label_and_checks_before_render)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated-checkout>/tools/test_edit_year_order_diagnostic.py\", line 119, in test_vba_has_fail_closed_label_and_checks_before_render\n    src = (Path(__file__).resolve().parents[1]/\"vba\"/\"TaxLawUpdater.bas\").read_text()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<python-stdlib>/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<python-stdlib>/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '<isolated-checkout>/vba/TaxLawUpdater.bas'\n\n----------------------------------------------------------------------\nRan 138 tests in 8.255s\n\nFAILED (errors=2)\n",
+  "paired_cli": [
+    {
+      "source": 2025,
+      "target": 2025,
+      "field": "special_relative_count",
+      "value": 1,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2025,
+      "field": "special_relative_deduction_reference",
+      "value": 120000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2025,
+      "field": "life_deduction_reference",
+      "value": 19000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_LIFE_PREMIUM_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2025,
+      "field": "old_long_premium_reference",
+      "value": 8000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_EARTHQUAKE_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2025,
+      "field": "life_deduction_reference",
+      "value": 0,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2026,
+      "field": "special_relative_count",
+      "value": 1,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2026,
+      "field": "special_relative_deduction_reference",
+      "value": 120000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2026,
+      "field": "life_deduction_reference",
+      "value": 19000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_LIFE_PREMIUM_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2026,
+      "field": "old_long_premium_reference",
+      "value": 8000,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_EARTHQUAKE_REVIEW"
+      ]
+    },
+    {
+      "source": 2025,
+      "target": 2026,
+      "field": "life_deduction_reference",
+      "value": 0,
+      "old": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ],
+      "new": [
+        "AUTO_REFERENCE",
+        119000,
+        null
+      ]
+    },
+    {
+      "source": 2026,
+      "target": 2026,
+      "field": "special_relative_count",
+      "value": 1,
+      "old": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2026,
+      "target": 2026,
+      "field": "special_relative_deduction_reference",
+      "value": 120000,
+      "old": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_FAMILY_DEDUCTION_REVIEW"
+      ]
+    },
+    {
+      "source": 2026,
+      "target": 2026,
+      "field": "life_deduction_reference",
+      "value": 19000,
+      "old": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_LIFE_PREMIUM_REVIEW"
+      ]
+    },
+    {
+      "source": 2026,
+      "target": 2026,
+      "field": "old_long_premium_reference",
+      "value": 8000,
+      "old": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ],
+      "new": [
+        "HOLD",
+        null,
+        "MORTGAGE_EARTHQUAKE_REVIEW"
+      ]
+    },
+    {
+      "source": 2026,
+      "target": 2026,
+      "field": "life_deduction_reference",
+      "value": 0,
+      "old": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ],
+      "new": [
+        "AUTO_REFERENCE",
+        13000,
+        null
+      ]
+    }
+  ]
+}
