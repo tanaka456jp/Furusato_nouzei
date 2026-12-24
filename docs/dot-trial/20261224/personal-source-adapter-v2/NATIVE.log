@@ -1,0 +1,29 @@
+test_actual_exemption (test_review_personal_salary_source.SourceReview.test_actual_exemption) ... ok
+test_cli_duplicate_key_and_success (test_review_personal_salary_source.SourceReview.test_cli_duplicate_key_and_success) ... ok
+test_fatal_raw_shapes (test_review_personal_salary_source.SourceReview.test_fatal_raw_shapes) ... ok
+test_reviews_and_recomputed_mismatches (test_review_personal_salary_source.SourceReview.test_reviews_and_recomputed_mismatches) ... ok
+test_source_pin_changes_no_implicit_confirmation (test_review_personal_salary_source.SourceReview.test_source_pin_changes_no_implicit_confirmation) ... ok
+test_zero_source_not_zero_resident (test_review_personal_salary_source.SourceReview.test_zero_source_not_zero_resident) ... ok
+test_source_and_subject_mismatch_rejected (test_research_r8_personal_salary_check.SalaryPersonalCrosscheck.test_source_and_subject_mismatch_rejected) ... ok
+test_special_non_tax_boundary (test_research_r8_personal_salary_check.SalaryPersonalCrosscheck.test_special_non_tax_boundary) ... ok
+test_widow_zero_source_and_local_positive (test_research_r8_personal_salary_check.SalaryPersonalCrosscheck.test_widow_zero_source_and_local_positive) ... ok
+test_zero_source_nonzero_resident (test_research_r8_personal_salary_check.SalaryPersonalCrosscheck.test_zero_source_nonzero_resident) ... ok
+test_all_child_prerequisites_and_not_another_claim (test_research_r8_personal_facts.PersonalFactsTest.test_all_child_prerequisites_and_not_another_claim) ... ok
+test_combined_widow_amount_and_unknown (test_research_r8_personal_facts.PersonalFactsTest.test_combined_widow_amount_and_unknown) ... ok
+test_date_exact_and_no_mutation (test_research_r8_personal_facts.PersonalFactsTest.test_date_exact_and_no_mutation) ... ok
+test_de_facto_and_unknown (test_research_r8_personal_facts.PersonalFactsTest.test_de_facto_and_unknown) ... ok
+test_invalid_facts_hold_no_output (test_research_r8_personal_facts.PersonalFactsTest.test_invalid_facts_hold_no_output) ... ok
+test_r8_child_and_own_income_boundaries (test_research_r8_personal_facts.PersonalFactsTest.test_r8_child_and_own_income_boundaries) ... ok
+test_resident_exemption_date_not_deduction_date (test_research_r8_personal_facts.PersonalFactsTest.test_resident_exemption_date_not_deduction_date) ... ok
+test_roster_missing_is_not_absence_and_any_known_child_wins (test_research_r8_personal_facts.PersonalFactsTest.test_roster_missing_is_not_absence_and_any_known_child_wins) ... ok
+test_same_subject_and_known_same_date_conflict (test_research_r8_personal_facts.PersonalFactsTest.test_same_subject_and_known_same_date_conflict) ... ok
+test_widow_priority_and_history (test_research_r8_personal_facts.PersonalFactsTest.test_widow_priority_and_history) ... ok
+test_special_boundary_and_assistance (test_research_kyoto_r9_levy_exemption.KyotoExemption.test_special_boundary_and_assistance) ... ok
+test_thresholds (test_research_kyoto_r9_levy_exemption.KyotoExemption.test_thresholds) ... ok
+test_unapproved_inputs_hold (test_research_kyoto_r9_levy_exemption.KyotoExemption.test_unapproved_inputs_hold) ... ok
+test_unknown_does_not_hide_known_threshold (test_research_kyoto_r9_levy_exemption.KyotoExemption.test_unknown_does_not_hide_known_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.169s
+
+OK

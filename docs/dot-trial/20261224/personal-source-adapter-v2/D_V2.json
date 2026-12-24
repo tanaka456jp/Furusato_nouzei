@@ -1,0 +1,114 @@
+{
+  "product_blob": "63749bda5ab0326628da5aea21053764cf5ec0e0",
+  "fixture_blob": "c4ac35ba77a50d7b4d17ee1999ba2bdfb7f48e1b",
+  "groups": {
+    "numeric": 4332,
+    "rate_boundary": 330,
+    "baseline": 1,
+    "typed_raw_rejections": 69,
+    "old_pin_rejections": 8,
+    "subject_rejections": 4,
+    "income_rejections": 3,
+    "repinned_mismatch_rejections": 5,
+    "attestation_rejections": 20,
+    "jurisdiction_scope_rejections": 6,
+    "CLI": 5,
+    "detached_snapshot_mutation": 5,
+    "invalid_primitive_snapshot": 4
+  },
+  "status": {
+    "REFERENCE_NO_INCOME_LEVY": 1702,
+    "REFERENCE_NO_FULL_SPECIAL_CAP": 9,
+    "REFERENCE_SPECIAL_CAP_ONLY": 2952,
+    "HOLD": 115
+  },
+  "per_part_caps": {
+    "positive_both": 2961,
+    "aggregate_same_thousands": 2882,
+    "aggregate_higher_thousands": 79
+  },
+  "per_part_examples": [
+    {
+      "city": 71500,
+      "pref": 17800,
+      "ratio_ppm": 848950,
+      "separate": 22000,
+      "aggregate_only": 23000
+    },
+    {
+      "city": 71500,
+      "pref": 17800,
+      "ratio_ppm": 848950,
+      "separate": 22000,
+      "aggregate_only": 23000
+    },
+    {
+      "city": 64700,
+      "pref": 16100,
+      "ratio_ppm": 848950,
+      "separate": 20000,
+      "aggregate_only": 21000
+    },
+    {
+      "city": 64700,
+      "pref": 16100,
+      "ratio_ppm": 848950,
+      "separate": 20000,
+      "aggregate_only": 21000
+    }
+  ],
+  "dependency_blobs": {
+    "research_r8_personal_facts.py": "3822bc1c119b49eb0c143f1d33856efa7299afef",
+    "withholding_reader.py": "f8af8d0bcb1c719cd629c0a0ea83e88f244cbf3e",
+    "municipality_hint.py": "f6df4883075c802f7f1813c77396afa44cd70559",
+    "audit_withholding_reconciliation.py": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+    "recipient_name.py": "e54756a53755b64aed43f14551c6e283e951bd0c",
+    "research_r8_personal_relief.py": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+    "review_personal_salary_source.py": "63749bda5ab0326628da5aea21053764cf5ec0e0",
+    "audit_salary_donation_limit.py": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+    "research_r8_personal_salary_check.py": "7615a584714e3318863960b86807cf51c3ce25d4",
+    "research_kyoto_r9_levy_exemption.py": "2adf0cced3479e5a0de8a4668242efefd2d9eb2d"
+  },
+  "mismatches": [],
+  "baseline": {
+    "status": "REFERENCE_SPECIAL_CAP_ONLY",
+    "authority": "NONE",
+    "donation_limit": "NOT_EVALUATED",
+    "filing_limit": "NOT_EVALUATED",
+    "one_stop_limit": "NOT_EVALUATED",
+    "year_end_tax": 0,
+    "salary_income": 1440000,
+    "national_deductions": 1570000,
+    "resident_deductions": 910000,
+    "resident_taxable": 530000,
+    "resident_income_levy_parts": [
+      38400,
+      9600
+    ],
+    "resident_income_levy": 48000,
+    "statutory_income_levy_non_taxable": false,
+    "ratio_basis": -130000,
+    "special_ratio_ppm": 900000,
+    "city_special_cap": 7680,
+    "pref_special_cap": 1920,
+    "special_credit_boundary_reference": 12000,
+    "exact_actual_burden": "NOT_EVALUATED"
+  },
+  "sources": {
+    "NTA_R8_salary_and_quick_tax": "https://www.nta.go.jp/publication/pamph/koho/kurashi/html/02_1.htm",
+    "NTA_salary": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm",
+    "NTA_R8_basic": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm",
+    "NTA_year_end": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm",
+    "Kyoto_R9_reform": "https://www.city.kyoto.lg.jp/gyozai/page/0000354723.html",
+    "Kyoto_adjustment": "https://www.city.kyoto.lg.jp/gyozai/page/0000028147.html",
+    "Kyoto_non_taxable": "https://www.city.kyoto.lg.jp/gyozai/page/0000028121.html",
+    "Kyoto_donation_ratio": "https://www.city.kyoto.lg.jp/gyozai/page/0000054663.html",
+    "Kyoto_per_part_cap": "https://www.city.kyoto.lg.jp/gyozai/cmsfiles/contents/0000125/125883/03_R7shiminzei%28P8_28%29.pdf#page=14"
+  },
+  "scope": "Actual Linux Python, synthetic data; no real documents, Excel, Web, Windows or final donation burden. Independent reference uses explicit same-data and caps assumptions. Caller-managed subject/pin not authentication; mutation after primitive capture tested, untrusted concurrent writers during snapshot are not authenticated.",
+  "CSharp": "NOT_RUN",
+  "Windows": "NOT_RUN",
+  "Excel": "NOT_RUN",
+  "real_documents": "NOT_RUN",
+  "final_donation": "NOT_EVALUATED"
+}
