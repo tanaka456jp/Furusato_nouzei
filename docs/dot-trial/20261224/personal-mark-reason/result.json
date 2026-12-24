@@ -1,0 +1,440 @@
+{
+  "observed": "LIMITED_REVIEWED",
+  "cases": 38018,
+  "groups": {
+    "warn_combinations": 37888,
+    "bad_warning_type": 7,
+    "bridge_same_except_reason": 26,
+    "normal_preserved": 11,
+    "all_slots": 18,
+    "actual_status": 18,
+    "held_no_numbers": 15,
+    "changed_reason_accurate": 14,
+    "known_reason_actual": 15,
+    "static_VBA_literal": 5,
+    "VBA_remaining_identity": 1
+  },
+  "fail": [],
+  "examples": [
+    [
+      "blank",
+      1,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      []
+    ],
+    [
+      "widow",
+      1,
+      "HOLD",
+      "PDF_WIDOW_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    ],
+    [
+      "single-parent",
+      1,
+      "HOLD",
+      "PDF_SINGLE_PARENT_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    ],
+    [
+      "both",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    ],
+    [
+      "third-cell",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    ],
+    [
+      "outside",
+      1,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      []
+    ],
+    [
+      "vector",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    ],
+    [
+      "image",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    ],
+    [
+      "annotation",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    ],
+    [
+      "unknown mark",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    ],
+    [
+      "partial-anchor",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT"
+      ]
+    ],
+    [
+      "wide-check",
+      1,
+      "HOLD",
+      "PDF_RELIEF_MARK_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    ],
+    [
+      "blank-rule",
+      1,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      []
+    ],
+    [
+      "combined-left-0",
+      1,
+      "HOLD",
+      "PDF_WIDOW_AND_DEDUCTIONS_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    ],
+    [
+      "combined-left-0",
+      2,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-left-0",
+      3,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-0",
+      1,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-0",
+      2,
+      "HOLD",
+      "PDF_WIDOW_AND_DEDUCTIONS_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-0",
+      3,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-left-1",
+      1,
+      "HOLD",
+      "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    ],
+    [
+      "combined-left-1",
+      2,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-left-1",
+      3,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-1",
+      1,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-1",
+      2,
+      "HOLD",
+      "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    ],
+    [
+      "combined-right-1",
+      3,
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION",
+      [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      "conflicts",
+      1,
+      "HOLD",
+      "PDF_MULTIPLE_SOURCE_REVIEW",
+      [
+        "CONFLICT_income_tax_withheld",
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_G26_UNPARSED_AMOUNT",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    ]
+  ],
+  "changed": [
+    {
+      "label": "widow",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_WIDOW_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    },
+    {
+      "label": "single-parent",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_SINGLE_PARENT_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    },
+    {
+      "label": "both",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    },
+    {
+      "label": "third-cell",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    },
+    {
+      "label": "vector",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    },
+    {
+      "label": "image",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    },
+    {
+      "label": "annotation",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    },
+    {
+      "label": "unknown mark",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+      ]
+    },
+    {
+      "label": "partial-anchor",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT"
+      ]
+    },
+    {
+      "label": "wide-check",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_RELIEF_MARK_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW"
+      ]
+    },
+    {
+      "label": "combined-left-0",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_WIDOW_AND_DEDUCTIONS_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    },
+    {
+      "label": "combined-right-0",
+      "logical_slot": 2,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_WIDOW_AND_DEDUCTIONS_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_WIDOW_MARK_REVIEW"
+      ]
+    },
+    {
+      "label": "combined-left-1",
+      "logical_slot": 1,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    },
+    {
+      "label": "combined-right-1",
+      "logical_slot": 2,
+      "old": "AUTO_SOURCE_HOLD",
+      "new": "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW",
+      "warnings": [
+        "INCOMPLETE_OR_UNVERIFIED",
+        "MULTIPAGE_SELECTED_PAGE_REVIEW",
+        "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW",
+        "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+      ]
+    }
+  ],
+  "product": {
+    "bulk_salary_only.py": "1483359e9d78f7732a6f2a0731fbca8637299d2b",
+    "TaxLawUpdater.bas": "4201e4d252b25896ff2d871a871fd03aa1aa04bd"
+  },
+  "base": {
+    "bulk_salary_only.py": "02c93d6bbb2123fb0ed0044613e415e41132136a",
+    "TaxLawUpdater.bas": "60e673dc2f26905bf77cca38d8611f08d2a1939a"
+  },
+  "scope": "Observation-only wording. Existing HOLD unchanged; no assertion of eligibility or source arithmetic. Real native PDF synthetic fixtures, actual TSV writer and warning contract; not actual taxpayers/Windows/Excel execution."
+}

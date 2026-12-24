@@ -156,6 +156,30 @@ class NativePersonalReliefMarks(TestCase):
                 self.assertEqual(row["STATUS"], "HOLD")
                 self.assertEqual(row["REFERENCE_LIMIT"], "")
 
+
+    def test_personal_relief_reason_labels_are_observation_only(self):
+        for cell,reason in ((0,"PDF_WIDOW_MARK_REVIEW"),(1,"PDF_SINGLE_PARENT_MARK_REVIEW")):
+            evidence,row=self._single_result(((cell,"○"),))
+            self.assertEqual(row["STATUS"],"HOLD")
+            self.assertEqual(row["REASON"],reason)
+            self.assertEqual(row["REFERENCE_LIMIT"],"")
+            self.assertEqual(row["FILING_LIMIT"],"")
+        for marks in (((0,"○"),(1,"○")),((0,"vector"),),((0,"?"),)):
+            evidence,row=self._single_result(marks)
+            self.assertEqual(row["STATUS"],"HOLD")
+            self.assertEqual(row["REASON"],"PDF_RELIEF_MARK_REVIEW")
+            self.assertEqual(row["REFERENCE_LIMIT"],"")
+    def test_combined_relief_deduction_and_other_warning_diagnostics(self):
+        from bulk_salary_only import native_hold_reason
+        for flag,reason in [("UNSUPPORTED_WIDOW_MARK_REVIEW","PDF_WIDOW_AND_DEDUCTIONS_REVIEW"),
+                            ("UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW","PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW")]:
+            for fmt in ("PDF_TEXT","PDF_PAGE_SELECTED"):
+                warnings=[flag,"UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW","INCOMPLETE_OR_UNVERIFIED"]
+                self.assertEqual(native_hold_reason(dict(format=fmt,warnings=warnings)),reason)
+                for extra in ("INVALID_MULTIFORM_basic_reference","UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW","OTHER_UNKNOWN"):
+                    self.assertEqual(native_hold_reason(dict(format=fmt,warnings=warnings+[extra])),"PDF_MULTIPLE_SOURCE_REVIEW")
+            self.assertEqual(native_hold_reason(dict(format="STRUCTURED_JSON",warnings=[flag])),"AUTO_SOURCE_HOLD")
+
     def test_multiple_neighbor_or_unknown_marks_do_not_select_a_personal_category(self):
         for marks in (((0, "○"), (1, "○")), ((0, "?"),), ((2, "○"),)):
             with self.subTest(marks=marks):

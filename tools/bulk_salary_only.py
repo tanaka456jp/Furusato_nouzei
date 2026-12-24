@@ -164,6 +164,11 @@ def _life_deductions(fields: dict, *, year=2025, eligible_under23=False) -> tupl
 # known reader enums only: an unknown/free-text value is not shown verbatim.
 NATIVE_REVIEW_REASONS = {
     "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE": "PDF_RELIEF_TEXT_REVIEW",
+    "UNSUPPORTED_WIDOW_MARK_REVIEW": "PDF_WIDOW_MARK_REVIEW",
+    "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW": "PDF_SINGLE_PARENT_MARK_REVIEW",
+    "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT": "PDF_RELIEF_MARK_REVIEW",
+    "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS": "PDF_RELIEF_MARK_REVIEW",
+    "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW": "PDF_RELIEF_MARK_REVIEW",
     "UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE": "PDF_REMARKS_TEXT_REVIEW",
     "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED": "PDF_G26_INCLUDED_REVIEW",
     "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW": "PDF_G26_INCLUDED_REVIEW",
@@ -191,6 +196,14 @@ def native_hold_reason(evidence: dict) -> str:
     unknown = set(warnings) - NATIVE_REVIEW_REASONS.keys() - ALLOWED_SOURCE_WARNINGS
     if not known:
         return "AUTO_SOURCE_HOLD"
+    # A two-up source may additionally fail full G06 reconstruction.
+    # Name the observed mark and the deduction check together; never
+    # suppress a distinct or unrecognized warning or infer eligibility.
+    if unknown == {"UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"}:
+        if known == {"PDF_WIDOW_MARK_REVIEW"}:
+            return "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"
+        if known == {"PDF_SINGLE_PARENT_MARK_REVIEW"}:
+            return "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW"
     if unknown or len(known) > 1:
         return "PDF_MULTIPLE_SOURCE_REVIEW"
     return next(iter(known))
