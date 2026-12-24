@@ -664,6 +664,18 @@ jobs:
             throw 'PC1_SOURCE_ONLY_RECEIPT_NOT_SAFE_OR_NOT_PASSED'
           }
           'PC1 source-only synthetic Excel regression PASS. Product acceptance remains HOLD.' >> $env:GITHUB_STEP_SUMMARY
+          # Allow asynchronous COM shutdown to finish; never terminate any Excel process.
+          # The existing integration guards still independently require zero Excel processes.
+          if ('${{ github.event_name }}' -ceq 'pull_request' -and '${{ github.event.pull_request.number }}' -ceq '9') {
+            $shutdownDeadline = [DateTime]::UtcNow.AddSeconds(60)
+            while (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {
+              if ([DateTime]::UtcNow -ge $shutdownDeadline) {
+                throw 'INTEGRATION_EXCEL_BUSY_HOLD'
+              }
+              Start-Sleep -Seconds 2
+            }
+            Write-Host 'INTEGRATION_EXCEL_IDLE_AFTER_SOURCE_ONLY'
+          }
       - name: Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)
         id: integration_pretest
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.number == 9
