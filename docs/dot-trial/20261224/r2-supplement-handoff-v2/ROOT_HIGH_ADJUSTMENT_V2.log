@@ -1,0 +1,8 @@
+test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling (__main__.HighSalaryArithmeticTests.test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling) ... ok
+test_full_exact_or_no_adjustment_at_threshold_and_cap (__main__.HighSalaryArithmeticTests.test_full_exact_or_no_adjustment_at_threshold_and_cap) ... ok
+test_no_new_source_or_target_entitlement_from_arithmetic (__main__.HighSalaryArithmeticTests.test_no_new_source_or_target_entitlement_from_arithmetic) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.015s
+
+OK

@@ -1,0 +1,9 @@
+test_generic_problem_not_mislabelled_even_for_reverse_years (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_generic_problem_not_mislabelled_even_for_reverse_years) ... ok
+test_inconsistent_diagnostic_cannot_be_serialized (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_inconsistent_diagnostic_cannot_be_serialized) ... ok
+test_real_recalc_uses_reason_only_on_affected_row (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_real_recalc_uses_reason_only_on_affected_row) ... ok
+test_vba_has_fail_closed_label_and_checks_before_render (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_vba_has_fail_closed_label_and_checks_before_render) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.272s
+
+OK

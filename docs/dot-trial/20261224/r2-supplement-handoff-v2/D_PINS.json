@@ -1,0 +1,127 @@
+[
+  {
+    "label": "A",
+    "path": "tools/automatic_slip_reference.py",
+    "blob": "970d7bdd3078655c95c1d24711d6f71e5905059e"
+  },
+  {
+    "label": "A",
+    "path": "tools/batch_manual_edit.py",
+    "blob": "0ba2563c2beb477281e6099c22ee1547b7c7abd7"
+  },
+  {
+    "label": "A",
+    "path": "tools/batch_source_deductions.py",
+    "blob": "feccfeadf24b12c0b23842aba8f93805ba06d2fd"
+  },
+  {
+    "label": "A",
+    "path": "tools/bulk_salary_only.py",
+    "blob": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f"
+  },
+  {
+    "label": "A",
+    "path": "tools/test_automatic_slip_reference.py",
+    "blob": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c"
+  },
+  {
+    "label": "A",
+    "path": "tools/test_native_personal_relief.py",
+    "blob": "910147a270d5165a0813fda7cd83c2bca74b304b"
+  },
+  {
+    "label": "A",
+    "path": "tools/withholding_reader.py",
+    "blob": "86cb56b5c075ec1037cca6da56e75876fb0ef782"
+  },
+  {
+    "label": "A",
+    "path": "vba/TaxLawUpdater.bas",
+    "blob": "9a7558be2a70034c950aac1d76a81225e9ed7c5d"
+  },
+  {
+    "label": "B",
+    "path": "tools/automatic_slip_reference.py",
+    "blob": "75ea1084c1b29f5302965ec6fdba1883411dd018"
+  },
+  {
+    "label": "B",
+    "path": "tools/batch_manual_edit.py",
+    "blob": "eed9f98eedfb64df3f40bf303c805f52fda3e2af"
+  },
+  {
+    "label": "B",
+    "path": "tools/batch_source_deductions.py",
+    "blob": "017fa067c136e53e6c445c63bc12b4c4b9cc0d92"
+  },
+  {
+    "label": "B",
+    "path": "tools/bulk_salary_only.py",
+    "blob": "1483359e9d78f7732a6f2a0731fbca8637299d2b"
+  },
+  {
+    "label": "B",
+    "path": "tools/test_automatic_slip_reference.py",
+    "blob": "9113b0337a99ca564b535386a919ffd1bb5f7eca"
+  },
+  {
+    "label": "B",
+    "path": "tools/test_g47_family_reference.py",
+    "blob": "b6100bc000d0e1f190c80adc7e7405e818ff4cc9"
+  },
+  {
+    "label": "B",
+    "path": "tools/test_native_personal_relief.py",
+    "blob": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+  },
+  {
+    "label": "B",
+    "path": "tools/withholding_reader.py",
+    "blob": "f8af8d0bcb1c719cd629c0a0ea83e88f244cbf3e"
+  },
+  {
+    "label": "B",
+    "path": "vba/TaxLawUpdater.bas",
+    "blob": "4201e4d252b25896ff2d871a871fd03aa1aa04bd"
+  },
+  {
+    "label": "M",
+    "path": "tools/automatic_slip_reference.py",
+    "blob": "970d7bdd3078655c95c1d24711d6f71e5905059e"
+  },
+  {
+    "label": "M",
+    "path": "tools/batch_manual_edit.py",
+    "blob": "0ba2563c2beb477281e6099c22ee1547b7c7abd7"
+  },
+  {
+    "label": "M",
+    "path": "tools/batch_source_deductions.py",
+    "blob": "feccfeadf24b12c0b23842aba8f93805ba06d2fd"
+  },
+  {
+    "label": "M",
+    "path": "tools/bulk_salary_only.py",
+    "blob": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f"
+  },
+  {
+    "label": "M",
+    "path": "tools/test_automatic_slip_reference.py",
+    "blob": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c"
+  },
+  {
+    "label": "M",
+    "path": "tools/test_native_personal_relief.py",
+    "blob": "910147a270d5165a0813fda7cd83c2bca74b304b"
+  },
+  {
+    "label": "M",
+    "path": "tools/withholding_reader.py",
+    "blob": "86cb56b5c075ec1037cca6da56e75876fb0ef782"
+  },
+  {
+    "label": "M",
+    "path": "vba/TaxLawUpdater.bas",
+    "blob": "9a7558be2a70034c950aac1d76a81225e9ed7c5d"
+  }
+]

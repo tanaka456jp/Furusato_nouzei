@@ -1,0 +1,134 @@
+[
+  {
+    "name": "test_automatic_slip_reference.py",
+    "exit": 0,
+    "seconds": 0.393,
+    "output": "test_2026_mortgage_with_insurance_uses_distinct_resident_relief (__main__.AutoReferenceTests.test_2026_mortgage_with_insurance_uses_distinct_resident_relief) ... ok\ntest_batch_2026_reference_from_two_2025_pages_without_any_dialog (__main__.AutoReferenceTests.test_batch_2026_reference_from_two_2025_pages_without_any_dialog) ... ok\ntest_first_year_and_2022_mortgage_classes_fail_closed (__main__.AutoReferenceTests.test_first_year_and_2022_mortgage_classes_fail_closed) ... ok\ntest_local_json_cli_exports_auto_reference_and_no_identifier (__main__.AutoReferenceTests.test_local_json_cli_exports_auto_reference_and_no_identifier) ... ok\ntest_native_blank_g26_is_only_a_provisional_zero_hypothesis (__main__.AutoReferenceTests.test_native_blank_g26_is_only_a_provisional_zero_hypothesis) ... ok\ntest_no_numeric_for_wrong_year_or_incomplete_deductions (__main__.AutoReferenceTests.test_no_numeric_for_wrong_year_or_incomplete_deductions) ... ok\ntest_non_salary_facts_are_assumptions_never_certifications (__main__.AutoReferenceTests.test_non_salary_facts_are_assumptions_never_certifications) ... ok\ntest_numeric_trace_matches_the_same_selected_model (__main__.AutoReferenceTests.test_numeric_trace_matches_the_same_selected_model) ... ok\ntest_old_fixture_conflicts_are_still_blocked_separately (__main__.AutoReferenceTests.test_old_fixture_conflicts_are_still_blocked_separately) ... ok\ntest_prior_year_spouse_earthquake_under16_mortgage_projection (__main__.AutoReferenceTests.test_prior_year_spouse_earthquake_under16_mortgage_projection) ... ok\ntest_r8_unexplained_g06_batch_hold_has_no_limit_or_trace (__main__.AutoReferenceTests.test_r8_unexplained_g06_batch_hold_has_no_limit_or_trace) ... ok\ntest_r8_unexplained_g06_never_infers_personal_relief (__main__.AutoReferenceTests.test_r8_unexplained_g06_never_infers_personal_relief) ... ok\ntest_reading_alone_returns_2026_number_as_explicit_hypothesis (__main__.AutoReferenceTests.test_reading_alone_returns_2026_number_as_explicit_hypothesis) ... ok\ntest_same_year_2026_mortgage_is_one_stop_and_comparison_stays_optional (__main__.AutoReferenceTests.test_same_year_2026_mortgage_is_one_stop_and_comparison_stays_optional) ... ok\ntest_small_r8_life_reference_requires_integer_evidence (__main__.AutoReferenceTests.test_small_r8_life_reference_requires_integer_evidence) ... ok\ntest_source_g01_candidate_is_used_only_as_local_tax_hypothesis (__main__.AutoReferenceTests.test_source_g01_candidate_is_used_only_as_local_tax_hypothesis) ... ok\ntest_special_locality_and_omitted_housing_carryover_are_hold (__main__.AutoReferenceTests.test_special_locality_and_omitted_housing_carryover_are_hold) ... ok\ntest_unverified_housing_is_hold_not_an_undiscounted_limit (__main__.AutoReferenceTests.test_unverified_housing_is_hold_not_an_undiscounted_limit) ... ok\ntest_v2_per_page_report_bridge_holds_unsafe_pages_without_details (__main__.AutoReferenceTests.test_v2_per_page_report_bridge_holds_unsafe_pages_without_details) ... ok\ntest_v3_name_hex_retains_exact_person_page_association (__main__.AutoReferenceTests.test_v3_name_hex_retains_exact_person_page_association) ... ok\ntest_v4_mortgage_filing_amount_is_numeric_and_never_in_hold (__main__.AutoReferenceTests.test_v4_mortgage_filing_amount_is_numeric_and_never_in_hold) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.174s\n\nOK\n"
+  },
+  {
+    "name": "test_batch_manual_edit.py",
+    "exit": 0,
+    "seconds": 0.367,
+    "output": "test_blank_physical_record_is_not_silently_skipped (__main__.BatchManualEditTests.test_blank_physical_record_is_not_silently_skipped) ... ok\ntest_both_tax_modes_and_derived_total_are_independent_per_person (__main__.BatchManualEditTests.test_both_tax_modes_and_derived_total_are_independent_per_person) ... ok\ntest_editing_social_insurance_derives_total_and_keeps_source_tax (__main__.BatchManualEditTests.test_editing_social_insurance_derives_total_and_keeps_source_tax) ... ok\ntest_excel_synthetic_housing_scenario_numeric_expectations (__main__.BatchManualEditTests.test_excel_synthetic_housing_scenario_numeric_expectations) ... ok\ntest_explicit_zero_spouse_fields_do_not_create_false_hold (__main__.BatchManualEditTests.test_explicit_zero_spouse_fields_do_not_create_false_hold) ... ok\ntest_family_category_rebuild_and_local_deduction_rates (__main__.BatchManualEditTests.test_family_category_rebuild_and_local_deduction_rates) ... ok\ntest_final_truncated_columns_are_not_a_complete_record (__main__.BatchManualEditTests.test_final_truncated_columns_are_not_a_complete_record) ... ok\ntest_first_year_manual_housing_filing_only (__main__.BatchManualEditTests.test_first_year_manual_housing_filing_only) ... ok\ntest_formula_and_duplicate_columns_are_rejected (__main__.BatchManualEditTests.test_formula_and_duplicate_columns_are_rejected) ... ok\ntest_individual_trial_donation_recalculation_is_isolated (__main__.BatchManualEditTests.test_individual_trial_donation_recalculation_is_isolated) ... ok\ntest_invalid_family_count_does_not_affect_second_person (__main__.BatchManualEditTests.test_invalid_family_count_does_not_affect_second_person) ... ok\ntest_invalid_metadata_and_out_of_order_page_preserve_no_output (__main__.BatchManualEditTests.test_invalid_metadata_and_out_of_order_page_preserve_no_output) ... ok\ntest_invalid_salary_and_spouse_edits_explain_hold (__main__.BatchManualEditTests.test_invalid_salary_and_spouse_edits_explain_hold) ... ok\ntest_missing_housing_possible_and_fatal_source_warnings (__main__.BatchManualEditTests.test_missing_housing_possible_and_fatal_source_warnings) ... ok\ntest_mortgage_unverifiable_fields_do_not_reuse_other_mode_amount (__main__.BatchManualEditTests.test_mortgage_unverifiable_fields_do_not_reuse_other_mode_amount) ... ok\ntest_multiline_quoted_cell_is_not_a_single_taxpayer_record (__main__.BatchManualEditTests.test_multiline_quoted_cell_is_not_a_single_taxpayer_record) ... ok\ntest_normal_windows_and_unterminated_final_line_are_supported (__main__.BatchManualEditTests.test_normal_windows_and_unterminated_final_line_are_supported) ... ok\ntest_partial_failure_does_not_overwrite_previous_bridge (__main__.BatchManualEditTests.test_partial_failure_does_not_overwrite_previous_bridge)\nA later invalid person must never truncate an existing batch. ... ok\ntest_r8_age_unknown_mixed_or_total_cap (__main__.BatchManualEditTests.test_r8_age_unknown_mixed_or_total_cap) ... ok\ntest_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow (__main__.BatchManualEditTests.test_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow) ... ok\ntest_small_life_age_unknown_only_when_amounts_equal (__main__.BatchManualEditTests.test_small_life_age_unknown_only_when_amounts_equal) ... ok\ntest_social_edit_reallocates_housing_without_overwriting_original (__main__.BatchManualEditTests.test_social_edit_reallocates_housing_without_overwriting_original) ... ok\ntest_spouse_edit_uses_distinct_resident_deduction (__main__.BatchManualEditTests.test_spouse_edit_uses_distinct_resident_deduction) ... ok\ntest_under16_family_levy_exemption_prevents_false_limit (__main__.BatchManualEditTests.test_under16_family_levy_exemption_prevents_false_limit) ... ok\ntest_under23_new_life_requires_review_when_general_age_unknown (__main__.BatchManualEditTests.test_under23_new_life_requires_review_when_general_age_unknown) ... ok\ntest_unterminated_quote_never_becomes_an_empty_optional_value (__main__.BatchManualEditTests.test_unterminated_quote_never_becomes_an_empty_optional_value) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.234s\n\nOK\n"
+  },
+  {
+    "name": "test_g47_family_reference.py",
+    "exit": 0,
+    "seconds": 0.315,
+    "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.158s\n\nOK\n"
+  },
+  {
+    "name": "test_native_personal_relief.py",
+    "exit": 0,
+    "seconds": 0.173,
+    "output": ""
+  },
+  {
+    "name": "test_edit_year_order_diagnostic.py",
+    "exit": 0,
+    "seconds": 0.08,
+    "output": ""
+  },
+  {
+    "name": "test_native_personal_relief_unavailable.py",
+    "exit": 1,
+    "seconds": 0.426,
+    "output": "use --empty-native-fonts in a separate process\n"
+  },
+  {
+    "name": "test_native_income_adjustment.py",
+    "exit": 0,
+    "seconds": 0.166,
+    "output": ""
+  },
+  {
+    "name": "test_native_basic_amount.py",
+    "exit": 0,
+    "seconds": 0.144,
+    "output": ""
+  },
+  {
+    "name": "test_native_amount_unavailable.py",
+    "exit": 0,
+    "seconds": 0.137,
+    "output": ""
+  },
+  {
+    "name": "test_native_font_profile.py",
+    "exit": 0,
+    "seconds": 27.927,
+    "output": ".\n----------------------------------------------------------------------\nRan 1 test in 27.821s\n\nOK\n"
+  },
+  {
+    "name": "test_native_form_frontiers.py",
+    "exit": 0,
+    "seconds": 3.153,
+    "output": ".\n----------------------------------------------------------------------\nRan 1 test in 2.653s\n\nOK\n"
+  },
+  {
+    "name": "test_native_hold_reason_labels.py",
+    "exit": 0,
+    "seconds": 0.191,
+    "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.072s\n\nOK\n"
+  },
+  {
+    "name": "test_g26_native_amount_boundary.py",
+    "exit": 0,
+    "seconds": 0.66,
+    "output": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.548s\n\nOK\n"
+  },
+  {
+    "name": "test_two_up_social_insurance_overlay.py",
+    "exit": 0,
+    "seconds": 0.261,
+    "output": "test_clean_number_and_visible_blank_unchanged (__main__.AmountOverlay.test_clean_number_and_visible_blank_unchanged) ... ok\ntest_conflict_does_not_fill_other_half (__main__.AmountOverlay.test_conflict_does_not_fill_other_half) ... ok\ntest_distinct_overprint_not_only_first_digit (__main__.AmountOverlay.test_distinct_overprint_not_only_first_digit) ... ok\ntest_separated_vertical_amounts_are_not_concatenated (__main__.AmountOverlay.test_separated_vertical_amounts_are_not_concatenated) ... ok\ntest_small_offset_still_holds (__main__.AmountOverlay.test_small_offset_still_holds) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.049s\n\nOK\n"
+  },
+  {
+    "name": "test_withholding_reader.py",
+    "exit": 1,
+    "seconds": 0.206,
+    "output": "__main__ (unittest.loader._FailedTest.__main__) ... ERROR\n\n======================================================================\nERROR: __main__ (unittest.loader._FailedTest.__main__)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/scratch/695f3308cb86/furu-r2-supplement-20261224/candidate/tools/test_withholding_reader.py\", line 1542, in load_tests\n    from test_terminal_single_spread import TerminalSingleSpread\nModuleNotFoundError: No module named 'test_terminal_single_spread'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+  },
+  {
+    "name": "test_withholding_structured_allowlist.py",
+    "exit": 0,
+    "seconds": 0.082,
+    "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.006s\n\nOK\n"
+  },
+  {
+    "name": "test_batch_field_number_hold_bridge.py",
+    "exit": 0,
+    "seconds": 3.679,
+    "output": ".\n----------------------------------------------------------------------\nRan 1 test in 3.507s\n\nOK\n"
+  },
+  {
+    "name": "test_batch_zero_filing_note.py",
+    "exit": 1,
+    "seconds": 0.115,
+    "output": "Traceback (most recent call last):\n  File \"/workspace/scratch/695f3308cb86/furu-r2-supplement-20261224/candidate/tools/test_batch_zero_filing_note.py\", line 10, in <module>\n    from test_zero_national_filing_reference import slip\nModuleNotFoundError: No module named 'test_zero_national_filing_reference'\n"
+  },
+  {
+    "name": "test_low_blank_social_source.py",
+    "exit": 0,
+    "seconds": 0.646,
+    "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.483s\n\nOK\n"
+  },
+  {
+    "name": "test_r8_life_family_consistency.py",
+    "exit": 0,
+    "seconds": 0.184,
+    "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.106s\n\nOK\n"
+  },
+  {
+    "name": "test_source_salary_high_adjustment.py",
+    "exit": 0,
+    "seconds": 0.119,
+    "output": ""
+  },
+  {
+    "name": "test_four_mode_navigation_ui.py",
+    "exit": 0,
+    "seconds": 0.422,
+    "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.118s\n\nOK\n"
+  }
+]

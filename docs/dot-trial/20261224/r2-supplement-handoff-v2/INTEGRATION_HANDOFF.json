@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "repository": "tanaka456jp/Furusato_nouzei",
+  "scope": "read-only integration handoff, detached tree object only; no ref update, no dispatch, no formal acceptance",
+  "integrationBase": "7320f1f5149e051a1567808cdee5595b4532a787",
+  "integrationBaseTree": "c9a53bb9ef3210681c2197449dce363dac3a893e",
+  "dotsFixed": "3cdb39e60a2cb2557da641af090aab389a69d985",
+  "commonAncestor": "69db567792ee09b415c406df16c707a2bcea588f",
+  "detachedCandidateTree": "915fcb53b68be40bed1029319af6a8fc0d3bcb71",
+  "allOriginalUnselectedPreserved": true,
+  "originalFiles": 384,
+  "candidateFiles": 385,
+  "paths": [
+    {
+      "path": "tools/automatic_slip_reference.py",
+      "oldSha": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "newSha": "75ea1084c1b29f5302965ec6fdba1883411dd018",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "oldSha": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "newSha": "eed9f98eedfb64df3f40bf303c805f52fda3e2af",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/batch_source_deductions.py",
+      "oldSha": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "newSha": "017fa067c136e53e6c445c63bc12b4c4b9cc0d92",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/bulk_salary_only.py",
+      "oldSha": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "newSha": "1483359e9d78f7732a6f2a0731fbca8637299d2b",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/test_automatic_slip_reference.py",
+      "oldSha": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c",
+      "newSha": "9113b0337a99ca564b535386a919ffd1bb5f7eca",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/test_g47_family_reference.py",
+      "oldSha": null,
+      "newSha": "b6100bc000d0e1f190c80adc7e7405e818ff4cc9",
+      "kind": "add"
+    },
+    {
+      "path": "tools/test_native_personal_relief.py",
+      "oldSha": "910147a270d5165a0813fda7cd83c2bca74b304b",
+      "newSha": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/withholding_reader.py",
+      "oldSha": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "newSha": "f8af8d0bcb1c719cd629c0a0ea83e88f244cbf3e",
+      "kind": "replace"
+    },
+    {
+      "path": "vba/TaxLawUpdater.bas",
+      "oldSha": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "newSha": "4201e4d252b25896ff2d871a871fd03aa1aa04bd",
+      "kind": "replace"
+    },
+    {
+      "path": "tools/test_source_salary_high_adjustment.py",
+      "oldSha": "060d35be9cd41173fde5472ed7a767965464bc1a",
+      "newSha": "616079fbfb904d401de77930d63ce22129d1127e",
+      "kind": "replace",
+      "note": "test-only: prior positive adjustment required explicit family data; add missing/zero HOLD assertion and existing CI entrypoint"
+    }
+  ],
+  "patchSHA256": "492aecbbd965600f144396132b5434788c374d2edb0cda60a0a9a2afb5293637",
+  "localReconstructedBaseFilePins": [
+    {
+      "path": "vba/TaxLawUpdater.bas",
+      "sha": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "expected": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "ok": true
+    },
+    {
+      "path": "tools/test_low_blank_social_source.py",
+      "sha": "58d907ff99cd87515252e19821437b9de2100ea0",
+      "expected": "58d907ff99cd87515252e19821437b9de2100ea0",
+      "ok": true
+    },
+    {
+      "path": "tools/test_batch_mortgage_one_stop.py",
+      "sha": "d0358751e732978d2cd47964621e5a1a7ecab367",
+      "expected": "d0358751e732978d2cd47964621e5a1a7ecab367",
+      "ok": true
+    },
+    {
+      "path": "tools/withholding_reader.py",
+      "sha": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "expected": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "ok": true
+    },
+    {
+      "path": "tools/test_integrated_fixture_binding.py",
+      "sha": "123c3aef75d1134360e2632b510ef43980aa2a08",
+      "expected": "123c3aef75d1134360e2632b510ef43980aa2a08",
+      "ok": true
+    },
+    {
+      "path": "tools/test_source_salary_high_adjustment.py",
+      "sha": "060d35be9cd41173fde5472ed7a767965464bc1a",
+      "expected": "060d35be9cd41173fde5472ed7a767965464bc1a",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_income_adjustment.py",
+      "sha": "d2e09305fe7b3776a980d6fa1c076d78cc161c81",
+      "expected": "d2e09305fe7b3776a980d6fa1c076d78cc161c81",
+      "ok": true
+    },
+    {
+      "path": "tools/municipality_hint.py",
+      "sha": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "expected": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_withholding_reconciliation.py",
+      "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "expected": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "ok": true
+    },
+    {
+      "path": "tools/test_audit_salary_filing.py",
+      "sha": "9f4118a7e7fada89819ffe4b940309e8641fb559",
+      "expected": "9f4118a7e7fada89819ffe4b940309e8641fb559",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_insurance_deductions.py",
+      "sha": "94476824c3541f1488af18a1438e86ed0d90a785",
+      "expected": "94476824c3541f1488af18a1438e86ed0d90a785",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_form_frontiers.py",
+      "sha": "673fa63657ec8538539b76e744004a67154df5ad",
+      "expected": "673fa63657ec8538539b76e744004a67154df5ad",
+      "ok": true
+    },
+    {
+      "path": "tools/test_batch_manual_edit.py",
+      "sha": "9f0f921655d2a04b8f979c75ff77914936608d8d",
+      "expected": "9f0f921655d2a04b8f979c75ff77914936608d8d",
+      "ok": true
+    },
+    {
+      "path": "tools/test_g26_native_amount_boundary.py",
+      "sha": "605606d47b2f8dba75199eea86bd77f6a7c9fb8b",
+      "expected": "605606d47b2f8dba75199eea86bd77f6a7c9fb8b",
+      "ok": true
+    },
+    {
+      "path": "tools/automatic_slip_reference.py",
+      "sha": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "expected": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_font_profile.py",
+      "sha": "bd7ff8008539d9c1b45e42b4bd98aee1e0eeb87f",
+      "expected": "bd7ff8008539d9c1b45e42b4bd98aee1e0eeb87f",
+      "ok": true
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "sha": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "expected": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_tax_tables.py",
+      "sha": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50",
+      "expected": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50",
+      "ok": true
+    },
+    {
+      "path": "tools/test_r8_mixed_general_life.py",
+      "sha": "19f1ccde22a618b9d69e5e1fde63f4f0083cbe71",
+      "expected": "19f1ccde22a618b9d69e5e1fde63f4f0083cbe71",
+      "ok": true
+    },
+    {
+      "path": "tools/test_two_up_social_insurance_overlay.py",
+      "sha": "c93e754020298827e9ef124d15b6cb51b8f3fc65",
+      "expected": "c93e754020298827e9ef124d15b6cb51b8f3fc65",
+      "ok": true
+    },
+    {
+      "path": "tools/build_workbook.py",
+      "sha": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "expected": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "ok": true
+    },
+    {
+      "path": "tools/recipient_name.py",
+      "sha": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "expected": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "ok": true
+    },
+    {
+      "path": "tools/research_r8_personal_relief.py",
+      "sha": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+      "expected": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+      "ok": true
+    },
+    {
+      "path": "tools/research_insurance_deductions.py",
+      "sha": "8038cb201551086e06cfde7e9d897d16b1e32972",
+      "expected": "8038cb201551086e06cfde7e9d897d16b1e32972",
+      "ok": true
+    },
+    {
+      "path": "tools/test_insurance_deductions.py",
+      "sha": "2e2f63a6e8140ba35f72e03e0b084ea870a53c7a",
+      "expected": "2e2f63a6e8140ba35f72e03e0b084ea870a53c7a",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_basic_amount.py",
+      "sha": "b26cbf08339f9e208a0240e9d51f4a3ff94efa58",
+      "expected": "b26cbf08339f9e208a0240e9d51f4a3ff94efa58",
+      "ok": true
+    },
+    {
+      "path": "tools/test_automatic_slip_reference.py",
+      "sha": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c",
+      "expected": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c",
+      "ok": true
+    },
+    {
+      "path": "tools/test_zero_source_tax_readiness.py",
+      "sha": "b92817ca43a5fd0547491c49a4e884a356be3ff4",
+      "expected": "b92817ca43a5fd0547491c49a4e884a356be3ff4",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_pdf_layout.py",
+      "sha": "4ae43d81f9fbce6df6dbba118b560a2ca2fd072e",
+      "expected": "4ae43d81f9fbce6df6dbba118b560a2ca2fd072e",
+      "ok": true
+    },
+    {
+      "path": "tools/integrated_excel_review.py",
+      "sha": "dde4a4035f208b334a61fad1b9f90c954bd9aa5f",
+      "expected": "dde4a4035f208b334a61fad1b9f90c954bd9aa5f",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_g26_included.py",
+      "sha": "927b67b3d4cc8ce2235ba21e4b96a5cbb324d450",
+      "expected": "927b67b3d4cc8ce2235ba21e4b96a5cbb324d450",
+      "ok": true
+    },
+    {
+      "path": "tools/test_source_basic_reference.py",
+      "sha": "f5dd676a15a58393e9c7890030419b3120b0f5e6",
+      "expected": "f5dd676a15a58393e9c7890030419b3120b0f5e6",
+      "ok": true
+    },
+    {
+      "path": "tools/test_withholding_structured_allowlist.py",
+      "sha": "d4b4439bc8d0f029f8f8ae46a6071836b63ba085",
+      "expected": "d4b4439bc8d0f029f8f8ae46a6071836b63ba085",
+      "ok": true
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "sha": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "expected": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_personal_relief_unavailable.py",
+      "sha": "53edfcbc2c71717d152d15d343694e1648d840b6",
+      "expected": "53edfcbc2c71717d152d15d343694e1648d840b6",
+      "ok": true
+    },
+    {
+      "path": "tools/research_salary_source_free.py",
+      "sha": "fa4d9e0e96c63d6c8221bc08e3f0169e7d18f85c",
+      "expected": "fa4d9e0e96c63d6c8221bc08e3f0169e7d18f85c",
+      "ok": true
+    },
+    {
+      "path": "tools/test_four_mode_navigation_ui.py",
+      "sha": "c7856fba8ae3bd09403d20ba36f15edd70f9a71c",
+      "expected": "c7856fba8ae3bd09403d20ba36f15edd70f9a71c",
+      "ok": true
+    },
+    {
+      "path": "tools/test_withholding_reader.py",
+      "sha": "73fa76b90fa4059bdf97206d38e723dd3ebedcaa",
+      "expected": "73fa76b90fa4059bdf97206d38e723dd3ebedcaa",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_salary_donation_limit.py",
+      "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "expected": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_personal_relief.py",
+      "sha": "910147a270d5165a0813fda7cd83c2bca74b304b",
+      "expected": "910147a270d5165a0813fda7cd83c2bca74b304b",
+      "ok": true
+    },
+    {
+      "path": "tools/test_mortgage_filing.py",
+      "sha": "80a458c9e70a4754ef7359191c419205a80c64b0",
+      "expected": "80a458c9e70a4754ef7359191c419205a80c64b0",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_mortgage_filing.py",
+      "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+      "expected": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+      "ok": true
+    },
+    {
+      "path": "tools/test_r8_life_family_consistency.py",
+      "sha": "86d34ed489f0c90175b974d0f6961040a641a73b",
+      "expected": "86d34ed489f0c90175b974d0f6961040a641a73b",
+      "ok": true
+    },
+    {
+      "path": "tools/test_edit_year_order_diagnostic.py",
+      "sha": "4d7de0260d316fbf9aa4019a1565515d4f5d0c32",
+      "expected": "4d7de0260d316fbf9aa4019a1565515d4f5d0c32",
+      "ok": true
+    },
+    {
+      "path": "tools/batch_source_deductions.py",
+      "sha": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "expected": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_salary_filing.py",
+      "sha": "5141159d46f88390a306d14d7babd10087c4b2b5",
+      "expected": "5141159d46f88390a306d14d7babd10087c4b2b5",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_amount_unavailable.py",
+      "sha": "0239051a89d95e9518bb1aee5ef92d2fd0a7a038",
+      "expected": "0239051a89d95e9518bb1aee5ef92d2fd0a7a038",
+      "ok": true
+    },
+    {
+      "path": "tools/collect_reader_notices.py",
+      "sha": "47741044b3ff9f587b579e184e635b2af01cc8cf",
+      "expected": "47741044b3ff9f587b579e184e635b2af01cc8cf",
+      "ok": true
+    },
+    {
+      "path": "tools/batch_mortgage_one_stop.py",
+      "sha": "df9476a6eaab93b989a77053aa30144821b24c3a",
+      "expected": "df9476a6eaab93b989a77053aa30144821b24c3a",
+      "ok": true
+    },
+    {
+      "path": "tools/test_batch_field_number_hold_bridge.py",
+      "sha": "936ad87ce7c5ea656fdd961b443e59a44c01c57e",
+      "expected": "936ad87ce7c5ea656fdd961b443e59a44c01c57e",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_hold_reason_labels.py",
+      "sha": "fe485489c09e28ced83588662c7e96f3864df96c",
+      "expected": "fe485489c09e28ced83588662c7e96f3864df96c",
+      "ok": true
+    },
+    {
+      "path": "tools/test_workbook.py",
+      "sha": "be3c7a3397b07f1f23012bbb07824ccc7b481a53",
+      "expected": "be3c7a3397b07f1f23012bbb07824ccc7b481a53",
+      "ok": true
+    },
+    {
+      "path": "tools/test_batch_zero_filing_note.py",
+      "sha": "8c4a5b910d2246423833e5d711aad1183ac9be95",
+      "expected": "8c4a5b910d2246423833e5d711aad1183ac9be95",
+      "ok": true
+    },
+    {
+      "path": "tools/bulk_salary_only.py",
+      "sha": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "expected": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "ok": true
+    },
+    {
+      "path": "tools/audit_prior_year_projection.py",
+      "sha": "9d5594f05f72b99fbfd3d7cab895b6c294402d50",
+      "expected": "9d5594f05f72b99fbfd3d7cab895b6c294402d50",
+      "ok": true
+    },
+    {
+      "path": "tools/test_salary_donation_oracle.py",
+      "sha": "6ac12f6280d3eb380de4e42904de9bc7001a2f34",
+      "expected": "6ac12f6280d3eb380de4e42904de9bc7001a2f34",
+      "ok": true
+    },
+    {
+      "path": "tools/test_native_withholding_remarks.py",
+      "sha": "f7d45f72809ca0bd3628930e344c2fd62d806c3d",
+      "expected": "f7d45f72809ca0bd3628930e344c2fd62d806c3d",
+      "ok": true
+    },
+    {
+      "path": "tools/reconcile_salary_only_from_slip.py",
+      "sha": "94944a49f32b3891c8bcfec9a9a4f5c7724627cc",
+      "expected": "94944a49f32b3891c8bcfec9a9a4f5c7724627cc",
+      "ok": true
+    },
+    {
+      "path": "tools/research_direct_taxable.py",
+      "sha": "f77bd8231b8a51d6d8a42a101d147f0ece6a0361",
+      "expected": "f77bd8231b8a51d6d8a42a101d147f0ece6a0361",
+      "ok": true
+    },
+    {
+      "path": "tools/test_terminal_single_spread.py",
+      "sha": "f9a5cf751020763f219e1cc8fe289a0e0531bf2a",
+      "expected": "f9a5cf751020763f219e1cc8fe289a0e0531bf2a",
+      "ok": true
+    },
+    {
+      "path": "tools/test_zero_national_filing_reference.py",
+      "sha": "e1dd15b574f24dbee04ae1f1e10c6d5bf3d26d09",
+      "expected": "e1dd15b574f24dbee04ae1f1e10c6d5bf3d26d09",
+      "ok": true
+    }
+  ],
+  "ciEvidenceBaseOnly": {
+    "run": 51501393571,
+    "job": 159160577786,
+    "head": "7320f1f5149e051a1567808cdee5595b4532a787",
+    "conclusion": "success",
+    "notCandidateAcceptance": true
+  },
+  "candidateWindows": "NOT_RUN",
+  "real11": "NOT_RUN",
+  "formalRelease": "HOLD",
+  "preservePR9": "4c911faf1b23d28625535a249ec526272535d027",
+  "provisionalV1Tree": "150f7d24ba2545341caffd5e914ce0473187221b",
+  "patchV1SHA256": "b67d1a2c50d2c38bc5289dcfb65f07ae21e30812fd5f289a3f1b4b8aa4bfc963",
+  "validation": {
+    "rootBaseAndCandidateExact": true,
+    "patchCold": "10/10",
+    "reader104": "PASS",
+    "automatic21": "PASS",
+    "manual26": "PASS",
+    "g47Five": "PASS",
+    "highAdjustmentOldThree": "FAIL_EXPECTATION_OBSOLETE_AFTER_INTENTIONAL_SAFETY_GATE",
+    "highAdjustmentRevisedThree": "PASS",
+    "nativeG47_19": "PASS",
+    "nativeBasic19": "PASS",
+    "nativeAmount7": "PASS",
+    "nativeMissingFontContrasts62": "PASS",
+    "nativePersonal16": "PASS_INCLUDED_IN_READER104",
+    "extraDiscovery11": "PASS",
+    "initialInvocationAndDependencyErrors": "corrected, no result credited before actual test entrypoint",
+    "execution": "Linux synthetic, python default packages openpyxl3.1.5/PyMuPDF1.26.6/pypdfium2 5.13.0/Pillow13.0.0; not exact CI environment"
+  }
+}

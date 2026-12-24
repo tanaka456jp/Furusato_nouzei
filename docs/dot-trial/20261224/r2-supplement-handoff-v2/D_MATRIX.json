@@ -1,0 +1,11 @@
+{
+  "status": "LIMITED_REVIEWED",
+  "cases": 246,
+  "groups": {
+    "unchanged_zero_or_absent": 44,
+    "old_unsafe_auto_to_hold": 44,
+    "supported_amount_and_trace_preserved": 22,
+    "arith_and_g05_invalid_unchanged": 136
+  },
+  "note": "old numerical hypothesis versus new explicit family model; not real taxpayer validation"
+}

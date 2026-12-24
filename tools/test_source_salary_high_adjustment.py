@@ -31,10 +31,22 @@ class HighSalaryArithmeticTests(unittest.TestCase):
         for y in (2025,2026):
             for g in (8_500_001,8_500_009,8_500_010,8_500_011,9_000_000,9_999_998,9_999_999,10_000_000,10_000_001,19_999_999,20_000_000):
                 f=int((Decimal(min(10_000_000,g)-8_500_000)/10).to_integral_value(rounding=ROUND_CEILING))
-                for a in (MISSING,0,f):
+                for a in (MISSING,0):
                     r=make_automatic_reference(make(y,g,a),y)
                     self.assertEqual(r['status'],'AUTO_REFERENCE',(y,g,a,r))
                     self.assertIn('SALARY_ONLY_ASSUMED',r['reason'])
+                # Arithmetic alone cannot establish family eligibility.
+                for unknown in (0,MISSING):
+                    e=make(y,g,f)
+                    if unknown is MISSING: del e['fields']['under16_count']
+                    self.assertEqual(make_automatic_reference(e,y),
+                        {'status':'HOLD','reason':'SALARY_ADJUSTMENT_FAMILY_REVIEW'})
+                valid=make(y,g,f)
+                valid['fields']['under16_count']=1
+                r=make_automatic_reference(valid,y)
+                self.assertEqual(r['status'],'AUTO_REFERENCE',(y,g,f,r))
+                self.assertEqual(r['salary_income'],g-1_950_000-f)
+                self.assertIn('UNDER23_SALARY_ADJUSTMENT_ASSUMED',r['reason'])
                 for a in {f+1,f-1,150_001,42} - {0,f}:
                     self.assertEqual(make_automatic_reference(make(y,g,a),y),{'status':'HOLD','reason':CODE})
                 for a,raw in ((MISSING,g-1_950_000-f),(0,g-1_950_000-f),(f,g-1_950_000)):
@@ -45,14 +57,22 @@ class HighSalaryArithmeticTests(unittest.TestCase):
             self.assertEqual(make_automatic_reference(make(2026,9_000_000,a),2026),{'status':'HOLD','reason':CODE})
         e=make(2025,9_000_000,150_000)
         self.assertEqual(make_automatic_reference(e,2026),{'status':'HOLD','reason':CODE})
-        e=make(2026,9_000_000,50_000);e['fields']['income_tax_withheld']+=100
+        e=make(2026,9_000_000,50_000);e['fields']['under16_count']=1;e['fields']['income_tax_withheld']+=100
         self.assertEqual(make_automatic_reference(e,2026)['reason'],'SOURCE_TAX_NOT_RECONCILED')
         self.assertEqual(make_automatic_reference(make(2026,20_000_001,0),2026)['reason'],'INVALID_INCOME_OR_DEDUCTIONS')
 
     def test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling(self):
-        no=make(2026,9_000_000,0);ok=make(2026,9_000_000,50_000);wrong=make(2026,9_000_000,150_000)
-        with patch('withholding_reader.pdf_page_count',return_value=3), patch('withholding_reader.extract',side_effect=[wrong,no,ok]):
+        no=make(2026,9_000_000,0);unknown=make(2026,9_000_000,50_000)
+        ok=make(2026,9_000_000,50_000);ok['fields']['under16_count']=1
+        wrong=make(2026,9_000_000,150_000)
+        with patch('withholding_reader.pdf_page_count',return_value=4), patch('withholding_reader.extract',side_effect=[wrong,no,unknown,ok]):
             rows=all_page_rows(Path('synthetic.pdf'),2026)
         self.assertEqual((rows[0]['STATUS'],rows[0]['REASON'],rows[0]['REFERENCE_LIMIT']),('HOLD',CODE,''))
-        self.assertEqual([r['STATUS'] for r in rows[1:]],['PROVISIONAL','PROVISIONAL'])
-        self.assertGreater(rows[1]['REFERENCE_LIMIT'],rows[2]['REFERENCE_LIMIT'])
+        self.assertEqual((rows[2]['STATUS'],rows[2]['REFERENCE_LIMIT'],rows[2]['FILING_LIMIT']),('HOLD','',''))
+        self.assertEqual(rows[2]['REASON'],'SALARY_ADJUSTMENT_FAMILY_REVIEW')
+        self.assertEqual([rows[1]['STATUS'],rows[3]['STATUS']],['PROVISIONAL','PROVISIONAL'])
+        self.assertGreater(rows[1]['REFERENCE_LIMIT'],rows[3]['REFERENCE_LIMIT'])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

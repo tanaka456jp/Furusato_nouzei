@@ -1,0 +1,12 @@
+{
+  "classification": "LIMITED_REVIEWED_SYNTHETIC_ACTUAL",
+  "cases": 230,
+  "counts": {
+    "positive": 6,
+    "duplicate_rejected": 168,
+    "conflict_held": 24,
+    "mark_reason_preserved": 32
+  },
+  "windows_excel": "NOT_RUN",
+  "actual_slips": "NOT_RUN"
+}

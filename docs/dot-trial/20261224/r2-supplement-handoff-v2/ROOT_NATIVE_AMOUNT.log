@@ -1,0 +1,12 @@
+test_form_scale_changes_possible_ink_not_the_other_slip (test_native_amount_unavailable.NativeMissingAmountGlyph.test_form_scale_changes_possible_ink_not_the_other_slip) ... ok
+test_owned_digit_baseline_can_differ_from_the_label_or_center_region (test_native_amount_unavailable.NativeMissingAmountGlyph.test_owned_digit_baseline_can_differ_from_the_label_or_center_region) ... ok
+test_sign_origin_below_cell_is_not_proof_that_its_ink_is_outside (test_native_amount_unavailable.NativeMissingAmountGlyph.test_sign_origin_below_cell_is_not_proof_that_its_ink_is_outside) ... ok
+test_single_other_owned_row_or_next_code_cannot_veto_the_target (test_native_amount_unavailable.NativeMissingAmountGlyph.test_single_other_owned_row_or_next_code_cannot_veto_the_target) ... ok
+test_single_owned_missing_sign_cannot_become_an_unsigned_number (test_native_amount_unavailable.NativeMissingAmountGlyph.test_single_owned_missing_sign_cannot_become_an_unsigned_number) ... ok
+test_spread_leading_edge_in_missing_font_profile (test_native_amount_unavailable.NativeMissingAmountGlyph.test_spread_leading_edge_in_missing_font_profile) ... ok
+test_spread_only_affected_slip_and_amount_are_unavailable (test_native_amount_unavailable.NativeMissingAmountGlyph.test_spread_only_affected_slip_and_amount_are_unavailable) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 13.825s
+
+OK

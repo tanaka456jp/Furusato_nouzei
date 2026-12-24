@@ -1,0 +1,107 @@
+{
+  "A": "7320f1f5149e051a1567808cdee5595b4532a787",
+  "B": "3cdb39e60a2cb2557da641af090aab389a69d985",
+  "common": "69db567792ee09b415c406df16c707a2bcea588f",
+  "dependencies": [
+    {
+      "path": "tools/audit_salary_donation_limit.py",
+      "A": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "B": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "scope": "both parents"
+    },
+    {
+      "path": "tools/audit_withholding_reconciliation.py",
+      "A": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "B": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "scope": "both parents"
+    },
+    {
+      "path": "tools/recipient_name.py",
+      "A": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "B": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "scope": "both parents"
+    },
+    {
+      "path": "tools/build_workbook.py",
+      "A": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": "tools/test_workbook.py",
+      "A": "be3c7a3397b07f1f23012bbb07824ccc7b481a53",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": "tools/verify_excel.ps1",
+      "A": "474420d837b73c580fed798a7bcd24664e2b837d",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": "tools/test_four_mode_navigation_ui.py",
+      "A": "c7856fba8ae3bd09403d20ba36f15edd70f9a71c",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": "tools/test_integrated_pretest_workflow.cjs",
+      "A": "f02bd8abd5b93db9affa78b35258ed2f63315547",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": ".github/workflows/r2-linux-regression.yml",
+      "A": "a8bee7ebee3b4b4ea4a1f6db9ef4f0be92449ea3",
+      "B": null,
+      "scope": "integration parent only"
+    },
+    {
+      "path": ".github/workflows/workbook.yml",
+      "A": "2c933dc277d1547c0b16032f1f3867dd715b8267",
+      "B": null,
+      "scope": "integration parent only"
+    }
+  ],
+  "prior_review_documents": [
+    {
+      "path": "docs/dot-trial/20261224/g47-family-v2/ROOT_SCOPE.md",
+      "sha": "8c1e1b9dde7fed3d219ad2c5b8a7d7eec7372abd"
+    },
+    {
+      "path": "docs/dot-trial/20261224/g47-family-v2/result-v2.json",
+      "sha": "2b66b180d873b91c47e0aab0bad70afda9677307"
+    },
+    {
+      "path": "docs/dot-trial/20261224/personal-mark-reason/ROOT_SCOPE.md",
+      "sha": "e48c0dfc9d08931a0979d69a1c2f35e85a26a5c8"
+    },
+    {
+      "path": "docs/dot-trial/20261224/personal-mark-reason/NATIVE_EXACT_LIBS.log",
+      "sha": "e0afe1aab9fc5c30a71b33f79afc131bd432ebbc"
+    },
+    {
+      "path": "docs/dot-trial/20261224/r8-unknown-g06/ROOT_SCOPE.md",
+      "sha": "471a2405290b5521c7cf1c893ef594191d78512f"
+    },
+    {
+      "path": "docs/dot-trial/20261224/r8-unknown-g06/D_RESULT.json",
+      "sha": "2d9766633483106bd8f80426f002313c27e6056a"
+    }
+  ],
+  "exclusive_integration_changes": [
+    ".github/workflows/r2-linux-regression.yml",
+    ".github/workflows/workbook.yml",
+    "docs/excel-dots-four-mode-integration-review-20261220.md",
+    "docs/excel-dots-four-mode-integration-review-r2-20261220.md",
+    "docs/excel-dots-four-mode-regression-wiring-20261220.md",
+    "docs/excel-integrated-pretest-workflow-20261220.md",
+    "docs/excel-simulation-ux-2026-12-15.md",
+    "tools/build_workbook.py",
+    "tools/test_four_mode_navigation_ui.py",
+    "tools/test_integrated_pretest_workflow.cjs",
+    "tools/test_workbook.py",
+    "tools/verify_excel.ps1"
+  ]
+}

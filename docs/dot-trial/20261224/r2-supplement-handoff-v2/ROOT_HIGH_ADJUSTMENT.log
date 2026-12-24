@@ -1,0 +1,49 @@
+test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling) ... FAIL
+test_full_exact_or_no_adjustment_at_threshold_and_cap (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_full_exact_or_no_adjustment_at_threshold_and_cap) ... FAIL
+test_no_new_source_or_target_entitlement_from_arithmetic (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_no_new_source_or_target_entitlement_from_arithmetic) ... FAIL
+
+======================================================================
+FAIL: test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-r2-supplement-20261224/candidate/tools/test_source_salary_high_adjustment.py", line 57, in test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling
+    self.assertEqual([r['STATUS'] for r in rows[1:]],['PROVISIONAL','PROVISIONAL'])
+AssertionError: Lists differ: ['PROVISIONAL', 'HOLD'] != ['PROVISIONAL', 'PROVISIONAL']
+
+First differing element 1:
+'HOLD'
+'PROVISIONAL'
+
+- ['PROVISIONAL', 'HOLD']
+?                  ^  -
+
++ ['PROVISIONAL', 'PROVISIONAL']
+?                  ^^ +++++++
+
+
+======================================================================
+FAIL: test_full_exact_or_no_adjustment_at_threshold_and_cap (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_full_exact_or_no_adjustment_at_threshold_and_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-r2-supplement-20261224/candidate/tools/test_source_salary_high_adjustment.py", line 36, in test_full_exact_or_no_adjustment_at_threshold_and_cap
+    self.assertEqual(r['status'],'AUTO_REFERENCE',(y,g,a,r))
+AssertionError: 'HOLD' != 'AUTO_REFERENCE'
+- HOLD
++ AUTO_REFERENCE
+ : (2025, 8500001, 1, {'status': 'HOLD', 'reason': 'SALARY_ADJUSTMENT_FAMILY_REVIEW'})
+
+======================================================================
+FAIL: test_no_new_source_or_target_entitlement_from_arithmetic (test_source_salary_high_adjustment.HighSalaryArithmeticTests.test_no_new_source_or_target_entitlement_from_arithmetic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-r2-supplement-20261224/candidate/tools/test_source_salary_high_adjustment.py", line 49, in test_no_new_source_or_target_entitlement_from_arithmetic
+    self.assertEqual(make_automatic_reference(e,2026)['reason'],'SOURCE_TAX_NOT_RECONCILED')
+AssertionError: 'SALARY_ADJUSTMENT_FAMILY_REVIEW' != 'SOURCE_TAX_NOT_RECONCILED'
+- SALARY_ADJUSTMENT_FAMILY_REVIEW
++ SOURCE_TAX_NOT_RECONCILED
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.014s
+
+FAILED (failures=3)
