@@ -1,0 +1,37 @@
+{
+  "patch_sha256": "466962bd69eaa1684b892ab6db02aa5fd74ffb96736cfb87fc8a519b21dbe1a9",
+  "independent_matrix": {
+    "batches": 532,
+    "valid_batches": 384,
+    "invalid_unchanged": 148,
+    "rows_checked": 1152,
+    "reasons_improved": 42
+  },
+  "sink_mutations": {
+    "correct": "accepted:2025",
+    "status": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "float_year": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "txt_year": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "wrong_year": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "wrong_src": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "wrong_target": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "warn": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "fake_limit": "HOLD_WITH_REFERENCE_LIMIT",
+    "short": "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC",
+    "legacy_held_generic": "accepted:2025",
+    "late_invalid_preserved": 90,
+    "warning_grammar_cases": 735,
+    "VBA_legacy_static_lengths": [
+      47,
+      52,
+      55
+    ]
+  },
+  "replayed_unittest": [
+    "----------------------------------------------------------------------",
+    "Ran 59 tests in 0.505s",
+    "",
+    "OK"
+  ],
+  "Windows_Excel": "NOT_RUN"
+}
