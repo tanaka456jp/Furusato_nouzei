@@ -26,9 +26,10 @@ _FAMILY_RATES = {
 def reviewed_family_details(fields, source_year, target_year):
     """Do not guess a dependent's age or source/target eligibility.
 
-    A general dependent may be 16-18 OR 23+, so a new-life premium in 2026
-    needs an explicit 0/1 under-23 confirmation unless an under-16 or
-    special dependent already proves the age condition.
+    A general dependent may be 16-18 OR 23+. Where the ordinary and
+    enhanced combined R8 deductions differ, explicit 0/1 under-23
+    confirmation is needed unless another reviewed dependent proves the
+    age condition. Equal amounts do not establish eligibility.
     """
     counts = {}
     for key in _FAMILY_RATES:
@@ -52,7 +53,16 @@ def reviewed_family_details(fields, source_year, target_year):
     if (flag is None and counts["dependent_general_count"] > 0
             and not known and fields.get("life_new", 0)
             and 2026 in (source_year, target_year)):
-        raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+        # Unknown age matters only where the *combined* R8 national/local
+        # deduction changes. Compare both already-supported outcomes; do
+        # not assume eligibility, nor use a premium-size shortcut.
+        try:
+            ordinary = _life_deductions(fields, year=2026)
+            enhanced = _life_deductions(fields, year=2026, eligible_under23=True)
+        except (TypeError, ValueError):
+            raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW") from None
+        if ordinary != enhanced:
+            raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
     return {
         "national": sum(counts[k] * v[0] for k, v in _FAMILY_RATES.items()),
         "resident": sum(counts[k] * v[1] for k, v in _FAMILY_RATES.items()),
@@ -121,7 +131,8 @@ def reconcile_mortgage_deductions(fields, source_year, target_year,
         raise
     except (ValueError, TypeError):
         raise MortgageDeductionError("MORTGAGE_LIFE_PREMIUM_REVIEW") from None
-    if fields.get("life_deduction_reference", 0) != source_life:
+    source_life_reference = fields.get("life_deduction_reference", 0)
+    if type(source_life_reference) is not int or source_life_reference != source_life:
         raise MortgageDeductionError("MORTGAGE_LIFE_PREMIUM_REVIEW")
 
     quake = fields.get("earthquake_deduction_reference", 0)

@@ -67,6 +67,24 @@ class AutoReferenceTests(unittest.TestCase):
         self.assertEqual(trace["R_MODEL_LOCALITY"], "UNCERTAIN")
         self.assertNotIn("name", str(trace).lower())
 
+    def test_small_r8_life_reference_requires_integer_evidence(self):
+        from audit_withholding_reconciliation import progressive_income_tax
+        for premium, invalid in ((1, True), (10000, 10000.0)):
+            total = 2050000 + premium
+            taxable = (5200000 - total) // 1000 * 1000
+            withheld = progressive_income_tax(taxable) * 1021 // 100000 * 100
+            item = source(year=2026, salary_gross=7000000,
+                          salary_reference=5200000, basic_reference=670000,
+                          social_insurance=1000000, dependent_general_count=1,
+                          life_new=premium, life_deduction_reference=premium,
+                          deductions_reference=total, income_tax_withheld=withheld)
+            good = make_automatic_reference(item, 2026)
+            self.assertEqual(good["status"], "AUTO_REFERENCE", good)
+            item["fields"]["life_deduction_reference"] = invalid
+            bad = make_automatic_reference(item, 2026)
+            self.assertEqual(bad, {"status":"HOLD", "reason":"MORTGAGE_LIFE_PREMIUM_REVIEW"})
+            self.assertNotIn("limit", bad)
+
     def test_unverified_housing_is_hold_not_an_undiscounted_limit(self):
         result = make_automatic_reference(
             source(mortgage_possible_credit=300_000), 2026)

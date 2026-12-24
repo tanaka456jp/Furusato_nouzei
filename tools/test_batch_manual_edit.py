@@ -352,6 +352,46 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertNotEqual(confirmed["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
         self.assertEqual(confirmed["TOTAL_DEDUCTIONS"], "2110000")
 
+    def test_small_life_age_unknown_only_when_amounts_equal(self):
+        for premium, expected in ((1, "PROVISIONAL"), (20000, "PROVISIONAL"),
+                                  (20001, "PROVISIONAL"), (20002, "HOLD"),
+                                  (30000, "HOLD")):
+            for age in (None, 0, 1):
+                item = source()
+                item["fields"].update(life_new=premium, dependent_general_count=1)
+                if age is not None:
+                    item["fields"]["under23_life_eligible_flag"] = age
+                first = data_row(1, item)
+                inp, out = self.make_files([first, data_row(2, source())])
+                recalculate_file(inp, out)
+                with out.open(encoding="ascii", newline="") as stream:
+                    a, b = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual(a["STATUS"], expected if age is None else "PROVISIONAL",
+                                 (premium, age, a["REASON"]))
+                self.assertEqual(b["STATUS"], "PROVISIONAL")
+                self.assertEqual(a["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"], "" if age is None else str(age))
+                if a["STATUS"] == "HOLD":
+                    self.assertEqual(a["REASON"], "EDIT_FAMILY_DEDUCTION_REVIEW")
+                    self.assertEqual((a["REFERENCE_LIMIT"], a["FILING_LIMIT"]), ("", ""))
+
+    def test_r8_age_unknown_mixed_or_total_cap(self):
+        for amounts, expected in ((dict(life_new=10000, life_old=100000), "HOLD"),
+                                  (dict(life_new=80000,medical_care=80000,annuity_new=80000),
+                                   "PROVISIONAL")):
+            item = source()
+            item["fields"].update(dependent_general_count=1, **amounts)
+            inp, out = self.make_files([data_row(1,item),data_row(2,source())])
+            recalculate_file(inp,out)
+            with out.open(encoding="ascii",newline="") as stream:
+                a,b = list(csv.DictReader(stream,delimiter="\t"))
+            self.assertEqual(a["STATUS"],expected,a["REASON"])
+            self.assertEqual(b["STATUS"],"PROVISIONAL")
+            self.assertEqual(a["EDIT_UNDER23_LIFE_ELIGIBLE_FLAG"], "")
+            if expected == "HOLD":
+                self.assertEqual(a["REFERENCE_LIMIT"],"")
+            else:
+                self.assertEqual(a["TOTAL_DEDUCTIONS"],"2170000")
+
     def test_invalid_family_count_does_not_affect_second_person(self):
         first, second = data_row(1, source()), data_row(2, source())
         first["EDIT_DEPENDENT_SPECIAL_COUNT"] = "31"
