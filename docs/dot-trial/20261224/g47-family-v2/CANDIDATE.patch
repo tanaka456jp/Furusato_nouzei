@@ -1,0 +1,374 @@
+--- a/tools/batch_source_deductions.py
++++ b/tools/batch_source_deductions.py
+@@ -4,7 +4,8 @@
+ under-16-family and insurance-premium conditions are model assumptions, not
+ proof of the next year's facts. Unsupported categories fail closed.
+ """
+-from audit_salary_donation_limit import BASIC
++from audit_salary_donation_limit import (BASIC, independent_nta_fifth_table_salary_income,
++                                         independent_family_salary_adjustment)
+ from bulk_salary_only import _life_deductions
+ 
+ 
+@@ -97,6 +98,48 @@
+     raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+ 
+ 
++def reviewed_positive_salary_adjustment(fields, source_year, target_year):
++    """Narrow same-year salary-only reference; not proof of a real family.
++
++    Accept a positive G47 only for an explicit under-16 or ordinary special
++    dependent count, with exact G05 and statutory amount. No inference from
++    G47 alone, from the separate life-insurance flag, or from a prior year.
++    Housing, special disability, pension or special-relative routes remain
++    out of this bounded scenario. Keep all ordinary deduction reconciliations.
++    """
++    reason = "SALARY_ADJUSTMENT_FAMILY_REVIEW"
++    if (type(source_year) is not int or type(target_year) is not int
++            or source_year not in (2025, 2026) or target_year != source_year
++            or type(fields) is not dict):
++        raise MortgageDeductionError(reason)
++    gross, adjustment, salary = (fields.get(k) for k in
++                                 ("salary_gross", "income_adjustment", "salary_reference"))
++    if (type(gross) is not int or not 8_500_000 < gross <= 20_000_000
++            or type(adjustment) is not int or adjustment <= 0
++            or type(salary) is not int):
++        raise MortgageDeductionError(reason)
++    # The narrow family scenario does not establish these separate reliefs.
++    for key in ("mortgage_credit", "mortgage_possible_credit",
++                "mortgage_occupancy_year", "mortgage_claim_count",
++                "spouse_deduction_reference", "spouse_income_reference",
++                "spouse_eligibility_flag", "special_relative_count",
++                "special_relative_deduction_reference"):
++        if key in fields and (type(fields[key]) is not int or fields[key] != 0):
++            raise MortgageDeductionError(reason)
++    family = reviewed_family_details(fields, source_year, target_year)
++    age_evidence = (fields.get("under16_count", 0) > 0 or
++                    fields.get("dependent_special_count", 0) > 0)
++    if not age_evidence or not family["has_eligible_under23"]:
++        raise MortgageDeductionError(reason)
++    expected = independent_family_salary_adjustment(
++        source_year, gross, has_eligible_under23=True,
++        verified_special_disability=None)
++    if adjustment != expected or salary != (
++            independent_nta_fifth_table_salary_income(source_year, gross) - expected):
++        raise MortgageDeductionError(reason)
++    return adjustment
++
++
+ def reconcile_mortgage_deductions(fields, source_year, target_year,
+                                   source_basic, source_salary, target_salary):
+     if source_year not in (2025, 2026) or target_year not in (2025, 2026):
+@@ -184,11 +227,14 @@
+             raise MortgageDeductionError("MORTGAGE_SPOUSE_DEDUCTION_REVIEW")
+         source_spouse, resident_spouse = 380_000, 330_000
+ 
+-    # Other adult dependents and exceptional deductions have not been
+-    # independently reconstructed from the source PDF.
++    # Positive salary adjustment changes salary income, not G06 deductions.
++    # Only the separately reviewed family scenario may proceed.
++    if fields.get("income_adjustment", 0) != 0:
++        reviewed_positive_salary_adjustment(fields, source_year, target_year)
++        if source_salary != fields["salary_reference"] or target_salary != source_salary:
++            raise MortgageDeductionError("SALARY_ADJUSTMENT_FAMILY_REVIEW")
+     if any(fields.get(k, 0) not in (0, None) for k in
+-           ("special_relative_count", "special_relative_deduction_reference",
+-            "income_adjustment")):
++           ("special_relative_count", "special_relative_deduction_reference")):
+         raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+ 
+     social = fields["social_insurance"]
+--- a/tools/automatic_slip_reference.py
++++ b/tools/automatic_slip_reference.py
+@@ -11,7 +11,8 @@
+     BASIC, independent_nta_fifth_table_salary_income, independent_salary_ceiling,
+     resident_income_levy_exemption_limit,
+ )
+-from batch_source_deductions import MortgageDeductionError, reconcile_mortgage_deductions
++from batch_source_deductions import (MortgageDeductionError, reconcile_mortgage_deductions,
++                                     reviewed_positive_salary_adjustment)
+ 
+ REQUIRED = ("salary_gross", "salary_reference", "deductions_reference",
+             "social_insurance", "income_tax_withheld")
+@@ -120,6 +121,18 @@
+                 or gross_source_income !=
+                     independent_nta_fifth_table_salary_income(source_year, gross) - source_adjustment):
+             return hold("SALARY_REFERENCE_NOT_RECONCILED")
++    if fields.get("income_adjustment", 0):
++        # Native PDF family marks and their eligibility are not independently
++        # established by G47. Do not relax existing PDF warnings or infer
++        # disability, pension income, or prior-year family conditions.
++        if (extracted.get("warnings") != [] or
++                (extracted.get("format") not in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
++                 and extracted.get("manual_edit_scenario") is not True)):
++            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
++        try:
++            reviewed_positive_salary_adjustment(fields, source_year, target_year)
++        except (MortgageDeductionError, ValueError, TypeError, KeyError):
++            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
+     # G46 is national, and belongs to the slip's year, not the donation year.
+     # G05 is only a proxy for total income within this salary-only hypothesis.
+     expected_basic = next((v for upper, v in BASIC[source_year]
+@@ -185,7 +198,7 @@
+             "spouse_eligibility_flag", "life_new", "life_old",
+             "medical_care", "annuity_new", "annuity_old",
+             "earthquake_deduction_reference"))
+-        if mortgage_present or family_details_entered or blank_g26_low:
++        if mortgage_present or family_details_entered or blank_g26_low or adjustment:
+             try:
+                 mortgage_deductions = reconcile_mortgage_deductions(
+                     fields, source_year, target_year, source_basic,
+@@ -334,6 +347,8 @@
+                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
+                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
+     locality = (extracted.get("municipality_hint") or {}).get("class")
++    if adjustment:
++        caveats.append("UNDER23_SALARY_ADJUSTMENT_ASSUMED")
+     if zero_filing_evidence_missing:
+         caveats.append("FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW")
+     if "basic_reference" not in fields:
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -19,6 +19,7 @@
+ from automatic_slip_reference import make_automatic_reference
+ from batch_source_deductions import (
+     reconcile_mortgage_deductions, reviewed_family_details,
++    reviewed_positive_salary_adjustment,
+     MortgageDeductionError,
+ )
+ from recipient_name import decode as decode_name
+@@ -86,11 +87,16 @@
+     adjust = fields.get("income_adjustment", 0)
+     if gross > 20_000_000 or salary_income > gross:
+         fail("EDIT_SALARY_OUTSIDE_SUPPORTED_SCOPE")
+-    if not 0 <= adjust <= 150_000:
++    if type(adjust) is not int or not 0 <= adjust <= 150_000:
+         fail("EDIT_INCOME_ADJUSTMENT_INVALID")
+     if salary_income != independent_nta_fifth_table_salary_income(
+             source_year, gross) - adjust:
+         fail("EDIT_SALARY_INCOME_MISMATCH")
++    if adjust:
++        try:
++            reviewed_positive_salary_adjustment(fields, source_year, target)
++        except (MortgageDeductionError, ValueError, TypeError, KeyError):
++            fail("EDIT_INCOME_ADJUSTMENT_REVIEW")
+     basic = next((amount for maximum, amount in BASIC[source_year]
+                   if salary_income <= maximum), None)
+     if basic is None:
+@@ -232,7 +238,8 @@
+             })
+             row.update(auto["report_trace"])
+         else:
+-            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
++            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "SALARY_ADJUSTMENT_FAMILY_REVIEW",
++                        "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
+             if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+                     and type(record["year"]) is int and type(target) is int
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -378,6 +378,7 @@
+                     row["STATUS"] = "HOLD"
+                     reviewed = {
+                         "SALARY_REFERENCE_NOT_RECONCILED",
++                        "SALARY_ADJUSTMENT_FAMILY_REVIEW",
+                         "SOURCE_TAX_NOT_RECONCILED",
+                         "MORTGAGE_POSSIBLE_AMOUNT_MISSING",
+                         "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -50,6 +50,13 @@
+     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
+ }
+ STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
++# Preserve recognized explicit family evidence on the narrow positive-G47
++# structured route; a contradictory or malformed count must not disappear.
++G47_FAMILY_FIELDS = frozenset({
++    "dependent_general_count", "dependent_special_count",
++    "dependent_elderly_count", "dependent_cohabiting_elderly_count",
++    "under23_life_eligible_flag",
++})
+ AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
+ YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
+ DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
+@@ -859,11 +866,16 @@
+     # A recognized optional field with an invalid numeric value must not
+     # disappear while the remaining fields are marked crosscheck-ready.
+     # Unknown identifier-like keys are never transferred to Excel.
+-    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
++    allowed_fields = STRUCTURED_FIELDS
++    adjustment = fields.get("income_adjustment")
++    if (mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
++            and type(adjustment) is int and adjustment > 0):
++        allowed_fields |= G47_FAMILY_FIELDS
++    if any(k in allowed_fields and (type(v) is not int or not 0<=v<=10**12)
+            for k,v in fields.items()):
+         warnings.append("INVALID_STRUCTURED_FIELD")
+     fields={k:v for k,v in fields.items()
+-            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
++            if k in allowed_fields and type(v) is int and 0<=v<=10**12}
+     needed={"salary_gross","income_tax_withheld","social_insurance"}
+     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
+     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
+@@ -954,8 +966,12 @@
+         raw={r["field"]:r["value"] for r in rows}
+         try: year=int(raw.get("year",""))
+         except ValueError: year=None
++        allowed_fields = STRUCTURED_FIELDS
++        adjustment = number(raw["income_adjustment"]) if "income_adjustment" in raw else None
++        if type(adjustment) is int and adjustment > 0:
++            allowed_fields |= G47_FAMILY_FIELDS
+         fields={k:number(v) for k,v in raw.items()
+-                if k in STRUCTURED_FIELDS}
++                if k in allowed_fields}
+         return finish(year,fields,"STRUCTURED_TEXT")
+     content = document_content(path, page_number=page_number)
+     if isinstance(content, dict):
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -717,6 +717,8 @@
+             BatchReasonLabel = "扶養・保険料・住宅控除等は単独精緻計算"
+         Case "HIGH_INCOME_SINGLE_ONLY"
+             BatchReasonLabel = "高額給与の特例は単独計算"
++        Case "SALARY_ADJUSTMENT_FAMILY_REVIEW", "EDIT_INCOME_ADJUSTMENT_REVIEW"
++            BatchReasonLabel = "所得金額調整控除（G47）：対象年・23歳未満扶養・支払金額と調整後給与所得を確認"
+         Case "SALARY_REFERENCE_NOT_RECONCILED"
+             BatchReasonLabel = "給与所得の法定計算との不一致"
+         Case "NATIONAL_DEDUCTIONS_SINGLE_ONLY"
+--- /dev/null
++++ b/tools/test_g47_family_reference.py
+@@ -0,0 +1,134 @@
++"""Synthetic same-year G47 positive pathways; no private tax slips."""
++import csv
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from copy import deepcopy
++from audit_withholding_reconciliation import progressive_income_tax
++from automatic_slip_reference import make_automatic_reference
++from batch_source_deductions import reviewed_positive_salary_adjustment, reconcile_mortgage_deductions
++from batch_manual_edit import INPUT_COLUMNS, recalculate_file
++from bulk_salary_only import pack_editor_source
++from withholding_reader import extract
++
++
++def source(gross=9_000_000, year=2026, family="under16_count", fmt="STRUCTURED_JSON"):
++    adjust=(min(gross,10_000_000)-8_500_000+9)//10
++    salary=gross-1_950_000-adjust
++    basic=(630_000 if salary<=6_550_000 else 580_000) if year==2025 else (670_000 if salary<=6_550_000 else 620_000)
++    total=1_000_000+basic+(630_000 if family=="dependent_special_count" else 0)
++    taxable=max(0,salary-total)//1000*1000
++    fields=dict(salary_gross=gross,salary_reference=salary,social_insurance=1_000_000,
++                basic_reference=basic,deductions_reference=total,
++                income_tax_withheld=progressive_income_tax(taxable)*1021//100000*100,
++                income_adjustment=adjust, **{family:1})
++    return dict(year=year,fields=fields,format=fmt,warnings=[],municipality_hint={"class":"STANDARD"})
++
++
++class G47Tests(unittest.TestCase):
++    def test_g47_threshold_cap_and_years(self):
++        for year in (2025,2026):
++            for gross in (8_500_001,8_500_009,8_500_010,8_500_011,8_800_000,
++                          9_999_999,10_000_000,10_000_001,20_000_000):
++                for family in ("under16_count","dependent_special_count"):
++                    item=source(gross,year,family)
++                    f=item["fields"]
++                    self.assertEqual(reviewed_positive_salary_adjustment(f,year,year),f["income_adjustment"])
++                    auto=make_automatic_reference(item,year)
++                    self.assertEqual(auto["status"],"AUTO_REFERENCE",auto)
++                    self.assertEqual(auto["salary_income"],f["salary_reference"])
++                    self.assertEqual(auto["report_trace"]["R_RESIDENT_DEDUCTIONS"],
++                                     1_430_000+(450_000 if family=="dependent_special_count" else 0))
++                    self.assertIn("UNDER23_SALARY_ADJUSTMENT_ASSUMED",auto["reason"])
++                    self.assertNotIn("VERIFIED",auto["status"])
++                    self.assertEqual(f["deductions_reference"],f["basic_reference"]+1_000_000+
++                                     (630_000 if family=="dependent_special_count" else 0))
++    def test_unverified_and_conflicting_evidence(self):
++        bad=[]
++        for change in (
++            {"under16_count":0},{"under16_count":True},{"under16_count":1.0},
++            {"under16_count":31},{"under16_count":0,"dependent_general_count":1,"under23_life_eligible_flag":1},
++            {"under16_count":1,"dependent_special_count":30},
++            {"income_adjustment":49_999},{"income_adjustment":50_001},
++            {"income_adjustment":50_000.0},{"income_adjustment":True},
++            {"salary_reference":7_000_001},{"mortgage_credit":1},{"spouse_eligibility_flag":1},
++            {"special_relative_count":1},{"deductions_reference":1_670_000},
++            {"income_tax_withheld":11},
++        ):
++            item=source();item["fields"].update(change);bad.append((item,2026))
++        item=source();del item["fields"]["under16_count"];bad.append((item,2026))
++        bad += [(source(year=2025),2026),(source(fmt="PDF_TEXT"),2026),(source(fmt="PDF_PAGE_SELECTED"),2026)]
++        item=source();item["warnings"]=["INVALID_MULTIFORM_income_adjustment"];bad.append((item,2026))
++        item=source();item["warnings"]=["BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"];bad.append((item,2026))
++        for item,target in bad:
++            result=make_automatic_reference(item,target)
++            self.assertEqual(result["status"],"HOLD",result)
++            self.assertNotIn("limit",result)
++    def test_actual_structured_reader_positive_under16(self):
++        item=source(8_500_001)
++        with TemporaryDirectory() as td:
++            p=Path(td)/"slip.json"
++            p.write_text(json.dumps(dict(schema="furusato-withholding/v1",year=2026,fields=item["fields"])))
++            report=extract(p)
++            self.assertEqual(report["warnings"],[])
++            result=make_automatic_reference(report,2026)
++            self.assertEqual(result["status"],"AUTO_REFERENCE",result)
++            self.assertEqual(result["salary_income"],6_550_000)
++
++    def test_structured_family_evidence_is_not_dropped(self):
++        for suffix,delimiter in ((".json",None),(".tsv","\t"),(".csv",",")):
++            for variation,want in (
++                ({"under23_life_eligible_flag":0},"HOLD"),
++                ({"dependent_special_count":True},"HOLD"),
++                ({"dependent_special_count":31},"HOLD"),
++                ({"dependent_special_count":1},"HOLD"), # source G06 lacks this deduction
++                ({"under23_life_eligible_flag":1},"AUTO_REFERENCE"),
++                ({"dependent_general_count":0},"AUTO_REFERENCE"),
++            ):
++                rec=source();rec["fields"].update(variation)
++                with TemporaryDirectory() as td:
++                    p=Path(td)/("slip"+suffix)
++                    if delimiter is None:
++                        p.write_text(json.dumps(dict(schema="furusato-withholding/v1",year=2026,fields=rec["fields"])))
++                    else:
++                        with p.open("w",encoding="ascii",newline="") as f:
++                            w=csv.writer(f,delimiter=delimiter)
++                            w.writerow(["field","value"]);w.writerow(["year","2026"])
++                            w.writerows(rec["fields"].items())
++                    e=extract(p)
++                    result=make_automatic_reference(e,2026)
++                    self.assertEqual(result["status"],want,(suffix,variation,e,result))
++                    for key,value in variation.items():
++                        if type(value) is int:
++                            self.assertEqual(e["fields"][key],value)
++                        else:
++                            self.assertIn("INVALID_STRUCTURED_FIELD",e["warnings"])
++                    if want=="HOLD":self.assertNotIn("limit",result)
++
++    def test_real_editor_rows_preserve_entered_tax_and_valid_sibling(self):
++        records=[source(fmt="PDF_TEXT"),source(fmt="PDF_TEXT"),source(fmt="PDF_TEXT",family="dependent_special_count"),source(fmt="PDF_TEXT")]
++        del records[1]["fields"]["under16_count"]
++        records[3]["fields"]["income_adjustment"]=49_999
++        with TemporaryDirectory() as td:
++            i=Path(td)/"edit.tsv";o=Path(td)/"result.tsv"
++            with i.open("w",encoding="ascii",newline="") as f:
++                w=csv.DictWriter(f,fieldnames=INPUT_COLUMNS,delimiter="\t",lineterminator="\n");w.writeheader()
++                for idx,item in enumerate(records,1):
++                    w.writerow(dict(PAGE=idx,RECIPIENT_NAME_HEX="",**pack_editor_source(item,2026)))
++            self.assertEqual(recalculate_file(i,o),4)
++            with o.open(encoding="ascii",newline="") as f: rows=list(csv.DictReader(f,delimiter="\t"))
++            self.assertEqual([r["STATUS"] for r in rows],["PROVISIONAL","HOLD","PROVISIONAL","HOLD"],rows)
++            self.assertEqual(rows[1]["REASON"],"EDIT_INCOME_ADJUSTMENT_REVIEW")
++            for idx in (0,2):
++                self.assertEqual(int(rows[idx]["SOURCE_TAX"]),records[idx]["fields"]["income_tax_withheld"])
++                self.assertEqual(int(rows[idx]["EDIT_INCOME_ADJUSTMENT"]),50_000)
++                self.assertEqual(int(rows[idx]["SALARY_INCOME"]),7_000_000)
++                self.assertEqual(int(rows[idx]["TOTAL_DEDUCTIONS"]),records[idx]["fields"]["deductions_reference"])
++            for idx in (1,3):
++                self.assertEqual(rows[idx]["REFERENCE_LIMIT"],"")
++                self.assertEqual(rows[idx]["FILING_LIMIT"],"")
++                self.assertEqual(int(rows[idx]["EDIT_INCOME_ADJUSTMENT"]),records[idx]["fields"]["income_adjustment"])
++
++
++if __name__=="__main__":unittest.main()

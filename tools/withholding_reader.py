@@ -50,6 +50,13 @@ TEXT_MAP = {
     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
 }
 STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
+# Preserve recognized explicit family evidence on the narrow positive-G47
+# structured route; a contradictory or malformed count must not disappear.
+G47_FAMILY_FIELDS = frozenset({
+    "dependent_general_count", "dependent_special_count",
+    "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+    "under23_life_eligible_flag",
+})
 AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
 YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
 DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
@@ -859,11 +866,16 @@ def finish(year,fields,mode,warnings=None):
     # A recognized optional field with an invalid numeric value must not
     # disappear while the remaining fields are marked crosscheck-ready.
     # Unknown identifier-like keys are never transferred to Excel.
-    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
+    allowed_fields = STRUCTURED_FIELDS
+    adjustment = fields.get("income_adjustment")
+    if (mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
+            and type(adjustment) is int and adjustment > 0):
+        allowed_fields |= G47_FAMILY_FIELDS
+    if any(k in allowed_fields and (type(v) is not int or not 0<=v<=10**12)
            for k,v in fields.items()):
         warnings.append("INVALID_STRUCTURED_FIELD")
     fields={k:v for k,v in fields.items()
-            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
+            if k in allowed_fields and type(v) is int and 0<=v<=10**12}
     needed={"salary_gross","income_tax_withheld","social_insurance"}
     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
@@ -954,8 +966,12 @@ def extract(path,page_number=None,include_recipient_name=False):
         raw={r["field"]:r["value"] for r in rows}
         try: year=int(raw.get("year",""))
         except ValueError: year=None
+        allowed_fields = STRUCTURED_FIELDS
+        adjustment = number(raw["income_adjustment"]) if "income_adjustment" in raw else None
+        if type(adjustment) is int and adjustment > 0:
+            allowed_fields |= G47_FAMILY_FIELDS
         fields={k:number(v) for k,v in raw.items()
-                if k in STRUCTURED_FIELDS}
+                if k in allowed_fields}
         return finish(year,fields,"STRUCTURED_TEXT")
     content = document_content(path, page_number=page_number)
     if isinstance(content, dict):

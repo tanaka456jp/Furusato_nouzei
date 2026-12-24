@@ -717,6 +717,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "扶養・保険料・住宅控除等は単独精緻計算"
         Case "HIGH_INCOME_SINGLE_ONLY"
             BatchReasonLabel = "高額給与の特例は単独計算"
+        Case "SALARY_ADJUSTMENT_FAMILY_REVIEW", "EDIT_INCOME_ADJUSTMENT_REVIEW"
+            BatchReasonLabel = "所得金額調整控除（G47）：対象年・23歳未満扶養・支払金額と調整後給与所得を確認"
         Case "SALARY_REFERENCE_NOT_RECONCILED"
             BatchReasonLabel = "給与所得の法定計算との不一致"
         Case "NATIONAL_DEDUCTIONS_SINGLE_ONLY"

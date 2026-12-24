@@ -11,7 +11,8 @@ from audit_salary_donation_limit import (
     BASIC, independent_nta_fifth_table_salary_income, independent_salary_ceiling,
     resident_income_levy_exemption_limit,
 )
-from batch_source_deductions import MortgageDeductionError, reconcile_mortgage_deductions
+from batch_source_deductions import (MortgageDeductionError, reconcile_mortgage_deductions,
+                                     reviewed_positive_salary_adjustment)
 
 REQUIRED = ("salary_gross", "salary_reference", "deductions_reference",
             "social_insurance", "income_tax_withheld")
@@ -120,6 +121,18 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                 or gross_source_income !=
                     independent_nta_fifth_table_salary_income(source_year, gross) - source_adjustment):
             return hold("SALARY_REFERENCE_NOT_RECONCILED")
+    if fields.get("income_adjustment", 0):
+        # Native PDF family marks and their eligibility are not independently
+        # established by G47. Do not relax existing PDF warnings or infer
+        # disability, pension income, or prior-year family conditions.
+        if (extracted.get("warnings") != [] or
+                (extracted.get("format") not in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
+                 and extracted.get("manual_edit_scenario") is not True)):
+            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
+        try:
+            reviewed_positive_salary_adjustment(fields, source_year, target_year)
+        except (MortgageDeductionError, ValueError, TypeError, KeyError):
+            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
     # G46 is national, and belongs to the slip's year, not the donation year.
     # G05 is only a proxy for total income within this salary-only hypothesis.
     expected_basic = next((v for upper, v in BASIC[source_year]
@@ -185,7 +198,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             "spouse_eligibility_flag", "life_new", "life_old",
             "medical_care", "annuity_new", "annuity_old",
             "earthquake_deduction_reference"))
-        if mortgage_present or family_details_entered or blank_g26_low:
+        if mortgage_present or family_details_entered or blank_g26_low or adjustment:
             try:
                 mortgage_deductions = reconcile_mortgage_deductions(
                     fields, source_year, target_year, source_basic,
@@ -334,6 +347,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
     locality = (extracted.get("municipality_hint") or {}).get("class")
+    if adjustment:
+        caveats.append("UNDER23_SALARY_ADJUSTMENT_ASSUMED")
     if zero_filing_evidence_missing:
         caveats.append("FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW")
     if "basic_reference" not in fields:

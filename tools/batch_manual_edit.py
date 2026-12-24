@@ -19,6 +19,7 @@ from bulk_salary_only import (
 from automatic_slip_reference import make_automatic_reference
 from batch_source_deductions import (
     reconcile_mortgage_deductions, reviewed_family_details,
+    reviewed_positive_salary_adjustment,
     MortgageDeductionError,
 )
 from recipient_name import decode as decode_name
@@ -86,11 +87,16 @@ def reconstruct_total(record, target):
     adjust = fields.get("income_adjustment", 0)
     if gross > 20_000_000 or salary_income > gross:
         fail("EDIT_SALARY_OUTSIDE_SUPPORTED_SCOPE")
-    if not 0 <= adjust <= 150_000:
+    if type(adjust) is not int or not 0 <= adjust <= 150_000:
         fail("EDIT_INCOME_ADJUSTMENT_INVALID")
     if salary_income != independent_nta_fifth_table_salary_income(
             source_year, gross) - adjust:
         fail("EDIT_SALARY_INCOME_MISMATCH")
+    if adjust:
+        try:
+            reviewed_positive_salary_adjustment(fields, source_year, target)
+        except (MortgageDeductionError, ValueError, TypeError, KeyError):
+            fail("EDIT_INCOME_ADJUSTMENT_REVIEW")
     basic = next((amount for maximum, amount in BASIC[source_year]
                   if salary_income <= maximum), None)
     if basic is None:
@@ -232,7 +238,8 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
             })
             row.update(auto["report_trace"])
         else:
-            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "SALARY_ADJUSTMENT_FAMILY_REVIEW",
+                        "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
             if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
                     and type(record["year"]) is int and type(target) is int

@@ -4,7 +4,8 @@ Public code contains no real tax-slip data. A prior year's ordinary-spouse,
 under-16-family and insurance-premium conditions are model assumptions, not
 proof of the next year's facts. Unsupported categories fail closed.
 """
-from audit_salary_donation_limit import BASIC
+from audit_salary_donation_limit import (BASIC, independent_nta_fifth_table_salary_income,
+                                         independent_family_salary_adjustment)
 from bulk_salary_only import _life_deductions
 
 
@@ -97,6 +98,48 @@ def confirmed_life_deductions(fields, year, family):
     raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
 
 
+def reviewed_positive_salary_adjustment(fields, source_year, target_year):
+    """Narrow same-year salary-only reference; not proof of a real family.
+
+    Accept a positive G47 only for an explicit under-16 or ordinary special
+    dependent count, with exact G05 and statutory amount. No inference from
+    G47 alone, from the separate life-insurance flag, or from a prior year.
+    Housing, special disability, pension or special-relative routes remain
+    out of this bounded scenario. Keep all ordinary deduction reconciliations.
+    """
+    reason = "SALARY_ADJUSTMENT_FAMILY_REVIEW"
+    if (type(source_year) is not int or type(target_year) is not int
+            or source_year not in (2025, 2026) or target_year != source_year
+            or type(fields) is not dict):
+        raise MortgageDeductionError(reason)
+    gross, adjustment, salary = (fields.get(k) for k in
+                                 ("salary_gross", "income_adjustment", "salary_reference"))
+    if (type(gross) is not int or not 8_500_000 < gross <= 20_000_000
+            or type(adjustment) is not int or adjustment <= 0
+            or type(salary) is not int):
+        raise MortgageDeductionError(reason)
+    # The narrow family scenario does not establish these separate reliefs.
+    for key in ("mortgage_credit", "mortgage_possible_credit",
+                "mortgage_occupancy_year", "mortgage_claim_count",
+                "spouse_deduction_reference", "spouse_income_reference",
+                "spouse_eligibility_flag", "special_relative_count",
+                "special_relative_deduction_reference"):
+        if key in fields and (type(fields[key]) is not int or fields[key] != 0):
+            raise MortgageDeductionError(reason)
+    family = reviewed_family_details(fields, source_year, target_year)
+    age_evidence = (fields.get("under16_count", 0) > 0 or
+                    fields.get("dependent_special_count", 0) > 0)
+    if not age_evidence or not family["has_eligible_under23"]:
+        raise MortgageDeductionError(reason)
+    expected = independent_family_salary_adjustment(
+        source_year, gross, has_eligible_under23=True,
+        verified_special_disability=None)
+    if adjustment != expected or salary != (
+            independent_nta_fifth_table_salary_income(source_year, gross) - expected):
+        raise MortgageDeductionError(reason)
+    return adjustment
+
+
 def reconcile_mortgage_deductions(fields, source_year, target_year,
                                   source_basic, source_salary, target_salary):
     if source_year not in (2025, 2026) or target_year not in (2025, 2026):
@@ -184,11 +227,14 @@ def reconcile_mortgage_deductions(fields, source_year, target_year,
             raise MortgageDeductionError("MORTGAGE_SPOUSE_DEDUCTION_REVIEW")
         source_spouse, resident_spouse = 380_000, 330_000
 
-    # Other adult dependents and exceptional deductions have not been
-    # independently reconstructed from the source PDF.
+    # Positive salary adjustment changes salary income, not G06 deductions.
+    # Only the separately reviewed family scenario may proceed.
+    if fields.get("income_adjustment", 0) != 0:
+        reviewed_positive_salary_adjustment(fields, source_year, target_year)
+        if source_salary != fields["salary_reference"] or target_salary != source_salary:
+            raise MortgageDeductionError("SALARY_ADJUSTMENT_FAMILY_REVIEW")
     if any(fields.get(k, 0) not in (0, None) for k in
-           ("special_relative_count", "special_relative_deduction_reference",
-            "income_adjustment")):
+           ("special_relative_count", "special_relative_deduction_reference")):
         raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
 
     social = fields["social_insurance"]

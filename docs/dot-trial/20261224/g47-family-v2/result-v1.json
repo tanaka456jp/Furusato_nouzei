@@ -1,0 +1,210 @@
+{
+  "scope": "Synthetic same-year provisional family G47; identical eligibility does not establish an actual taxpayer; editor recomputes scenario G08 and preserves original entered value. Unsupported source families may be held.",
+  "observed": "HOLD",
+  "groups": {
+    "independent_reference": 392,
+    "direct_rejection": 34,
+    "cross_year": 98,
+    "threshold_rejection": 3,
+    "actual_structured_contradiction": 33,
+    "actual_structured_under16": 3,
+    "actual_structured_adult": 3,
+    "actual_structured_age_flag": 24,
+    "unchanged_zero_reader_scope": 15,
+    "editor_count": 1,
+    "real_editor": 30,
+    "label_only": 1
+  },
+  "cases": 637,
+  "failed": [
+    [
+      "actual_structured_contradiction",
+      "json/under23_life_eligible_flag=0"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/dependent_special_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/dependent_special_count=True"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/dependent_general_count=30"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/dependent_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/dependent_cohabiting_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/under23_life_eligible_flag=2"
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/under23_life_eligible_flag="
+    ],
+    [
+      "actual_structured_contradiction",
+      "json/under23_life_eligible_flag=yes"
+    ],
+    [
+      "actual_structured_adult",
+      "json"
+    ],
+    [
+      "actual_structured_age_flag",
+      "json/under16_count/0"
+    ],
+    [
+      "actual_structured_age_flag",
+      "json/under16_count/2"
+    ],
+    [
+      "actual_structured_age_flag",
+      "json/under16_count/True"
+    ],
+    [
+      "actual_structured_age_flag",
+      "json/dependent_special_count/1"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/under23_life_eligible_flag=0"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/dependent_special_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/dependent_special_count=True"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/dependent_general_count=30"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/dependent_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/dependent_cohabiting_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/under23_life_eligible_flag=2"
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/under23_life_eligible_flag="
+    ],
+    [
+      "actual_structured_contradiction",
+      "tsv/under23_life_eligible_flag=yes"
+    ],
+    [
+      "actual_structured_adult",
+      "tsv"
+    ],
+    [
+      "actual_structured_age_flag",
+      "tsv/under16_count/0"
+    ],
+    [
+      "actual_structured_age_flag",
+      "tsv/under16_count/2"
+    ],
+    [
+      "actual_structured_age_flag",
+      "tsv/under16_count/True"
+    ],
+    [
+      "actual_structured_age_flag",
+      "tsv/dependent_special_count/1"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/under23_life_eligible_flag=0"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/dependent_special_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/dependent_special_count=True"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/dependent_general_count=30"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/dependent_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/dependent_cohabiting_elderly_count=31"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/under23_life_eligible_flag=2"
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/under23_life_eligible_flag="
+    ],
+    [
+      "actual_structured_contradiction",
+      "csv/under23_life_eligible_flag=yes"
+    ],
+    [
+      "actual_structured_adult",
+      "csv"
+    ],
+    [
+      "actual_structured_age_flag",
+      "csv/under16_count/0"
+    ],
+    [
+      "actual_structured_age_flag",
+      "csv/under16_count/2"
+    ],
+    [
+      "actual_structured_age_flag",
+      "csv/under16_count/True"
+    ],
+    [
+      "actual_structured_age_flag",
+      "csv/dependent_special_count/1"
+    ]
+  ],
+  "pins": {
+    "batch_source_deductions.py": "017fa067c136e53e6c445c63bc12b4c4b9cc0d92",
+    "automatic_slip_reference.py": "b2bdfbabe7e56bfd707d2030a5e2680906a3bdb6",
+    "batch_manual_edit.py": "eed9f98eedfb64df3f40bf303c805f52fda3e2af",
+    "bulk_salary_only.py": "02c93d6bbb2123fb0ed0044613e415e41132136a",
+    "withholding_reader.py": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+    "TaxLawUpdater.bas": "60e673dc2f26905bf77cca38d8611f08d2a1939a"
+  },
+  "official": [
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000028130.html",
+    "https://www.city.habikino.lg.jp/soshiki/soumu/zeimuka/shiminzei/tax_reform/11387.html"
+  ],
+  "not_run": [
+    "real recipients",
+    "Windows",
+    "Excel VBA execution",
+    "filing acceptance",
+    "wider allowances and special disability",
+    "pension income"
+  ]
+}
