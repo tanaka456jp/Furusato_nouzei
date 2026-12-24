@@ -1,0 +1,30 @@
+{
+  "observed": "LIMITED_REVIEWED",
+  "cases": 137572,
+  "groups": {
+    "independent_levy_brackets": 135675,
+    "all_headcounts": 1818,
+    "levy_missing": 11,
+    "levy_invalid": 58,
+    "linked_personal_invalid": 9,
+    "no_source_tax_inference": 1
+  },
+  "expected_outcome_counts": {
+    "(True, True)": 86139,
+    "(False, True)": 20136,
+    "(None, True)": 22578,
+    "(False, False)": 3213,
+    "(None, None)": 3609
+  },
+  "failed_count": 0,
+  "failed_examples": [],
+  "pins": {
+    "research_r8_personal_facts.py": "3822bc1c119b49eb0c143f1d33856efa7299afef",
+    "research_kyoto_r9_levy_exemption.py": "2adf0cced3479e5a0de8a4668242efefd2d9eb2d"
+  },
+  "official": [
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000028121.html",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000354723.html"
+  ],
+  "scope": "Kyoto City statutory non-taxability routes only, separately supplied synthetic income/status/count; false is not a taxable determination; no exemption threshold extrapolation to another locality or year; no assessment, actual tax, forest levy, donation capacity or Windows/Excel."
+}

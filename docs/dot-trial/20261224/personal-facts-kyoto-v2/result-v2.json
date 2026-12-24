@@ -1,0 +1,43 @@
+{
+  "observed": "LIMITED_REVIEWED",
+  "cases": 226049,
+  "groups": {
+    "all_completions": 116640,
+    "missing_spouse_exception": 12,
+    "missing_field": 36,
+    "malformed_field": 213,
+    "malformed_child": 78,
+    "not_a_source_mark": 3,
+    "unsupported_scope": 6,
+    "snapshot_combination": 108864,
+    "income_basis_disagreement": 109,
+    "same_date_fact_conflict": 10,
+    "subject_mismatch": 6,
+    "role_no_inference": 63,
+    "bad_snapshot_blocks_bundle": 9
+  },
+  "mismatches": {},
+  "failed_examples": [],
+  "expected_category_counts": {
+    "none": 68928,
+    "single_parent": 4860,
+    "None": 42276,
+    "widow": 576
+  },
+  "official": [
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1170.htm",
+    "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1171.htm",
+    "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000354723.html",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000028135.html",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000028121.html",
+    "https://www.city.osaka.lg.jp/zaisei/page/0000384130.html",
+    "https://www.city.akashi.lg.jp/zaimu/shiminzei_ka/siminzeikojin/r9zeiseikaisei.html",
+    "https://www.city.kyoto.lg.jp/gyozai/page/0000028147.html"
+  ],
+  "pins": {
+    "research_r8_personal_facts.py": "3822bc1c119b49eb0c143f1d33856efa7299afef",
+    "research_r8_personal_relief.py": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f"
+  },
+  "scope": "Ordinary R8 national/R9 resident factual classification and special exemption only; incomplete/invalid evidence cannot authorize. No PDF, actual documents, taxes/levy/donation ceiling, WPF/Windows/Excel, customer data or external execution."
+}
