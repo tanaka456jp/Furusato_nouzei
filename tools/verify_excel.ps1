@@ -1029,31 +1029,74 @@ try {
     # confirmation. A later input edit MUST revoke that exact attestation,
     # even if the review status itself remains VERIFIED_AFTER_CORRECTION.
     $fingerprint = [string]$sourceAudit.Range('B42').Value2
-    # The current builder includes 102 segments: the previous 100 plus
-    # F49/F50 batch identity and missing-family metadata. D24 remains
-    # duplicated intentionally for backward compatibility of the snapshot.
-    # Parse lengths rather than split on "|" (a field may contain "|").
-    $expectedSegments = 102
+    # The builder has 102 always-present inputs plus the conditional B50
+    # confirmation for gross salary above 8.5m. Its formula always contains
+    # 103 LEN calls, but the evaluated low-salary snapshot has only 102.
+    # D24 remains duplicated intentionally for compatibility.
+    $expectedBaseSegments = 102
+    $expectedFormulaSegments = $expectedBaseSegments + 1
     $formula = [string]$sourceAudit.Range('B42').Formula
-    if ([regex]::Matches($formula, 'LEN\(').Count -ne $expectedSegments -or
-        $formula -notmatch 'F49\)' -or $formula -notmatch 'F50\)') {
-        throw 'Source review formula missing required length-prefixed inputs'
+    if ([regex]::Matches($formula, 'LEN\(').Count -ne $expectedFormulaSegments -or
+        $formula -notmatch 'F49\)' -or $formula -notmatch 'F50\)' -or
+        $formula -notmatch 'B50\)' -or $formula -notmatch 'B12\)>8500000') {
+        throw 'Source review formula missing required unconditional or conditional length-prefixed inputs'
     }
-    $position = 0
-    for ($segment = 0; $segment -lt $expectedSegments; $segment++) {
-        $match = [regex]::Match($fingerprint.Substring($position), '^([0-9]+):')
-        if (-not $match.Success) { throw 'Source review snapshot invalid length prefix' }
-        $length = [int]$match.Groups[1].Value
-        $position += $match.Length + $length
-        if ($position -gt $fingerprint.Length) { throw 'Source review snapshot truncated' }
-        if ($segment -lt ($expectedSegments - 1)) {
-            if ($position -ge $fingerprint.Length -or $fingerprint[$position] -ne '|') {
-                throw 'Source review snapshot invalid separator'
+    function Assert-SourceSnapshot([string]$snapshot, [int]$expectedSegments) {
+        # Parse lengths rather than split on "|" (a field may contain "|").
+        $position = 0
+        for ($segment = 0; $segment -lt $expectedSegments; $segment++) {
+            $match = [regex]::Match($snapshot.Substring($position), '^([0-9]+):')
+            if (-not $match.Success) { throw 'Source review snapshot invalid length prefix' }
+            $length = [int]$match.Groups[1].Value
+            $position += $match.Length + $length
+            if ($position -gt $snapshot.Length) { throw 'Source review snapshot truncated' }
+            if ($segment -lt ($expectedSegments - 1)) {
+                if ($position -ge $snapshot.Length -or $snapshot[$position] -ne '|') {
+                    throw 'Source review snapshot invalid separator'
+                }
+                $position++
             }
-            $position++
         }
+        if ($position -ne $snapshot.Length) { throw 'Source review snapshot unexpected suffix' }
     }
-    if ($position -ne $fingerprint.Length) { throw 'Source review snapshot unexpected suffix' }
+    Assert-SourceSnapshot $fingerprint $expectedBaseSegments
+    $snapshotGross = $homeSheet.Range('B12').Value2
+    $snapshotConfirmation = $sourceAudit.Range('B50').Value2
+    try {
+        $homeSheet.Range('B12').Value2 = 8500000.0
+        $sourceAudit.Range('B50').Value2 = '未確認'
+        $excel.Calculate()
+        $atBoundary = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $atBoundary $expectedBaseSegments
+        $confirmation = '2026 双方非該当を確認'
+        $sourceAudit.Range('B50').Value2 = $confirmation
+        $excel.Calculate()
+        Assert-Value ([string]$sourceAudit.Range('B42').Value2) $atBoundary 'B50 does not alter low-income snapshot'
+        $homeSheet.Range('B12').Value2 = 8500001.0
+        $excel.Calculate()
+        $aboveBoundary = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $aboveBoundary $expectedFormulaSegments
+        $suffix = '|' + $confirmation.Length + ':' + $confirmation
+        if (-not $aboveBoundary.EndsWith($suffix, [StringComparison]::Ordinal)) {
+            throw 'High-income snapshot missing exact B50 attestation'
+        }
+        $sourceAudit.Range('B50').Value2 = '未確認'
+        $excel.Calculate()
+        $changedConfirmation = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $changedConfirmation $expectedFormulaSegments
+        $changedSuffix = '|' + ('未確認').Length + ':未確認'
+        Assert-Value $changedConfirmation ($aboveBoundary.Substring(0, $aboveBoundary.Length - $suffix.Length) + $changedSuffix) 'High-income snapshot changes only conditional B50 segment'
+    } finally {
+        $homeSheet.Range('B12').Value2 = [double]$snapshotGross
+        if ([string]$snapshotConfirmation -eq '') {
+            $sourceAudit.Range('B50').ClearContents()
+        } else {
+            $sourceAudit.Range('B50').Value2 = [string]$snapshotConfirmation
+        }
+        $excel.Calculate()
+    }
+    Assert-Value ([string]$sourceAudit.Range('B42').Value2) $fingerprint 'Original source snapshot restored after boundary fixtures'
+    QA-Stage 'source-review-conditional-snapshot-boundaries-pass'
     $sourceAudit.Range('B41').Value2 = $fingerprint
     $sourceAudit.Range('B20').Value2 = 'VERIFIED_AFTER_CORRECTION'
     $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1402,9 +1445,13 @@ try {
             )
             foreach ($sample in $fifthTable2025) {
                 $homeSheet.Range('B12').Value2 = [double]$sample.Gross
+                if ($sample.Gross -gt 8500000) {
+                    $sourceAudit.Range('B50').Value2 = '2025 双方非該当を確認'
+                }
                 $excel.Run('TaxLawUpdater.RecalculateCase')
                 Assert-Value $homeSheet.Range('B13').Value2 $sample.Expected ('NTA 2025 salary ' + $sample.Gross)
             }
+            $sourceAudit.Range('B50').Value2 = '未確認'
             QA-Stage 'nta-2025-salary-boundaries-pass'
             $homeSheet.Range('B12').Value2 = 7000000.0
             $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1440,9 +1487,13 @@ try {
             )
             foreach($sample in $specialSalary2026) {
                 $homeSheet.Range('B12').Value2 = [double]$sample.Gross
+                if ($sample.Gross -gt 8500000) {
+                    $sourceAudit.Range('B50').Value2 = '2026 双方非該当を確認'
+                }
                 $excel.Run('TaxLawUpdater.RecalculateCase')
                 Assert-Value $homeSheet.Range('B13').Value2 $sample.Expected ('NTA 2026 salary '+ $sample.Gross)
             }
+            $sourceAudit.Range('B50').Value2 = '未確認'
             QA-Stage 'nta-2026-salary-boundaries-pass'
             $homeSheet.Range('B12').Value2 = 7000000
             $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1686,9 +1737,17 @@ try {
         foreach ($sample in $childCases) {
             $homeSheet.Range('B12').Value2 = [double]$sample.Gross
             $homeSheet.Range('B25').Value2 = 'なし'
+            $sourceAdjustmentSheet.Range('B50').Value2 = '未確認'
             $excel.Run('TaxLawUpdater.RecalculateCase')
+            if ($sample.Gross -gt 8500000) {
+                Assert-Value ([string]$homeSheet.Range('B13').Value2) '' 'Unconfirmed high-income salary stays blank'
+                $sourceAdjustmentSheet.Range('B50').Value2 = ([string]$taxYear + ' 双方非該当を確認')
+                $excel.Run('TaxLawUpdater.RecalculateCase')
+            }
             $without = [double]$homeSheet.Range('B13').Value2
+            Assert-Value $without ($sample.Gross - 1950000.0) 'Confirmed non-applicability salary baseline'
             $homeSheet.Range('B25').Value2 = 'あり'
+            $sourceAdjustmentSheet.Range('B50').Value2 = '未確認'
             $excel.Run('TaxLawUpdater.RecalculateCase')
             $with = [double]$homeSheet.Range('B13').Value2
             $observed = $without - $with
