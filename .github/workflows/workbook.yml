@@ -648,8 +648,9 @@ jobs:
           $head = (git rev-parse HEAD).Trim()
           $hash = (Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant()
           $receipt = Join-Path $work 'sourceonly_excel_acceptance.json'
-          & .\tools\verify_excel.ps1 -Workbook $book -BatchBridgeOnly -FullSyntheticSuite -SourceOnlyEvidencePath $receipt -SourceHead $head
-          if (-not $?) { throw 'PC1_SOURCE_ONLY_FULL_EXCEL_ACCEPTANCE_FAILED' }
+          # Isolate COM references in a dedicated PowerShell process; its exit releases the host.
+          powershell.exe -NoProfile -NonInteractive -File .\tools\verify_excel.ps1 -Workbook $book -BatchBridgeOnly -FullSyntheticSuite -SourceOnlyEvidencePath $receipt -SourceHead $head
+          if ($LASTEXITCODE -ne 0) { throw 'PC1_SOURCE_ONLY_FULL_EXCEL_ACCEPTANCE_FAILED' }
           if (-not (Test-Path -LiteralPath $receipt -PathType Leaf)) {
             throw 'PC1_SOURCE_ONLY_RECEIPT_MISSING'
           }
