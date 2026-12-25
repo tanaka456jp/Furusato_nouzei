@@ -1,0 +1,313 @@
+﻿# REVIEW ONLY: candidate function for existing approved verify_excel.ps1 session.
+# No COM creation, product changes, workflow changes, settings changes or execution here.
+# Invoke only after owner approval in the existing isolated FurusatoQA.xlsm session,
+# with exact same-run reader already copied/verified by its existing caller.
+function Invoke-NativeSourceGuardQA {
+    param(
+        [Parameter(Mandatory=$true)]$Excel,
+        [Parameter(Mandatory=$true)]$Book,
+        [Parameter(Mandatory=$true)][string]$QaDirectory,
+        [Parameter(Mandatory=$true)][string]$FixturePdf,
+        [Parameter(Mandatory=$true)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedFixtureSha256,
+        [Parameter(Mandatory=$true)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedReaderSha256,
+        [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ActualSourceHead,
+        [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ApprovedSourceHead
+    )
+    $ErrorActionPreference='Stop'
+    if($ActualSourceHead -cne $ApprovedSourceHead){throw 'GUARD_QA_SOURCE_PIN'}
+    $qa=[IO.Path]::GetFullPath($QaDirectory)
+    $temp=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+    if([IO.Path]::GetFileName($qa) -cnotmatch '^FurusatoQA_[0-9a-f]{32}$' -or
+       ![string]::Equals([IO.Path]::GetDirectoryName($qa),$temp,[StringComparison]::OrdinalIgnoreCase) -or
+       $Book.Name -cne 'FurusatoQA.xlsm' -or $Book.ReadOnly -or
+       ![string]::Equals([IO.Path]::GetFullPath($Book.FullName),(Join-Path $qa 'FurusatoQA.xlsm'),[StringComparison]::OrdinalIgnoreCase)){
+        throw 'GUARD_QA_OWNED_COPY_ONLY'
+    }
+    if([long]$Book.Application.Hwnd -ne [long]$Excel.Hwnd -or
+       ![string]::Equals([IO.Path]::GetFullPath($Excel.Workbooks.Item('FurusatoQA.xlsm').FullName),[IO.Path]::GetFullPath($Book.FullName),[StringComparison]::OrdinalIgnoreCase)){
+        throw 'GUARD_QA_EXCEL_BOOK_OWNER'
+    }
+    $pdf=[IO.Path]::GetFullPath($FixturePdf)
+    if(![string]::Equals($pdf,(Join-Path (Join-Path $qa 'guard-fixture') 'guard-source.pdf'),[StringComparison]::OrdinalIgnoreCase)){
+        throw 'GUARD_QA_FIXTURE_SCOPE'
+    }
+    $reader=Join-Path $qa 'FurusatoDocumentReader.exe'
+    $initial=Join-Path $qa 'guard-native-initial.tsv'
+    $bad=Join-Path $qa 'guard-native-bad-tail.tsv'
+    $legacy=Join-Path $qa 'guard-native-legacy.tsv'
+    $identityBad=@(1..4|ForEach-Object { Join-Path $qa ('guard-native-identity-bad-'+$_+'.tsv') })
+    $identityUnknown=Join-Path $qa 'guard-native-identity-unknown.tsv'
+    foreach($p in @($qa,(Join-Path $qa 'guard-fixture'),$reader,$pdf,$Book.FullName)){
+        $item=Get-Item -LiteralPath $p -Force
+        if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'GUARD_QA_REPARSE'}
+    }
+    foreach($p in (@($initial,$bad,$legacy,$identityUnknown)+$identityBad)){
+        if(Test-Path -LiteralPath $p){throw 'GUARD_QA_NO_CLOBBER'}
+    }
+    function Require-Hash($p,$expected){
+        if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ine $expected){throw 'GUARD_QA_HASH'}
+    }
+    Require-Hash $pdf $ExpectedFixtureSha256
+    Require-Hash $reader $ExpectedReaderSha256
+    $summary=$Book.Worksheets.Item('一括計算一覧')
+    $editor=$Book.Worksheets.Item('一括入力修正')
+    $names=@('FixtureAlpha','FixtureBeta','FixtureGamma','FixtureDelta')
+    $tax=@(631400,631400,630400,630400)
+    $warningPrefix='INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW'
+    $guard='|INVALID_EDITOR_ORIG_GUARD_V1|EDITOR_ORIG_V1|EDITOR_ORIG_YEAR_2026'
+    $warnings=@(
+        $warningPrefix,
+        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1820000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW'),
+        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_MISSING|EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW'),
+        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW')
+    )
+    function Assert-Exact($actual,$expected,[string]$label){
+        if($actual -cne $expected){throw ('GUARD_QA_ASSERT '+$label)}
+    }
+    function Assert-Protection {
+        Assert-Exact ([bool]$summary.ProtectContents) $true 'protected'
+        Assert-Exact ([bool]$summary.Columns.Item(24).Hidden) $true 'X hidden'
+        Assert-Exact ([bool]$summary.Range('X6:X105').Locked) $true 'X locked'
+        Assert-Exact ([bool]$summary.Protection.AllowFiltering) $true 'filter permitted'
+        Assert-Exact ([string]$summary.AutoFilter.Range.Address()) '$A$5:$X$105' 'filter scope'
+    }
+    function Snapshot {
+        # Formula array includes W and X; A:V and editor Value2 are checked
+        # separately to reveal preservation of contents, formula and numeric types.
+        $heights=@(6..105|ForEach-Object { [double]$summary.Rows.Item($_).RowHeight })
+        return [pscustomobject]@{
+            Data=$summary.Range('A6:X105').Value2
+            Formulas=$summary.Range('A6:X105').Formula
+            Edit=$editor.Range('A6:AI105').Value2
+            EditFormula=$editor.Range('A6:AI105').Formula
+            Heights=$heights
+        }
+    }
+    function Compare-Array($a,$b,[string]$label){
+        if($a.Rank -ne $b.Rank){throw ('GUARD_QA_ARRAY '+$label)}
+        if($a.Rank -eq 1){
+            if($a.Length -ne $b.Length){throw ('GUARD_QA_ARRAY '+$label)}
+            for($i=0;$i -lt $a.Length;$i++){if(![object]::Equals($a[$i],$b[$i])){throw ('GUARD_QA_ROLLBACK '+$label)}}
+        }elseif($a.Rank -eq 2){
+            for($axis=0;$axis -lt 2;$axis++){
+                if($a.GetLowerBound($axis) -ne $b.GetLowerBound($axis) -or $a.GetUpperBound($axis) -ne $b.GetUpperBound($axis)){throw ('GUARD_QA_ARRAY '+$label)}
+            }
+            for($i=$a.GetLowerBound(0);$i -le $a.GetUpperBound(0);$i++){
+                for($j=$a.GetLowerBound(1);$j -le $a.GetUpperBound(1);$j++){
+                    if(![object]::Equals($a.GetValue($i,$j),$b.GetValue($i,$j))){throw ('GUARD_QA_ROLLBACK '+$label)}
+                }
+            }
+        }else{throw 'GUARD_QA_ARRAY_RANK'}
+    }
+    function Assert-NoMutation($before){
+        $after=Snapshot
+        foreach($k in @('Data','Formulas','Edit','EditFormula','Heights')){Compare-Array $before.$k $after.$k $k}
+        Assert-Protection
+    }
+    $originalW=$summary.Range('W6:W105').Formula
+    function Assert-Phase([string]$phase,[string[]]$expectedWarnings){
+        Assert-Protection
+        Compare-Array $originalW ($summary.Range('W6:W105').Formula) 'W formulas all 100'
+        $fixedReasons=@('','生命保険料内訳と源泉票控除額の照合が不一致','所得控除合計と社会保険・配偶者・生命・地震等の内訳が不一致','生命保険料内訳と源泉票控除額の照合が不一致')
+        for($i=0;$i -lt 4;$i++){
+            $r=6+$i
+            Assert-Exact ([string]$summary.Cells.Item($r,1).Value2) $names[$i] 'source identity'
+            Assert-Exact ([string]$editor.Cells.Item($r,1).Value2) $names[$i] 'editor identity'
+            Assert-Exact ([double]$summary.Cells.Item($r,2).Value2) ($i+1) 'source page'
+            Assert-Exact ([double]$editor.Cells.Item($r,2).Value2) ($i+1) 'editor page'
+            Assert-Exact ([double]$summary.Cells.Item($r,7).Value2) $tax[$i] 'source tax'
+            Assert-Exact ([double]$editor.Cells.Item($r,10).Value2) $tax[$i] 'editor original tax'
+            Assert-Exact ([string]$editor.Cells.Item($r,7).Value2) $expectedWarnings[$i] 'warnings exact'
+            Assert-Exact ([string]$summary.Cells.Item($r,24).Value2) ('SRC1|'+$expectedWarnings[$i]) 'origin exact'
+            Assert-Exact ([bool]$summary.Cells.Item($r,23).HasFormula) $true 'W formula kept'
+            Assert-Exact ([string]$summary.Cells.Item($r,20).Value2) '' 'filing unavailable'
+            if($i -eq 0 -or ($i -eq 3 -and $phase -ceq 'repaired')){
+                Assert-Exact ([string]$summary.Cells.Item($r,10).Value2) '参考額（仮）' 'provisional only'
+                $limit=if($i -eq 0){157000}else{156000}
+                Assert-Exact ([double]$summary.Cells.Item($r,9).Value2) $limit 'fixture one-stop reference'
+                if($phase -cne 'source' -and [string]$summary.Cells.Item($r,11).Value2 -notlike '*手修正欄による試算*'){throw 'GUARD_QA_EDIT_SCENARIO'}
+                if($i -eq 3){Assert-Exact ([double]$summary.Cells.Item($r,6).Value2) 1825000 'repaired deductions'}
+            }else{
+                Assert-Exact ([string]$summary.Cells.Item($r,10).Value2) 'HOLD／要確認' 'held'
+                Assert-Exact ([string]$summary.Cells.Item($r,9).Value2) '' 'no one-stop amount'
+                for($c=12;$c -le 19;$c++){Assert-Exact ([string]$summary.Cells.Item($r,$c).Value2) '' 'no hidden trace'}
+                $reason=if($phase -ceq 'legacy'){ '旧形式で原票の控除照合情報がありません。原票を再取込して確認' }else{$fixedReasons[$i]}
+                Assert-Exact ([string]$summary.Cells.Item($r,11).Value2) $reason 'specific reason'
+            }
+        }
+        Assert-Exact ([string]$summary.Range('B10').Value2) '' 'no extra person'
+    }
+    function Recalc-Ok {
+        Require-Hash $reader $ExpectedReaderSha256
+        if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryRecalculateBatchForTest"))){throw 'GUARD_QA_NATIVE_RECALC_FAILED'}
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLastStageForTest"))) 7 'native recalc stage'
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLastExitCodeForTest"))) 0 'native recalc exit'
+        $attempts=[long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLaunchAttemptsForTest"))
+        if($attempts -notin @(1,2)){throw 'GUARD_QA_NATIVE_LAUNCH_ATTEMPTS'}
+        Write-Host ('QA_NATIVE_GUARD_LAUNCH_ATTEMPTS '+$attempts)
+        Require-Hash $reader $ExpectedReaderSha256
+    }
+    function Recalc-RejectedBeforeLaunch([long]$expectedError) {
+        $before=Snapshot
+        if([bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryRecalculateBatchForTest"))){throw 'GUARD_QA_UNEXPECTED_RECALC'}
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLaunchAttemptsForTest"))) 0 'no EXE launch'
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLastStageForTest"))) 2 'preflight failed'
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchRecalcLastErrorForTest"))) $expectedError 'exact preflight reason'
+        Assert-NoMutation $before
+    }
+    function Write-NewLines([string]$path,[string[]]$lines){
+        $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try{
+            $bytes=[Text.Encoding]::ASCII.GetBytes(($lines -join "`r`n")+"`r`n")
+            $stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)
+        }finally{$stream.Dispose()}
+    }
+
+    # 1. Native reader invocation on the new synthetic PDF, no Python substitution.
+    & $reader --input $pdf --output $initial --batch-bridge --batch-target-year 2026 | Out-Null
+    if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $initial -PathType Leaf)){throw 'GUARD_QA_NATIVE_PDF_FAILED'}
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$initial))){throw 'GUARD_QA_NATIVE_IMPORT_FAILED'}
+    Assert-Phase 'source' $warnings
+    # Actual filter, then clear it before recalculation. Sorting is not claimed.
+    $null=$summary.Range('A5:X105').AutoFilter(1,'FixtureDelta')
+    try{
+        Assert-Exact ([bool]$summary.Rows.Item(6).Hidden) $true 'filter excludes Alpha'
+        Assert-Exact ([bool]$summary.Rows.Item(9).Hidden) $false 'filter retains Delta'
+    }finally{if($summary.FilterMode){$summary.ShowAllData()}}
+    Assert-Phase 'source' $warnings
+    # 2. Untouched, repaired by matching amount, then reverted.
+    Recalc-Ok;Assert-Phase 'unedited' $warnings
+    $editor.Range('L9').Value2=5000
+    Recalc-Ok;Assert-Phase 'repaired' $warnings
+    $editor.Range('L9').ClearContents()
+    Recalc-Ok;Assert-Phase 'reverted' $warnings
+
+    # 3. Alter editable warnings only: no EXE launch, all current cells stay exact.
+    $saved=$editor.Range('G9').Value2
+    $editor.Range('G9').Value2=$warningPrefix
+    Recalc-RejectedBeforeLaunch (-2147221504+483)
+    $editor.Range('G9').Value2=$saved
+    Assert-Phase 'reverted' $warnings
+
+    # 4. Wrong/missing physical page order must never be passed to the reader.
+    $saved=$editor.Range('B9').Value2
+    $editor.Range('B9').Value2=3
+    Recalc-RejectedBeforeLaunch (-2147221504+469)
+    $editor.Range('B9').Value2=$saved
+    Assert-Phase 'reverted' $warnings
+
+    # 5. A structurally valid late returned row loses origin metadata: call
+    # the exact public VBA import function with expectedCount>0 to test the
+    # rejection path. This is not a forced failure of the actual reader.
+    $lines=[IO.File]::ReadAllLines($initial,[Text.Encoding]::ASCII)
+    if($lines.Count -ne 5){throw 'GUARD_QA_INITIAL_SCHEMA'}
+    $header=$lines[0].Split([char]9)
+    if($header.Count -ne 55){throw 'GUARD_QA_INITIAL_SCHEMA'}
+    $w=[Array]::IndexOf($header,'EDIT_WARNINGS')
+    if($w -ne 24){throw 'GUARD_QA_INITIAL_SCHEMA'}
+    $badLines=[string[]]$lines.Clone();$fields=$badLines[4].Split([char]9)
+    Assert-Exact $fields[$w] $warnings[3] 'late row source'
+    $fields[$w]=$warningPrefix
+    $badLines[4]=$fields -join [char]9
+    Write-NewLines $bad $badLines
+    $before=Snapshot;$rejected=$false
+    try{$null=$Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.LoadBatchFromTsv",$bad,4)}catch{$rejected=$true}
+    if(!$rejected){throw 'GUARD_QA_LATE_TAMPER_ACCEPTED'}
+    Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchLastInnerErrorForTest"))) (-2147221504+483) 'late metadata mismatch code'
+    Assert-NoMutation $before
+
+    # 5b. V4 identity-specific native importer/recalc assertions. Only the
+    # same synthetic QA workbook, preverified actual reader and no-clobber TSVs.
+    # These TSV alterations simulate returned data; they do not claim actual
+    # PDF misreads or a native reader failure. The ordinary reader is exercised
+    # on the subsequent blank-name and explicit-correction recalculations.
+    $nameCol=[Array]::IndexOf($header,'RECIPIENT_NAME_HEX')
+    if($nameCol -ne 18){throw 'GUARD_QA_IDENTITY_SCHEMA'}
+    $lastFields=$lines[4].Split([char]9)
+    $otherFields=$lines[1].Split([char]9)
+    $literalUnread=[BitConverter]::ToString([Text.Encoding]::BigEndianUnicode.GetBytes('氏名未判読')).Replace('-','')
+    $lower=$lastFields[$nameCol].ToLowerInvariant()
+    if($lower -ceq $lastFields[$nameCol] -or $otherFields[$nameCol] -ceq $lastFields[$nameCol] -or !$otherFields[$nameCol]){
+        throw 'GUARD_QA_IDENTITY_FIXTURE'
+    }
+    $badValues=@('',$otherFields[$nameCol],$literalUnread,$lower)
+    for($i=0;$i -lt $badValues.Count;$i++){
+        $variant=[string[]]$lines.Clone();$fields=$variant[4].Split([char]9)
+        $fields[$nameCol]=$badValues[$i];$variant[4]=$fields -join [char]9
+        Write-NewLines $identityBad[$i] $variant
+        $before=Snapshot;$rejected=$false
+        try{$null=$Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.LoadBatchFromTsv",$identityBad[$i],4)}catch{$rejected=$true}
+        if(!$rejected){throw 'GUARD_QA_IDENTITY_LATE_ACCEPTED'}
+        $expectedError=if($i -eq 3){-2147221504+402}else{-2147221504+483}
+        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchLastInnerErrorForTest"))) $expectedError 'late identity mismatch code'
+        Assert-NoMutation $before
+    }
+    $unknownLines=[string[]]$lines.Clone();$fields=$unknownLines[3].Split([char]9)
+    $fields[$nameCol]='';$unknownLines[3]=$fields -join [char]9
+    Write-NewLines $identityUnknown $unknownLines
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$identityUnknown))){throw 'GUARD_QA_UNKNOWN_IMPORT'}
+    $originalName=$names[2];$names[2]='氏名未判読'
+    Assert-Phase 'source' $warnings
+    Recalc-Ok;Assert-Phase 'unedited' $warnings
+    # Explicit correction intentionally duplicates the display name on a
+    # different fixed page. Distinct page, original tax, warnings and X remain.
+    $editor.Range('A8').Value2=$names[0];$names[2]=$names[0]
+    Recalc-Ok;Assert-Phase 'unedited' $warnings
+    # Deliberate same-value page formula: actual launch count stays zero.
+    $saved=$editor.Range('B8').Value2;$editor.Range('B8').Formula='=3'
+    Recalc-RejectedBeforeLaunch (-2147221504+482)
+    $editor.Range('B8').Value2=$saved
+    Assert-Phase 'unedited' $warnings
+    # Test-only individual entry avoids production MessageBox. Verify valid
+    # selection's fixed identity and mandatory review, then an invalid warning
+    # cannot reset the already loaded individual case. No UI click is claimed.
+    $home=$Book.Worksheets.Item('操作画面');$extraSheet=$Book.Worksheets.Item('例外・分離課税')
+    $relative=$Book.Worksheets.Item('特定親族明細')
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",3))){throw 'GUARD_QA_IDENTITY_SINGLE_VALID'}
+    Assert-Exact ([string]$home.Range('F50').Value2) ('原票番号 3：'+$names[2]) 'selected corrected identity'
+    Assert-Exact ([string]$extraSheet.Range('B20').Value2) 'REQUIRES_REVIEW' 'individual not verified'
+    Assert-Exact ([string]$extraSheet.Range('B32').Value2) ($warnings[2].Replace('|',';')) 'individual warnings'
+    # Capture all three fixed-sheet UsedRange addresses, data, formulas and
+    # selected result number formats; no claim about shapes or full formatting.
+    # Snapshot values are retained in memory, never logged.
+    function Single-Snapshot {
+        $h=$home.UsedRange;$e=$extraSheet.UsedRange;$r=$relative.UsedRange
+        $formats=@(foreach($address in @('B8','D8','B26','B55','B56','D56','B58:D64','B65','D65','B66','D66','B68','D68','B69','D69','B81:B86','D81:D86')){foreach($cell in $home.Range($address).Cells){[string]$cell.NumberFormat}})
+        return [pscustomobject]@{Home=$h.Value2;HomeFormula=$h.Formula;Extra=$e.Value2;ExtraFormula=$e.Formula;Relative=$r.Value2;RelativeFormula=$r.Formula;Formats=$formats;Addresses=@([string]$h.Address(),[string]$e.Address(),[string]$r.Address())}
+    }
+    $saved=$editor.Range('G8').Value2;$editor.Range('G8').Value2=$warningPrefix
+    $before=Snapshot;$single=Single-Snapshot
+    if([bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",3))){throw 'GUARD_QA_IDENTITY_SINGLE_WARNING_ACCEPTED'}
+    Assert-NoMutation $before
+    $after=Single-Snapshot
+    foreach($k in @('Home','HomeFormula','Extra','ExtraFormula','Relative','RelativeFormula','Formats','Addresses')){Compare-Array $single.$k $after.$k $k}
+    $editor.Range('G8').Value2=$saved
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",0))){throw 'GUARD_QA_IDENTITY_SINGLE_RESET'}
+    Assert-Exact ([string]$home.Range('B12').Value2) '' 'single input reset for existing caller'
+    # Restore original fixture and check every existing phase assertion before
+    # continuing the pre-existing legacy test; no save or production file write.
+    $names[2]=$originalName
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$initial))){throw 'GUARD_QA_IDENTITY_RESTORE'}
+    Assert-Phase 'source' $warnings
+    Write-Host 'QA_NATIVE_IDENTITY_SYNTHETIC_PASS_NOT_RELEASE'
+
+    # 6. Legacy initial TSV carrying visible HOLD without the original tags.
+    # Imports must set the reimport marker BEFORE retaining source metadata.
+    $legacyLines=[string[]]$lines.Clone()
+    for($i=2;$i -le 4;$i++){
+        $fields=$legacyLines[$i].Split([char]9)
+        $fields[$w]=$warningPrefix;$legacyLines[$i]=$fields -join [char]9
+    }
+    Write-NewLines $legacy $legacyLines
+    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$legacy))){throw 'GUARD_QA_LEGACY_IMPORT'}
+    $legacyWarning=$warningPrefix+'|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT'
+    $legacyWarnings=@($warningPrefix,$legacyWarning,$legacyWarning,$legacyWarning)
+    for($i=0;$i -lt 4;$i++){
+        Assert-Exact ([string]$summary.Cells.Item(6+$i,24).Value2) ('SRC1|'+$legacyWarnings[$i]) 'legacy origin'
+    }
+    Recalc-Ok;Assert-Phase 'legacy' $legacyWarnings
+    Require-Hash $pdf $ExpectedFixtureSha256
+    Require-Hash $reader $ExpectedReaderSha256
+    # Caller continues existing QA cleanup; no save to original or release.
+    Write-Host 'QA_NATIVE_SOURCE_GUARD_SYNTHETIC_PASS_NOT_RELEASE'
+}

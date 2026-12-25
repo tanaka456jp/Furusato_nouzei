@@ -1,0 +1,35 @@
+.......................E..E........
+======================================================================
+ERROR: test_pdf_visual_acceptance_has_a_static_contract (test_workbook.WorkbookTest.test_pdf_visual_acceptance_has_a_static_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-linux-test-root>/tools/test_workbook.py", line 536, in test_pdf_visual_acceptance_has_a_static_contract
+    live_qa = (ROOT / "tools/test_separate_excel.ps1").read_text(encoding="utf-8-sig")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-linux-test-root>/tools/test_separate_excel.ps1'
+
+======================================================================
+ERROR: test_second_print_page_repeats_year_and_both_versions (test_workbook.WorkbookTest.test_second_print_page_repeats_year_and_both_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-linux-test-root>/tools/test_workbook.py", line 577, in test_second_print_page_repeats_year_and_both_versions
+    live_qa = (ROOT / "tools/test_separate_excel.ps1").read_text(encoding="utf-8-sig")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-linux-test-root>/tools/test_separate_excel.ps1'
+
+----------------------------------------------------------------------
+Ran 35 tests in 16.977s
+
+FAILED (errors=2)

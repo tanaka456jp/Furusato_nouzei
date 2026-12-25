@@ -1,0 +1,54 @@
+{
+  "unknown": {
+    "rows": 4,
+    "fields_per_row": 55,
+    "only_change": [
+      3,
+      18
+    ],
+    "pages": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "original_tax": [
+      "631400",
+      "631400",
+      "630400",
+      "630400"
+    ],
+    "status": [
+      "PROVISIONAL",
+      "HOLD",
+      "HOLD",
+      "HOLD"
+    ]
+  },
+  "duplicate": {
+    "rows": 4,
+    "fields_per_row": 55,
+    "only_change": [
+      3,
+      18
+    ],
+    "pages": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "original_tax": [
+      "631400",
+      "631400",
+      "630400",
+      "630400"
+    ],
+    "status": [
+      "PROVISIONAL",
+      "HOLD",
+      "HOLD",
+      "HOLD"
+    ]
+  }
+}

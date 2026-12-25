@@ -1,0 +1,119 @@
+--- a/tools/NativeSourceGuardQA.ps1
++++ b/tools/NativeSourceGuardQA.ps1
+@@ -35,11 +35,13 @@
+     $initial=Join-Path $qa 'guard-native-initial.tsv'
+     $bad=Join-Path $qa 'guard-native-bad-tail.tsv'
+     $legacy=Join-Path $qa 'guard-native-legacy.tsv'
++    $identityBad=@(1..4|ForEach-Object { Join-Path $qa ('guard-native-identity-bad-'+$_+'.tsv') })
++    $identityUnknown=Join-Path $qa 'guard-native-identity-unknown.tsv'
+     foreach($p in @($qa,(Join-Path $qa 'guard-fixture'),$reader,$pdf,$Book.FullName)){
+         $item=Get-Item -LiteralPath $p -Force
+         if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'GUARD_QA_REPARSE'}
+     }
+-    foreach($p in @($initial,$bad,$legacy)){
++    foreach($p in (@($initial,$bad,$legacy,$identityUnknown)+$identityBad)){
+         if(Test-Path -LiteralPath $p){throw 'GUARD_QA_NO_CLOBBER'}
+     }
+     function Require-Hash($p,$expected){
+@@ -214,6 +216,81 @@
+     Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchLastInnerErrorForTest"))) (-2147221504+483) 'late metadata mismatch code'
+     Assert-NoMutation $before
+ 
++    # 5b. V4 identity-specific native importer/recalc assertions. Only the
++    # same synthetic QA workbook, preverified actual reader and no-clobber TSVs.
++    # These TSV alterations simulate returned data; they do not claim actual
++    # PDF misreads or a native reader failure. The ordinary reader is exercised
++    # on the subsequent blank-name and explicit-correction recalculations.
++    $nameCol=[Array]::IndexOf($header,'RECIPIENT_NAME_HEX')
++    if($nameCol -ne 18){throw 'GUARD_QA_IDENTITY_SCHEMA'}
++    $lastFields=$lines[4].Split([char]9)
++    $otherFields=$lines[1].Split([char]9)
++    $literalUnread=[BitConverter]::ToString([Text.Encoding]::BigEndianUnicode.GetBytes('氏名未判読')).Replace('-','')
++    $lower=$lastFields[$nameCol].ToLowerInvariant()
++    if($lower -ceq $lastFields[$nameCol] -or $otherFields[$nameCol] -ceq $lastFields[$nameCol] -or !$otherFields[$nameCol]){
++        throw 'GUARD_QA_IDENTITY_FIXTURE'
++    }
++    $badValues=@('',$otherFields[$nameCol],$literalUnread,$lower)
++    for($i=0;$i -lt $badValues.Count;$i++){
++        $variant=[string[]]$lines.Clone();$fields=$variant[4].Split([char]9)
++        $fields[$nameCol]=$badValues[$i];$variant[4]=$fields -join [char]9
++        Write-NewLines $identityBad[$i] $variant
++        $before=Snapshot;$rejected=$false
++        try{$null=$Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.LoadBatchFromTsv",$identityBad[$i],4)}catch{$rejected=$true}
++        if(!$rejected){throw 'GUARD_QA_IDENTITY_LATE_ACCEPTED'}
++        $expectedError=if($i -eq 3){-2147221504+402}else{-2147221504+483}
++        Assert-Exact ([long]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.BatchLastInnerErrorForTest"))) $expectedError 'late identity mismatch code'
++        Assert-NoMutation $before
++    }
++    $unknownLines=[string[]]$lines.Clone();$fields=$unknownLines[3].Split([char]9)
++    $fields[$nameCol]='';$unknownLines[3]=$fields -join [char]9
++    Write-NewLines $identityUnknown $unknownLines
++    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$identityUnknown))){throw 'GUARD_QA_UNKNOWN_IMPORT'}
++    $originalName=$names[2];$names[2]='氏名未判読'
++    Assert-Phase 'source' $warnings
++    Recalc-Ok;Assert-Phase 'unedited' $warnings
++    # Explicit correction intentionally duplicates the display name on a
++    # different fixed page. Distinct page, original tax, warnings and X remain.
++    $editor.Range('A8').Value2=$names[0];$names[2]=$names[0]
++    Recalc-Ok;Assert-Phase 'unedited' $warnings
++    # Deliberate same-value page formula: actual launch count stays zero.
++    $saved=$editor.Range('B8').Value2;$editor.Range('B8').Formula='=3'
++    Recalc-RejectedBeforeLaunch (-2147221504+482)
++    $editor.Range('B8').Value2=$saved
++    Assert-Phase 'unedited' $warnings
++    # Test-only individual entry avoids production MessageBox. Verify valid
++    # selection's fixed identity and mandatory review, then an invalid warning
++    # cannot reset the already loaded individual case. No UI click is claimed.
++    $home=$Book.Worksheets.Item('操作画面');$extraSheet=$Book.Worksheets.Item('例外・分離課税')
++    $relative=$Book.Worksheets.Item('特定親族明細')
++    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",3))){throw 'GUARD_QA_IDENTITY_SINGLE_VALID'}
++    Assert-Exact ([string]$home.Range('F50').Value2) ('原票番号 3：'+$names[2]) 'selected corrected identity'
++    Assert-Exact ([string]$extraSheet.Range('B20').Value2) 'REQUIRES_REVIEW' 'individual not verified'
++    Assert-Exact ([string]$extraSheet.Range('B32').Value2) ($warnings[2].Replace('|',';')) 'individual warnings'
++    # Capture all three fixed-sheet UsedRange addresses, data, formulas and
++    # selected result number formats; no claim about shapes or full formatting.
++    # Snapshot values are retained in memory, never logged.
++    function Single-Snapshot {
++        $h=$home.UsedRange;$e=$extraSheet.UsedRange;$r=$relative.UsedRange
++        $formats=@(foreach($address in @('B8','D8','B26','B55','B56','D56','B58:D64','B65','D65','B66','D66','B68','D68','B69','D69','B81:B86','D81:D86')){foreach($cell in $home.Range($address).Cells){[string]$cell.NumberFormat}})
++        return [pscustomobject]@{Home=$h.Value2;HomeFormula=$h.Formula;Extra=$e.Value2;ExtraFormula=$e.Formula;Relative=$r.Value2;RelativeFormula=$r.Formula;Formats=$formats;Addresses=@([string]$h.Address(),[string]$e.Address(),[string]$r.Address())}
++    }
++    $saved=$editor.Range('G8').Value2;$editor.Range('G8').Value2=$warningPrefix
++    $before=Snapshot;$single=Single-Snapshot
++    if([bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",3))){throw 'GUARD_QA_IDENTITY_SINGLE_WARNING_ACCEPTED'}
++    Assert-NoMutation $before
++    $after=Single-Snapshot
++    foreach($k in @('Home','HomeFormula','Extra','ExtraFormula','Relative','RelativeFormula','Formats','Addresses')){Compare-Array $single.$k $after.$k $k}
++    $editor.Range('G8').Value2=$saved
++    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchPersonForTest",0))){throw 'GUARD_QA_IDENTITY_SINGLE_RESET'}
++    Assert-Exact ([string]$home.Range('B12').Value2) '' 'single input reset for existing caller'
++    # Restore original fixture and check every existing phase assertion before
++    # continuing the pre-existing legacy test; no save or production file write.
++    $names[2]=$originalName
++    if(![bool]($Excel.Run("'FurusatoQA.xlsm'!TaxLawUpdater.TryLoadBatchFromTsvForTest",$initial))){throw 'GUARD_QA_IDENTITY_RESTORE'}
++    Assert-Phase 'source' $warnings
++    Write-Host 'QA_NATIVE_IDENTITY_SYNTHETIC_PASS_NOT_RELEASE'
++
+     # 6. Legacy initial TSV carrying visible HOLD without the original tags.
+     # Imports must set the reimport marker BEFORE retaining source metadata.
+     $legacyLines=[string[]]$lines.Clone()
+--- a/tools/verify_excel.ps1
++++ b/tools/verify_excel.ps1
+@@ -36,7 +36,7 @@
+     if($guardFixtureItem.Name -cne 'guard-source.pdf' -or
+        (Get-FileHash -LiteralPath $guardReaderItem.FullName -Algorithm SHA256).Hash -ine $NativeSourceGuardReaderSha256 -or
+        (Get-FileHash -LiteralPath $guardFixtureItem.FullName -Algorithm SHA256).Hash -ine $NativeSourceGuardFixtureSha256 -or
+-       (Get-FileHash -LiteralPath $guardHelperItem.FullName -Algorithm SHA256).Hash -ine '319a57f2677c65df4a3857d7d7dd55e85727fd61b82eb5ae9cf54522433c7590'){throw 'NATIVE_SOURCE_GUARD_PREFLIGHT_PIN'}
++       (Get-FileHash -LiteralPath $guardHelperItem.FullName -Algorithm SHA256).Hash -ine 'e6c54dca4e59a160bcef9cc330bc2fd7dccd9745d7b6fe54becebb84cf8395f2'){throw 'NATIVE_SOURCE_GUARD_PREFLIGHT_PIN'}
+ }
+ # An isolated source-only check must never produce a full Excel acceptance
+ # certificate: the unsigned reader EXE is still blocked by Windows.
+@@ -706,7 +706,7 @@
+         [IO.File]::Copy($fixtureItem.FullName,$guardPdf,$false)
+         # Existing verifier already copied and exercised the exact reader.
+         # No new COM, no extra process management, no existing file replaced.
+-        if((Get-FileHash -LiteralPath $guardHelperItem.FullName -Algorithm SHA256).Hash -ine '319a57f2677c65df4a3857d7d7dd55e85727fd61b82eb5ae9cf54522433c7590'){throw 'NATIVE_SOURCE_GUARD_HELPER_PIN'}
++        if((Get-FileHash -LiteralPath $guardHelperItem.FullName -Algorithm SHA256).Hash -ine 'e6c54dca4e59a160bcef9cc330bc2fd7dccd9745d7b6fe54becebb84cf8395f2'){throw 'NATIVE_SOURCE_GUARD_HELPER_PIN'}
+         . $guardHelperItem.FullName
+         Invoke-NativeSourceGuardQA -Excel $excel -Book $book -QaDirectory $dir -FixturePdf $guardPdf `
+             -ExpectedFixtureSha256 $NativeSourceGuardFixtureSha256 -ExpectedReaderSha256 $NativeSourceGuardReaderSha256 `
