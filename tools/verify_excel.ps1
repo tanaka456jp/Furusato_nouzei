@@ -3011,18 +3011,33 @@ try {
     # Only the Excel instance created above is quit; other user sessions remain untouched.
     if ($null -ne $savedCase) { try { $savedCase.Close($false) } catch {} }
     if ($null -ne $book) { try { $book.Close($false) } catch {} }
-    if ($null -ne $excel) { try { $excel.Quit() } catch {} }
-    # Release new COM worksheet handles used by pension/other-income QA,
-    # otherwise an orphan Excel process can keep the staged XLSM locked
-    # when VBAUpdater immediately opens it in the same CI job.
-    foreach ($obj in @($extraSheet,$whtSheet,$engineSheet,$residentSheet,
-                       $savedCase,$detail,$checks,$settings,$homeSheet,$book,$excel)) {
+    # Release explicitly retained child handles before quitting our Excel instance.
+    foreach ($name in @('splitLink','routeCell','projectionInput','savedRelative',
+        'batchSheet','reportSheet','batchEditor','individualExtra','projectionRef',
+        'projectionEngine','projectionResident','projectionAdditional','sourceAudit',
+        'relativeSheet','familySheet','municipalRoundingSheet','sourceAdjustmentSheet',
+        'sourceExtra','extraSheet','whtSheet','engineSheet','residentSheet','allocation',
+        'mortgageFiling','incomeTestExtra','importExtra','detail','checks','settings',
+        'homeSheet','savedCase','book')) {
         try {
+            $obj = Get-Variable -Name $name -ValueOnly -ErrorAction SilentlyContinue
             if ($null -ne $obj -and [Runtime.InteropServices.Marshal]::IsComObject($obj)) {
                 [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($obj)
             }
-        } catch {}
+        } catch { Write-Warning 'QA_COM_CHILD_RELEASE_WARNING' }
+        Set-Variable -Name $name -Value $null
     }
+    $obj = $null
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+    if ($null -ne $excel) {
+        try { $excel.Quit() } catch { Write-Warning 'QA_EXCEL_QUIT_WARNING' }
+        try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+        catch { Write-Warning 'QA_EXCEL_RELEASE_WARNING' }
+    }
+    $excel = $null
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
     # Only sanitized stage identifiers are collected before deleting the
