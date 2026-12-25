@@ -44,7 +44,15 @@ assert "[string]$EvidencePath" in acceptance, "Excel evidence output argument mi
 assert "furusato-excel-acceptance/v1" in acceptance, "Versioned acceptance evidence missing"
 assert "Get-FileHash -LiteralPath $Workbook -Algorithm SHA256" in acceptance
 assert "Selected year rollback persisted across reopen" in acceptance
-assert "if ($null -ne $excel) { try { $excel.Quit() } catch {} }" in acceptance
+# Require guarded shutdown of the owned instance, after child COM release.
+cleanup = acceptance[acceptance.rindex("finally {"):]
+assert "if ($null -ne $excel) {" in cleanup
+assert "try { $excel.Quit() } catch { Write-Warning 'QA_EXCEL_QUIT_WARNING' }" in cleanup
+assert cleanup.index("FinalReleaseComObject($obj)") < cleanup.index("$excel.Quit()") < cleanup.index("FinalReleaseComObject($excel)")
+assert cleanup.count("$excel.Quit()") == 1
+assert "Stop-Process" not in cleanup and "taskkill" not in cleanup.lower()
+assert "[GC]::WaitForPendingFinalizers()" in cleanup
+assert "$excel = $null" in cleanup
 assert "excel_acceptance.json" in workflow
 assert "if ($report.status -ne 'PASS')" in workflow
 assert "Excel acceptance evidence does not match generated workbook SHA-256" in workflow
