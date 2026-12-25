@@ -1,0 +1,74 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -434,7 +434,7 @@
+             if max(xs) - min(xs) <= tol:
+                 pitch = min(p, q)
+                 strips.append((edge, median(xs), ys[0]-2*pitch-tol,
+-                               ys[2]+2*pitch+tol, tol))
++                               ys[2]+2*pitch+tol, tol, median(a[0] for a in labels)))
+     if not strips:
+         return False
+ 
+@@ -446,14 +446,22 @@
+     for w in short:
+         x0, x1 = digit_box(w)
+         observed_edges = {0: (w[0], x0), 2: (w[2], x1)}
+-        if not any(
+-                lo <= cy(w) <= hi and min(abs(p-x) for p in observed_edges[edge]) <= tol
+-                for edge, x, lo, hi, tol in strips):
++        matching_strips = [(tol, label_x) for edge, x, lo, hi, tol, label_x in strips
++                           if lo <= cy(w) <= hi
++                           and min(abs(p-x) for p in observed_edges[edge]) <= tol]
++        if not matching_strips:
+             continue
+         rowowners = [a for a in owners if a[0] <= w[0] and abs(cy(a) - cy(w)) <= 9]
+         if rowowners:
+             a = max(rowowners, key=lambda entry: entry[0])
+-            if _in_code_value_region(a, w, owners):
++            # An unrelated field farther left can have a generic scalar
++            # span reaching across into this unlabelled column. Mere
++            # proximity is not confirmation of that field's ownership.
++            # Require the owner to share a matching strip's observed
++            # label column as well as its uniquely attributed value.
++            if (_in_code_value_region(a, w, owners)
++                    and any(abs(a[0]-label_x) <= tol
++                            for tol, label_x in matching_strips)):
+                 nearest = [n for n in numeric_evidence if _in_code_value_region(a, n, owners)]
+                 if len(nearest) == 1 and not may_be_obscured([a, w]):
+                     continue
+--- a/tools/test_native_unassigned_count.py
++++ b/tools/test_native_unassigned_count.py
+@@ -151,6 +151,33 @@
+             self.assertNotIn("under16_count",e["fields"])
+             self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
+ 
++    def test_ambiguous_owner_from_dislocated_column(self):
++        from test_native_personal_relief import NativePersonalReliefMarks as F
++        # All six independent table witnesses have label x64 and value x128.
++        # Moving an apparent owner off that label column does not confirm
++        # its span across another cell, even if the generic G-code lookup
++        # can still reach the orphan glyph.
++        for owner,x,expect in (
++            ("G21",64,7000),("N18",64,7000),("E12",64,7000),
++            ("G21",30,None),("N18",18,None),("G99",2,None),
++            ("G21",68,7000),
++        ):
++            with self.subTest(owner=owner,x=x), TemporaryDirectory() as d,new_doc() as doc:
++                page=doc.new_page(width=595.28,height=841.89)
++                F._put(page,42,31,"令和８年分 給与所得の源泉徴収票",11)
++                for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
++                                            ("G08","0"),("G26","0"),("G46","1040000"))):
++                    F._put(page,64,76+i*25,tag,11,"helv")
++                    F._put(page,128,76+i*25,v,11,"helv")
++                F._put(page,x,239,owner,9,"helv")
++                F._put(page,128,239,"1人",9)
++                path=Path(d)/"synthetic.pdf";path.write_bytes(doc.tobytes())
++                e=extract(path);r=make_automatic_reference(e,2026)
++                self.assertNotIn("under16_count",e["fields"])
++                self.assertEqual(WARNING in e["warnings"],expect is None)
++                self.assertEqual((r["status"],r.get("limit")),
++                                 ("HOLD",None) if expect is None else ("AUTO_REFERENCE",expect))
++
+     def test_batch_local_hold(self):
+         with TemporaryDirectory() as d, new_doc() as doc:
+             for tokens in ([(50,225,"G20"),(110,225,"0")],[(110,225,"1")],

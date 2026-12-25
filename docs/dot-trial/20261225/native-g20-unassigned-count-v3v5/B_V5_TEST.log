@@ -1,0 +1,10 @@
+test_batch_preserves_identity_and_excludes_unassigned_count (test_two_up_g20_unassigned.UnassignedPanelCount.test_batch_preserves_identity_and_excludes_unassigned_count) ... ok
+test_native_tokens_are_not_clipped_at_heading_edge (test_two_up_g20_unassigned.UnassignedPanelCount.test_native_tokens_are_not_clipped_at_heading_edge) ... ok
+test_source_assignment (test_two_up_g20_unassigned.UnassignedPanelCount.test_source_assignment) ... ok
+test_batch_preserves_siblings_and_identity (test_two_up_g20_visibility.TwoUpG20Ink.test_batch_preserves_siblings_and_identity) ... ok
+test_glyphs_and_rules (test_two_up_g20_visibility.TwoUpG20Ink.test_glyphs_and_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 165.259s
+
+OK

@@ -1,0 +1,252 @@
+--- a/tools/two_up_withholding.py
++++ b/tools/two_up_withholding.py
+@@ -1229,6 +1229,48 @@
+     return g26_review_candidate(g26_strict_amount(ink), lower)
+ 
+ 
++def _g20_complete_heading_tokens(tp, heading, digit_positions, n):
++    """All selected ink comes from complete, non-generated native tokens.
++
++    A whitespace-separated token in a neighbouring cell is not part of
++    this heading, even if the PDF uses the same native text object.
++    """
++    import pypdfium2.raw as raw
++    positions = {v[5]: v[4] for v in heading}
++    owners = set(positions.values())
++    active = {}
++    seen = set()
++
++    def complete(token):
++        inside = token.intersection(positions)
++        digits = token.intersection(digit_positions)
++        return ((not inside or inside == token)
++                and (not digits or digits == digit_positions))
++
++    for i in range(n):
++        if raw.FPDFText_IsGenerated(tp, i) == 1:
++            continue
++        obj = raw.FPDFText_GetTextObject(tp, i)
++        ident = cast(obj, c_void_p).value if obj else None
++        if ident not in owners:
++            continue
++        cp = raw.FPDFText_GetUnicode(tp, i)
++        if not 0 < cp <= 0x10ffff:
++            return False
++        token = active.setdefault(ident, set())
++        if chr(cp).isspace():
++            if not complete(token):
++                return False
++            token.clear()
++        else:
++            token.add(i)
++            if i in positions:
++                if positions[i] != ident:
++                    return False
++                seen.add(i)
++    return seen == set(positions) and all(complete(t) for t in active.values())
++
++
+ def _g20_printed_slot_ok(page, tp, shift, height, slot_bounds):
+     """Veto unverified ink in the recognized under-16 count/heading column.
+ 
+@@ -1246,7 +1288,7 @@
+     def paper(bounds):
+         x, y, X, Y = bounds
+         return x, height-Y, X, height-y
+-    ink, figures = [], []
++    ink, figures, heading, heading_neighbors = [], [], [], []
+     seen_object, selected_objects = set(), set()
+     try:
+         # This is the fixed landscape profile, not an unbounded rasterizer.
+@@ -1286,9 +1328,21 @@
+             ch = chr(cp)
+             if ch.isspace(): continue
+             b = paper(tp.get_charbox(i))
++            x,y,X,Y = b
++            cx,cy=(x+X)/2,(y+Y)/2
++            # A visually connected prefix/suffix may be painted in another
++            # native text object. Look just beyond this heading's edges,
++            # within this slip and row, not in the neighbouring slip.
++            if (label_box[1] <= cy < label_box[3]
++                    and slot_bounds[0] <= cx < slot_bounds[1]
++                    and not label_box[0] <= cx < label_box[2]
++                    and x < label_box[2]+8 and X > label_box[0]-8):
++                if len(heading_neighbors) >= 128:
++                    return False
++                other = raw.FPDFText_GetTextObject(tp,i)
++                heading_neighbors.append((x,X,cy,ch,cast(other,c_void_p).value if other else None))
+             if not any(_intersects(b, area) for area in owned):
+                 continue
+-            x,y,X,Y = b
+             obj = raw.FPDFText_GetTextObject(tp,i)
+             if not obj: return False
+             ident = cast(obj,c_void_p).value
+@@ -1298,7 +1352,6 @@
+                     or not all(map(math.isfinite,(m.a,m.b,m.c,m.d)))
+                     or m.a<=0 or m.d<=0 or abs(m.b)>0.0001 or abs(m.c)>0.0001):
+                 return False
+-            cx,cy=(x+X)/2,(y+Y)/2
+             if _intersects(b, value_box):
+                 # Never accept only the portion of a digit still inside the
+                 # value cell, or join different lines / distant fragments.
+@@ -1308,8 +1361,42 @@
+                 figures.append((x,X,cy,ch,ident))
+             elif X-x < .3 or Y-y < .3:
+                 return False
++            elif label_box[0] <= cx < label_box[2] and label_box[1] <= cy < label_box[3]:
++                if not (label_box[0] <= x < X <= label_box[2]
++                        and label_box[1] <= y < Y <= label_box[3]):
++                    return False
++                heading.append((x, X, cy, ch, ident, i))
+             if len(ink) >= 128: return False
+             ink.append(b)
++        # A bare numeral is not evidence for G20, even on a recognized
++        # spread. Bind entered figures to this panel's printed heading;
++        # an isolated number in the heading must not become a blank count
++        # either. Never adopt a number from a neighbouring cell or slip.
++        heading_numbers = [v for v in heading if compact(v[3]).isdecimal()]
++        if figures or heading_numbers:
++            label = compact("".join(v[3] for v in heading))
++            if not re.fullmatch(r"16(?:歳未満(?:の?扶養親族(?:の?数)?)?人?)?", label):
++                return False
++            if len(heading_numbers) != 2:
++                return False
++            l, r = heading_numbers
++            # Full-width CJK numerals have wider side bearings.
++            max_gap = 6 if (l[3], r[3]) == ("１", "６") else 3
++            if (l[3] not in ("1", "１") or r[3] not in ("6", "６") or l[4] != r[4]
++                    or not -.2 <= r[0]-l[1] <= max_gap or abs(l[2]-r[2]) > 1
++                    or not label_box[0] <= l[0] < r[1] <= label_box[2]
++                    or not _g20_complete_heading_tokens(tp, heading, {l[5], r[5]}, n)):
++                return False
++            for v in heading:
++                for u in heading_neighbors:
++                    # For one object, the complete-token check above is
++                    # stronger and distinguishes original whitespace. For
++                    # separate objects no unprinted delimiter is assumed.
++                    if v[4] == u[4] or abs(v[2]-u[2]) > 2:
++                        continue
++                    max_gap = 6 if any(unicodedata.east_asian_width(w[3]) in ("F","W") for w in (u,v)) else 3
++                    if max(v[0]-u[1],u[0]-v[1]) <= max_gap:
++                        return False
+         figures.sort()
+         if figures:
+             s="".join(compact(v[3]) for v in figures)
+--- /dev/null
++++ b/tools/test_two_up_g20_unassigned.py
+@@ -0,0 +1,115 @@
++"""No actual slips: absent/misplaced count heading on synthetic printed panels."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from bulk_salary_only import all_page_rows
++import test_native_personal_relief as fixtures
++from withholding_reader import extract
++
++
++class UnassignedPanelCount(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.f = fixtures.NativePersonalReliefMarks()
++        cls.f.setUpClass()
++
++    def make(self, path, pairs):
++        with self.f.fitz.open() as doc:
++            for n, pair in enumerate(pairs):
++                p = doc.new_page(width=841.89, height=595.28)
++                for side, (heading, value) in enumerate(pair):
++                    d = 418.1 * side
++                    self.f._grid(p, d, "架空" + "甲乙丙丁戊己庚辛"[2*n+side])
++                    def put(x, y, v):
++                        p.insert_text((d+x, y), v, fontsize=7, fontname="helv")
++                    if isinstance(heading, list):
++                        for x,text in heading:
++                            put(x,151,text)
++                    elif isinstance(heading, tuple):
++                        x, text = heading
++                        if text == "年  １６":
++                            self.f._put(p, d+x, 151, text, 7)
++                        else:
++                            put(x, 151, text)
++                    elif heading == "aside":
++                        put(331, 151, "16")
++                    elif heading == "apart":
++                        put(309, 143, "1")
++                        put(314, 152, "6")
++                    elif heading in ("lookalike", "quantity"):
++                        self.f._put(p, d+309, 150, "①⑥" if heading == "lookalike" else "16人", 5)
++                    elif heading == "unit":
++                        self.f._put(p, d+311, 148, "人", 6)
++                    elif heading == "full":
++                        # Unrotated wrapped type in a recognized panel.
++                        for i, chunk in enumerate(("１６歳", "未満の", "扶養親", "族の数")):
++                            self.f._put(p, d+309, 134+7*i, chunk, 5)
++                    elif heading:
++                        put(310, 151, heading)
++                    if value:
++                        put(312, 169, value)
++            doc.save(path, garbage=4, deflate=True)
++
++    def test_source_assignment(self):
++        fail, blank = None, 0
++        cases = [
++            (((None,"1"),("16","2")), (fail,2)),
++            ((("16","01"),(None,"0")), (1,fail)),
++            (((None,None),("16",None)), (blank,blank)),
++            ((("12","3"),("116","2")), (fail,fail)),
++            ((("aside","7"),("16","30")), (fail,30)),
++            ((("apart","1"),("unit","2")), (fail,fail)),
++            ((("1",None),(None,"16")), (fail,fail)),
++            ((("full","1"),("unit",None)), (1,blank)),
++            ((("lookalike","1"),("quantity", "0")), (fail,fail)),
++        ]
++        with TemporaryDirectory() as td:
++            for i,(pair,expected) in enumerate(cases):
++                path=Path(td)/f"pair{i}.pdf"
++                self.make(path,[pair])
++                for side,count in enumerate(expected,1):
++                    with self.subTest(pair=pair,side=side):
++                        rec=extract(path,side)
++                        self.assertEqual("INVALID_MULTIFORM_under16_count" in rec["warnings"],count is fail)
++                        self.assertEqual(rec["fields"].get("under16_count"),count)
++
++    def test_native_tokens_are_not_clipped_at_heading_edge(self):
++        cases = (
++            ((("116",303), ("16X",320)), (None,None)),
++            ((("X16",303), ("161",320.5)), (None,None)),
++            ((("2           16",284), ("16         2",312)), (1,1)),
++            ((("1 6",310), ("16",310)), (None,1)),
++            ((("年  １６",302), ("16",310)), (1,1)),
++            # Tokens split by a PDF writer are not necessarily separated in
++            # print. Only an actual gap makes these neighbours distinct.
++            ((([(303.7,"1"),(307.59,"16")]), ([(320.1,"16"),(327.884,"X")])), (None,None)),
++            ((([(293,"2"),(309,"16")]), ([(311,"16"),(335,"2")])), (1,1)),
++        )
++        with TemporaryDirectory() as td:
++            for i,(markers,expected) in enumerate(cases):
++                path=Path(td)/f"edge{i}.pdf"
++                self.make(path,[tuple(((marker if isinstance(marker,list) else (marker[1],marker[0])),"1")
++                                     for marker in markers)])
++                for side,count in enumerate(expected,1):
++                    with self.subTest(markers=markers,side=side):
++                        rec=extract(path,side)
++                        self.assertEqual(rec["fields"].get("under16_count"),count)
++                        self.assertEqual("INVALID_MULTIFORM_under16_count" in rec["warnings"],count is None)
++
++    def test_batch_preserves_identity_and_excludes_unassigned_count(self):
++        pairs=[((None,"1"),("16","1")), (("16","0"),(None,"0")),
++               ((None,None),("16","01")), (("12",None),("16","1"))]
++        with TemporaryDirectory() as td:
++            path=Path(td)/"fictitious.pdf"; self.make(path,pairs)
++            rows=all_page_rows(path,2026)
++            self.assertEqual([r["PAGE"] for r in rows],list(range(1,9)))
++            self.assertEqual(len({r["RECIPIENT_NAME_HEX"] for r in rows}),8)
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("HOLD",""),("PROVISIONAL",34000),("PROVISIONAL",34000),
++                              ("HOLD",""),("PROVISIONAL",34000),("PROVISIONAL",34000),
++                              ("HOLD",""),("PROVISIONAL",34000)])
++
++
++if __name__=="__main__":
++    unittest.main()

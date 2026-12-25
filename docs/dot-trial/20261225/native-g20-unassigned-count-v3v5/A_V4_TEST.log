@@ -1,0 +1,12 @@
+test_ambiguous_owner_from_dislocated_column (test_native_unassigned_count.NativeUnassignedCount.test_ambiguous_owner_from_dislocated_column) ... ok
+test_batch_local_hold (test_native_unassigned_count.NativeUnassignedCount.test_batch_local_hold) ... ok
+test_invisible_or_covered_caption_or_code_cannot_claim_number (test_native_unassigned_count.NativeUnassignedCount.test_invisible_or_covered_caption_or_code_cannot_claim_number) ... ok
+test_person_unit_word_and_caption (test_native_unassigned_count.NativeUnassignedCount.test_person_unit_word_and_caption) ... ok
+test_right_aligned_numeric_prefix_before_attached_unit (test_native_unassigned_count.NativeUnassignedCount.test_right_aligned_numeric_prefix_before_attached_unit) ... ok
+test_source_relative_not_fixed_coords_and_right_alignment (test_native_unassigned_count.NativeUnassignedCount.test_source_relative_not_fixed_coords_and_right_alignment) ... ok
+test_unlabelled_source_and_controls (test_native_unassigned_count.NativeUnassignedCount.test_unlabelled_source_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 67.617s
+
+OK

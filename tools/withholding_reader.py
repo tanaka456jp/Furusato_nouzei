@@ -357,6 +357,122 @@ def _next_native_code_on_row(code, other):
                      and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
 
 
+UNASSIGNED_NATIVE_COUNT = "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+
+
+_PERSON_UNIT_COUNT = re.compile(r"[0-9０-９]{1,12}[人名]")
+
+
+def _orphan_count_ink(text):
+    # Unit-suffixed native words are review evidence only. Never feed them
+    # into the parser for a particular tax field.
+    return (_PERSON_UNIT_COUNT.fullmatch(text) is not None
+            or (n := _native_count(text)) is not None and n <= 99)
+
+
+def _orphan_digit_box(text_page, word, glyph_indices):
+    if _PERSON_UNIT_COUNT.fullmatch(word[4]):
+        indices = glyph_indices.get(id(word))
+        if indices and len(indices) == len(word[4]):
+            # The right edge of the numeral may align with the column
+            # while its attached 人/名 extends beyond that column.
+            try:
+                boxes = [text_page.get_charbox(i, loose=True) for i in indices[:-1]]
+                if boxes and all(all(map(math.isfinite, b)) and b[0] < b[2] for b in boxes):
+                    return min(b[0] for b in boxes), max(b[2] for b in boxes)
+            except (ValueError, RuntimeError, OSError):
+                pass
+    return word[0], word[2]
+
+
+def _has_orphan_count_in_native_column(words, anchors, may_be_obscured, digit_box):
+    """Veto only: no unlabeled number ever supplies a field or a zero.
+
+    A single-slip native form has no universal G20 rectangle. Recognise a
+    repeated, locally aligned *value column*, not an assumed tax-form row.
+    Three distinct scalar fields must independently witness the column and
+    its row spacing. A standalone small number there with no identified
+    owner is an input question, not evidence for a particular deduction.
+    """
+    from itertools import combinations
+    from statistics import median
+
+    def cy(word):
+        return (word[1] + word[3]) / 2
+
+    # These fields are single scalar amounts. Do not train the geometry on
+    # a duplicate tag, multiple candidate values, family counts, or remarks.
+    scalar = {"G04", "G05", "G06", "G08", "G26", "G46"}
+    short = [w for w in words if _orphan_count_ink(w[4])]
+    if not short:
+        return False
+    numbers = [w for w in words if number(w[4]) is not None]
+    witnesses = []
+    for tag in sorted(scalar):
+        tags = [a for a in anchors if a[4] == tag]
+        if len(tags) != 1:
+            continue
+        a = tags[0]
+        choices = [w for w in numbers if _in_code_value_region(a, w, anchors)]
+        if len(choices) == 1:
+            witnesses.append((a, choices[0]))
+
+    # Keep at most C(6,3) witnessed strips; no extrapolation beyond two
+    # local rows, and no fixture coordinates/page-level numeric heuristic.
+    strips = []
+    for group in combinations(sorted(witnesses, key=lambda pair: cy(pair[0])), 3):
+        labels, values = zip(*group)
+        ys = list(map(cy, labels))
+        h = median(a[3] - a[1] for a in labels)
+        tol = min(9, h / 2)
+        p, q = ys[1] - ys[0], ys[2] - ys[1]
+        if (min(p, q) < h or max(p, q) > 3*h or abs(p-q) > tol
+                or max(a[0] for a in labels) - min(a[0] for a in labels) > tol):
+            continue
+        for edge in (0, 2):  # decimal tables may be left- or right-aligned
+            xs = [v[edge] for v in values]
+            if max(xs) - min(xs) <= tol:
+                pitch = min(p, q)
+                strips.append((edge, median(xs), ys[0]-2*pitch-tol,
+                               ys[2]+2*pitch+tol, tol))
+    if not strips:
+        return False
+
+    # Explicit adjacent source codes, even non-calculated E/N fields, bound
+    # their own values. A second number in a single cell is not assigned.
+    other_codes = [w for w in words if re.fullmatch(r"[EN][0-9]{2}", w[4])]
+    owners = anchors + other_codes
+    numeric_evidence = numbers + [w for w in short if _PERSON_UNIT_COUNT.fullmatch(w[4])]
+    for w in short:
+        x0, x1 = digit_box(w)
+        observed_edges = {0: (w[0], x0), 2: (w[2], x1)}
+        if not any(
+                lo <= cy(w) <= hi and min(abs(p-x) for p in observed_edges[edge]) <= tol
+                for edge, x, lo, hi, tol in strips):
+            continue
+        rowowners = [a for a in owners if a[0] <= w[0] and abs(cy(a) - cy(w)) <= 9]
+        if rowowners:
+            a = max(rowowners, key=lambda entry: entry[0])
+            if _in_code_value_region(a, w, owners):
+                nearest = [n for n in numeric_evidence if _in_code_value_region(a, n, owners)]
+                if len(nearest) == 1 and not may_be_obscured([a, w]):
+                    continue
+        # The same small numeral can legitimately be a printed page number.
+        # A page caption cannot own a count bearing a person unit (even
+        # when that unit was emitted separately by the native extractor).
+        has_person_unit = (_PERSON_UNIT_COUNT.fullmatch(w[4]) is not None
+                           or any(t[4] in {"人", "名"} and
+                                  0 <= t[0]-w[2] <= w[3]-w[1] and abs(cy(t)-cy(w)) <= 3
+                                  for t in words))
+        if not has_person_unit and any((t[4].casefold() in {"page", "p.", "ページ", "頁"} and
+                0 <= w[0]-t[2] <= w[3]-w[1] or t[4] in {"ページ", "頁"} and
+                0 <= t[0]-w[2] <= w[3]-w[1]) and abs(cy(t)-cy(w)) <= 3
+               and not may_be_obscured([t, w]) for t in words):
+            continue
+        return True
+    return False
+
+
 def _lost_native_amount_flags(page, page_top, words, ink_rows):
     """Only a uniquely anchored native value lane can veto its own field.
 
@@ -622,9 +738,6 @@ def _native_g20_paint_veto(text_page, words, index_map, ink_rows):
     if it may not actually obscure the glyph. Earlier objects are not covers.
     Nested text, ambiguous ordering or unavailable geometry is not proof.
     """
-    from ctypes import cast, c_void_p
-    import pypdfium2.raw as raw
-
     codes = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
                                  strict_native_g47=True, native_g47_ink_rows=ink_rows,
                                  strict_native_g20=True)
@@ -634,6 +747,13 @@ def _native_g20_paint_veto(text_page, words, index_map, ink_rows):
     code = anchors[0]
     required = [code] + [w for w in words if _in_code_value_region(code, w, codes)
                          and (_native_count(w[4]) is not None or w[4] == "人")]
+    return _native_word_paint_veto(text_page, required, index_map)
+
+
+def _native_word_paint_veto(text_page, required, index_map):
+    """Only ordinary native paint proves the cited label and figure are visible."""
+    from ctypes import cast, c_void_p
+    import pypdfium2.raw as raw
     try:
         from ctypes import byref, c_int
         if len(required) > 3:
@@ -740,8 +860,10 @@ def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_r
         if (unsafe_amount_words is not None and number(word[4]) is not None
                 and _unsafe_native_amount_glyphs(text_page, indices)):
             unsafe_amount_words.add(word)
-        if (count_word_indices is not None and (word[4] in {"G20", "人"}
-                or _native_count(word[4]) is not None)):
+        if (count_word_indices is not None and (word[4] in {"人", "ページ", "頁"}
+                or word[4].casefold() in {"page", "p."} or re.fullmatch(r"[GEN][0-9]{2}", word[4])
+                or _native_count(word[4]) is not None
+                or _PERSON_UNIT_COUNT.fullmatch(word[4]))):
             count_word_indices[id(word)] = tuple(indices)
         letters.clear()
         boxes.clear()
@@ -956,6 +1078,14 @@ def pdf_content(path, page_number):
                     if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
                         flags.append(G20_UNPARSED)
                     if TITLE in compact(text):
+                        codes = _native_code_anchors(words, fused_g26_boundary=True,
+                            strict_native_g46=True, strict_native_g47=True, strict_native_g20=True,
+                            native_g47_ink_rows=native_g47_ink_rows)
+                        if (not any(a[4] == "G20" or _fused_g20_token(a[4]) for a in codes)
+                                and _has_orphan_count_in_native_column(words, codes,
+                                    lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
+                                    lambda w: _orphan_digit_box(text_page, w, count_word_indices))):
+                            flags.append(UNASSIGNED_NATIVE_COUNT)
                         width, height = page.get_size()
                         remark_spaces = []
                         items = glyphs(text_page, height, remark_spaces=remark_spaces)
@@ -1181,7 +1311,7 @@ def extract(path,page_number=None,include_recipient_name=False):
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
-    if native_pdf and G20_UNPARSED in flags:
+    if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
         vals.pop("under16_count", None)
     field = "social_insurance"
     has_g26 = native_pdf and any(w[4] == "G26" for w in words)

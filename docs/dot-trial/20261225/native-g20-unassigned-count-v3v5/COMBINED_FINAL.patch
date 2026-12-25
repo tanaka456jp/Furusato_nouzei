@@ -1,0 +1,620 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -357,6 +357,122 @@
+                      and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
+ 
+ 
++UNASSIGNED_NATIVE_COUNT = "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
++
++
++_PERSON_UNIT_COUNT = re.compile(r"[0-9０-９]{1,12}[人名]")
++
++
++def _orphan_count_ink(text):
++    # Unit-suffixed native words are review evidence only. Never feed them
++    # into the parser for a particular tax field.
++    return (_PERSON_UNIT_COUNT.fullmatch(text) is not None
++            or (n := _native_count(text)) is not None and n <= 99)
++
++
++def _orphan_digit_box(text_page, word, glyph_indices):
++    if _PERSON_UNIT_COUNT.fullmatch(word[4]):
++        indices = glyph_indices.get(id(word))
++        if indices and len(indices) == len(word[4]):
++            # The right edge of the numeral may align with the column
++            # while its attached 人/名 extends beyond that column.
++            try:
++                boxes = [text_page.get_charbox(i, loose=True) for i in indices[:-1]]
++                if boxes and all(all(map(math.isfinite, b)) and b[0] < b[2] for b in boxes):
++                    return min(b[0] for b in boxes), max(b[2] for b in boxes)
++            except (ValueError, RuntimeError, OSError):
++                pass
++    return word[0], word[2]
++
++
++def _has_orphan_count_in_native_column(words, anchors, may_be_obscured, digit_box):
++    """Veto only: no unlabeled number ever supplies a field or a zero.
++
++    A single-slip native form has no universal G20 rectangle. Recognise a
++    repeated, locally aligned *value column*, not an assumed tax-form row.
++    Three distinct scalar fields must independently witness the column and
++    its row spacing. A standalone small number there with no identified
++    owner is an input question, not evidence for a particular deduction.
++    """
++    from itertools import combinations
++    from statistics import median
++
++    def cy(word):
++        return (word[1] + word[3]) / 2
++
++    # These fields are single scalar amounts. Do not train the geometry on
++    # a duplicate tag, multiple candidate values, family counts, or remarks.
++    scalar = {"G04", "G05", "G06", "G08", "G26", "G46"}
++    short = [w for w in words if _orphan_count_ink(w[4])]
++    if not short:
++        return False
++    numbers = [w for w in words if number(w[4]) is not None]
++    witnesses = []
++    for tag in sorted(scalar):
++        tags = [a for a in anchors if a[4] == tag]
++        if len(tags) != 1:
++            continue
++        a = tags[0]
++        choices = [w for w in numbers if _in_code_value_region(a, w, anchors)]
++        if len(choices) == 1:
++            witnesses.append((a, choices[0]))
++
++    # Keep at most C(6,3) witnessed strips; no extrapolation beyond two
++    # local rows, and no fixture coordinates/page-level numeric heuristic.
++    strips = []
++    for group in combinations(sorted(witnesses, key=lambda pair: cy(pair[0])), 3):
++        labels, values = zip(*group)
++        ys = list(map(cy, labels))
++        h = median(a[3] - a[1] for a in labels)
++        tol = min(9, h / 2)
++        p, q = ys[1] - ys[0], ys[2] - ys[1]
++        if (min(p, q) < h or max(p, q) > 3*h or abs(p-q) > tol
++                or max(a[0] for a in labels) - min(a[0] for a in labels) > tol):
++            continue
++        for edge in (0, 2):  # decimal tables may be left- or right-aligned
++            xs = [v[edge] for v in values]
++            if max(xs) - min(xs) <= tol:
++                pitch = min(p, q)
++                strips.append((edge, median(xs), ys[0]-2*pitch-tol,
++                               ys[2]+2*pitch+tol, tol))
++    if not strips:
++        return False
++
++    # Explicit adjacent source codes, even non-calculated E/N fields, bound
++    # their own values. A second number in a single cell is not assigned.
++    other_codes = [w for w in words if re.fullmatch(r"[EN][0-9]{2}", w[4])]
++    owners = anchors + other_codes
++    numeric_evidence = numbers + [w for w in short if _PERSON_UNIT_COUNT.fullmatch(w[4])]
++    for w in short:
++        x0, x1 = digit_box(w)
++        observed_edges = {0: (w[0], x0), 2: (w[2], x1)}
++        if not any(
++                lo <= cy(w) <= hi and min(abs(p-x) for p in observed_edges[edge]) <= tol
++                for edge, x, lo, hi, tol in strips):
++            continue
++        rowowners = [a for a in owners if a[0] <= w[0] and abs(cy(a) - cy(w)) <= 9]
++        if rowowners:
++            a = max(rowowners, key=lambda entry: entry[0])
++            if _in_code_value_region(a, w, owners):
++                nearest = [n for n in numeric_evidence if _in_code_value_region(a, n, owners)]
++                if len(nearest) == 1 and not may_be_obscured([a, w]):
++                    continue
++        # The same small numeral can legitimately be a printed page number.
++        # A page caption cannot own a count bearing a person unit (even
++        # when that unit was emitted separately by the native extractor).
++        has_person_unit = (_PERSON_UNIT_COUNT.fullmatch(w[4]) is not None
++                           or any(t[4] in {"人", "名"} and
++                                  0 <= t[0]-w[2] <= w[3]-w[1] and abs(cy(t)-cy(w)) <= 3
++                                  for t in words))
++        if not has_person_unit and any((t[4].casefold() in {"page", "p.", "ページ", "頁"} and
++                0 <= w[0]-t[2] <= w[3]-w[1] or t[4] in {"ページ", "頁"} and
++                0 <= t[0]-w[2] <= w[3]-w[1]) and abs(cy(t)-cy(w)) <= 3
++               and not may_be_obscured([t, w]) for t in words):
++            continue
++        return True
++    return False
++
++
+ def _lost_native_amount_flags(page, page_top, words, ink_rows):
+     """Only a uniquely anchored native value lane can veto its own field.
+ 
+@@ -622,9 +738,6 @@
+     if it may not actually obscure the glyph. Earlier objects are not covers.
+     Nested text, ambiguous ordering or unavailable geometry is not proof.
+     """
+-    from ctypes import cast, c_void_p
+-    import pypdfium2.raw as raw
+-
+     codes = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                  strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                  strict_native_g20=True)
+@@ -634,6 +747,13 @@
+     code = anchors[0]
+     required = [code] + [w for w in words if _in_code_value_region(code, w, codes)
+                          and (_native_count(w[4]) is not None or w[4] == "人")]
++    return _native_word_paint_veto(text_page, required, index_map)
++
++
++def _native_word_paint_veto(text_page, required, index_map):
++    """Only ordinary native paint proves the cited label and figure are visible."""
++    from ctypes import cast, c_void_p
++    import pypdfium2.raw as raw
+     try:
+         from ctypes import byref, c_int
+         if len(required) > 3:
+@@ -740,8 +860,10 @@
+         if (unsafe_amount_words is not None and number(word[4]) is not None
+                 and _unsafe_native_amount_glyphs(text_page, indices)):
+             unsafe_amount_words.add(word)
+-        if (count_word_indices is not None and (word[4] in {"G20", "人"}
+-                or _native_count(word[4]) is not None)):
++        if (count_word_indices is not None and (word[4] in {"人", "ページ", "頁"}
++                or word[4].casefold() in {"page", "p."} or re.fullmatch(r"[GEN][0-9]{2}", word[4])
++                or _native_count(word[4]) is not None
++                or _PERSON_UNIT_COUNT.fullmatch(word[4]))):
+             count_word_indices[id(word)] = tuple(indices)
+         letters.clear()
+         boxes.clear()
+@@ -956,6 +1078,14 @@
+                     if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
+                         flags.append(G20_UNPARSED)
+                     if TITLE in compact(text):
++                        codes = _native_code_anchors(words, fused_g26_boundary=True,
++                            strict_native_g46=True, strict_native_g47=True, strict_native_g20=True,
++                            native_g47_ink_rows=native_g47_ink_rows)
++                        if (not any(a[4] == "G20" or _fused_g20_token(a[4]) for a in codes)
++                                and _has_orphan_count_in_native_column(words, codes,
++                                    lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
++                                    lambda w: _orphan_digit_box(text_page, w, count_word_indices))):
++                            flags.append(UNASSIGNED_NATIVE_COUNT)
+                         width, height = page.get_size()
+                         remark_spaces = []
+                         items = glyphs(text_page, height, remark_spaces=remark_spaces)
+@@ -1181,7 +1311,7 @@
+     if not vals:
+         vals,label_flags=extract_labelled(text,with_flags=True)
+         flags.extend(label_flags)
+-    if native_pdf and G20_UNPARSED in flags:
++    if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
+         vals.pop("under16_count", None)
+     field = "social_insurance"
+     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+--- /dev/null
++++ b/tools/test_native_unassigned_count.py
+@@ -0,0 +1,163 @@
++"""Synthetic native PDFs only. An unlabeled number never supplies a tax fact."""
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++from automatic_slip_reference import make_automatic_reference
++from bulk_salary_only import REPORT_COLUMNS, all_page_rows
++from withholding_reader import extract
++from test_native_g20_count_boundary import NativeCountLaneTests as _fixture
++from test_native_personal_relief import NativePersonalReliefMarks as _form
++
++# unittest discovers imported TestCase classes; expose functions, not classes.
++add_page = _fixture.add_page
++setup = _form.setUpClass
++def new_doc():
++    import fitz
++    return fitz.open()
++del _fixture, _form
++
++WARNING = "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
++
++
++class NativeUnassignedCount(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        setup()
++
++    def test_unlabelled_source_and_controls(self):
++        for case, tokens, expect in (
++            ("unassigned one", [(110,225,"1")], None),
++            ("unassigned printed zero", [(110,225,"0")], None),
++            ("unassigned padded count", [(110,225,"01")], None),
++            ("unassigned padded count three digits", [(110,225,"001")], None),
++            ("unassigned 31 is not zero", [(110,225,"31")], None),
++            ("gap between two known rows", [(110,187,"2")], None),
++            ("no code no value", [], 7000),
++            ("label present blank", [(50,225,"G20")], 7000),
++            ("label present one", [(50,225,"G20"),(110,225,"1")], 0),
++            ("number in next unrelated column", [(320,225,"1")], 7000),
++            ("footer outside table", [(110,805,"1")], 7000),
++            ("page caption", [(83,225,"Page"),(110,225,"1")], 7000),
++            ("owned by neighboring tag", [(50,225,"G21"),(110,225,"1")], 7000),
++            ("owned by alternate field", [(50,225,"E03"),(110,225,"1")], 7000),
++            ("extra unassigned beside labeled value", [(50,225,"G21"),(85,225,"4"),(110,225,"1")], None),
++        ):
++            with self.subTest(case=case), TemporaryDirectory() as d, new_doc() as doc:
++                add_page(doc, tokens)
++                path=Path(d)/"synth.pdf";path.write_bytes(doc.tobytes())
++                e=extract(path)
++                r=make_automatic_reference(e,2026)
++                self.assertEqual(WARNING in e["warnings"], expect is None)
++                if expect is None:
++                    self.assertNotIn("under16_count", e["fields"])
++                    self.assertEqual(r, {"status":"HOLD","reason":"DOCUMENT_UNRELIABLE"})
++                else:
++                    self.assertEqual((r["status"],r["limit"]),("AUTO_REFERENCE",expect))
++
++    def test_source_relative_not_fixed_coords_and_right_alignment(self):
++        from test_native_personal_relief import NativePersonalReliefMarks as F
++        for align in ("left","right"):
++            for scale in (.85,1.2):
++                with self.subTest(align=align,scale=scale), TemporaryDirectory() as d,new_doc() as doc:
++                    pg=doc.new_page(width=595.28,height=841.89)
++                    F._put(pg,42,26,"令和８年分 給与所得の源泉徴収票",11)
++                    for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
++                                                ("G08","0"),("G26","0"),("G46","1040000"),("", "1"))):
++                        size=11*scale;y=102+(i+(not tag))*23*scale
++                        if tag: F._put(pg,115,y,tag,size,"helv")
++                        width=F.fitz.get_text_length(v,fontname="helv",fontsize=size)
++                        F._put(pg,180 if align=="left" else 216-width,y,v,size,"helv")
++                    path=Path(d)/"synth.pdf";path.write_bytes(doc.tobytes())
++                    e=extract(path)
++                    self.assertIn(WARNING,e["warnings"])
++                    self.assertNotIn("under16_count",e["fields"])
++                    self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
++
++    def test_invisible_or_covered_caption_or_code_cannot_claim_number(self):
++        for kind in ("hidden_label","covered_label","hidden_page","normal_label","normal_page"):
++            with self.subTest(kind=kind), TemporaryDirectory() as d, new_doc() as doc:
++                add_page(doc,[])
++                page=doc[0]
++                caption=kind.endswith("page")
++                x,text=(83,"Page") if caption else (50,"E03")
++                page.insert_text((x,225),text,fontsize=10, fontname="helv",
++                                 render_mode=3 if kind.startswith("hidden") else 0)
++                page.insert_text((110,225),"1",fontsize=10,fontname="helv")
++                if kind=="covered_label":
++                    page.draw_rect((49,212,72,228),color=None,fill=(1,1,1))
++                path=Path(d)/"synth.pdf";path.write_bytes(doc.tobytes())
++                e=extract(path)
++                ok=kind.startswith("normal")
++                self.assertEqual(WARNING in e["warnings"], not ok)
++                self.assertEqual(make_automatic_reference(e,2026)["status"],"AUTO_REFERENCE" if ok else "HOLD")
++
++    def test_person_unit_word_and_caption(self):
++        from test_native_personal_relief import NativePersonalReliefMarks as F
++        for printed, owner, visible, expect in (
++            ("1人",None,True,None), ("１人",None,True,None), ("１名",None,True,None),
++            ("０名",None,True,None), ("001名",None,True,None), ("31人",None,True,None),
++            ("1人","G21",True,7000), ("１名","N18",True,7000),
++            ("1人","G21",False,None), ("１名","Page",True,None),
++            ("1","Page",True,7000), ("1","G21",True,7000),
++            ("1 人","Page",True,None),
++        ):
++            with self.subTest(printed=printed,owner=owner,visible=visible), TemporaryDirectory() as d,new_doc() as doc:
++                # Independent D's page geometry, not the fixture generator's.
++                page=doc.new_page(width=595.28,height=841.89)
++                F._put(page,42,31,"令和８年分 給与所得の源泉徴収票",11)
++                for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
++                                            ("G08","0"),("G26","0"),("G46","1040000"))):
++                    F._put(page,64,76+i*25,tag,11,"helv")
++                    F._put(page,128,76+i*25,v,11,"helv")
++                if owner:
++                    page.insert_text((104 if owner=="Page" else 64,239),owner,fontsize=9,
++                                     fontname="helv",render_mode=0 if visible else 3)
++                if printed=="1 人":
++                    F._put(page,128,239,"1",9)
++                    F._put(page,141,239,"人",9)
++                else:
++                    F._put(page,128,239,printed,9)
++                path=Path(d)/"synthetic.pdf";path.write_bytes(doc.tobytes())
++                e=extract(path);r=make_automatic_reference(e,2026)
++                self.assertEqual(WARNING in e["warnings"], expect is None)
++                self.assertNotIn("under16_count",e["fields"])
++                self.assertEqual((r["status"],r.get("limit")),
++                                 ("HOLD",None) if expect is None else ("AUTO_REFERENCE",expect))
++
++    def test_right_aligned_numeric_prefix_before_attached_unit(self):
++        from test_native_personal_relief import NativePersonalReliefMarks as F
++        from withholding_reader import pdf_words
++        import pypdfium2
++        with TemporaryDirectory() as d,new_doc() as doc:
++            # Right alignment is witnessed by scalar amounts. The native
++            # digit's right edge aligns with them, not the combined word's.
++            page=doc.new_page(width=595.28,height=841.89)
++            F._put(page,42,31,"令和８年分 給与所得の源泉徴収票",11)
++            for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
++                                        ("G08","0"),("G26","0"),("G46","1040000"))):
++                F._put(page,64,76+i*25,tag,11,"helv")
++                width=F.fitz.get_text_length(v,fontname="helv",fontsize=11)
++                F._put(page,150-width,76+i*25,v,11,"helv")
++            F._put(page,141,239,"１名",9)
++            path=Path(d)/"synthetic.pdf";path.write_bytes(doc.tobytes())
++            # Ensure actual extractor returns fused CJK word.
++            with pypdfium2.PdfDocument(path) as pdf:
++                p=pdf[0];tp=p.get_textpage()
++                self.assertTrue(any(w[4]=="１名" for w in pdf_words(tp,p.get_bbox()[3])))
++                tp.close();p.close()
++            e=extract(path)
++            self.assertIn(WARNING,e["warnings"])
++            self.assertNotIn("under16_count",e["fields"])
++            self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
++
++    def test_batch_local_hold(self):
++        with TemporaryDirectory() as d, new_doc() as doc:
++            for tokens in ([(50,225,"G20"),(110,225,"0")],[(110,225,"1")],
++                           [(50,225,"G20"),(110,225,"1")],[]):
++                add_page(doc,tokens)
++            path=Path(d)/"synth.pdf";path.write_bytes(doc.tobytes())
++            rows=all_page_rows(path,2026)
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("PROVISIONAL",7000),("HOLD",""),("PROVISIONAL",0),("PROVISIONAL",7000)])
++            self.assertTrue(all(rows[1][k]=="" for k in ("FILING_LIMIT",*REPORT_COLUMNS)))
+--- a/tools/two_up_withholding.py
++++ b/tools/two_up_withholding.py
+@@ -1229,6 +1229,48 @@
+     return g26_review_candidate(g26_strict_amount(ink), lower)
+ 
+ 
++def _g20_complete_heading_tokens(tp, heading, digit_positions, n):
++    """All selected ink comes from complete, non-generated native tokens.
++
++    A whitespace-separated token in a neighbouring cell is not part of
++    this heading, even if the PDF uses the same native text object.
++    """
++    import pypdfium2.raw as raw
++    positions = {v[5]: v[4] for v in heading}
++    owners = set(positions.values())
++    active = {}
++    seen = set()
++
++    def complete(token):
++        inside = token.intersection(positions)
++        digits = token.intersection(digit_positions)
++        return ((not inside or inside == token)
++                and (not digits or digits == digit_positions))
++
++    for i in range(n):
++        if raw.FPDFText_IsGenerated(tp, i) == 1:
++            continue
++        obj = raw.FPDFText_GetTextObject(tp, i)
++        ident = cast(obj, c_void_p).value if obj else None
++        if ident not in owners:
++            continue
++        cp = raw.FPDFText_GetUnicode(tp, i)
++        if not 0 < cp <= 0x10ffff:
++            return False
++        token = active.setdefault(ident, set())
++        if chr(cp).isspace():
++            if not complete(token):
++                return False
++            token.clear()
++        else:
++            token.add(i)
++            if i in positions:
++                if positions[i] != ident:
++                    return False
++                seen.add(i)
++    return seen == set(positions) and all(complete(t) for t in active.values())
++
++
+ def _g20_printed_slot_ok(page, tp, shift, height, slot_bounds):
+     """Veto unverified ink in the recognized under-16 count/heading column.
+ 
+@@ -1246,7 +1288,7 @@
+     def paper(bounds):
+         x, y, X, Y = bounds
+         return x, height-Y, X, height-y
+-    ink, figures = [], []
++    ink, figures, heading, heading_neighbors = [], [], [], []
+     seen_object, selected_objects = set(), set()
+     try:
+         # This is the fixed landscape profile, not an unbounded rasterizer.
+@@ -1286,9 +1328,21 @@
+             ch = chr(cp)
+             if ch.isspace(): continue
+             b = paper(tp.get_charbox(i))
++            x,y,X,Y = b
++            cx,cy=(x+X)/2,(y+Y)/2
++            # A visually connected prefix/suffix may be painted in another
++            # native text object. Look just beyond this heading's edges,
++            # within this slip and row, not in the neighbouring slip.
++            if (label_box[1] <= cy < label_box[3]
++                    and slot_bounds[0] <= cx < slot_bounds[1]
++                    and not label_box[0] <= cx < label_box[2]
++                    and x < label_box[2]+8 and X > label_box[0]-8):
++                if len(heading_neighbors) >= 128:
++                    return False
++                other = raw.FPDFText_GetTextObject(tp,i)
++                heading_neighbors.append((x,X,cy,ch,cast(other,c_void_p).value if other else None))
+             if not any(_intersects(b, area) for area in owned):
+                 continue
+-            x,y,X,Y = b
+             obj = raw.FPDFText_GetTextObject(tp,i)
+             if not obj: return False
+             ident = cast(obj,c_void_p).value
+@@ -1298,7 +1352,6 @@
+                     or not all(map(math.isfinite,(m.a,m.b,m.c,m.d)))
+                     or m.a<=0 or m.d<=0 or abs(m.b)>0.0001 or abs(m.c)>0.0001):
+                 return False
+-            cx,cy=(x+X)/2,(y+Y)/2
+             if _intersects(b, value_box):
+                 # Never accept only the portion of a digit still inside the
+                 # value cell, or join different lines / distant fragments.
+@@ -1308,8 +1361,42 @@
+                 figures.append((x,X,cy,ch,ident))
+             elif X-x < .3 or Y-y < .3:
+                 return False
++            elif label_box[0] <= cx < label_box[2] and label_box[1] <= cy < label_box[3]:
++                if not (label_box[0] <= x < X <= label_box[2]
++                        and label_box[1] <= y < Y <= label_box[3]):
++                    return False
++                heading.append((x, X, cy, ch, ident, i))
+             if len(ink) >= 128: return False
+             ink.append(b)
++        # A bare numeral is not evidence for G20, even on a recognized
++        # spread. Bind entered figures to this panel's printed heading;
++        # an isolated number in the heading must not become a blank count
++        # either. Never adopt a number from a neighbouring cell or slip.
++        heading_numbers = [v for v in heading if compact(v[3]).isdecimal()]
++        if figures or heading_numbers:
++            label = compact("".join(v[3] for v in heading))
++            if not re.fullmatch(r"16(?:歳未満(?:の?扶養親族(?:の?数)?)?人?)?", label):
++                return False
++            if len(heading_numbers) != 2:
++                return False
++            l, r = heading_numbers
++            # Full-width CJK numerals have wider side bearings.
++            max_gap = 6 if (l[3], r[3]) == ("１", "６") else 3
++            if (l[3] not in ("1", "１") or r[3] not in ("6", "６") or l[4] != r[4]
++                    or not -.2 <= r[0]-l[1] <= max_gap or abs(l[2]-r[2]) > 1
++                    or not label_box[0] <= l[0] < r[1] <= label_box[2]
++                    or not _g20_complete_heading_tokens(tp, heading, {l[5], r[5]}, n)):
++                return False
++            for v in heading:
++                for u in heading_neighbors:
++                    # For one object, the complete-token check above is
++                    # stronger and distinguishes original whitespace. For
++                    # separate objects no unprinted delimiter is assumed.
++                    if v[4] == u[4] or abs(v[2]-u[2]) > 2:
++                        continue
++                    max_gap = 6 if any(unicodedata.east_asian_width(w[3]) in ("F","W") for w in (u,v)) else 3
++                    if max(v[0]-u[1],u[0]-v[1]) <= max_gap:
++                        return False
+         figures.sort()
+         if figures:
+             s="".join(compact(v[3]) for v in figures)
+--- /dev/null
++++ b/tools/test_two_up_g20_unassigned.py
+@@ -0,0 +1,115 @@
++"""No actual slips: absent/misplaced count heading on synthetic printed panels."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from bulk_salary_only import all_page_rows
++import test_native_personal_relief as fixtures
++from withholding_reader import extract
++
++
++class UnassignedPanelCount(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.f = fixtures.NativePersonalReliefMarks()
++        cls.f.setUpClass()
++
++    def make(self, path, pairs):
++        with self.f.fitz.open() as doc:
++            for n, pair in enumerate(pairs):
++                p = doc.new_page(width=841.89, height=595.28)
++                for side, (heading, value) in enumerate(pair):
++                    d = 418.1 * side
++                    self.f._grid(p, d, "架空" + "甲乙丙丁戊己庚辛"[2*n+side])
++                    def put(x, y, v):
++                        p.insert_text((d+x, y), v, fontsize=7, fontname="helv")
++                    if isinstance(heading, list):
++                        for x,text in heading:
++                            put(x,151,text)
++                    elif isinstance(heading, tuple):
++                        x, text = heading
++                        if text == "年  １６":
++                            self.f._put(p, d+x, 151, text, 7)
++                        else:
++                            put(x, 151, text)
++                    elif heading == "aside":
++                        put(331, 151, "16")
++                    elif heading == "apart":
++                        put(309, 143, "1")
++                        put(314, 152, "6")
++                    elif heading in ("lookalike", "quantity"):
++                        self.f._put(p, d+309, 150, "①⑥" if heading == "lookalike" else "16人", 5)
++                    elif heading == "unit":
++                        self.f._put(p, d+311, 148, "人", 6)
++                    elif heading == "full":
++                        # Unrotated wrapped type in a recognized panel.
++                        for i, chunk in enumerate(("１６歳", "未満の", "扶養親", "族の数")):
++                            self.f._put(p, d+309, 134+7*i, chunk, 5)
++                    elif heading:
++                        put(310, 151, heading)
++                    if value:
++                        put(312, 169, value)
++            doc.save(path, garbage=4, deflate=True)
++
++    def test_source_assignment(self):
++        fail, blank = None, 0
++        cases = [
++            (((None,"1"),("16","2")), (fail,2)),
++            ((("16","01"),(None,"0")), (1,fail)),
++            (((None,None),("16",None)), (blank,blank)),
++            ((("12","3"),("116","2")), (fail,fail)),
++            ((("aside","7"),("16","30")), (fail,30)),
++            ((("apart","1"),("unit","2")), (fail,fail)),
++            ((("1",None),(None,"16")), (fail,fail)),
++            ((("full","1"),("unit",None)), (1,blank)),
++            ((("lookalike","1"),("quantity", "0")), (fail,fail)),
++        ]
++        with TemporaryDirectory() as td:
++            for i,(pair,expected) in enumerate(cases):
++                path=Path(td)/f"pair{i}.pdf"
++                self.make(path,[pair])
++                for side,count in enumerate(expected,1):
++                    with self.subTest(pair=pair,side=side):
++                        rec=extract(path,side)
++                        self.assertEqual("INVALID_MULTIFORM_under16_count" in rec["warnings"],count is fail)
++                        self.assertEqual(rec["fields"].get("under16_count"),count)
++
++    def test_native_tokens_are_not_clipped_at_heading_edge(self):
++        cases = (
++            ((("116",303), ("16X",320)), (None,None)),
++            ((("X16",303), ("161",320.5)), (None,None)),
++            ((("2           16",284), ("16         2",312)), (1,1)),
++            ((("1 6",310), ("16",310)), (None,1)),
++            ((("年  １６",302), ("16",310)), (1,1)),
++            # Tokens split by a PDF writer are not necessarily separated in
++            # print. Only an actual gap makes these neighbours distinct.
++            ((([(303.7,"1"),(307.59,"16")]), ([(320.1,"16"),(327.884,"X")])), (None,None)),
++            ((([(293,"2"),(309,"16")]), ([(311,"16"),(335,"2")])), (1,1)),
++        )
++        with TemporaryDirectory() as td:
++            for i,(markers,expected) in enumerate(cases):
++                path=Path(td)/f"edge{i}.pdf"
++                self.make(path,[tuple(((marker if isinstance(marker,list) else (marker[1],marker[0])),"1")
++                                     for marker in markers)])
++                for side,count in enumerate(expected,1):
++                    with self.subTest(markers=markers,side=side):
++                        rec=extract(path,side)
++                        self.assertEqual(rec["fields"].get("under16_count"),count)
++                        self.assertEqual("INVALID_MULTIFORM_under16_count" in rec["warnings"],count is None)
++
++    def test_batch_preserves_identity_and_excludes_unassigned_count(self):
++        pairs=[((None,"1"),("16","1")), (("16","0"),(None,"0")),
++               ((None,None),("16","01")), (("12",None),("16","1"))]
++        with TemporaryDirectory() as td:
++            path=Path(td)/"fictitious.pdf"; self.make(path,pairs)
++            rows=all_page_rows(path,2026)
++            self.assertEqual([r["PAGE"] for r in rows],list(range(1,9)))
++            self.assertEqual(len({r["RECIPIENT_NAME_HEX"] for r in rows}),8)
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("HOLD",""),("PROVISIONAL",34000),("PROVISIONAL",34000),
++                              ("HOLD",""),("PROVISIONAL",34000),("PROVISIONAL",34000),
++                              ("HOLD",""),("PROVISIONAL",34000)])
++
++
++if __name__=="__main__":
++    unittest.main()
+--- a/tools/test_withholding_reader.py
++++ b/tools/test_withholding_reader.py
+@@ -1406,6 +1406,13 @@
+                                     (gross, income, total, tax)):
+                     put(x, 121, value, 11, "helv")
+                 put(299, 328, 1040000, 9, "helv")
++                # This mixed-deduction fixture represents an explicitly
++                # printed under-16 entry, not an unlabeled numeral. Supply
++                # its visible heading; keep all expected results unchanged.
++                if child:
++                    page.insert_font(fontname="g20fixture", fontbuffer=fitz.Font("cjk").buffer)
++                    for row, piece in enumerate(("１６歳", "未満の", "扶養親", "族の数")):
++                        put(309, 134+7*row, piece, 5, "g20fixture")
+                 optional = (
+                     ("social_insurance", 151, 200, social),
+                     ("life_deduction_reference", 205, 200, life or None),

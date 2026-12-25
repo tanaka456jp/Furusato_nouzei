@@ -1,0 +1,662 @@
+{
+  "independent_d": "local comparison only",
+  "actual_backend_and_usage": "unconfirmed",
+  "runtimes": {
+    "PyMuPDF": "1.26.6",
+    "pypdfium2": "5.13.0"
+  },
+  "scope": "Synthetic native PDF source/field/affected-row evidence; no legal-tax or donation cap oracle. No live slips, XLSX/WEB, Excel/VBA/Windows, GitHub, CI, PC/Runner or distribution by D. No earlier 113-case suite repeated. Legacy isolated 16 under a recognized panel heading is a compatible short marker; exact same visible mark cannot prove its real-world meaning. Native single relies on three witnessed regularly spaced scalar value lines of bounded geometry. Unseen layouts/OCR, forms lacking witnesses, clipped or arbitrary displaced data, and actual 11-person acceptance unverified.",
+  "source_blobs": {
+    "old": [
+      "b9f72dc6203f9d2267c803227cc20621afae012d",
+      "a357138c6f73d2d7ba722f2c03809bc9ca122736"
+    ],
+    "first_candidates": [
+      "a909cb5772e8cf893f75e5481fac33368d646480",
+      "1acc69f67ad0ad433e15193f2b8b58137bb50bcf"
+    ],
+    "interim_two_up": "6a524e70b09a2528613aee02e753b67e668aa40a",
+    "tested_candidates": [
+      "1a233825ae7525bf5c0f214769200b77e5c0d1a9",
+      "c50b1509fce7875dc3154e73a1968925a306a1af"
+    ]
+  },
+  "corrected_provenance_fixture_blob": "6ab0e3140fa056233afba030ef0e30291ec331f8",
+  "authors_test_blobs": [
+    "b94477b0e298b491e9c1272f2d54ca66827293c4",
+    "bb657e90a16ea4239bf3b91fe6bdfc2817575f91"
+  ],
+  "matrix": {
+    "old-single": {
+      "passed": 18,
+      "total": 31,
+      "miscompares": [
+        "single_0_bare0",
+        "single_0_bare01",
+        "single_0_bare007",
+        "single_0_G21_owns_other_row_not_orphan",
+        "single_0_G21_owns_left_only",
+        "single_0_hidden_caption",
+        "single_35_bare0",
+        "single_35_bare01",
+        "single_35_bare007",
+        "single_35_G21_owns_other_row_not_orphan",
+        "single_35_G21_owns_left_only",
+        "single_35_hidden_caption",
+        "single_batch"
+      ],
+      "sha256": "f80088f62e869240649e7edb584d152c873820864c40149d55a6499282204f0d"
+    },
+    "old-unit": {
+      "passed": 14,
+      "total": 28,
+      "miscompares": [
+        "0::1人",
+        "0::１人",
+        "0::１名",
+        "0::01人",
+        "0::0人",
+        "0::2",
+        "0::０１",
+        "31::1人",
+        "31::１人",
+        "31::１名",
+        "31::01人",
+        "31::0人",
+        "31::2",
+        "31::０１"
+      ],
+      "sha256": "a41f3c68d4ea1964d7fe7a0661a0cc874a76cbbc4abbdaf68e22a3299f012f80"
+    },
+    "old-two": {
+      "passed": 54,
+      "total": 71,
+      "miscompares": [
+        "two_0_no_mark_one_subject",
+        "two_0_no_mark_0_subject",
+        "two_0_no_mark_01_subject",
+        "two_0_neighbor_marker_subject",
+        "two_0_bad_heading_digit_subject",
+        "two_0_only_heading_orphan_subject",
+        "two_0_separate_source_digits_subject",
+        "two_0_misleading_heading_16_person_subject",
+        "two_1_no_mark_one_subject",
+        "two_1_no_mark_0_subject",
+        "two_1_no_mark_01_subject",
+        "two_1_neighbor_marker_subject",
+        "two_1_bad_heading_digit_subject",
+        "two_1_only_heading_orphan_subject",
+        "two_1_separate_source_digits_subject",
+        "two_1_misleading_heading_16_person_subject",
+        "two_batch_no_mark_0"
+      ],
+      "sha256": "762452c4883b552bd3d0a828e49661dfe9d15be6341a2e37b71938c171fa7c50"
+    },
+    "old-edge": {
+      "passed": 6,
+      "total": 42,
+      "miscompares": [
+        [
+          0,
+          302,
+          "116"
+        ],
+        [
+          0,
+          303,
+          "116"
+        ],
+        [
+          0,
+          304,
+          "116"
+        ],
+        [
+          0,
+          305,
+          "116"
+        ],
+        [
+          0,
+          302,
+          "X16"
+        ],
+        [
+          0,
+          303,
+          "X16"
+        ],
+        [
+          0,
+          304,
+          "X16"
+        ],
+        [
+          0,
+          305,
+          "X16"
+        ],
+        [
+          0,
+          319,
+          "16X"
+        ],
+        [
+          0,
+          320,
+          "16X"
+        ],
+        [
+          0,
+          320.5,
+          "16X"
+        ],
+        [
+          0,
+          321,
+          "16X"
+        ],
+        [
+          0,
+          319,
+          "161"
+        ],
+        [
+          0,
+          320,
+          "161"
+        ],
+        [
+          0,
+          320.5,
+          "161"
+        ],
+        [
+          0,
+          321,
+          "161"
+        ],
+        [
+          0,
+          303,
+          "X16"
+        ],
+        [
+          0,
+          320,
+          "167"
+        ],
+        [
+          1,
+          302,
+          "116"
+        ],
+        [
+          1,
+          303,
+          "116"
+        ],
+        [
+          1,
+          304,
+          "116"
+        ],
+        [
+          1,
+          305,
+          "116"
+        ],
+        [
+          1,
+          302,
+          "X16"
+        ],
+        [
+          1,
+          303,
+          "X16"
+        ],
+        [
+          1,
+          304,
+          "X16"
+        ],
+        [
+          1,
+          305,
+          "X16"
+        ],
+        [
+          1,
+          319,
+          "16X"
+        ],
+        [
+          1,
+          320,
+          "16X"
+        ],
+        [
+          1,
+          320.5,
+          "16X"
+        ],
+        [
+          1,
+          321,
+          "16X"
+        ],
+        [
+          1,
+          319,
+          "161"
+        ],
+        [
+          1,
+          320,
+          "161"
+        ],
+        [
+          1,
+          320.5,
+          "161"
+        ],
+        [
+          1,
+          321,
+          "161"
+        ],
+        [
+          1,
+          303,
+          "X16"
+        ],
+        [
+          1,
+          320,
+          "167"
+        ]
+      ],
+      "sha256": "c7e9008043a56bce82fb2dfce9a0e25081acda794ab470c5fb4707334b46c6bf"
+    },
+    "old-split": {
+      "passed": 10,
+      "total": 20,
+      "miscompares": [
+        [
+          0,
+          "numeral_prefix"
+        ],
+        [
+          0,
+          "back_to_front_prefix"
+        ],
+        [
+          0,
+          "letter_prefix"
+        ],
+        [
+          0,
+          "suffix_count"
+        ],
+        [
+          0,
+          "suffix_X"
+        ],
+        [
+          1,
+          "numeral_prefix"
+        ],
+        [
+          1,
+          "back_to_front_prefix"
+        ],
+        [
+          1,
+          "letter_prefix"
+        ],
+        [
+          1,
+          "suffix_count"
+        ],
+        [
+          1,
+          "suffix_X"
+        ]
+      ],
+      "sha256": "93429c8efdfb92f3296cfb038f97e4628fa9a4beb4f1f9cd2ada129d762559bc"
+    },
+    "old-lower": {
+      "passed": 6,
+      "total": 9,
+      "miscompares": [
+        1,
+        4,
+        6
+      ],
+      "sha256": "e2ddbd55ec3958e6db699f6f98b1837ed777a5307e483f8012e53dc47d90ec18"
+    },
+    "new-single": {
+      "passed": 31,
+      "total": 31,
+      "miscompares": [],
+      "sha256": "0c37c362e6a05d86b9e75207ea6c697b71ba08cfe4c6907e1ba1cf87225808bb"
+    },
+    "new-unit": {
+      "passed": 18,
+      "total": 28,
+      "miscompares": [
+        "0::1人",
+        "0::１人",
+        "0::１名",
+        "0::01人",
+        "0::0人",
+        "31::1人",
+        "31::１人",
+        "31::１名",
+        "31::01人",
+        "31::0人"
+      ],
+      "sha256": "b820317cdacc52adb2f1921ed6f8066d1114315ceb84d5ec3aab5db75cf3fb26"
+    },
+    "new-two": {
+      "passed": 71,
+      "total": 71,
+      "miscompares": [],
+      "sha256": "20b238cae6cc5bb78c1279e18f8b8285dd0510a359ea4839da7834cdf71297c5"
+    },
+    "new-edge": {
+      "passed": 12,
+      "total": 42,
+      "miscompares": [
+        [
+          0,
+          303,
+          "116"
+        ],
+        [
+          0,
+          304,
+          "116"
+        ],
+        [
+          0,
+          305,
+          "116"
+        ],
+        [
+          0,
+          303,
+          "X16"
+        ],
+        [
+          0,
+          304,
+          "X16"
+        ],
+        [
+          0,
+          305,
+          "X16"
+        ],
+        [
+          0,
+          319,
+          "16X"
+        ],
+        [
+          0,
+          320,
+          "16X"
+        ],
+        [
+          0,
+          320.5,
+          "16X"
+        ],
+        [
+          0,
+          321,
+          "16X"
+        ],
+        [
+          0,
+          320,
+          "161"
+        ],
+        [
+          0,
+          320.5,
+          "161"
+        ],
+        [
+          0,
+          321,
+          "161"
+        ],
+        [
+          0,
+          303,
+          "X16"
+        ],
+        [
+          0,
+          320,
+          "167"
+        ],
+        [
+          1,
+          303,
+          "116"
+        ],
+        [
+          1,
+          304,
+          "116"
+        ],
+        [
+          1,
+          305,
+          "116"
+        ],
+        [
+          1,
+          303,
+          "X16"
+        ],
+        [
+          1,
+          304,
+          "X16"
+        ],
+        [
+          1,
+          305,
+          "X16"
+        ],
+        [
+          1,
+          319,
+          "16X"
+        ],
+        [
+          1,
+          320,
+          "16X"
+        ],
+        [
+          1,
+          320.5,
+          "16X"
+        ],
+        [
+          1,
+          321,
+          "16X"
+        ],
+        [
+          1,
+          320,
+          "161"
+        ],
+        [
+          1,
+          320.5,
+          "161"
+        ],
+        [
+          1,
+          321,
+          "161"
+        ],
+        [
+          1,
+          303,
+          "X16"
+        ],
+        [
+          1,
+          320,
+          "167"
+        ]
+      ],
+      "sha256": "470a2fd16dc696aab4ed9563aaf13c24cc9b149fb3d7bff2a7990fa121a25dd1"
+    },
+    "new-split": {
+      "passed": 10,
+      "total": 20,
+      "miscompares": [
+        [
+          0,
+          "numeral_prefix"
+        ],
+        [
+          0,
+          "back_to_front_prefix"
+        ],
+        [
+          0,
+          "letter_prefix"
+        ],
+        [
+          0,
+          "suffix_count"
+        ],
+        [
+          0,
+          "suffix_X"
+        ],
+        [
+          1,
+          "numeral_prefix"
+        ],
+        [
+          1,
+          "back_to_front_prefix"
+        ],
+        [
+          1,
+          "letter_prefix"
+        ],
+        [
+          1,
+          "suffix_count"
+        ],
+        [
+          1,
+          "suffix_X"
+        ]
+      ],
+      "sha256": "93429c8efdfb92f3296cfb038f97e4628fa9a4beb4f1f9cd2ada129d762559bc"
+    },
+    "final-edge": {
+      "passed": 42,
+      "total": 42,
+      "miscompares": [],
+      "sha256": "707fcc260b3933320269ba735dbaa0fcf48fc6a64242526730ff5cff34c71947"
+    },
+    "finalb-split": {
+      "passed": 12,
+      "total": 20,
+      "miscompares": [
+        [
+          0,
+          "numeral_prefix"
+        ],
+        [
+          0,
+          "back_to_front_prefix"
+        ],
+        [
+          0,
+          "letter_prefix"
+        ],
+        [
+          0,
+          "suffix_count"
+        ],
+        [
+          1,
+          "numeral_prefix"
+        ],
+        [
+          1,
+          "back_to_front_prefix"
+        ],
+        [
+          1,
+          "letter_prefix"
+        ],
+        [
+          1,
+          "suffix_count"
+        ]
+      ],
+      "sha256": "0aa464236c01d198fe8f4dcb5e9a86dbea5dd235e2e94a655522eb73ad012b34"
+    },
+    "final-single": {
+      "passed": 31,
+      "total": 31,
+      "miscompares": [],
+      "sha256": "0c37c362e6a05d86b9e75207ea6c697b71ba08cfe4c6907e1ba1cf87225808bb"
+    },
+    "final-unit": {
+      "passed": 28,
+      "total": 28,
+      "miscompares": [],
+      "sha256": "df9b1d3d2308d3f1143edd35eb2154f48dd8bde2a8549e8bd9f04c748b3bea31"
+    },
+    "final5-two": {
+      "passed": 71,
+      "total": 71,
+      "miscompares": [],
+      "sha256": "20b238cae6cc5bb78c1279e18f8b8285dd0510a359ea4839da7834cdf71297c5"
+    },
+    "final5-edge": {
+      "passed": 42,
+      "total": 42,
+      "miscompares": [],
+      "sha256": "707fcc260b3933320269ba735dbaa0fcf48fc6a64242526730ff5cff34c71947"
+    },
+    "final5-split": {
+      "passed": 20,
+      "total": 20,
+      "miscompares": [],
+      "sha256": "d285e071093f8e1d46e4dc19253e61918ac2d828a44c22f7e107843ce9bd8b22"
+    },
+    "final5-lower": {
+      "passed": 9,
+      "total": 9,
+      "miscompares": [],
+      "sha256": "b3f2ec476a57630031bac574994ca491bc0957208bb093ea49d9864bf39ccfaf"
+    }
+  },
+  "tests": {
+    "audit.py": "b9ae75a4bb33191eefea4b002a805c9431dba15c97b527eb66dfc835ce84cb55",
+    "unit_matrix.py": "93d866418415a301e0fa3d0355d491e243f45083d2945e4cfea3cf5a9b2e8f97",
+    "b_edge_matrix.py": "6c3c7025129aa8e29807098568ab15ce431265c68dd1be209874a92bf4538ca8",
+    "split_matrix.py": "d78922cd869d2ed6942acc542e3e87f439a18058cb4cd94e940de9a153cdeb7f",
+    "lower.py": "d51d90a7b7df9bbc4b5c683ac6939417d33fdb732acf867b47b4d2c0f8ff6d92"
+  },
+  "judgment": "LIMITED_REVIEWED"
+}

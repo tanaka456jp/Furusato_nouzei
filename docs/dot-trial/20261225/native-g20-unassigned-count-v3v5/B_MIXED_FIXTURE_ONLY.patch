@@ -1,0 +1,16 @@
+--- a/tools/test_withholding_reader.py
++++ b/tools/test_withholding_reader.py
+@@ -1406,6 +1406,13 @@
+                                     (gross, income, total, tax)):
+                     put(x, 121, value, 11, "helv")
+                 put(299, 328, 1040000, 9, "helv")
++                # This mixed-deduction fixture represents an explicitly
++                # printed under-16 entry, not an unlabeled numeral. Supply
++                # its visible heading; keep all expected results unchanged.
++                if child:
++                    page.insert_font(fontname="g20fixture", fontbuffer=fitz.Font("cjk").buffer)
++                    for row, piece in enumerate(("１６歳", "未満の", "扶養親", "族の数")):
++                        put(309, 134+7*row, piece, 5, "g20fixture")
+                 optional = (
+                     ("social_insurance", 151, 200, social),
+                     ("life_deduction_reference", 205, 200, life or None),
