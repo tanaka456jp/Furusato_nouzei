@@ -1,0 +1,83 @@
+======================================================================
+FAIL: test_real_multi_page_target_batch_preserves_neighbors (test_native_g20_count_boundary.NativeCountLaneTests.test_real_multi_page_target_batch_preserves_neighbors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 66, in test_real_multi_page_target_batch_preserves_neighbors
+    self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
+AssertionError: Lists differ: [('PROVISIONAL', 7000), ('PROVISIONAL', 7000), ('PROVISIONAL', 0)] != [('PROVISIONAL', 7000), ('HOLD', ''), ('PROVISIONAL', 0)]
+
+First differing element 1:
+('PROVISIONAL', 7000)
+('HOLD', '')
+
+- [('PROVISIONAL', 7000), ('PROVISIONAL', 7000), ('PROVISIONAL', 0)]
++ [('PROVISIONAL', 7000), ('HOLD', ''), ('PROVISIONAL', 0)]
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='damaged')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 53, in test_single_count_read_and_malformed
+    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
+AssertionError: 'UNSUPPORTED_G20_UNPARSED_COUNT' not found in []
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='suffix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 53, in test_single_count_read_and_malformed
+    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
+AssertionError: 'UNSUPPORTED_G20_UNPARSED_COUNT' not found in []
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='sign')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 53, in test_single_count_read_and_malformed
+    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
+AssertionError: 'UNSUPPORTED_G20_UNPARSED_COUNT' not found in []
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='fragment')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 50, in test_single_count_read_and_malformed
+    self.assertEqual(e["fields"].get("under16_count"), count)
+AssertionError: 0 != None
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='fused')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 53, in test_single_count_read_and_malformed
+    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
+AssertionError: 'UNSUPPORTED_G20_UNPARSED_COUNT' not found in []
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='fused damaged letter')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 53, in test_single_count_read_and_malformed
+    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
+AssertionError: 'UNSUPPORTED_G20_UNPARSED_COUNT' not found in []
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='duplicate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 50, in test_single_count_read_and_malformed
+    self.assertEqual(e["fields"].get("under16_count"), count)
+AssertionError: 0 != None
+
+======================================================================
+FAIL: test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) (name='overbound')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-test-root>/test_native_g20_count_boundary.py", line 50, in test_single_count_read_and_malformed
+    self.assertEqual(e["fields"].get("under16_count"), count)
+AssertionError: 31 != None
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.919s
+
+FAILED (failures=9)
