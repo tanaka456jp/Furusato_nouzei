@@ -1,0 +1,44 @@
+[
+  {
+    "path": "tools/bulk_salary_only.py",
+    "sha": "9c14c30a4832f77a2c746f914a4a03c7bb75f920",
+    "expected": "9c14c30a4832f77a2c746f914a4a03c7bb75f920",
+    "size": 31013,
+    "exact": true
+  },
+  {
+    "path": "tools/batch_manual_edit.py",
+    "sha": "26bd07f5a23dbad91a6ec0938ee6f87125d20f9d",
+    "expected": "26bd07f5a23dbad91a6ec0938ee6f87125d20f9d",
+    "size": 18337,
+    "exact": true
+  },
+  {
+    "path": "tools/test_batch_manual_edit.py",
+    "sha": "a95f69ce8dc4f8cca81dfe684f343f39dff27a9a",
+    "expected": "a95f69ce8dc4f8cca81dfe684f343f39dff27a9a",
+    "size": 32425,
+    "exact": true
+  },
+  {
+    "path": "tools/build_workbook.py",
+    "sha": "8addb49e8adb5e9fb3ebcd12ab2f42805b45c274",
+    "expected": "8addb49e8adb5e9fb3ebcd12ab2f42805b45c274",
+    "size": 101187,
+    "exact": true
+  },
+  {
+    "path": "tools/test_workbook.py",
+    "sha": "2679a459cf03004efc233df228c4a9d0ac568679",
+    "expected": "2679a459cf03004efc233df228c4a9d0ac568679",
+    "size": 62857,
+    "exact": true
+  },
+  {
+    "path": "vba/TaxLawUpdater.bas",
+    "sha": "67930ce0404327761f1288b9ffc3054a83025e89",
+    "expected": "67930ce0404327761f1288b9ffc3054a83025e89",
+    "size": 147481,
+    "exact": true
+  }
+]

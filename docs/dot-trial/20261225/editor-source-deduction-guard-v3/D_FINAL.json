@@ -1,0 +1,33 @@
+{
+  "verdict": "LIMITED_REVIEWED",
+  "models_requested": [
+    "gpt-6.2-astra/ultra A",
+    "gpt-6.2-astra/ultra D"
+  ],
+  "actual_backend": "unconfirmed",
+  "shared_usage": "unconfirmed",
+  "fixed_candidate": "6d5d2a97dc0910b67ed6c4c35a788eda6149c6f6",
+  "baseline": "3c6c01c197c47eca3198f14d8736e8acdcbfe203",
+  "D": {
+    "mixed_batches": 60,
+    "unaffected_rows": 480,
+    "late_invalid_batches": 60,
+    "year_boundary_cases": 16,
+    "real_old_python_pair": 4,
+    "old_ready_to_hold": 4,
+    "all_expected": true,
+    "VBA": "static only"
+  },
+  "root": {
+    "python_selected_tests": 90,
+    "workbook_design_tests": 1,
+    "passed": true
+  },
+  "not_run": [
+    "actual Excel/VBA/Windows",
+    "real taxpayer slips",
+    "Web parity",
+    "packaged older/newer EXE",
+    "formal release"
+  ]
+}
