@@ -1,0 +1,1232 @@
+diff --git a/tools/automatic_slip_reference.py b/tools/automatic_slip_reference.py
+index 970d7bd..f2e7d17 100644
+--- a/tools/automatic_slip_reference.py
++++ b/tools/automatic_slip_reference.py
+@@ -11,7 +11,8 @@ from audit_salary_donation_limit import (
+     BASIC, independent_nta_fifth_table_salary_income, independent_salary_ceiling,
+     resident_income_levy_exemption_limit,
+ )
+-from batch_source_deductions import MortgageDeductionError, reconcile_mortgage_deductions
++from batch_source_deductions import (MortgageDeductionError, reconcile_mortgage_deductions,
++                                     reviewed_positive_salary_adjustment)
+ 
+ REQUIRED = ("salary_gross", "salary_reference", "deductions_reference",
+             "social_insurance", "income_tax_withheld")
+@@ -120,6 +121,18 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+                 or gross_source_income !=
+                     independent_nta_fifth_table_salary_income(source_year, gross) - source_adjustment):
+             return hold("SALARY_REFERENCE_NOT_RECONCILED")
++    if fields.get("income_adjustment", 0):
++        # Native PDF family marks and their eligibility are not independently
++        # established by G47. Do not relax existing PDF warnings or infer
++        # disability, pension income, or prior-year family conditions.
++        if (extracted.get("warnings") != [] or
++                (extracted.get("format") not in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
++                 and extracted.get("manual_edit_scenario") is not True)):
++            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
++        try:
++            reviewed_positive_salary_adjustment(fields, source_year, target_year)
++        except (MortgageDeductionError, ValueError, TypeError, KeyError):
++            return hold("SALARY_ADJUSTMENT_FAMILY_REVIEW")
+     # G46 is national, and belongs to the slip's year, not the donation year.
+     # G05 is only a proxy for total income within this salary-only hypothesis.
+     expected_basic = next((v for upper, v in BASIC[source_year]
+@@ -177,7 +190,21 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+             return hold("MORTGAGE_LIFE_PREMIUM_REVIEW")
+         # A verified family count requires recomputation of LOCAL deductions,
+         # never the source national nonbasic amount carried into local tax.
+-        family_details_entered = any(fields.get(k, 0) for k in (
++        # A printed G27, G45, G72 or G74 is evidence even if all other
++        # detailed fields are blank. Never let an unsupported claim take
++        # the no-detail shortcut. Only an absent field or a strict integer
++        # zero is neutral; False/0.0/null are not original numeric values.
++        detail_checks = (
++            ("life_deduction_reference", "MORTGAGE_LIFE_PREMIUM_REVIEW"),
++            ("old_long_premium_reference", "MORTGAGE_EARTHQUAKE_REVIEW"),
++            ("special_relative_count", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
++            ("special_relative_deduction_reference", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
++        )
++        for key, reason in detail_checks:
++            if key in fields and type(fields[key]) is not int:
++                return hold(reason)
++        printed_detail = any(fields.get(key, 0) != 0 for key, _ in detail_checks)
++        family_details_entered = printed_detail or any(fields.get(k, 0) for k in (
+             "under16_count", "dependent_general_count", "dependent_special_count",
+             "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+             "under23_life_eligible_flag",
+@@ -185,13 +212,19 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+             "spouse_eligibility_flag", "life_new", "life_old",
+             "medical_care", "annuity_new", "annuity_old",
+             "earthquake_deduction_reference"))
+-        if mortgage_present or family_details_entered or blank_g26_low:
++        if mortgage_present or family_details_entered or blank_g26_low or adjustment:
+             try:
+                 mortgage_deductions = reconcile_mortgage_deductions(
+                     fields, source_year, target_year, source_basic,
+                     gross_source_income, projected_salary)
+             except MortgageDeductionError as exc:
+                 return hold(str(exc))
++        elif source_year == target_year == 2026 and nonbasic != social:
++            # A matched source withholding (G08), even zero, proves only
++            # arithmetic against G06. With no reviewed deduction detail,
++            # do not copy its unexplained surplus to resident-tax relief.
++            # No personal/family category is inferred from a residual.
++            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
+         resident_deductions = (mortgage_deductions["target_resident"]
+                                if mortgage_deductions is not None
+                                else nonbasic + 430_000)
+@@ -334,6 +367,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
+                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
+     locality = (extracted.get("municipality_hint") or {}).get("class")
++    if adjustment:
++        caveats.append("UNDER23_SALARY_ADJUSTMENT_ASSUMED")
+     if zero_filing_evidence_missing:
+         caveats.append("FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW")
+     if "basic_reference" not in fields:
+diff --git a/tools/batch_manual_edit.py b/tools/batch_manual_edit.py
+index 0ba2563..26bd07f 100644
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -14,11 +14,12 @@ from audit_withholding_reconciliation import reconcile, progressive_income_tax
+ from bulk_salary_only import (
+     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
+     write_batch_bridge, pack_editor_source, editor_warning_codes,
+-    year_order_diagnostic_warnings_clear,
++    year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
+ )
+ from automatic_slip_reference import make_automatic_reference
+ from batch_source_deductions import (
+     reconcile_mortgage_deductions, reviewed_family_details,
++    reviewed_positive_salary_adjustment,
+     MortgageDeductionError,
+ )
+ from recipient_name import decode as decode_name
+@@ -46,6 +47,64 @@ def parse_integer(value, *, optional=False):
+     return number
+ 
+ 
++def _source_deduction_guard(warnings):
++    """Separate immutable-at-import provenance tags from reader warnings.
++
++    A TSV itself is not an authenticated source; the workbook also retains
++    the original tag text in a protected, non-editable overview shadow.
++    """
++    def guard_code(code):
++        return code.startswith(SOURCE_GUARD_PREFIX) or code == SOURCE_GUARD_SENTINEL
++    tags = [code for code in warnings if guard_code(code)]
++    actual = [code for code in warnings if not guard_code(code)]
++    if not tags:
++        return actual, tags, None
++    pattern = r"(?:0|[1-9][0-9]{0,12}|MISSING|INVALID)"
++    if (len(tags) != 6 or tags[0] != SOURCE_GUARD_SENTINEL or
++            tags[1] != SOURCE_GUARD_PREFIX + "V1" or
++            tags[2] not in (SOURCE_GUARD_PREFIX + "YEAR_2025", SOURCE_GUARD_PREFIX + "YEAR_2026") or
++            not re.fullmatch(SOURCE_GUARD_PREFIX + "G06_" + pattern, tags[3]) or
++            not re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + pattern, tags[4]) or
++            not tags[5].startswith(SOURCE_GUARD_PREFIX + "REASON_") or
++            tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):] not in SOURCE_DEDUCTION_HOLDS):
++        return actual + ["INVALID_EDITOR_SOURCE_METADATA"], tags, {"invalid": True}
++    def read(tag, key):
++        raw = tag[len(SOURCE_GUARD_PREFIX + key + "_"):]
++        if raw in ("MISSING", "INVALID"):
++            return raw
++        value = int(raw)
++        return value if value <= 10**12 else "INVALID"
++    return actual, tags, {
++        "year": int(tags[2][-4:]),
++        "G06": read(tags[3], "G06"), "G27": read(tags[4], "G27"),
++        "reason": tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):],
++    }
++
++
++def source_deduction_hold(record):
++    """Never hide an original printed mismatch in a no-edit calculation.
++
++    Compare SOURCE-year statutory totals, not the target projections.
++    A genuine correction matching the preserved printed figures can enter
++    the existing explicitly provisional scenario; this is not source approval.
++    """
++    guard = record.get("source_deduction_guard")
++    if guard is None:
++        return None
++    if guard.get("invalid") or guard.get("year") != record["year"]:
++        return "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
++    f = record["fields"]
++    life, printed_life = f.get("life_deduction_reference"), guard["G27"]
++    if (printed_life == "INVALID" or
++            (type(printed_life) is int and life != printed_life) or
++            (printed_life == "MISSING" and guard["reason"] == "MORTGAGE_LIFE_PREMIUM_REVIEW")):
++        return "MORTGAGE_LIFE_PREMIUM_REVIEW"
++    printed_total = guard["G06"]
++    if type(printed_total) is not int or f.get("deductions_reference") != printed_total:
++        return "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
++    return None
++
++
+ def evidence_from_edit(row):
+     year = parse_integer(row["EDIT_SOURCE_YEAR"], optional=True)
+     target = parse_integer(row["EDIT_TARGET_YEAR"], optional=True)
+@@ -67,8 +126,11 @@ def evidence_from_edit(row):
+     warnings = warning_str.split("|") if warning_str else []
+     if any(len(code) > 64 or not CODE.fullmatch(code) for code in warnings):
+         fail("EDIT_WARNINGS_INVALID")
++    warnings, source_tags, source_guard = _source_deduction_guard(warnings)
+     record = {"year": year, "fields": values, "filing_trial_donation": trial_donation,
+               "format": row["EDIT_FORMAT"], "warnings": warnings,
++              "source_guard_tags": source_tags,
++              "source_deduction_guard": source_guard,
+               "municipality_hint": {"class": row["EDIT_MUNI_CLASS"]}}
+     return record, target
+ 
+@@ -86,11 +148,16 @@ def reconstruct_total(record, target):
+     adjust = fields.get("income_adjustment", 0)
+     if gross > 20_000_000 or salary_income > gross:
+         fail("EDIT_SALARY_OUTSIDE_SUPPORTED_SCOPE")
+-    if not 0 <= adjust <= 150_000:
++    if type(adjust) is not int or not 0 <= adjust <= 150_000:
+         fail("EDIT_INCOME_ADJUSTMENT_INVALID")
+     if salary_income != independent_nta_fifth_table_salary_income(
+             source_year, gross) - adjust:
+         fail("EDIT_SALARY_INCOME_MISMATCH")
++    if adjust:
++        try:
++            reviewed_positive_salary_adjustment(fields, source_year, target)
++        except (MortgageDeductionError, ValueError, TypeError, KeyError):
++            fail("EDIT_INCOME_ADJUSTMENT_REVIEW")
+     basic = next((amount for maximum, amount in BASIC[source_year]
+                   if salary_income <= maximum), None)
+     if basic is None:
+@@ -232,7 +299,8 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
+             })
+             row.update(auto["report_trace"])
+         else:
+-            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
++            specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "SALARY_ADJUSTMENT_FAMILY_REVIEW",
++                        "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
+             if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+                     and type(record["year"]) is int and type(target) is int
+@@ -291,7 +359,13 @@ def recalculate_file(source: Path, destination: Path):
+             reason = "EDIT_INPUT_REVIEW_REQUIRED"
+             if evidence is not None:
+                 try:
++                    if "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT" in evidence["warnings"]:
++                        fail("EDIT_SOURCE_REIMPORT_REQUIRED")
+                     total = reconstruct_total(evidence, target_year)
++                    source_hold = source_deduction_hold(evidence)
++                    if source_hold is not None:
++                        total = None
++                        reason = source_hold
+                 except ValueError as exc:
+                     candidate = str(exc)
+                     reason = (candidate if len(candidate) <= 64 and
+diff --git a/tools/batch_source_deductions.py b/tools/batch_source_deductions.py
+index feccfea..017fa06 100644
+--- a/tools/batch_source_deductions.py
++++ b/tools/batch_source_deductions.py
+@@ -4,7 +4,8 @@ Public code contains no real tax-slip data. A prior year's ordinary-spouse,
+ under-16-family and insurance-premium conditions are model assumptions, not
+ proof of the next year's facts. Unsupported categories fail closed.
+ """
+-from audit_salary_donation_limit import BASIC
++from audit_salary_donation_limit import (BASIC, independent_nta_fifth_table_salary_income,
++                                         independent_family_salary_adjustment)
+ from bulk_salary_only import _life_deductions
+ 
+ 
+@@ -97,6 +98,48 @@ def confirmed_life_deductions(fields, year, family):
+     raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+ 
+ 
++def reviewed_positive_salary_adjustment(fields, source_year, target_year):
++    """Narrow same-year salary-only reference; not proof of a real family.
++
++    Accept a positive G47 only for an explicit under-16 or ordinary special
++    dependent count, with exact G05 and statutory amount. No inference from
++    G47 alone, from the separate life-insurance flag, or from a prior year.
++    Housing, special disability, pension or special-relative routes remain
++    out of this bounded scenario. Keep all ordinary deduction reconciliations.
++    """
++    reason = "SALARY_ADJUSTMENT_FAMILY_REVIEW"
++    if (type(source_year) is not int or type(target_year) is not int
++            or source_year not in (2025, 2026) or target_year != source_year
++            or type(fields) is not dict):
++        raise MortgageDeductionError(reason)
++    gross, adjustment, salary = (fields.get(k) for k in
++                                 ("salary_gross", "income_adjustment", "salary_reference"))
++    if (type(gross) is not int or not 8_500_000 < gross <= 20_000_000
++            or type(adjustment) is not int or adjustment <= 0
++            or type(salary) is not int):
++        raise MortgageDeductionError(reason)
++    # The narrow family scenario does not establish these separate reliefs.
++    for key in ("mortgage_credit", "mortgage_possible_credit",
++                "mortgage_occupancy_year", "mortgage_claim_count",
++                "spouse_deduction_reference", "spouse_income_reference",
++                "spouse_eligibility_flag", "special_relative_count",
++                "special_relative_deduction_reference"):
++        if key in fields and (type(fields[key]) is not int or fields[key] != 0):
++            raise MortgageDeductionError(reason)
++    family = reviewed_family_details(fields, source_year, target_year)
++    age_evidence = (fields.get("under16_count", 0) > 0 or
++                    fields.get("dependent_special_count", 0) > 0)
++    if not age_evidence or not family["has_eligible_under23"]:
++        raise MortgageDeductionError(reason)
++    expected = independent_family_salary_adjustment(
++        source_year, gross, has_eligible_under23=True,
++        verified_special_disability=None)
++    if adjustment != expected or salary != (
++            independent_nta_fifth_table_salary_income(source_year, gross) - expected):
++        raise MortgageDeductionError(reason)
++    return adjustment
++
++
+ def reconcile_mortgage_deductions(fields, source_year, target_year,
+                                   source_basic, source_salary, target_salary):
+     if source_year not in (2025, 2026) or target_year not in (2025, 2026):
+@@ -184,11 +227,14 @@ def reconcile_mortgage_deductions(fields, source_year, target_year,
+             raise MortgageDeductionError("MORTGAGE_SPOUSE_DEDUCTION_REVIEW")
+         source_spouse, resident_spouse = 380_000, 330_000
+ 
+-    # Other adult dependents and exceptional deductions have not been
+-    # independently reconstructed from the source PDF.
++    # Positive salary adjustment changes salary income, not G06 deductions.
++    # Only the separately reviewed family scenario may proceed.
++    if fields.get("income_adjustment", 0) != 0:
++        reviewed_positive_salary_adjustment(fields, source_year, target_year)
++        if source_salary != fields["salary_reference"] or target_salary != source_salary:
++            raise MortgageDeductionError("SALARY_ADJUSTMENT_FAMILY_REVIEW")
+     if any(fields.get(k, 0) not in (0, None) for k in
+-           ("special_relative_count", "special_relative_deduction_reference",
+-            "income_adjustment")):
++           ("special_relative_count", "special_relative_deduction_reference")):
+         raise MortgageDeductionError("MORTGAGE_FAMILY_DEDUCTION_REVIEW")
+ 
+     social = fields["social_insurance"]
+diff --git a/tools/build_workbook.py b/tools/build_workbook.py
+index 3580125..d608e6a 100644
+--- a/tools/build_workbook.py
++++ b/tools/build_workbook.py
+@@ -605,7 +605,7 @@ def build(source, output, *, integration_review=False):
+         batch.column_dimensions[col].width = width
+     # L:S numerical trace is included in the sort/filter range to prevent
+     # a name/amount/trace mismatch when Excel sorts by surname.
+-    for letter in "LMNOPQRS":
++    for letter in "LMNOPQRSX":
+         batch.column_dimensions[letter].hidden = True
+     for line, note_text, height in (
+         (1, "源泉徴収票｜一括計算（給与所得のみ・ワンストップ／確定申告の両方式）", 29),
+@@ -672,7 +672,8 @@ def build(source, output, *, integration_review=False):
+         batch[f"{letter}5"].alignment = Alignment(wrap_text=True, vertical="center")
+     batch.row_dimensions[5].height = 34
+     batch.freeze_panes = "C6"
+-    batch.auto_filter.ref = "A5:W105"  # move trace with person on sort
++    batch["X5"] = "原票照合情報（内部・編集不可）"
++    batch.auto_filter.ref = "A5:X105"  # move trace/provenance with person on sort
+     batch.sheet_properties.pageSetUpPr.fitToPage = True
+     batch.page_setup.fitToWidth = 1
+     batch.page_setup.fitToHeight = 0
+@@ -682,7 +683,7 @@ def build(source, output, *, integration_review=False):
+     batch.print_title_rows = "1:5"
+     for row in range(6, 106):
+         batch.row_dimensions[row].height = 21
+-        for col in range(1, 24):
++        for col in range(1, 25):
+             cell = batch.cell(row=row, column=col)
+             cell.protection = Protection(locked=True)
+             if col in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23):
+diff --git a/tools/bulk_salary_only.py b/tools/bulk_salary_only.py
+index d526ecc..9c14c30 100644
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -93,10 +93,56 @@ def year_order_diagnostic_warnings_clear(value):
+                not code.startswith(fatal_prefixes) for code in value.split("|"))
+ 
+ 
+-def pack_editor_source(evidence, target_year):
++SOURCE_DEDUCTION_HOLDS = {
++    "MORTGAGE_LIFE_PREMIUM_REVIEW",
++    "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
++}
++SOURCE_GUARD_PREFIX = "EDITOR_ORIG_"
++SOURCE_GUARD_SENTINEL = "INVALID_EDITOR_ORIG_GUARD_V1"
++
++
++def _printed_amount_token(fields, key):
++    if key not in fields:
++        return "MISSING"
++    value = fields[key]
++    if type(value) is not int or not 0 <= value <= 10**12:
++        return "INVALID"
++    return str(value)
++
++
++def source_deduction_guard_tags(evidence, source_reason):
++    """Store printed values as provenance, not as editable deductions."""
++    if source_reason not in SOURCE_DEDUCTION_HOLDS:
++        return []
++    fields = evidence.get("fields") or {}
++    return [
++        SOURCE_GUARD_SENTINEL,  # older editor executables must fail closed
++        SOURCE_GUARD_PREFIX + "V1",
++        SOURCE_GUARD_PREFIX + "YEAR_" + (
++            str(evidence["year"]) if type(evidence.get("year")) is int
++            and evidence["year"] in (2025, 2026) else "INVALID"),
++        SOURCE_GUARD_PREFIX + "G06_" + _printed_amount_token(fields, "deductions_reference"),
++        SOURCE_GUARD_PREFIX + "G27_" + _printed_amount_token(fields, "life_deduction_reference"),
++        SOURCE_GUARD_PREFIX + "REASON_" + source_reason,
++    ]
++
++
++def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
+     """Whitelisted, source-annotated inputs; never original PDF or address."""
+     fields = evidence.get("fields") or {}
+     hint = evidence.get("municipality_hint") or {}
++    warnings = evidence.get("warnings", [])
++    prior_tags = evidence.get("source_guard_tags")
++    if not isinstance(warnings, list) or any(
++            isinstance(warning, str) and (warning.upper().startswith(SOURCE_GUARD_PREFIX)
++                or warning.upper() == SOURCE_GUARD_SENTINEL) for warning in warnings):
++        codes = "INVALID_EDITOR_WARNING_METADATA"
++    elif prior_tags is not None:
++        # Only the manual wire parser may supply already captured tags.
++        codes = editor_warning_codes(warnings + prior_tags)
++    else:
++        codes = editor_warning_codes(
++            warnings + source_deduction_guard_tags(evidence, source_hold_reason))
+     return {
+         **{"EDIT_SOURCE_YEAR": evidence.get("year", ""),
+            "EDIT_TARGET_YEAR": target_year,
+@@ -104,7 +150,7 @@ def pack_editor_source(evidence, target_year):
+             if hint.get("class") in ("STANDARD", "DESIGNATED", "SPECIAL")
+             else "UNCERTAIN",
+            "EDIT_FORMAT": evidence.get("format", ""),
+-           "EDIT_WARNINGS": editor_warning_codes(evidence.get("warnings", []))},
++           "EDIT_WARNINGS": codes},
+         **{"EDIT_" + key.upper(): ("" if key == "trial_donation" else fields.get(key, ""))
+            for key in EDIT_FIELDS},
+     }
+@@ -119,7 +165,8 @@ ALLOWED_SOURCE_WARNINGS = {
+     "MULTIPAGE_SELECTED_PAGE_REVIEW", "INCOMPLETE_OR_UNVERIFIED",
+ }
+ COMPLEX_FIELDS = {
+-    "earthquake_paid", "earthquake_deduction_reference", "mortgage_credit",
++    "earthquake_paid", "earthquake_deduction_reference", "old_long_premium_reference",
++    "mortgage_credit",
+     "mortgage_possible_credit", "mortgage_claim_count",
+     "mortgage_occupancy_year", "spouse_income_reference",
+     "special_relative_count", "special_relative_deduction_reference",
+@@ -164,6 +211,11 @@ def _life_deductions(fields: dict, *, year=2025, eligible_under23=False) -> tupl
+ # known reader enums only: an unknown/free-text value is not shown verbatim.
+ NATIVE_REVIEW_REASONS = {
+     "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE": "PDF_RELIEF_TEXT_REVIEW",
++    "UNSUPPORTED_WIDOW_MARK_REVIEW": "PDF_WIDOW_MARK_REVIEW",
++    "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW": "PDF_SINGLE_PARENT_MARK_REVIEW",
++    "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT": "PDF_RELIEF_MARK_REVIEW",
++    "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS": "PDF_RELIEF_MARK_REVIEW",
++    "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW": "PDF_RELIEF_MARK_REVIEW",
+     "UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE": "PDF_REMARKS_TEXT_REVIEW",
+     "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED": "PDF_G26_INCLUDED_REVIEW",
+     "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW": "PDF_G26_INCLUDED_REVIEW",
+@@ -191,6 +243,14 @@ def native_hold_reason(evidence: dict) -> str:
+     unknown = set(warnings) - NATIVE_REVIEW_REASONS.keys() - ALLOWED_SOURCE_WARNINGS
+     if not known:
+         return "AUTO_SOURCE_HOLD"
++    # A two-up source may additionally fail full G06 reconstruction.
++    # Name the observed mark and the deduction check together; never
++    # suppress a distinct or unrecognized warning or infer eligibility.
++    if unknown == {"UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"}:
++        if known == {"PDF_WIDOW_MARK_REVIEW"}:
++            return "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"
++        if known == {"PDF_SINGLE_PARENT_MARK_REVIEW"}:
++            return "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW"
+     if unknown or len(known) > 1:
+         return "PDF_MULTIPLE_SOURCE_REVIEW"
+     return next(iter(known))
+@@ -279,7 +339,8 @@ def evaluate_page(page: int, evidence: dict) -> dict:
+     except ValueError:
+         row["REASON"] = "LIFE_PREMIUM_SINGLE_ONLY"
+         return row
+-    if fields.get("life_deduction_reference", 0) != national_life:
++    source_life = fields.get("life_deduction_reference", 0)
++    if type(source_life) is not int or source_life != national_life:
+         row["REASON"] = "LIFE_DEDUCTION_NOT_RECONCILED"
+         return row
+     if fields["deductions_reference"] != fields["social_insurance"] + basic + national_life:
+@@ -353,7 +414,9 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
+                 row["RECIPIENT_NAME_HEX"] = result.get("recipient_name_hex", "")
+                 row["FILING_LIMIT"] = ""
+                 row.update({key: "" for key in FILING_TRIAL_COLUMNS})
+-                row.update(pack_editor_source(result, target_year))
++                row.update(pack_editor_source(
++                    result, target_year, source_hold_reason=(
++                        reference.get("reason") if reference["status"] == "HOLD" else None)))
+                 if reference["status"] == "AUTO_REFERENCE":
+                     row["SALARY_INCOME"] = reference["salary_income"]
+                     row["REFERENCE_LIMIT"] = reference["limit"]
+@@ -378,6 +441,7 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
+                     row["STATUS"] = "HOLD"
+                     reviewed = {
+                         "SALARY_REFERENCE_NOT_RECONCILED",
++                        "SALARY_ADJUSTMENT_FAMILY_REVIEW",
+                         "SOURCE_TAX_NOT_RECONCILED",
+                         "MORTGAGE_POSSIBLE_AMOUNT_MISSING",
+                         "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
+diff --git a/tools/test_automatic_slip_reference.py b/tools/test_automatic_slip_reference.py
+index b15127a..a305271 100644
+--- a/tools/test_automatic_slip_reference.py
++++ b/tools/test_automatic_slip_reference.py
+@@ -25,6 +25,69 @@ def source(year=2025, **overrides):
+ 
+ 
+ class AutoReferenceTests(unittest.TestCase):
++    def test_printed_deduction_detail_cannot_bypass_review(self):
++        from withholding_reader import finish
++        reasons = {
++            "special_relative_count": "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
++            "special_relative_deduction_reference": "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
++            "old_long_premium_reference": "MORTGAGE_EARTHQUAKE_REVIEW",
++            "life_deduction_reference": "MORTGAGE_LIFE_PREMIUM_REVIEW",
++        }
++        r8 = source(year=2026, salary_gross=2_000_000, salary_reference=1_260_000,
++                    basic_reference=1_040_000, social_insurance=300_000,
++                    deductions_reference=1_340_000, income_tax_withheld=0)
++        for item, target in ((source(), 2025), (source(), 2026), (r8, 2026)):
++            base = finish(item["year"], item["fields"], "STRUCTURED_JSON")
++            original = make_automatic_reference(base, target)
++            self.assertEqual(original["status"], "AUTO_REFERENCE")
++            for key, code in reasons.items():
++                with self.subTest(year=item["year"], target=target, field=key):
++                    bad = finish(item["year"], {**item["fields"], key: 1}, "STRUCTURED_JSON")
++                    self.assertEqual(make_automatic_reference(bad, target),
++                                     {"status": "HOLD", "reason": code})
++                    empty = finish(item["year"], {**item["fields"], key: 0}, "STRUCTURED_JSON")
++                    self.assertEqual(make_automatic_reference(empty, target), original)
++                    for malformed in (None, False, 0.0, ""):
++                        raw = {**base, "fields": {**base["fields"], key: malformed}}
++                        self.assertEqual(make_automatic_reference(raw, target),
++                                         {"status": "HOLD", "reason": code})
++
++    def test_printed_details_real_json_reader_and_batch_isolation(self):
++        from withholding_reader import extract
++        from bulk_salary_only import REPORT_COLUMNS, evaluate_page, write_batch_bridge
++        import csv
++        base = source(year=2026, salary_gross=7_000_000,
++                      salary_reference=5_200_000, basic_reference=670_000,
++                      social_insurance=1_000_000, deductions_reference=1_670_000,
++                      income_tax_withheld=284_300)
++        # Five synthetic source documents, read through the actual JSON reader.
++        variants = ({}, {"special_relative_count": 1}, {"old_long_premium_reference": 2000},
++                    {"life_deduction_reference": 5000}, {})
++        with TemporaryDirectory() as tmp:
++            d = Path(tmp)
++            items = []
++            for i, extra in enumerate(variants):
++                p = d / f"person{i}.json"
++                p.write_text(json.dumps({"schema":"furusato-withholding/v1", "year":2026,
++                    "fields":{**base["fields"], **extra}}), encoding="utf-8")
++                items.append(extract(p))
++            # Batch PDF extraction is injected; actual routing and TSV writing run unchanged.
++            with patch("withholding_reader.pdf_page_count", return_value=len(items)), \
++                 patch("withholding_reader.extract", side_effect=items):
++                rows = all_page_rows(d / "synthetic.pdf", target_year=2026)
++            bridge = d / "rows.tsv"
++            write_batch_bridge(rows, bridge)
++            with bridge.open(encoding="ascii", newline="") as handle:
++                out = list(csv.DictReader(handle, delimiter="\t"))
++            self.assertEqual([r["STATUS"] for r in out], ["PROVISIONAL","HOLD","HOLD","HOLD","PROVISIONAL"])
++            self.assertEqual(out[0]["REFERENCE_LIMIT"], out[-1]["REFERENCE_LIMIT"])
++            for r in out[1:4]:
++                self.assertTrue(all(r[k] == "" for k in ("REFERENCE_LIMIT","FILING_LIMIT",*REPORT_COLUMNS)))
++            self.assertEqual(evaluate_page(1, items[2])["STATUS"], "HOLD")
++            for malformed in (False, 0.0):
++                bad = {**items[0], "fields":{**items[0]["fields"], "life_deduction_reference":malformed}}
++                self.assertEqual(evaluate_page(1, bad)["REASON"], "LIFE_DEDUCTION_NOT_RECONCILED")
++
+     def test_reading_alone_returns_2026_number_as_explicit_hypothesis(self):
+         result = make_automatic_reference(source(), 2026)
+         self.assertEqual(result["status"], "AUTO_REFERENCE")
+@@ -48,6 +111,65 @@ class AutoReferenceTests(unittest.TestCase):
+         self.assertEqual(special["status"], "AUTO_REFERENCE")
+         self.assertIn("MUNICIPALITY_RATE_UNCERTAIN", special["reason"])
+ 
++    def test_r8_unexplained_g06_never_infers_personal_relief(self):
++        from audit_salary_donation_limit import BASIC, independent_nta_fifth_table_salary_income
++        from audit_withholding_reconciliation import progressive_income_tax, reconcile
++        # Synthetic cases include low income/zero withholding and positive
++        # withholding. The same residual can have several explanations.
++        # Amount 270k/350k is never proof of a widow or single parent.
++        for gross in (2_000_000, 4_000_000, 7_000_000):
++            salary = independent_nta_fifth_table_salary_income(2026, gross)
++            basic = next(v for ceiling, v in BASIC[2026] if salary <= ceiling)
++            for extra in (0, 1, 100_000, 270_000, 350_000, 380_000):
++                with self.subTest(gross=gross, extra=extra):
++                    total = basic + 300_000 + extra
++                    taxable = max(0, salary - total) // 1000 * 1000
++                    withheld = progressive_income_tax(taxable) * 1021 // 100000 * 100
++                    item = source(year=2026, salary_gross=gross,
++                                  salary_reference=salary, basic_reference=basic,
++                                  social_insurance=300_000, income_adjustment=0,
++                                  deductions_reference=total, income_tax_withheld=withheld)
++                    self.assertEqual(reconcile(2026, item["fields"])["source_tax"], "MATCH")
++                    for fmt in ("PDF_TEXT", "STRUCTURED_JSON"):
++                        item["format"] = fmt
++                        result = make_automatic_reference(item, 2026)
++                        if extra:
++                            self.assertEqual(result, {"status": "HOLD",
++                                              "reason": "MORTGAGE_DEDUCTION_DETAIL_REVIEW"})
++                        else:
++                            self.assertEqual(result["status"], "AUTO_REFERENCE", result)
++                            self.assertEqual(result["report_trace"]["R_RESIDENT_DEDUCTIONS"], 730_000)
++        # The R7 to R8 provisional carry-forward path is an existing,
++        # separate hypothesis, not admission of same-year R8 relief.
++        prior = make_automatic_reference(source(), 2026)
++        self.assertEqual(prior["status"], "AUTO_REFERENCE")
++        self.assertIn("PRIOR_YEAR_CONDITIONS_CARRIED_FORWARD", prior["reason"])
++
++    def test_r8_unexplained_g06_batch_hold_has_no_limit_or_trace(self):
++        from bulk_salary_only import REPORT_COLUMNS, write_batch_bridge
++        import csv
++        valid = source(year=2026, salary_gross=2_000_000, salary_reference=1_260_000,
++                       basic_reference=1_040_000, social_insurance=300_000,
++                       deductions_reference=1_340_000, income_tax_withheld=0)
++        unknown = {**valid, "fields": {**valid["fields"],
++                                      "deductions_reference": 1_610_000}}
++        with patch("withholding_reader.pdf_page_count", return_value=3), \
++             patch("withholding_reader.extract", side_effect=[valid, unknown, valid]):
++            rows = all_page_rows(Path("synthetic.pdf"), target_year=2026)
++        self.assertEqual([r["STATUS"] for r in rows], ["PROVISIONAL", "HOLD", "PROVISIONAL"])
++        self.assertEqual(rows[0]["REFERENCE_LIMIT"], rows[2]["REFERENCE_LIMIT"])
++        self.assertEqual(rows[1]["REASON"], "MORTGAGE_DEDUCTION_DETAIL_REVIEW")
++        self.assertEqual(rows[1]["REFERENCE_LIMIT"], "")
++        self.assertEqual(rows[1]["FILING_LIMIT"], "")
++        self.assertTrue(all(rows[1][k] == "" for k in REPORT_COLUMNS))
++        with TemporaryDirectory() as folder:
++            target = Path(folder) / "batch.tsv"
++            write_batch_bridge(rows, target)
++            with target.open(encoding="ascii", newline="") as handle:
++                observed = list(csv.DictReader(handle, delimiter="\t"))
++        self.assertEqual(observed[1]["REFERENCE_LIMIT"], "")
++        self.assertEqual(observed[0]["REFERENCE_LIMIT"], observed[2]["REFERENCE_LIMIT"])
++
+     def test_old_fixture_conflicts_are_still_blocked_separately(self):
+         # Preserve the old mismatches as two negative controls, not a
+         # relaxed tolerance or an updated expected result for bad data.
+@@ -315,7 +437,22 @@ class AutoReferenceTests(unittest.TestCase):
+     def test_v4_mortgage_filing_amount_is_numeric_and_never_in_hold(self):
+         import csv
+         from bulk_salary_only import write_batch_bridge
++        # The historical generic fixture contains unexplained same-year
++        # G06 excess; preserve it as a negative control, not a real filing case.
++        from audit_withholding_reconciliation import progressive_income_tax
++        unexplained = source(year=2026)
++        tax = progressive_income_tax((unexplained["fields"]["salary_reference"]
++                    - unexplained["fields"]["deductions_reference"]) // 1000 * 1000)
++        unexplained["fields"]["income_tax_withheld"] = tax * 1021 // 100000 * 100
++        self.assertEqual(make_automatic_reference(unexplained, 2026),
++                         {"status": "HOLD", "reason": "MORTGAGE_DEDUCTION_DETAIL_REVIEW"})
++        # This transport-only positive fixture has exact basic/social-only G06
++        # and an independently reconstructed matching G08.
+         valid = source(year=2026)
++        f = valid["fields"]
++        f["deductions_reference"] = f["basic_reference"] + f["social_insurance"]
++        taxable = (f["salary_reference"] - f["deductions_reference"]) // 1000 * 1000
++        f["income_tax_withheld"] = progressive_income_tax(taxable) * 1021 // 100000 * 100
+         with patch("withholding_reader.pdf_page_count", return_value=2), \
+              patch("withholding_reader.extract", side_effect=[valid, valid]), \
+              patch("automatic_slip_reference.make_automatic_reference") as model:
+diff --git a/tools/test_batch_manual_edit.py b/tools/test_batch_manual_edit.py
+index 9f0f921..a95f69c 100644
+--- a/tools/test_batch_manual_edit.py
++++ b/tools/test_batch_manual_edit.py
+@@ -51,6 +51,85 @@ class BatchManualEditTests(unittest.TestCase):
+             writer.writerows(rows)
+         return input_file, output
+ 
++    def test_imported_printed_deduction_hold_survives_recalculation(self):
++        from unittest.mock import patch
++        from test_source_salary_high_adjustment import make
++        from withholding_reader import finish
++        from automatic_slip_reference import make_automatic_reference
++        from bulk_salary_only import all_page_rows, EDIT_COLUMNS
++        def read(delta):
++            item = make(2026, 9_000_000, 0)
++            return finish(2026, {**item["fields"], **delta}, "STRUCTURED_JSON")
++        clean = read({})
++        g27 = read({"life_deduction_reference": 5000})
++        g06 = read({"deductions_reference": 1825000, "income_tax_withheld": 630400})
++        repair = read({"deductions_reference": 1825000, "income_tax_withheld": 630400,
++                       "life_deduction_reference": 5000})
++        with patch("withholding_reader.pdf_page_count", return_value=4), \
++             patch("withholding_reader.extract", side_effect=[clean, g27, g06, repair]):
++            imported = all_page_rows(Path("synthetic.pdf"), 2026)
++        self.assertEqual([r["REASON"] for r in imported],
++            ["AUTO_SOURCE_ASSUMPTION", "MORTGAGE_LIFE_PREMIUM_REVIEW",
++             "MORTGAGE_DEDUCTION_DETAIL_REVIEW", "MORTGAGE_LIFE_PREMIUM_REVIEW"])
++        rows = [{"PAGE": r["PAGE"], "RECIPIENT_NAME_HEX": "", **{k:r[k] for k in EDIT_COLUMNS}} for r in imported]
++        original_tags = [r["EDIT_WARNINGS"] for r in rows]
++        self.assertIn("INVALID_EDITOR_ORIG_GUARD_V1", original_tags[1])
++        self.assertIn("EDITOR_ORIG_G27_5000", original_tags[1])
++        self.assertIn("EDITOR_ORIG_G06_1825000", original_tags[2])
++        self.assertIn("EDITOR_ORIG_G27_MISSING", original_tags[2])
++        inp, out = self.make_files(rows)
++        recalculate_file(inp, out)
++        with out.open(encoding="ascii", newline="") as stream:
++            result = list(csv.DictReader(stream, delimiter="	"))
++        self.assertEqual([r["STATUS"] for r in result], ["PROVISIONAL","HOLD","HOLD","HOLD"])
++        self.assertEqual([r["EDIT_WARNINGS"] for r in result], original_tags)
++        for held in result[1:]:
++            self.assertEqual(held["REFERENCE_LIMIT"], "")
++            self.assertEqual(held["FILING_LIMIT"], "")
++            self.assertTrue(all(held[k] == "" for k in held if k.startswith("R_")))
++        self.assertEqual(result[1]["SOURCE_TAX"], "631400")
++        # Genuine input correction reaches both independently preserved printed amounts.
++        rows[3]["EDIT_LIFE_NEW"] = 5000
++        inp, out = self.make_files(rows)
++        recalculate_file(inp, out)
++        with out.open(encoding="ascii", newline="") as stream:
++            result = list(csv.DictReader(stream, delimiter="	"))
++        self.assertEqual(result[3]["STATUS"], "PROVISIONAL", result[3])
++        self.assertEqual(result[3]["REASON"], "EDIT_SCENARIO")
++        self.assertEqual(result[3]["EDIT_WARNINGS"], original_tags[3])
++        self.assertEqual(result[3]["SOURCE_TAX"], "630400")
++        self.assertEqual(result[3]["TOTAL_DEDUCTIONS"], "1825000")
++        # A later edit back to the inconsistent inputs cannot erase provenance.
++        roundtrip = [{k:r[k] for k in INPUT_COLUMNS} for r in result]
++        roundtrip[3]["EDIT_LIFE_NEW"] = ""
++        inp, out = self.make_files(roundtrip)
++        recalculate_file(inp, out)
++        with out.open(encoding="ascii", newline="") as stream:
++            again = list(csv.DictReader(stream, delimiter="	"))
++        self.assertEqual(again[3]["STATUS"], "HOLD")
++        self.assertEqual(again[3]["EDIT_WARNINGS"], original_tags[3])
++
++    def test_malformed_source_provenance_and_legacy_hold_are_fail_closed(self):
++        from bulk_salary_only import source_deduction_guard_tags
++        item = source()
++        item["fields"].update(deductions_reference=1670000, life_deduction_reference=5000)
++        tags = source_deduction_guard_tags(item, "MORTGAGE_LIFE_PREMIUM_REVIEW")
++        variants = [
++            tags[:-1], tags[1:], tags + [tags[1]],
++            [*tags[:3], "EDITOR_ORIG_G06_01", *tags[4:]],
++            [*tags[:2], "EDITOR_ORIG_YEAR_2025", *tags[3:]],
++            ["INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"],
++        ]
++        rows = [data_row(i + 1, item) for i in range(len(variants))]
++        for row, bad in zip(rows, variants):
++            row["EDIT_WARNINGS"] = "|".join(bad)
++        inp, out = self.make_files(rows)
++        recalculate_file(inp, out)
++        with out.open(encoding="ascii", newline="") as stream:
++            result = list(csv.DictReader(stream, delimiter="	"))
++        self.assertTrue(all(r["STATUS"] == "HOLD" and not r["REFERENCE_LIMIT"] for r in result))
++        self.assertEqual(result[-1]["REASON"], "EDIT_SOURCE_REIMPORT_REQUIRED")
++
+     def test_both_tax_modes_and_derived_total_are_independent_per_person(self):
+         rows = [data_row(1, source()), data_row(2, source(mortgage=True))]
+         input_file, output = self.make_files(rows)
+diff --git a/tools/test_native_personal_relief.py b/tools/test_native_personal_relief.py
+index 910147a..ad21c34 100644
+--- a/tools/test_native_personal_relief.py
++++ b/tools/test_native_personal_relief.py
+@@ -156,6 +156,30 @@ class NativePersonalReliefMarks(TestCase):
+                 self.assertEqual(row["STATUS"], "HOLD")
+                 self.assertEqual(row["REFERENCE_LIMIT"], "")
+ 
++
++    def test_personal_relief_reason_labels_are_observation_only(self):
++        for cell,reason in ((0,"PDF_WIDOW_MARK_REVIEW"),(1,"PDF_SINGLE_PARENT_MARK_REVIEW")):
++            evidence,row=self._single_result(((cell,"○"),))
++            self.assertEqual(row["STATUS"],"HOLD")
++            self.assertEqual(row["REASON"],reason)
++            self.assertEqual(row["REFERENCE_LIMIT"],"")
++            self.assertEqual(row["FILING_LIMIT"],"")
++        for marks in (((0,"○"),(1,"○")),((0,"vector"),),((0,"?"),)):
++            evidence,row=self._single_result(marks)
++            self.assertEqual(row["STATUS"],"HOLD")
++            self.assertEqual(row["REASON"],"PDF_RELIEF_MARK_REVIEW")
++            self.assertEqual(row["REFERENCE_LIMIT"],"")
++    def test_combined_relief_deduction_and_other_warning_diagnostics(self):
++        from bulk_salary_only import native_hold_reason
++        for flag,reason in [("UNSUPPORTED_WIDOW_MARK_REVIEW","PDF_WIDOW_AND_DEDUCTIONS_REVIEW"),
++                            ("UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW","PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW")]:
++            for fmt in ("PDF_TEXT","PDF_PAGE_SELECTED"):
++                warnings=[flag,"UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW","INCOMPLETE_OR_UNVERIFIED"]
++                self.assertEqual(native_hold_reason(dict(format=fmt,warnings=warnings)),reason)
++                for extra in ("INVALID_MULTIFORM_basic_reference","UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW","OTHER_UNKNOWN"):
++                    self.assertEqual(native_hold_reason(dict(format=fmt,warnings=warnings+[extra])),"PDF_MULTIPLE_SOURCE_REVIEW")
++            self.assertEqual(native_hold_reason(dict(format="STRUCTURED_JSON",warnings=[flag])),"AUTO_SOURCE_HOLD")
++
+     def test_multiple_neighbor_or_unknown_marks_do_not_select_a_personal_category(self):
+         for marks in (((0, "○"), (1, "○")), ((0, "?"),), ((2, "○"),)):
+             with self.subTest(marks=marks):
+diff --git a/tools/test_source_salary_high_adjustment.py b/tools/test_source_salary_high_adjustment.py
+index 060d35b..616079f 100644
+--- a/tools/test_source_salary_high_adjustment.py
++++ b/tools/test_source_salary_high_adjustment.py
+@@ -31,10 +31,22 @@ class HighSalaryArithmeticTests(unittest.TestCase):
+         for y in (2025,2026):
+             for g in (8_500_001,8_500_009,8_500_010,8_500_011,9_000_000,9_999_998,9_999_999,10_000_000,10_000_001,19_999_999,20_000_000):
+                 f=int((Decimal(min(10_000_000,g)-8_500_000)/10).to_integral_value(rounding=ROUND_CEILING))
+-                for a in (MISSING,0,f):
++                for a in (MISSING,0):
+                     r=make_automatic_reference(make(y,g,a),y)
+                     self.assertEqual(r['status'],'AUTO_REFERENCE',(y,g,a,r))
+                     self.assertIn('SALARY_ONLY_ASSUMED',r['reason'])
++                # Arithmetic alone cannot establish family eligibility.
++                for unknown in (0,MISSING):
++                    e=make(y,g,f)
++                    if unknown is MISSING: del e['fields']['under16_count']
++                    self.assertEqual(make_automatic_reference(e,y),
++                        {'status':'HOLD','reason':'SALARY_ADJUSTMENT_FAMILY_REVIEW'})
++                valid=make(y,g,f)
++                valid['fields']['under16_count']=1
++                r=make_automatic_reference(valid,y)
++                self.assertEqual(r['status'],'AUTO_REFERENCE',(y,g,f,r))
++                self.assertEqual(r['salary_income'],g-1_950_000-f)
++                self.assertIn('UNDER23_SALARY_ADJUSTMENT_ASSUMED',r['reason'])
+                 for a in {f+1,f-1,150_001,42} - {0,f}:
+                     self.assertEqual(make_automatic_reference(make(y,g,a),y),{'status':'HOLD','reason':CODE})
+                 for a,raw in ((MISSING,g-1_950_000-f),(0,g-1_950_000-f),(f,g-1_950_000)):
+@@ -45,14 +57,22 @@ class HighSalaryArithmeticTests(unittest.TestCase):
+             self.assertEqual(make_automatic_reference(make(2026,9_000_000,a),2026),{'status':'HOLD','reason':CODE})
+         e=make(2025,9_000_000,150_000)
+         self.assertEqual(make_automatic_reference(e,2026),{'status':'HOLD','reason':CODE})
+-        e=make(2026,9_000_000,50_000);e['fields']['income_tax_withheld']+=100
++        e=make(2026,9_000_000,50_000);e['fields']['under16_count']=1;e['fields']['income_tax_withheld']+=100
+         self.assertEqual(make_automatic_reference(e,2026)['reason'],'SOURCE_TAX_NOT_RECONCILED')
+         self.assertEqual(make_automatic_reference(make(2026,20_000_001,0),2026)['reason'],'INVALID_INCOME_OR_DEDUCTIONS')
+ 
+     def test_batch_does_not_revive_unavailable_maximum_but_keeps_valid_sibling(self):
+-        no=make(2026,9_000_000,0);ok=make(2026,9_000_000,50_000);wrong=make(2026,9_000_000,150_000)
+-        with patch('withholding_reader.pdf_page_count',return_value=3), patch('withholding_reader.extract',side_effect=[wrong,no,ok]):
++        no=make(2026,9_000_000,0);unknown=make(2026,9_000_000,50_000)
++        ok=make(2026,9_000_000,50_000);ok['fields']['under16_count']=1
++        wrong=make(2026,9_000_000,150_000)
++        with patch('withholding_reader.pdf_page_count',return_value=4), patch('withholding_reader.extract',side_effect=[wrong,no,unknown,ok]):
+             rows=all_page_rows(Path('synthetic.pdf'),2026)
+         self.assertEqual((rows[0]['STATUS'],rows[0]['REASON'],rows[0]['REFERENCE_LIMIT']),('HOLD',CODE,''))
+-        self.assertEqual([r['STATUS'] for r in rows[1:]],['PROVISIONAL','PROVISIONAL'])
+-        self.assertGreater(rows[1]['REFERENCE_LIMIT'],rows[2]['REFERENCE_LIMIT'])
++        self.assertEqual((rows[2]['STATUS'],rows[2]['REFERENCE_LIMIT'],rows[2]['FILING_LIMIT']),('HOLD','',''))
++        self.assertEqual(rows[2]['REASON'],'SALARY_ADJUSTMENT_FAMILY_REVIEW')
++        self.assertEqual([rows[1]['STATUS'],rows[3]['STATUS']],['PROVISIONAL','PROVISIONAL'])
++        self.assertGreater(rows[1]['REFERENCE_LIMIT'],rows[3]['REFERENCE_LIMIT'])
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/tools/test_workbook.py b/tools/test_workbook.py
+index be3c7a3..67f74f8 100644
+--- a/tools/test_workbook.py
++++ b/tools/test_workbook.py
+@@ -263,7 +263,10 @@ class WorkbookTest(unittest.TestCase):
+         self.assertIn("BatchLastInnerErrorForTest", (ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig"))
+         self.assertTrue(all(batch.column_dimensions[c].hidden for c in "LMNOPQRS"))
+         self.assertEqual(batch.freeze_panes, "C6")
+-        self.assertEqual(batch.auto_filter.ref, "A5:W105")
++        self.assertEqual(batch.auto_filter.ref, "A5:X105")
++        self.assertTrue(batch.column_dimensions["X"].hidden)
++        self.assertTrue(batch["X6"].protection.locked)
++        self.assertEqual(batch["X5"].value, "原票照合情報（内部・編集不可）")
+         for row in (6, 9, 105):
+             self.assertIsNone(batch[f"I{row}"].value)
+         vb = (ROOT / "vba/TaxLawUpdater.bas").read_text(encoding="utf-8-sig")
+@@ -279,6 +282,14 @@ class WorkbookTest(unittest.TestCase):
+         self.assertIn('"一括計算一覧"', vb)
+         self.assertIn('If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then', vb)
+         self.assertIn('target.Range("A6:V105").ClearContents', vb)
++        self.assertIn('BatchSourceMetadataForEdit(summary, index + 5', vb)
++        self.assertIn('oldSourceMeta = target.Range("X6:X105").Value2', vb)
++        self.assertIn('target.Range("X6:X105").Value2 = oldSourceMeta', vb)
++        self.assertIn('If expectedCount = 0 Then target.Cells(index + 5, 24).Value2', vb)
++        self.assertLess(vb.index('record(25) = BatchLegacySourceWarning'), vb.index('If expectedCount = 0 Then target.Cells(index + 5, 24).Value2'))
++        self.assertIn('If expectedCount = 0 And withEdit And status = "HOLD" Then', vb)
++        self.assertIn('InStr(1, "|" & warningText & "|", "|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|"', vb)
++        self.assertIn('InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_"', vb)
+         self.assertIn('trialEditHeader = filingHeader & vbTab', vb)
+         self.assertIn('BatchEditFieldHeaderTrial()', vb)
+         self.assertIn('reportHeader = requiredHeader & vbTab', vb)
+diff --git a/tools/withholding_reader.py b/tools/withholding_reader.py
+index 86cb56b..f8af8d0 100644
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -50,6 +50,13 @@ TEXT_MAP = {
+     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
+ }
+ STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
++# Preserve recognized explicit family evidence on the narrow positive-G47
++# structured route; a contradictory or malformed count must not disappear.
++G47_FAMILY_FIELDS = frozenset({
++    "dependent_general_count", "dependent_special_count",
++    "dependent_elderly_count", "dependent_cohabiting_elderly_count",
++    "under23_life_eligible_flag",
++})
+ AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
+ YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
+ DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
+@@ -859,11 +866,16 @@ def finish(year,fields,mode,warnings=None):
+     # A recognized optional field with an invalid numeric value must not
+     # disappear while the remaining fields are marked crosscheck-ready.
+     # Unknown identifier-like keys are never transferred to Excel.
+-    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
++    allowed_fields = STRUCTURED_FIELDS
++    adjustment = fields.get("income_adjustment")
++    if (mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
++            and type(adjustment) is int and adjustment > 0):
++        allowed_fields |= G47_FAMILY_FIELDS
++    if any(k in allowed_fields and (type(v) is not int or not 0<=v<=10**12)
+            for k,v in fields.items()):
+         warnings.append("INVALID_STRUCTURED_FIELD")
+     fields={k:v for k,v in fields.items()
+-            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
++            if k in allowed_fields and type(v) is int and 0<=v<=10**12}
+     needed={"salary_gross","income_tax_withheld","social_insurance"}
+     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
+     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
+@@ -954,8 +966,12 @@ def extract(path,page_number=None,include_recipient_name=False):
+         raw={r["field"]:r["value"] for r in rows}
+         try: year=int(raw.get("year",""))
+         except ValueError: year=None
++        allowed_fields = STRUCTURED_FIELDS
++        adjustment = number(raw["income_adjustment"]) if "income_adjustment" in raw else None
++        if type(adjustment) is int and adjustment > 0:
++            allowed_fields |= G47_FAMILY_FIELDS
+         fields={k:number(v) for k,v in raw.items()
+-                if k in STRUCTURED_FIELDS}
++                if k in allowed_fields}
+         return finish(year,fields,"STRUCTURED_TEXT")
+     content = document_content(path, page_number=page_number)
+     if isinstance(content, dict):
+diff --git a/vba/TaxLawUpdater.bas b/vba/TaxLawUpdater.bas
+index 9a7558b..67930ce 100644
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -353,6 +353,7 @@ Public Sub ClearBatchOverview()
+     With ThisWorkbook.Worksheets("一括計算一覧")
+         .Unprotect
+         .Range("A6:V105").ClearContents
++        .Range("X6:X105").ClearContents   ' source provenance, not the W formula
+         .Rows("6:105").RowHeight = 21
+         .Protect AllowFiltering:=True, UserInterfaceOnly:=True
+     End With
+@@ -661,6 +662,16 @@ Private Function BatchReasonLabel(ByVal code As String) As String
+             BatchReasonLabel = "住宅控除を含む仮の参考額／配偶者控除額は原票の所得控除合計との差額から仮定（要確認）"
+         Case "AUTO_SOURCE_HOLD"
+             BatchReasonLabel = "原票の必須項目欠落・不一致等で自動目安は保留"
++        Case "PDF_WIDOW_MARK_REVIEW"
++            BatchReasonLabel = "寡婦欄に印字候補あり。婚姻状況・所得・適用要件と原票を個別確認"
++        Case "PDF_SINGLE_PARENT_MARK_REVIEW"
++            BatchReasonLabel = "ひとり親欄に印字候補あり。子の所得・生計・適用要件と原票を個別確認"
++        Case "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"
++            BatchReasonLabel = "寡婦欄の印字候補と所得控除内訳が未確認。原票・適用要件・控除合計を確認"
++        Case "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW"
++            BatchReasonLabel = "ひとり親欄の印字候補と所得控除内訳が未確認。原票・適用要件・控除合計を確認"
++        Case "PDF_RELIEF_MARK_REVIEW"
++            BatchReasonLabel = "寡婦・ひとり親等の印字位置または図形が不明。原票の該当欄を確認"
+         Case "PDF_RELIEF_TEXT_REVIEW"
+             BatchReasonLabel = "寡婦・ひとり親等の印字を読取できません。原票の該当欄を確認"
+         Case "PDF_REMARKS_TEXT_REVIEW"
+@@ -717,6 +728,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
+             BatchReasonLabel = "扶養・保険料・住宅控除等は単独精緻計算"
+         Case "HIGH_INCOME_SINGLE_ONLY"
+             BatchReasonLabel = "高額給与の特例は単独計算"
++        Case "SALARY_ADJUSTMENT_FAMILY_REVIEW", "EDIT_INCOME_ADJUSTMENT_REVIEW"
++            BatchReasonLabel = "所得金額調整控除（G47）：対象年・23歳未満扶養・支払金額と調整後給与所得を確認"
+         Case "SALARY_REFERENCE_NOT_RECONCILED"
+             BatchReasonLabel = "給与所得の法定計算との不一致"
+         Case "NATIONAL_DEDUCTIONS_SINGLE_ONLY"
+@@ -769,6 +782,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
+             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
+         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+             BatchReasonLabel = "修正後の源泉徴収税額・控除額・税制条件を再確認"
++        Case "EDIT_SOURCE_REIMPORT_REQUIRED"
++            BatchReasonLabel = "旧形式で原票の控除照合情報がありません。原票を再取込して確認"
+         Case Else
+             Err.Raise vbObjectError + 360, , "一覧の理由コードが未承認です。"
+     End Select
+@@ -851,9 +866,43 @@ End Function
+ ' Shared serialiser: production and isolated PC1 QA use exactly the same
+ ' validation, field order, page isolation, and ASCII-only name encoding.
+ ' This function does NOT execute a program or accept user-provided formulas.
++Private Function BatchLegacySourceWarning(ByVal warningText As String) As String
++    If InStr(1, "|" & warningText & "|", "|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|", vbBinaryCompare) = 0 Then
++        If Len(warningText) > 0 Then warningText = warningText & "|"
++        warningText = warningText & "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
++        If Len(warningText) > 250 Then warningText = "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
++    End If
++    BatchLegacySourceWarning = warningText
++End Function
++
++Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
++        ByVal row As Long, ByVal warningText As String) As String
++    Dim snapshot As String, previousReason As String
++    If overview.Cells(row, 24).HasFormula Then _
++        Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
++    snapshot = CStr(overview.Cells(row, 24).Value2)
++    If Len(snapshot) > 0 Then
++        If StrComp(snapshot, "SRC1|" & warningText, vbBinaryCompare) <> 0 Then _
++            Err.Raise vbObjectError + 483, , "原票の照合情報が変更されています。再取込してください。"
++    ElseIf InStr(1, "|" & warningText, "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then
++        Err.Raise vbObjectError + 483, , "原票の照合情報を確認できません。再取込してください。"
++    ElseIf CStr(overview.Cells(row, 10).Value2) = "HOLD／要確認" Then
++        ' A legacy saved overview may not contain original G06/G27. Do not
++        ' invent them, or silently remove an existing source-specific HOLD.
++        previousReason = CStr(overview.Cells(row, 11).Value2)
++        If previousReason = BatchReasonLabel("MORTGAGE_LIFE_PREMIUM_REVIEW") Or _
++           previousReason = BatchReasonLabel("MORTGAGE_DEDUCTION_DETAIL_REVIEW") Or _
++           previousReason = BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED") Then
++            warningText = BatchLegacySourceWarning(warningText)
++        End If
++    End If
++    BatchSourceMetadataForEdit = warningText
++End Function
++
+ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
+     Dim editor As Worksheet, summary As Worksheet, fso As Object, file As Object
+     Dim index As Long, col As Long, total As Long, line As String
++    Dim sourceMeta As String
+     Dim failureNumber As Long, failureText As String
+     On Error GoTo Failed
+     Set editor = ThisWorkbook.Worksheets("一括入力修正")
+@@ -879,6 +928,8 @@ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
+             Err.Raise vbObjectError + 469, , "原票ページと編集行が不一致です。"
+         If editor.Cells(index + 5, 1).HasFormula Then _
+             Err.Raise vbObjectError + 470, , "氏名に数式を入力できません。"
++        sourceMeta = BatchSourceMetadataForEdit(summary, index + 5, _
++            BatchEditedValue(editor.Cells(index + 5, 7), 5))
+     Next index
+     If total < 1 Then Err.Raise vbObjectError + 471, , "修正データがありません。"
+     For index = total + 1 To 100
+@@ -893,8 +944,12 @@ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
+         line = CStr(index) & vbTab & _
+                EncodeRecipientForBatch(CStr(editor.Cells(index + 5, 1).Value2))
+         For col = 1 To 33
+-            line = line & vbTab & _
+-                   BatchEditedValue(editor.Cells(index + 5, col + 2), col)
++            If col = 5 Then
++                line = line & vbTab & BatchSourceMetadataForEdit(summary, index + 5, _
++                    BatchEditedValue(editor.Cells(index + 5, 7), 5))
++            Else
++                line = line & vbTab & BatchEditedValue(editor.Cells(index + 5, col + 2), col)
++            End If
+         Next col
+         file.WriteLine line
+     Next index
+@@ -1092,6 +1147,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+     Dim rows As Collection, pieces As Variant, record As Variant
+     Dim line As String, requiredHeader As String, status As String
+     Dim page As Long, col As Long, index As Long, oldData As Variant
++    Dim oldSourceMeta As Variant, snapshot As String
+     Dim oldHeights(6 To 105) As Double
+     Dim changed As Boolean, problem As String
+     Dim header As String, reportHeader As String, withReport As Boolean
+@@ -1305,6 +1361,18 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+                 End If
+             End If
+         End If
++        ' Old EXE / older complete TSV may carry the visible source HOLD but
++        ' no original G06/G27 tags. Install the re-import-only marker BEFORE
++        ' storing the initial immutable-at-import snapshot, not after.
++        If expectedCount = 0 And withEdit And status = "HOLD" Then
++            Select Case CStr(pieces(9))
++                Case "MORTGAGE_LIFE_PREMIUM_REVIEW", "MORTGAGE_DEDUCTION_DETAIL_REVIEW", _
++                     "EDIT_SOURCE_REIMPORT_REQUIRED"
++                    If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) = 0 Then
++                        record(25) = BatchLegacySourceWarning(CStr(record(25)))
++                    End If
++            End Select
++        End If
+         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
+             If record(21) <> record(3) Or record(22) <> record(3) Or _
+                record(46) <> record(3) Or record(47) <> 1 Then _
+@@ -1336,14 +1404,33 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+         Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
+     Set target = ThisWorkbook.Worksheets("一括計算一覧")
+     Set editor = ThisWorkbook.Worksheets("一括入力修正")
++    ' An editor result must not rewrite or drop original source metadata.
++    ' Validate all returned rows before the first mutation.
++    If expectedCount > 0 Then
++        For index = 1 To rows.Count
++            record = rows.Item(index)
++            If target.Cells(index + 5, 24).HasFormula Then _
++                Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
++            snapshot = CStr(target.Cells(index + 5, 24).Value2)
++            If Len(snapshot) > 0 Then
++                If Not withEdit Or StrComp(snapshot, "SRC1|" & CStr(record(25)), vbBinaryCompare) <> 0 Then _
++                    Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報が不一致です。"
++            ElseIf withEdit Then
++                If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then _
++                    Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報を確認できません。"
++            End If
++        Next index
++    End If
+     target.Unprotect
+     oldEdit = editor.Range("A6:AI105").Value2
+     oldData = target.Range("A6:V105").Value2
++    oldSourceMeta = target.Range("X6:X105").Value2
+     For page = 6 To 105
+         oldHeights(page) = target.Rows(page).RowHeight
+     Next page
+     changed = True
+     target.Range("A6:V105").ClearContents
++    If expectedCount = 0 Then target.Range("X6:X105").ClearContents
+     editor.Range("A6:AI105").ClearContents
+     target.Rows("6:105").RowHeight = 21
+     For index = 1 To rows.Count
+@@ -1356,6 +1443,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+             target.Cells(index + 5, 22).Value2 = record(55)
+         End If
+         If withEdit Then
++            If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = "SRC1|" & CStr(record(25))
+             editor.Cells(index + 5, 1).Value2 = record(1)
+             editor.Cells(index + 5, 2).Value2 = record(2)
+             For col = 1 To editFieldCount
+@@ -1396,6 +1484,7 @@ Failed:
+     If changed Then
+         target.Unprotect
+         target.Range("A6:V105").Value2 = oldData
++        target.Range("X6:X105").Value2 = oldSourceMeta
+         editor.Range("A6:AI105").Value2 = oldEdit
+         For page = 6 To 105
+             target.Rows(page).RowHeight = oldHeights(page)
+diff --git a/tools/test_g47_family_reference.py b/tools/test_g47_family_reference.py
+new file mode 100644
+index 0000000..b6100bc
+--- /dev/null
++++ b/tools/test_g47_family_reference.py
+@@ -0,0 +1,134 @@
++"""Synthetic same-year G47 positive pathways; no private tax slips."""
++import csv
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from copy import deepcopy
++from audit_withholding_reconciliation import progressive_income_tax
++from automatic_slip_reference import make_automatic_reference
++from batch_source_deductions import reviewed_positive_salary_adjustment, reconcile_mortgage_deductions
++from batch_manual_edit import INPUT_COLUMNS, recalculate_file
++from bulk_salary_only import pack_editor_source
++from withholding_reader import extract
++
++
++def source(gross=9_000_000, year=2026, family="under16_count", fmt="STRUCTURED_JSON"):
++    adjust=(min(gross,10_000_000)-8_500_000+9)//10
++    salary=gross-1_950_000-adjust
++    basic=(630_000 if salary<=6_550_000 else 580_000) if year==2025 else (670_000 if salary<=6_550_000 else 620_000)
++    total=1_000_000+basic+(630_000 if family=="dependent_special_count" else 0)
++    taxable=max(0,salary-total)//1000*1000
++    fields=dict(salary_gross=gross,salary_reference=salary,social_insurance=1_000_000,
++                basic_reference=basic,deductions_reference=total,
++                income_tax_withheld=progressive_income_tax(taxable)*1021//100000*100,
++                income_adjustment=adjust, **{family:1})
++    return dict(year=year,fields=fields,format=fmt,warnings=[],municipality_hint={"class":"STANDARD"})
++
++
++class G47Tests(unittest.TestCase):
++    def test_g47_threshold_cap_and_years(self):
++        for year in (2025,2026):
++            for gross in (8_500_001,8_500_009,8_500_010,8_500_011,8_800_000,
++                          9_999_999,10_000_000,10_000_001,20_000_000):
++                for family in ("under16_count","dependent_special_count"):
++                    item=source(gross,year,family)
++                    f=item["fields"]
++                    self.assertEqual(reviewed_positive_salary_adjustment(f,year,year),f["income_adjustment"])
++                    auto=make_automatic_reference(item,year)
++                    self.assertEqual(auto["status"],"AUTO_REFERENCE",auto)
++                    self.assertEqual(auto["salary_income"],f["salary_reference"])
++                    self.assertEqual(auto["report_trace"]["R_RESIDENT_DEDUCTIONS"],
++                                     1_430_000+(450_000 if family=="dependent_special_count" else 0))
++                    self.assertIn("UNDER23_SALARY_ADJUSTMENT_ASSUMED",auto["reason"])
++                    self.assertNotIn("VERIFIED",auto["status"])
++                    self.assertEqual(f["deductions_reference"],f["basic_reference"]+1_000_000+
++                                     (630_000 if family=="dependent_special_count" else 0))
++    def test_unverified_and_conflicting_evidence(self):
++        bad=[]
++        for change in (
++            {"under16_count":0},{"under16_count":True},{"under16_count":1.0},
++            {"under16_count":31},{"under16_count":0,"dependent_general_count":1,"under23_life_eligible_flag":1},
++            {"under16_count":1,"dependent_special_count":30},
++            {"income_adjustment":49_999},{"income_adjustment":50_001},
++            {"income_adjustment":50_000.0},{"income_adjustment":True},
++            {"salary_reference":7_000_001},{"mortgage_credit":1},{"spouse_eligibility_flag":1},
++            {"special_relative_count":1},{"deductions_reference":1_670_000},
++            {"income_tax_withheld":11},
++        ):
++            item=source();item["fields"].update(change);bad.append((item,2026))
++        item=source();del item["fields"]["under16_count"];bad.append((item,2026))
++        bad += [(source(year=2025),2026),(source(fmt="PDF_TEXT"),2026),(source(fmt="PDF_PAGE_SELECTED"),2026)]
++        item=source();item["warnings"]=["INVALID_MULTIFORM_income_adjustment"];bad.append((item,2026))
++        item=source();item["warnings"]=["BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"];bad.append((item,2026))
++        for item,target in bad:
++            result=make_automatic_reference(item,target)
++            self.assertEqual(result["status"],"HOLD",result)
++            self.assertNotIn("limit",result)
++    def test_actual_structured_reader_positive_under16(self):
++        item=source(8_500_001)
++        with TemporaryDirectory() as td:
++            p=Path(td)/"slip.json"
++            p.write_text(json.dumps(dict(schema="furusato-withholding/v1",year=2026,fields=item["fields"])))
++            report=extract(p)
++            self.assertEqual(report["warnings"],[])
++            result=make_automatic_reference(report,2026)
++            self.assertEqual(result["status"],"AUTO_REFERENCE",result)
++            self.assertEqual(result["salary_income"],6_550_000)
++
++    def test_structured_family_evidence_is_not_dropped(self):
++        for suffix,delimiter in ((".json",None),(".tsv","\t"),(".csv",",")):
++            for variation,want in (
++                ({"under23_life_eligible_flag":0},"HOLD"),
++                ({"dependent_special_count":True},"HOLD"),
++                ({"dependent_special_count":31},"HOLD"),
++                ({"dependent_special_count":1},"HOLD"), # source G06 lacks this deduction
++                ({"under23_life_eligible_flag":1},"AUTO_REFERENCE"),
++                ({"dependent_general_count":0},"AUTO_REFERENCE"),
++            ):
++                rec=source();rec["fields"].update(variation)
++                with TemporaryDirectory() as td:
++                    p=Path(td)/("slip"+suffix)
++                    if delimiter is None:
++                        p.write_text(json.dumps(dict(schema="furusato-withholding/v1",year=2026,fields=rec["fields"])))
++                    else:
++                        with p.open("w",encoding="ascii",newline="") as f:
++                            w=csv.writer(f,delimiter=delimiter)
++                            w.writerow(["field","value"]);w.writerow(["year","2026"])
++                            w.writerows(rec["fields"].items())
++                    e=extract(p)
++                    result=make_automatic_reference(e,2026)
++                    self.assertEqual(result["status"],want,(suffix,variation,e,result))
++                    for key,value in variation.items():
++                        if type(value) is int:
++                            self.assertEqual(e["fields"][key],value)
++                        else:
++                            self.assertIn("INVALID_STRUCTURED_FIELD",e["warnings"])
++                    if want=="HOLD":self.assertNotIn("limit",result)
++
++    def test_real_editor_rows_preserve_entered_tax_and_valid_sibling(self):
++        records=[source(fmt="PDF_TEXT"),source(fmt="PDF_TEXT"),source(fmt="PDF_TEXT",family="dependent_special_count"),source(fmt="PDF_TEXT")]
++        del records[1]["fields"]["under16_count"]
++        records[3]["fields"]["income_adjustment"]=49_999
++        with TemporaryDirectory() as td:
++            i=Path(td)/"edit.tsv";o=Path(td)/"result.tsv"
++            with i.open("w",encoding="ascii",newline="") as f:
++                w=csv.DictWriter(f,fieldnames=INPUT_COLUMNS,delimiter="\t",lineterminator="\n");w.writeheader()
++                for idx,item in enumerate(records,1):
++                    w.writerow(dict(PAGE=idx,RECIPIENT_NAME_HEX="",**pack_editor_source(item,2026)))
++            self.assertEqual(recalculate_file(i,o),4)
++            with o.open(encoding="ascii",newline="") as f: rows=list(csv.DictReader(f,delimiter="\t"))
++            self.assertEqual([r["STATUS"] for r in rows],["PROVISIONAL","HOLD","PROVISIONAL","HOLD"],rows)
++            self.assertEqual(rows[1]["REASON"],"EDIT_INCOME_ADJUSTMENT_REVIEW")
++            for idx in (0,2):
++                self.assertEqual(int(rows[idx]["SOURCE_TAX"]),records[idx]["fields"]["income_tax_withheld"])
++                self.assertEqual(int(rows[idx]["EDIT_INCOME_ADJUSTMENT"]),50_000)
++                self.assertEqual(int(rows[idx]["SALARY_INCOME"]),7_000_000)
++                self.assertEqual(int(rows[idx]["TOTAL_DEDUCTIONS"]),records[idx]["fields"]["deductions_reference"])
++            for idx in (1,3):
++                self.assertEqual(rows[idx]["REFERENCE_LIMIT"],"")
++                self.assertEqual(rows[idx]["FILING_LIMIT"],"")
++                self.assertEqual(int(rows[idx]["EDIT_INCOME_ADJUSTMENT"]),records[idx]["fields"]["income_adjustment"])
++
++
++if __name__=="__main__":unittest.main()

@@ -1,0 +1,136 @@
+{
+  "scope": "detached tree only; no candidate product commit/ref; approval and native tests separate",
+  "pr9": "9364e82beb19df4cc8d195178636d2a5a3ff9ff5",
+  "dedicated": "19dd238befc1a5bae4c3fc4401b0016c27434af0",
+  "editorProduct": "6d5d2a97dc0910b67ed6c4c35a788eda6149c6f6",
+  "treeVerification": {
+    "valid": true,
+    "tree": "7672247072171ba996741ed733c1dc9a2ca7b077",
+    "counts": [
+      384,
+      385
+    ],
+    "diff": [
+      [
+        "tools/automatic_slip_reference.py",
+        "970d7bdd3078655c95c1d24711d6f71e5905059e",
+        "f2e7d171fbc527de88f0c2fc16788b0ca784ff05"
+      ],
+      [
+        "tools/batch_manual_edit.py",
+        "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+        "26bd07f5a23dbad91a6ec0938ee6f87125d20f9d"
+      ],
+      [
+        "tools/batch_source_deductions.py",
+        "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+        "017fa067c136e53e6c445c63bc12b4c4b9cc0d92"
+      ],
+      [
+        "tools/build_workbook.py",
+        "358012518591bcda39b2fe8d0d6564ad3bd39940",
+        "d608e6a6b7f89d41ba2c780ede16f649624bbdc0"
+      ],
+      [
+        "tools/bulk_salary_only.py",
+        "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+        "9c14c30a4832f77a2c746f914a4a03c7bb75f920"
+      ],
+      [
+        "tools/test_automatic_slip_reference.py",
+        "b15127a14f33e6f58da15b9bfb1c5c285cb3592c",
+        "a3052711e3948c1c9fe8039daf4ab7578f35bb69"
+      ],
+      [
+        "tools/test_batch_manual_edit.py",
+        "9f0f921655d2a04b8f979c75ff77914936608d8d",
+        "a95f69ce8dc4f8cca81dfe684f343f39dff27a9a"
+      ],
+      [
+        "tools/test_native_personal_relief.py",
+        "910147a270d5165a0813fda7cd83c2bca74b304b",
+        "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+      ],
+      [
+        "tools/test_source_salary_high_adjustment.py",
+        "060d35be9cd41173fde5472ed7a767965464bc1a",
+        "616079fbfb904d401de77930d63ce22129d1127e"
+      ],
+      [
+        "tools/test_workbook.py",
+        "be3c7a3397b07f1f23012bbb07824ccc7b481a53",
+        "67f74f8db3983c41a840ef9910010a011ca3745f"
+      ],
+      [
+        "tools/withholding_reader.py",
+        "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+        "f8af8d0bcb1c719cd629c0a0ea83e88f244cbf3e"
+      ],
+      [
+        "vba/TaxLawUpdater.bas",
+        "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+        "67930ce0404327761f1288b9ffc3054a83025e89"
+      ],
+      [
+        "tools/test_g47_family_reference.py",
+        null,
+        "b6100bc000d0e1f190c80adc7e7405e818ff4cc9"
+      ]
+    ],
+    "workflow": "507afe9e67fdd30a9d17665ebd8bb031014212c1"
+  },
+  "patchSHA256": "8d107b8d25cb3757315ea820ae8a7259c4c8530053faedf9938c72bc8fa612c3",
+  "coldExact13": true,
+  "rootTests": {
+    "linuxSelected": 82,
+    "fail": 0,
+    "stage": "PASS_LAYOUT_ONLY",
+    "pinnedInputs": 70
+  },
+  "D": {
+    "requested": "gpt-6.2-astra/ultra",
+    "review": "LIMITED REVIEWED",
+    "actualBackend": "UNCONFIRMED",
+    "quota": "UNCONFIRMED"
+  },
+  "priorRun": {
+    "id": 51626795329,
+    "job": 159578038412,
+    "step": 11,
+    "reason": "INTEGRATION_EXCEL_BUSY_HOLD",
+    "directTaxable": "NOT_RUN",
+    "overall": "FAIL"
+  },
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "files": [
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/ROOT_SCOPE.md",
+      "f7db693b3bf13171eaf8582e1e148bfefb6aa51b"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/NATIVE_ACCEPTANCE_GAPS.md",
+      "ab253f98f84d0eea773b5dab1aaf99d2f5deed0c"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/D_REVIEW.md",
+      "ee3e0b0a4b9edea3121d75020c9abdaf0e40ecc9"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/PR9_SUPPLEMENT_V4.patch",
+      "08be0f4d374d09a0918135624ff7a17d1a8e8daa"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/ROOT_COMBINED.log",
+      "d7ca6e1c499bab980f3696f79df9fdbce3c9c542"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/ROOT_STAGE.log",
+      "60a67e85f1fa2b56c0229aab776e93f2d5a89c9e"
+    ],
+    [
+      "docs/dot-trial/20261225/pr9-supplement-handoff-v4/ACTUAL_INPUT_PINS.json",
+      "a2d235fd2fe588e29d18034a139cbba728c91d37"
+    ]
+  ]
+}
