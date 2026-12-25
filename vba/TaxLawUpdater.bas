@@ -353,6 +353,7 @@ Public Sub ClearBatchOverview()
     With ThisWorkbook.Worksheets("一括計算一覧")
         .Unprotect
         .Range("A6:V105").ClearContents
+        .Range("X6:X105").ClearContents   ' source provenance, not the W formula
         .Rows("6:105").RowHeight = 21
         .Protect AllowFiltering:=True, UserInterfaceOnly:=True
     End With
@@ -781,6 +782,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
             BatchReasonLabel = "修正後の源泉徴収税額・控除額・税制条件を再確認"
+        Case "EDIT_SOURCE_REIMPORT_REQUIRED"
+            BatchReasonLabel = "旧形式で原票の控除照合情報がありません。原票を再取込して確認"
         Case Else
             Err.Raise vbObjectError + 360, , "一覧の理由コードが未承認です。"
     End Select
@@ -863,9 +866,43 @@ End Function
 ' Shared serialiser: production and isolated PC1 QA use exactly the same
 ' validation, field order, page isolation, and ASCII-only name encoding.
 ' This function does NOT execute a program or accept user-provided formulas.
+Private Function BatchLegacySourceWarning(ByVal warningText As String) As String
+    If InStr(1, "|" & warningText & "|", "|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|", vbBinaryCompare) = 0 Then
+        If Len(warningText) > 0 Then warningText = warningText & "|"
+        warningText = warningText & "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
+        If Len(warningText) > 250 Then warningText = "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
+    End If
+    BatchLegacySourceWarning = warningText
+End Function
+
+Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
+        ByVal row As Long, ByVal warningText As String) As String
+    Dim snapshot As String, previousReason As String
+    If overview.Cells(row, 24).HasFormula Then _
+        Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
+    snapshot = CStr(overview.Cells(row, 24).Value2)
+    If Len(snapshot) > 0 Then
+        If StrComp(snapshot, "SRC1|" & warningText, vbBinaryCompare) <> 0 Then _
+            Err.Raise vbObjectError + 483, , "原票の照合情報が変更されています。再取込してください。"
+    ElseIf InStr(1, "|" & warningText, "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then
+        Err.Raise vbObjectError + 483, , "原票の照合情報を確認できません。再取込してください。"
+    ElseIf CStr(overview.Cells(row, 10).Value2) = "HOLD／要確認" Then
+        ' A legacy saved overview may not contain original G06/G27. Do not
+        ' invent them, or silently remove an existing source-specific HOLD.
+        previousReason = CStr(overview.Cells(row, 11).Value2)
+        If previousReason = BatchReasonLabel("MORTGAGE_LIFE_PREMIUM_REVIEW") Or _
+           previousReason = BatchReasonLabel("MORTGAGE_DEDUCTION_DETAIL_REVIEW") Or _
+           previousReason = BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED") Then
+            warningText = BatchLegacySourceWarning(warningText)
+        End If
+    End If
+    BatchSourceMetadataForEdit = warningText
+End Function
+
 Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
     Dim editor As Worksheet, summary As Worksheet, fso As Object, file As Object
     Dim index As Long, col As Long, total As Long, line As String
+    Dim sourceMeta As String
     Dim failureNumber As Long, failureText As String
     On Error GoTo Failed
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
@@ -891,6 +928,8 @@ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
             Err.Raise vbObjectError + 469, , "原票ページと編集行が不一致です。"
         If editor.Cells(index + 5, 1).HasFormula Then _
             Err.Raise vbObjectError + 470, , "氏名に数式を入力できません。"
+        sourceMeta = BatchSourceMetadataForEdit(summary, index + 5, _
+            BatchEditedValue(editor.Cells(index + 5, 7), 5))
     Next index
     If total < 1 Then Err.Raise vbObjectError + 471, , "修正データがありません。"
     For index = total + 1 To 100
@@ -905,8 +944,12 @@ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
         line = CStr(index) & vbTab & _
                EncodeRecipientForBatch(CStr(editor.Cells(index + 5, 1).Value2))
         For col = 1 To 33
-            line = line & vbTab & _
-                   BatchEditedValue(editor.Cells(index + 5, col + 2), col)
+            If col = 5 Then
+                line = line & vbTab & BatchSourceMetadataForEdit(summary, index + 5, _
+                    BatchEditedValue(editor.Cells(index + 5, 7), 5))
+            Else
+                line = line & vbTab & BatchEditedValue(editor.Cells(index + 5, col + 2), col)
+            End If
         Next col
         file.WriteLine line
     Next index
@@ -1104,6 +1147,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
     Dim rows As Collection, pieces As Variant, record As Variant
     Dim line As String, requiredHeader As String, status As String
     Dim page As Long, col As Long, index As Long, oldData As Variant
+    Dim oldSourceMeta As Variant, snapshot As String
     Dim oldHeights(6 To 105) As Double
     Dim changed As Boolean, problem As String
     Dim header As String, reportHeader As String, withReport As Boolean
@@ -1317,6 +1361,18 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
                 End If
             End If
         End If
+        ' Old EXE / older complete TSV may carry the visible source HOLD but
+        ' no original G06/G27 tags. Install the re-import-only marker BEFORE
+        ' storing the initial immutable-at-import snapshot, not after.
+        If expectedCount = 0 And withEdit And status = "HOLD" Then
+            Select Case CStr(pieces(9))
+                Case "MORTGAGE_LIFE_PREMIUM_REVIEW", "MORTGAGE_DEDUCTION_DETAIL_REVIEW", _
+                     "EDIT_SOURCE_REIMPORT_REQUIRED"
+                    If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) = 0 Then
+                        record(25) = BatchLegacySourceWarning(CStr(record(25)))
+                    End If
+            End Select
+        End If
         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
             If record(21) <> record(3) Or record(22) <> record(3) Or _
                record(46) <> record(3) Or record(47) <> 1 Then _
@@ -1348,14 +1404,33 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
         Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     Set target = ThisWorkbook.Worksheets("一括計算一覧")
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
+    ' An editor result must not rewrite or drop original source metadata.
+    ' Validate all returned rows before the first mutation.
+    If expectedCount > 0 Then
+        For index = 1 To rows.Count
+            record = rows.Item(index)
+            If target.Cells(index + 5, 24).HasFormula Then _
+                Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
+            snapshot = CStr(target.Cells(index + 5, 24).Value2)
+            If Len(snapshot) > 0 Then
+                If Not withEdit Or StrComp(snapshot, "SRC1|" & CStr(record(25)), vbBinaryCompare) <> 0 Then _
+                    Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報が不一致です。"
+            ElseIf withEdit Then
+                If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then _
+                    Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報を確認できません。"
+            End If
+        Next index
+    End If
     target.Unprotect
     oldEdit = editor.Range("A6:AI105").Value2
     oldData = target.Range("A6:V105").Value2
+    oldSourceMeta = target.Range("X6:X105").Value2
     For page = 6 To 105
         oldHeights(page) = target.Rows(page).RowHeight
     Next page
     changed = True
     target.Range("A6:V105").ClearContents
+    If expectedCount = 0 Then target.Range("X6:X105").ClearContents
     editor.Range("A6:AI105").ClearContents
     target.Rows("6:105").RowHeight = 21
     For index = 1 To rows.Count
@@ -1368,6 +1443,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
             target.Cells(index + 5, 22).Value2 = record(55)
         End If
         If withEdit Then
+            If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = "SRC1|" & CStr(record(25))
             editor.Cells(index + 5, 1).Value2 = record(1)
             editor.Cells(index + 5, 2).Value2 = record(2)
             For col = 1 To editFieldCount
@@ -1408,6 +1484,7 @@ Failed:
     If changed Then
         target.Unprotect
         target.Range("A6:V105").Value2 = oldData
+        target.Range("X6:X105").Value2 = oldSourceMeta
         editor.Range("A6:AI105").Value2 = oldEdit
         For page = 6 To 105
             target.Rows(page).RowHeight = oldHeights(page)

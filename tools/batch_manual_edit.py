@@ -14,7 +14,7 @@ from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
     write_batch_bridge, pack_editor_source, editor_warning_codes,
-    year_order_diagnostic_warnings_clear,
+    year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
 )
 from automatic_slip_reference import make_automatic_reference
 from batch_source_deductions import (
@@ -47,6 +47,64 @@ def parse_integer(value, *, optional=False):
     return number
 
 
+def _source_deduction_guard(warnings):
+    """Separate immutable-at-import provenance tags from reader warnings.
+
+    A TSV itself is not an authenticated source; the workbook also retains
+    the original tag text in a protected, non-editable overview shadow.
+    """
+    def guard_code(code):
+        return code.startswith(SOURCE_GUARD_PREFIX) or code == SOURCE_GUARD_SENTINEL
+    tags = [code for code in warnings if guard_code(code)]
+    actual = [code for code in warnings if not guard_code(code)]
+    if not tags:
+        return actual, tags, None
+    pattern = r"(?:0|[1-9][0-9]{0,12}|MISSING|INVALID)"
+    if (len(tags) != 6 or tags[0] != SOURCE_GUARD_SENTINEL or
+            tags[1] != SOURCE_GUARD_PREFIX + "V1" or
+            tags[2] not in (SOURCE_GUARD_PREFIX + "YEAR_2025", SOURCE_GUARD_PREFIX + "YEAR_2026") or
+            not re.fullmatch(SOURCE_GUARD_PREFIX + "G06_" + pattern, tags[3]) or
+            not re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + pattern, tags[4]) or
+            not tags[5].startswith(SOURCE_GUARD_PREFIX + "REASON_") or
+            tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):] not in SOURCE_DEDUCTION_HOLDS):
+        return actual + ["INVALID_EDITOR_SOURCE_METADATA"], tags, {"invalid": True}
+    def read(tag, key):
+        raw = tag[len(SOURCE_GUARD_PREFIX + key + "_"):]
+        if raw in ("MISSING", "INVALID"):
+            return raw
+        value = int(raw)
+        return value if value <= 10**12 else "INVALID"
+    return actual, tags, {
+        "year": int(tags[2][-4:]),
+        "G06": read(tags[3], "G06"), "G27": read(tags[4], "G27"),
+        "reason": tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):],
+    }
+
+
+def source_deduction_hold(record):
+    """Never hide an original printed mismatch in a no-edit calculation.
+
+    Compare SOURCE-year statutory totals, not the target projections.
+    A genuine correction matching the preserved printed figures can enter
+    the existing explicitly provisional scenario; this is not source approval.
+    """
+    guard = record.get("source_deduction_guard")
+    if guard is None:
+        return None
+    if guard.get("invalid") or guard.get("year") != record["year"]:
+        return "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+    f = record["fields"]
+    life, printed_life = f.get("life_deduction_reference"), guard["G27"]
+    if (printed_life == "INVALID" or
+            (type(printed_life) is int and life != printed_life) or
+            (printed_life == "MISSING" and guard["reason"] == "MORTGAGE_LIFE_PREMIUM_REVIEW")):
+        return "MORTGAGE_LIFE_PREMIUM_REVIEW"
+    printed_total = guard["G06"]
+    if type(printed_total) is not int or f.get("deductions_reference") != printed_total:
+        return "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
+    return None
+
+
 def evidence_from_edit(row):
     year = parse_integer(row["EDIT_SOURCE_YEAR"], optional=True)
     target = parse_integer(row["EDIT_TARGET_YEAR"], optional=True)
@@ -68,8 +126,11 @@ def evidence_from_edit(row):
     warnings = warning_str.split("|") if warning_str else []
     if any(len(code) > 64 or not CODE.fullmatch(code) for code in warnings):
         fail("EDIT_WARNINGS_INVALID")
+    warnings, source_tags, source_guard = _source_deduction_guard(warnings)
     record = {"year": year, "fields": values, "filing_trial_donation": trial_donation,
               "format": row["EDIT_FORMAT"], "warnings": warnings,
+              "source_guard_tags": source_tags,
+              "source_deduction_guard": source_guard,
               "municipality_hint": {"class": row["EDIT_MUNI_CLASS"]}}
     return record, target
 
@@ -298,7 +359,13 @@ def recalculate_file(source: Path, destination: Path):
             reason = "EDIT_INPUT_REVIEW_REQUIRED"
             if evidence is not None:
                 try:
+                    if "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT" in evidence["warnings"]:
+                        fail("EDIT_SOURCE_REIMPORT_REQUIRED")
                     total = reconstruct_total(evidence, target_year)
+                    source_hold = source_deduction_hold(evidence)
+                    if source_hold is not None:
+                        total = None
+                        reason = source_hold
                 except ValueError as exc:
                     candidate = str(exc)
                     reason = (candidate if len(candidate) <= 64 and

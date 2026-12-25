@@ -93,10 +93,56 @@ def year_order_diagnostic_warnings_clear(value):
                not code.startswith(fatal_prefixes) for code in value.split("|"))
 
 
-def pack_editor_source(evidence, target_year):
+SOURCE_DEDUCTION_HOLDS = {
+    "MORTGAGE_LIFE_PREMIUM_REVIEW",
+    "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
+}
+SOURCE_GUARD_PREFIX = "EDITOR_ORIG_"
+SOURCE_GUARD_SENTINEL = "INVALID_EDITOR_ORIG_GUARD_V1"
+
+
+def _printed_amount_token(fields, key):
+    if key not in fields:
+        return "MISSING"
+    value = fields[key]
+    if type(value) is not int or not 0 <= value <= 10**12:
+        return "INVALID"
+    return str(value)
+
+
+def source_deduction_guard_tags(evidence, source_reason):
+    """Store printed values as provenance, not as editable deductions."""
+    if source_reason not in SOURCE_DEDUCTION_HOLDS:
+        return []
+    fields = evidence.get("fields") or {}
+    return [
+        SOURCE_GUARD_SENTINEL,  # older editor executables must fail closed
+        SOURCE_GUARD_PREFIX + "V1",
+        SOURCE_GUARD_PREFIX + "YEAR_" + (
+            str(evidence["year"]) if type(evidence.get("year")) is int
+            and evidence["year"] in (2025, 2026) else "INVALID"),
+        SOURCE_GUARD_PREFIX + "G06_" + _printed_amount_token(fields, "deductions_reference"),
+        SOURCE_GUARD_PREFIX + "G27_" + _printed_amount_token(fields, "life_deduction_reference"),
+        SOURCE_GUARD_PREFIX + "REASON_" + source_reason,
+    ]
+
+
+def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
     """Whitelisted, source-annotated inputs; never original PDF or address."""
     fields = evidence.get("fields") or {}
     hint = evidence.get("municipality_hint") or {}
+    warnings = evidence.get("warnings", [])
+    prior_tags = evidence.get("source_guard_tags")
+    if not isinstance(warnings, list) or any(
+            isinstance(warning, str) and (warning.upper().startswith(SOURCE_GUARD_PREFIX)
+                or warning.upper() == SOURCE_GUARD_SENTINEL) for warning in warnings):
+        codes = "INVALID_EDITOR_WARNING_METADATA"
+    elif prior_tags is not None:
+        # Only the manual wire parser may supply already captured tags.
+        codes = editor_warning_codes(warnings + prior_tags)
+    else:
+        codes = editor_warning_codes(
+            warnings + source_deduction_guard_tags(evidence, source_hold_reason))
     return {
         **{"EDIT_SOURCE_YEAR": evidence.get("year", ""),
            "EDIT_TARGET_YEAR": target_year,
@@ -104,7 +150,7 @@ def pack_editor_source(evidence, target_year):
             if hint.get("class") in ("STANDARD", "DESIGNATED", "SPECIAL")
             else "UNCERTAIN",
            "EDIT_FORMAT": evidence.get("format", ""),
-           "EDIT_WARNINGS": editor_warning_codes(evidence.get("warnings", []))},
+           "EDIT_WARNINGS": codes},
         **{"EDIT_" + key.upper(): ("" if key == "trial_donation" else fields.get(key, ""))
            for key in EDIT_FIELDS},
     }
@@ -368,7 +414,9 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                 row["RECIPIENT_NAME_HEX"] = result.get("recipient_name_hex", "")
                 row["FILING_LIMIT"] = ""
                 row.update({key: "" for key in FILING_TRIAL_COLUMNS})
-                row.update(pack_editor_source(result, target_year))
+                row.update(pack_editor_source(
+                    result, target_year, source_hold_reason=(
+                        reference.get("reason") if reference["status"] == "HOLD" else None)))
                 if reference["status"] == "AUTO_REFERENCE":
                     row["SALARY_INCOME"] = reference["salary_income"]
                     row["REFERENCE_LIMIT"] = reference["limit"]

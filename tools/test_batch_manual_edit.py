@@ -51,6 +51,85 @@ class BatchManualEditTests(unittest.TestCase):
             writer.writerows(rows)
         return input_file, output
 
+    def test_imported_printed_deduction_hold_survives_recalculation(self):
+        from unittest.mock import patch
+        from test_source_salary_high_adjustment import make
+        from withholding_reader import finish
+        from automatic_slip_reference import make_automatic_reference
+        from bulk_salary_only import all_page_rows, EDIT_COLUMNS
+        def read(delta):
+            item = make(2026, 9_000_000, 0)
+            return finish(2026, {**item["fields"], **delta}, "STRUCTURED_JSON")
+        clean = read({})
+        g27 = read({"life_deduction_reference": 5000})
+        g06 = read({"deductions_reference": 1825000, "income_tax_withheld": 630400})
+        repair = read({"deductions_reference": 1825000, "income_tax_withheld": 630400,
+                       "life_deduction_reference": 5000})
+        with patch("withholding_reader.pdf_page_count", return_value=4), \
+             patch("withholding_reader.extract", side_effect=[clean, g27, g06, repair]):
+            imported = all_page_rows(Path("synthetic.pdf"), 2026)
+        self.assertEqual([r["REASON"] for r in imported],
+            ["AUTO_SOURCE_ASSUMPTION", "MORTGAGE_LIFE_PREMIUM_REVIEW",
+             "MORTGAGE_DEDUCTION_DETAIL_REVIEW", "MORTGAGE_LIFE_PREMIUM_REVIEW"])
+        rows = [{"PAGE": r["PAGE"], "RECIPIENT_NAME_HEX": "", **{k:r[k] for k in EDIT_COLUMNS}} for r in imported]
+        original_tags = [r["EDIT_WARNINGS"] for r in rows]
+        self.assertIn("INVALID_EDITOR_ORIG_GUARD_V1", original_tags[1])
+        self.assertIn("EDITOR_ORIG_G27_5000", original_tags[1])
+        self.assertIn("EDITOR_ORIG_G06_1825000", original_tags[2])
+        self.assertIn("EDITOR_ORIG_G27_MISSING", original_tags[2])
+        inp, out = self.make_files(rows)
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            result = list(csv.DictReader(stream, delimiter="	"))
+        self.assertEqual([r["STATUS"] for r in result], ["PROVISIONAL","HOLD","HOLD","HOLD"])
+        self.assertEqual([r["EDIT_WARNINGS"] for r in result], original_tags)
+        for held in result[1:]:
+            self.assertEqual(held["REFERENCE_LIMIT"], "")
+            self.assertEqual(held["FILING_LIMIT"], "")
+            self.assertTrue(all(held[k] == "" for k in held if k.startswith("R_")))
+        self.assertEqual(result[1]["SOURCE_TAX"], "631400")
+        # Genuine input correction reaches both independently preserved printed amounts.
+        rows[3]["EDIT_LIFE_NEW"] = 5000
+        inp, out = self.make_files(rows)
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            result = list(csv.DictReader(stream, delimiter="	"))
+        self.assertEqual(result[3]["STATUS"], "PROVISIONAL", result[3])
+        self.assertEqual(result[3]["REASON"], "EDIT_SCENARIO")
+        self.assertEqual(result[3]["EDIT_WARNINGS"], original_tags[3])
+        self.assertEqual(result[3]["SOURCE_TAX"], "630400")
+        self.assertEqual(result[3]["TOTAL_DEDUCTIONS"], "1825000")
+        # A later edit back to the inconsistent inputs cannot erase provenance.
+        roundtrip = [{k:r[k] for k in INPUT_COLUMNS} for r in result]
+        roundtrip[3]["EDIT_LIFE_NEW"] = ""
+        inp, out = self.make_files(roundtrip)
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            again = list(csv.DictReader(stream, delimiter="	"))
+        self.assertEqual(again[3]["STATUS"], "HOLD")
+        self.assertEqual(again[3]["EDIT_WARNINGS"], original_tags[3])
+
+    def test_malformed_source_provenance_and_legacy_hold_are_fail_closed(self):
+        from bulk_salary_only import source_deduction_guard_tags
+        item = source()
+        item["fields"].update(deductions_reference=1670000, life_deduction_reference=5000)
+        tags = source_deduction_guard_tags(item, "MORTGAGE_LIFE_PREMIUM_REVIEW")
+        variants = [
+            tags[:-1], tags[1:], tags + [tags[1]],
+            [*tags[:3], "EDITOR_ORIG_G06_01", *tags[4:]],
+            [*tags[:2], "EDITOR_ORIG_YEAR_2025", *tags[3:]],
+            ["INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"],
+        ]
+        rows = [data_row(i + 1, item) for i in range(len(variants))]
+        for row, bad in zip(rows, variants):
+            row["EDIT_WARNINGS"] = "|".join(bad)
+        inp, out = self.make_files(rows)
+        recalculate_file(inp, out)
+        with out.open(encoding="ascii", newline="") as stream:
+            result = list(csv.DictReader(stream, delimiter="	"))
+        self.assertTrue(all(r["STATUS"] == "HOLD" and not r["REFERENCE_LIMIT"] for r in result))
+        self.assertEqual(result[-1]["REASON"], "EDIT_SOURCE_REIMPORT_REQUIRED")
+
     def test_both_tax_modes_and_derived_total_are_independent_per_person(self):
         rows = [data_row(1, source()), data_row(2, source(mortgage=True))]
         input_file, output = self.make_files(rows)

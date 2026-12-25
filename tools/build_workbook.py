@@ -605,7 +605,7 @@ def build(source, output, *, integration_review=False):
         batch.column_dimensions[col].width = width
     # L:S numerical trace is included in the sort/filter range to prevent
     # a name/amount/trace mismatch when Excel sorts by surname.
-    for letter in "LMNOPQRS":
+    for letter in "LMNOPQRSX":
         batch.column_dimensions[letter].hidden = True
     for line, note_text, height in (
         (1, "源泉徴収票｜一括計算（給与所得のみ・ワンストップ／確定申告の両方式）", 29),
@@ -672,7 +672,8 @@ def build(source, output, *, integration_review=False):
         batch[f"{letter}5"].alignment = Alignment(wrap_text=True, vertical="center")
     batch.row_dimensions[5].height = 34
     batch.freeze_panes = "C6"
-    batch.auto_filter.ref = "A5:W105"  # move trace with person on sort
+    batch["X5"] = "原票照合情報（内部・編集不可）"
+    batch.auto_filter.ref = "A5:X105"  # move trace/provenance with person on sort
     batch.sheet_properties.pageSetUpPr.fitToPage = True
     batch.page_setup.fitToWidth = 1
     batch.page_setup.fitToHeight = 0
@@ -682,7 +683,7 @@ def build(source, output, *, integration_review=False):
     batch.print_title_rows = "1:5"
     for row in range(6, 106):
         batch.row_dimensions[row].height = 21
-        for col in range(1, 24):
+        for col in range(1, 25):
             cell = batch.cell(row=row, column=col)
             cell.protection = Protection(locked=True)
             if col in (4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23):
