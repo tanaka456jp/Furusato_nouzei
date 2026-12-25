@@ -762,6 +762,16 @@ jobs:
           $timer=[Diagnostics.Stopwatch]::StartNew()
           powershell.exe -NoProfile -NonInteractive -File .\tools\test_salary_source_free_excel.ps1 -FixtureDirectory $fixtures -IntegratedWorkbook $book
           if ($LASTEXITCODE -ne 0) { throw 'INTEGRATION_SALARY_PARITY_HOLD' }
+          # Child host has exited; allow asynchronous Excel shutdown, without killing processes.
+          $parityShutdownDeadline = [DateTime]::UtcNow.AddSeconds(60)
+          while (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) {
+            if ([DateTime]::UtcNow -ge $parityShutdownDeadline) {
+              Write-Host 'INTEGRATION_SALARY_EXCEL_SHUTDOWN_TIMEOUT'
+              throw 'INTEGRATION_EXCEL_BUSY_HOLD'
+            }
+            Start-Sleep -Seconds 2
+          }
+          Write-Host 'INTEGRATION_SALARY_EXCEL_IDLE'
           if ((Get-FileHash -LiteralPath $book -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw 'INTEGRATION_XLSM_CHANGED_HOLD' }
           if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) { throw 'INTEGRATION_EXCEL_BUSY_HOLD' }
           powershell.exe -NoProfile -NonInteractive -File .\tools\test_direct_taxable_excel_research.ps1 -FixtureDirectory $fixtures -IntegratedWorkbook $book
