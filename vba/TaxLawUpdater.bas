@@ -812,6 +812,10 @@ End Function
 ' back to the EXE. Never transfer formulas, PDF text, or source paths.
 Private Function EncodeRecipientForBatch(ByVal candidate As String) As String
     Dim idx As Long, cp As Long, encoded As String
+    ' The exact unread label is a display placeholder, not a recipient name.
+    ' Python's name decoder intentionally rejects its encoded literal; blank
+    ' HEX is the canonical unknown wire value. No guessed name is introduced.
+    If StrComp(candidate, "氏名未判読", vbBinaryCompare) = 0 Then Exit Function
     If Len(candidate) < 1 Or Len(candidate) > 40 Then _
         Err.Raise vbObjectError + 460, , "氏名の文字数を確認してください。"
     For idx = 1 To Len(candidate)
@@ -928,6 +932,7 @@ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
             Err.Raise vbObjectError + 469, , "原票ページと編集行が不一致です。"
         If editor.Cells(index + 5, 1).HasFormula Then _
             Err.Raise vbObjectError + 470, , "氏名に数式を入力できません。"
+        CheckBatchEditorIdentity summary, editor, index + 5, index
         sourceMeta = BatchSourceMetadataForEdit(summary, index + 5, _
             BatchEditedValue(editor.Cells(index + 5, 7), 5))
     Next index
@@ -1247,6 +1252,15 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
         ReDim record(1 To 55)
         record(1) = "氏名未判読"
         If withName Then record(1) = DecodeRecipientNameForBatch(CStr(pieces(18)))
+        If expectedCount > 0 Then
+            ' Canonical HEX is nonempty for a real name, empty only for the
+            ' exact unread placeholder. Later compare to the current editor.
+            ' A missing name for a named row therefore still fails closed.
+            If Not withName Or Not withEdit Then _
+                Err.Raise vbObjectError + 483, , "再計算結果の氏名情報を確認できません。"
+            If StrComp(CStr(pieces(18)), EncodeRecipientForBatch(CStr(record(1))), vbBinaryCompare) <> 0 Then _
+                Err.Raise vbObjectError + 483, , "再計算結果の氏名符号が不正です。"
+        End If
         For col = 1 To 8
             record(col + 1) = ParseBatchNumber(CStr(pieces(col - 1)), _
                                           (col > 1 And status = "HOLD") Or _
@@ -1409,6 +1423,13 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
     If expectedCount > 0 Then
         For index = 1 To rows.Count
             record = rows.Item(index)
+            ' The name is intentionally editable, but a reader result may not
+            ' substitute another person's name for the submitted row.
+            If Not withEdit Or Not withName Then _
+                Err.Raise vbObjectError + 483, , "再計算結果の原票番号・氏名を確認できません。"
+            CheckBatchEditorIdentity target, editor, index + 5, index
+            If StrComp(CStr(record(1)), CStr(editor.Cells(index + 5, 1).Value2), vbBinaryCompare) <> 0 Then _
+                Err.Raise vbObjectError + 483, , "再計算結果の氏名が編集行と不一致です。"
             If target.Cells(index + 5, 24).HasFormula Then _
                 Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
             snapshot = CStr(target.Cells(index + 5, 24).Value2)
@@ -2364,9 +2385,28 @@ Private Sub ResetSeparateInputs(ByVal home As Worksheet)
     If CStr(home.Range("A71").Value2) = "詳細設定 | 税額控除（該当なしは0）" Then home.Range("D72:D77").Value2 = 0
 End Sub
 
+Private Sub CheckBatchEditorIdentity(ByVal overview As Worksheet, ByVal editor As Worksheet, _
+        ByVal row As Long, ByVal page As Long)
+    Dim nameHex As String
+    If page < 1 Or page > 100 Or row <> page + 5 Then _
+        Err.Raise vbObjectError + 482, , "原票番号と編集行が不一致です。再取込してください。"
+    If overview.Cells(row, 2).HasFormula Or editor.Cells(row, 2).HasFormula Or _
+       editor.Cells(row, 1).HasFormula Then _
+        Err.Raise vbObjectError + 482, , "原票番号・氏名に数式を使用できません。"
+    If Not IsNumeric(overview.Cells(row, 2).Value2) Or Not IsNumeric(editor.Cells(row, 2).Value2) Then _
+        Err.Raise vbObjectError + 482, , "原票番号と編集行を確認してください。"
+    If CDbl(overview.Cells(row, 2).Value2) <> CDbl(page) Or _
+       CDbl(editor.Cells(row, 2).Value2) <> CDbl(page) Then _
+        Err.Raise vbObjectError + 482, , "原票番号と編集行が不一致です。再取込してください。"
+    ' Names may be corrected by the user; use the existing strict encoder
+    ' rather than requiring equality to the old overview's displayed name.
+    nameHex = EncodeRecipientForBatch(CStr(editor.Cells(row, 1).Value2))
+End Sub
+
 Private Function BatchPersonRow(ByVal page As Long) As Long
-    Dim sheet As Worksheet, r As Long, found As Long
+    Dim sheet As Worksheet, overview As Worksheet, r As Long, found As Long
     Set sheet = ThisWorkbook.Worksheets("一括入力修正")
+    Set overview = ThisWorkbook.Worksheets("一括計算一覧")
     If page < 1 Or page > 100 Then _
         Err.Raise vbObjectError + 482, , "原票番号が範囲外です。"
     For r = 6 To 105
@@ -2378,6 +2418,7 @@ Private Function BatchPersonRow(ByVal page As Long) As Long
         End If
     Next r
     If found = 0 Then Err.Raise vbObjectError + 482, , "修正欄がありません。再取込してください。"
+    CheckBatchEditorIdentity overview, sheet, found, page
     BatchPersonRow = found
 End Function
 
@@ -2390,19 +2431,23 @@ Private Sub TransferBatchNumber(ByVal target As Range, ByVal raw As String)
 End Sub
 
 Private Sub LoadBatchPersonForSimulation(ByVal page As Long)
-    Dim editor As Worksheet, home As Worksheet, extra As Worksheet
+    Dim editor As Worksheet, home As Worksheet, extra As Worksheet, overview As Worksheet
     Dim r As Long, i As Long, raw(1 To 33) As String, personName As String
     Dim srcYear As Long, targetYear As Long, entry As Variant, pair As Variant
     Dim estimatedTax As Variant
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
     Set home = ThisWorkbook.Worksheets("操作画面")
     Set extra = ThisWorkbook.Worksheets("例外・分離課税")
+    Set overview = ThisWorkbook.Worksheets("一括計算一覧")
     r = BatchPersonRow(page)
     personName = CStr(editor.Cells(r, 1).Value2)
     ' Validate the whole source row before mutating any single-person input.
     For i = 1 To 33
         raw(i) = BatchEditedValue(editor.Cells(r, i + 2), i)
     Next i
+    ' The individual handoff must not bypass the import-time warning binding.
+    ' Preserve legacy re-import warning and all existing review boundaries.
+    raw(5) = BatchSourceMetadataForEdit(overview, r, raw(5))
     If (raw(1) <> "2025" And raw(1) <> "2026") Or _
        (raw(2) <> "2025" And raw(2) <> "2026") Then _
         Err.Raise vbObjectError + 482, , "原票年・試算年を確認してください。"
@@ -2474,9 +2519,12 @@ Public Sub SimulateSelectedBatchPerson()
     If ActiveSheet.Name <> "一括計算一覧" And ActiveSheet.Name <> "一括入力修正" Then Exit Sub
     If ActiveCell.Row < 6 Or ActiveCell.Row > 105 Then _
         Err.Raise vbObjectError + 482, , "一覧で試算対象者の行をクリックしてください。"
+    If ActiveSheet.Cells(ActiveCell.Row, 2).HasFormula Then _
+        Err.Raise vbObjectError + 482, , "原票番号に数式を使用できません。"
     raw = ActiveSheet.Cells(ActiveCell.Row, 2).Value2
     If Not IsNumeric(raw) Then Err.Raise vbObjectError + 482, , "対象者の行を選択してください。"
-    If CDbl(raw) <> Fix(CDbl(raw)) Then Err.Raise vbObjectError + 482, , "原票番号が不正です。"
+    If CDbl(raw) <> Fix(CDbl(raw)) Or CDbl(raw) <> CDbl(ActiveCell.Row - 5) Then _
+        Err.Raise vbObjectError + 482, , "原票番号と選択行が不一致です。"
     page = CLng(raw)
     r = BatchPersonRow(page)
     Set editor = ThisWorkbook.Worksheets("一括入力修正")

@@ -271,6 +271,29 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn('If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then', vb)
         self.assertIn('target.Range("A6:V105").ClearContents', vb)
         self.assertIn('BatchSourceMetadataForEdit(summary, index + 5', vb)
+        # Front-end row identity must be validated before starting a reader
+        # or resetting a single-person case. Names can be explicitly corrected.
+        serializer = vb.split("Private Function WriteBatchEditorInputFile(", 1)[1].split("End Function", 1)[0]
+        self.assertLess(serializer.index("CheckBatchEditorIdentity summary, editor"), serializer.index("Set file = fso.CreateTextFile"))
+        result = vb.split("Public Function LoadBatchFromTsv(", 1)[1].split("End Function", 1)[0]
+        self.assertLess(result.index("CheckBatchEditorIdentity target, editor"), result.index("target.Unprotect"))
+        self.assertLess(result.index("StrComp(CStr(record(1)), CStr(editor.Cells"), result.index("target.Unprotect"))
+        self.assertLess(result.index("StrComp(CStr(pieces(18)), EncodeRecipientForBatch(CStr(record(1)))"), result.index("target.Unprotect"))
+        identity = vb.split("Private Sub CheckBatchEditorIdentity(", 1)[1].split("End Sub", 1)[0]
+        for exact in ("row <> page + 5", "overview.Cells(row, 2).HasFormula", "editor.Cells(row, 2).HasFormula",
+                      "editor.Cells(row, 1).HasFormula", "CDbl(overview.Cells(row, 2).Value2) <> CDbl(page)",
+                      "CDbl(editor.Cells(row, 2).Value2) <> CDbl(page)", "EncodeRecipientForBatch(CStr(editor.Cells"):
+            self.assertIn(exact, identity)
+        single = vb.split("Private Sub LoadBatchPersonForSimulation(", 1)[1].split("End Sub", 1)[0]
+        self.assertLess(single.index("raw(5) = BatchSourceMetadataForEdit"), single.index("ResetSingleCaseInputs"))
+        self.assertIn('extra.Range("B32").Value2 = Replace(raw(5), "|", ";")', single)
+        self.assertIn("CheckBatchEditorIdentity overview, sheet, found, page", vb)
+        encoder = vb.split("Private Function EncodeRecipientForBatch(", 1)[1].split("End Function", 1)[0]
+        self.assertIn('If StrComp(candidate, "氏名未判読", vbBinaryCompare) = 0 Then Exit Function', encoder)
+        self.assertLess(encoder.index('StrComp(candidate, "氏名未判読"'), encoder.index("For idx = 1 To Len(candidate)"))
+        selected = vb.split("Public Sub SimulateSelectedBatchPerson()", 1)[1].split("End Sub", 1)[0]
+        self.assertLess(selected.index("CDbl(ActiveCell.Row - 5)"), selected.index("r = BatchPersonRow(page)"))
+        self.assertIn("ActiveSheet.Cells(ActiveCell.Row, 2).HasFormula", selected)
         self.assertIn('oldSourceMeta = target.Range("X6:X105").Value2', vb)
         self.assertIn('target.Range("X6:X105").Value2 = oldSourceMeta', vb)
         self.assertIn('If expectedCount = 0 Then target.Cells(index + 5, 24).Value2', vb)
