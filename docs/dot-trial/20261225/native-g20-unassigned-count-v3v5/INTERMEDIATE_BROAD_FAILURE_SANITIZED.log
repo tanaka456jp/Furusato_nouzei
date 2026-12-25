@@ -1,0 +1,59 @@
+....F.....................................E..E...................................................................
+======================================================================
+ERROR: test_special_relative_vba_bridge_contract (test_withholding_reader.WithholdingTest.test_special_relative_vba_bridge_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-stage>/tools/test_withholding_reader.py", line 1142, in test_special_relative_vba_bridge_contract
+    code=(root/"vba"/"TaxLawUpdater.bas").read_text(encoding="utf-8")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-stage>/vba/TaxLawUpdater.bas'
+
+======================================================================
+ERROR: test_vba_skips_warning_metadata_for_numeric_import (test_withholding_reader.WithholdingTest.test_vba_skips_warning_metadata_for_numeric_import)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-stage>/tools/test_withholding_reader.py", line 795, in test_vba_skips_warning_metadata_for_numeric_import
+    code = (Path(__file__).resolve().parents[1] / "vba" / "TaxLawUpdater.bas").read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<isolated-stage>/vba/TaxLawUpdater.bas'
+
+======================================================================
+FAIL: test_two_up_pdf_mixed_deductions_and_hold (test_withholding_reader.TwoUpLayoutTest.test_two_up_pdf_mixed_deductions_and_hold) (slot=3)
+Six invented slips: independently calculated caps and fail-closed cases.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<isolated-stage>/tools/test_withholding_reader.py", line 1438, in test_two_up_pdf_mixed_deductions_and_hold
+    self.assertEqual(result["fields"], fields)
+AssertionError: {'sal[109 chars]00, 'social_insurance': 363000, 'life_deductio[86 chars]0000} != {'sal[109 chars]00, 'basic_reference': 1040000, 'social_insura[106 chars]0000}
+  {'basic_reference': 1040000,
+   'deductions_reference': 1478000,
+   'income_tax_withheld': 67000,
+   'life_deduction_reference': 75000,
+   'life_new': 100000,
+   'medical_care': 20000,
+   'salary_gross': 4040000,
+   'salary_reference': 2792000,
+-  'social_insurance': 363000}
+?                            ^
+
++  'social_insurance': 363000,
+?                            ^
+
++  'under16_count': 1}
+
+----------------------------------------------------------------------
+Ran 113 tests in 390.564s
+
+FAILED (failures=1, errors=2)
