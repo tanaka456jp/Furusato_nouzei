@@ -1,0 +1,27 @@
+{
+  "base": "93710d12d659fbfbee47a71571d64e13a0a75313",
+  "files": {
+    "tools/two_up_withholding.py": {
+      "old": "77fe0ddf24c121ed4871b71e58259e3bad02e671",
+      "new": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "bytes": 61394
+    },
+    "tools/withholding_reader.py": {
+      "old": "a0535d0a2d280cb2d7f2f81b1b03d2c0e404d30e",
+      "new": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "bytes": 61048
+    },
+    "tools/test_terminal_single_spread.py": {
+      "old": null,
+      "new": "f9a5cf751020763f219e1cc8fe289a0e0531bf2a",
+      "bytes": 10579
+    },
+    "tools/test_withholding_reader.py": {
+      "old": "7ff6293f354a5465b3affd9338bf3f1c5d29848b",
+      "new": "73fa76b90fa4059bdf97206d38e723dd3ebedcaa",
+      "bytes": 88164
+    }
+  },
+  "patch_sha256": "886280d56fe59141ae573a872da6cc2c306272a797ec17373c657f5079659fb2",
+  "patch_bytes": 24255
+}

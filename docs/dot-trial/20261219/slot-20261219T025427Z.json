@@ -1,0 +1,64 @@
+{
+  "scheduled_for": "2026-12-19T02:54:27Z",
+  "observed_at": "2026-12-19T02:56:11.489Z",
+  "outcome": "REVIEW_ONLY",
+  "operation": "pin-excel-acceptance-blockers",
+  "source_ref": "9bce28acd4fc6551ce3e94c496db94b58c26b289",
+  "source_pr_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "upstream_workflow_blob": "7c78fb49501e9324ef183c193af1c1e3f91cf8b6",
+  "fixed_historical_run": {
+    "id": 50263773882,
+    "attempt": 1,
+    "head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+    "jobs": [
+      {
+        "id": 155028607022,
+        "name": "static",
+        "status": "success",
+        "failed": [],
+        "skipped": 0
+      },
+      {
+        "id": 155028607751,
+        "name": "document_reader",
+        "status": "success",
+        "failed": [],
+        "skipped": 0
+      },
+      {
+        "id": 155028608012,
+        "name": "windows_compat",
+        "status": "success",
+        "failed": [],
+        "skipped": 0
+      },
+      {
+        "id": 155029962784,
+        "name": "excel",
+        "status": "failure",
+        "failed": [
+          "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)"
+        ],
+        "skipped": 14
+      },
+      {
+        "id": 155038209624,
+        "name": "ready_to_use_review",
+        "status": "skipped",
+        "failed": [],
+        "skipped": null
+      }
+    ]
+  },
+  "candidate_actions_runs": 0,
+  "observations": [
+    "Historical Excel fails at synthetic parity; ready-to-use review is skipped. The three successful sibling jobs do not establish Excel parity.",
+    "The unchanged manual dispatch conditions for Excel do not include this independent branch. No PR from this trial branch exists. Do not add a label, change a condition, create a PR, or dispatch under this trial.",
+    "The earlier $HOME rename needs actual Excel parity on the exact candidate in a separately approved route; later operator readiness, desktop display/PDF, GAS and VBAUpdater stages were not reached by the historical run."
+  ],
+  "new_tests_run": 0,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "next": "Do not repeat unchanged lookups. Advance only a distinct concrete Windows-independent issue or actual new evidence; exact-candidate Windows remains separately gated."
+}

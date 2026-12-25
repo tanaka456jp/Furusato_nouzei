@@ -1,0 +1,23 @@
+{
+  "scheduled_for": "2026-12-19T10:54:27Z",
+  "actual_work_started_utc": "2026-12-19T10:54:17.351Z",
+  "prepublish_verified_through_utc": "2026-12-19T10:55:39.191Z",
+  "source_parent": "9f3327ea3305586d27c86d9e283653f7e08efc6c",
+  "outcome": "COMPLETED",
+  "completed_stages": 3,
+  "stages": [
+    "Compared the exact fixture producer and Windows property loops. Reproduced acceptance of a missing housing input and of a replaced comparison control input in the old binder",
+    "Require exact input-cell coverage for housing and comparison, separate from the earlier required expected-output contract",
+    "Linux regression and genuine synthetic staging to both manifests verified; no native runtime, tax calculation or release claim"
+  ],
+  "linux_regression_passed": 22,
+  "linux_pipeline_passed": 1,
+  "baseline_failing_cases": 2,
+  "windows_this_slot": "NOT_RUN",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "subagents_used": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "early_stop_reason": "Distinct binder input isolation defect reproduced and fixed. Official exact Windows integrated run still fails; do not treat static review or an inert XLSM as native proof."
+}

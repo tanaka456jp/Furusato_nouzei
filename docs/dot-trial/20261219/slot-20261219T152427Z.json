@@ -1,0 +1,43 @@
+{
+  "scheduled_for": "2026-12-19T15:24:27Z",
+  "started_utc": "2026-12-19T15:24:08.248Z",
+  "prepublish_verified_utc": "2026-12-19T15:24:30.499Z",
+  "elapsed_seconds": 22.251,
+  "active_only": "NOT_MEASURED",
+  "candidates": {
+    "current_review": "99d9f784bc16d23c175c25cfb95e47d6a4697334",
+    "official_pr9": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+    "official_main": "7c502c997c2851f50398a9a2df831156c8b3ae51"
+  },
+  "latest_native": {
+    "run": 50263773882,
+    "source_only": "PASS (historical, not integrated or this candidate)",
+    "integrated": "FAIL",
+    "known_first_failure": "PowerShell reserved HOME variable collision in existing #9 evidence",
+    "this_candidate": "NOT_RUN"
+  },
+  "latest_independent": {
+    "linux": 36,
+    "pipeline": 1,
+    "scope": "previous verified slot preserved, not rerun"
+  },
+  "exclusion_gate": "Existing integrated parity step only runs for PR #9. Independent candidate not admitted under current workflow; cannot repoint PR, open a new PR, change runner settings or substitute archived PASS.",
+  "review_candidate_core_files": [
+    "tools/integrated_excel_review.py",
+    "tools/prepare_direct_taxable_excel_qa.py",
+    "tools/record_ci_acceptance.py",
+    "tools/test_ci_acceptance_receipt.py",
+    "tools/test_direct_taxable_excel_research.ps1",
+    "tools/test_integrated_fixture_binding.py",
+    "tools/test_integrated_stage_publication.py",
+    "tools/test_integrated_trial_pipeline.py",
+    "tools/test_salary_source_free_excel.ps1",
+    "tools/test_salary_source_free_home_variable.py"
+  ],
+  "outcome": "HOLD",
+  "new_tests_this_slot": "NOT_RUN",
+  "new_code": false,
+  "work_codex_delegation_count": 0,
+  "actions_dispatched": 0,
+  "next": "Keep official PR untouched; if authorized project maintainer advances an exact candidate with a valid PC1 isolation, verify actual checkout, macro-disabled workbook hash before/after, salary and direct-taxable Excel parity, and separate Reader/signing. Otherwise leave native and formal acceptance on HOLD."
+}

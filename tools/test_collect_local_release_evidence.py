@@ -2,6 +2,9 @@
 import json
 import tempfile
 import unittest
+import collect_local_release_evidence as collector
+from threading import Event, Thread, current_thread
+from unittest.mock import patch
 from pathlib import Path
 
 from collect_local_release_evidence import (
@@ -124,6 +127,94 @@ class LocalEvidenceIntakeTest(unittest.TestCase):
         self.manifest.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "MANIFEST_EXTRA_FIELDS"):
             check_local_manifest(self.manifest, HEAD)
+
+
+    def test_overlapping_collectors_do_not_lose_reviewed_gate(self):
+        gate1, gate2 = tuple(REQUIRED)[:2]
+        committing, release = Event(), Event()
+        original = collector.os.replace
+        worker_errors = []
+
+        def paused_replace(src, dst):
+            if current_thread().name == "first-collector":
+                committing.set()
+                if not release.wait(5):
+                    raise AssertionError("first writer was not released")
+            return original(src, dst)
+
+        def first_writer():
+            try:
+                record_local_evidence(self.manifest, gate1, self.sample,
+                                      REVIEWER_ROLES[gate1][0], explicitly_reviewed=True)
+            except Exception as exc:
+                worker_errors.append(exc)
+
+        with patch.object(collector.os, "replace", side_effect=paused_replace):
+            thread = Thread(target=first_writer, name="first-collector", daemon=True)
+            thread.start()
+            try:
+                self.assertTrue(committing.wait(5))
+                with self.assertRaisesRegex(ValueError, "MANIFEST_WRITE_BUSY_OR_ABANDONED"):
+                    record_local_evidence(self.manifest, gate2, self.sample,
+                                          REVIEWER_ROLES[gate2][0], explicitly_reviewed=True)
+            finally:
+                release.set()
+                thread.join(5)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(worker_errors, [])
+        stored = json.loads(self.manifest.read_text(encoding="utf-8"))["checks"]
+        self.assertEqual(set(stored), {gate1})
+        record_local_evidence(self.manifest, gate2, self.sample, REVIEWER_ROLES[gate2][0],
+                              explicitly_reviewed=True)
+        self.assertEqual(set(json.loads(self.manifest.read_text(encoding="utf-8"))["checks"]),
+                         {gate1, gate2})
+        self.assertEqual(check_local_manifest(self.manifest, HEAD)["release_decision"], "HOLD")
+
+    def test_abandoned_lock_remains_untouched(self):
+        lock = self.root / ("." + self.manifest.name + ".record.lock")
+        lock.mkdir()
+        old = self.manifest.read_bytes()
+        gate = tuple(REQUIRED)[0]
+        with self.assertRaisesRegex(ValueError, "MANIFEST_WRITE_BUSY_OR_ABANDONED"):
+            record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                  explicitly_reviewed=True)
+        self.assertTrue(lock.is_dir())
+        self.assertEqual(self.manifest.read_bytes(), old)
+
+    def test_os_failure_releases_owned_lock_without_replacing_manifest(self):
+        gate = tuple(REQUIRED)[0]
+        old = self.manifest.read_bytes()
+        with patch.object(collector.os, "replace", side_effect=OSError("fixture failure")):
+            with self.assertRaises(OSError):
+                record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                      explicitly_reviewed=True)
+        self.assertEqual(self.manifest.read_bytes(), old)
+        self.assertEqual(sorted(x.name for x in self.root.iterdir()),
+                         sorted([self.manifest.name, self.sample.name]))
+        res = record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                    explicitly_reviewed=True)
+        self.assertEqual(res["release_decision"], "HOLD")
+
+    def test_unlock_error_after_replace_requires_read_only_reconciliation(self):
+        gate = tuple(REQUIRED)[0]
+        lock = self.root / ("." + self.manifest.name + ".record.lock")
+        original = Path.rmdir
+
+        def refuse_lock_release(path):
+            if path == lock:
+                raise PermissionError("fixture failure")
+            return original(path)
+
+        with patch.object(Path, "rmdir", refuse_lock_release):
+            with self.assertRaisesRegex(ValueError, "MANIFEST_LOCK_RELEASE_HOLD_CHECK_RECORD_BEFORE_RETRY"):
+                record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                      explicitly_reviewed=True)
+        self.assertTrue(lock.is_dir())
+        self.assertIn(gate, json.loads(self.manifest.read_text(encoding="utf-8"))["checks"])
+        self.assertEqual(check_local_manifest(self.manifest, HEAD)["release_decision"], "HOLD")
+        with self.assertRaisesRegex(ValueError, "MANIFEST_WRITE_BUSY_OR_ABANDONED"):
+            record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                                  explicitly_reviewed=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "scheduled": "2026-12-20T03:54:27Z",
+  "start": "2026-12-20T03:55:11.746Z",
+  "end": "2026-12-20T03:56:49.345Z",
+  "elapsedSeconds": 98,
+  "pretestCandidate": "dc10879f30cb9cc7ee78b15bae4223c697b540d1",
+  "tests": {
+    "linux": 19,
+    "independent": 10,
+    "oldFailures": 3
+  },
+  "windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "distribution": "HOLD",
+  "actions": 0
+}

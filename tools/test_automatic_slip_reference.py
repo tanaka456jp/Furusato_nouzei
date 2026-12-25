@@ -17,8 +17,9 @@ def source(year=2025, **overrides):
               "salary_reference": 6_850_000,
               "deductions_reference": 2_871_190,
               "social_insurance": 2_183_340,
-              "income_tax_withheld": 383_900,
-              "basic_reference": 630_000}
+              # Taxable 3,978,000 -> 368,100 x 102.1%, truncated to 100 yen.
+              "income_tax_withheld": 375_800,
+              "basic_reference": 580_000 if year == 2025 else 620_000}
     fields.update(overrides)
     return {"year": year, "fields": fields, "format": "PDF_TEXT", "warnings": []}
 
@@ -47,16 +48,42 @@ class AutoReferenceTests(unittest.TestCase):
         self.assertEqual(special["status"], "AUTO_REFERENCE")
         self.assertIn("MUNICIPALITY_RATE_UNCERTAIN", special["reason"])
 
+    def test_old_fixture_conflicts_are_still_blocked_separately(self):
+        # Preserve the old mismatches as two negative controls, not a
+        # relaxed tolerance or an updated expected result for bad data.
+        for change, code in (({"basic_reference": 630000}, "MORTGAGE_BASIC_DEDUCTION_REVIEW"),
+                             ({"income_tax_withheld": 383900}, "SOURCE_TAX_NOT_RECONCILED")):
+            self.assertEqual(make_automatic_reference(source(**change), 2026),
+                             {"status": "HOLD", "reason": code})
+
     def test_numeric_trace_matches_the_same_selected_model(self):
         result = make_automatic_reference(source(), 2026)
         trace = result["report_trace"]
         self.assertEqual(trace["R_SOURCE_YEAR"], 2025)
-        self.assertEqual(trace["R_SOURCE_BASIC"], 630000)
+        self.assertEqual(trace["R_SOURCE_BASIC"], 580000)
         self.assertEqual(trace["R_SPECIAL_CAP"], trace["R_RESIDENT_LEVY"] // 5)
         self.assertGreater(trace["R_RESIDENT_TAXABLE"], 0)
         self.assertGreater(trace["R_SPECIAL_RATIO_PPM"], 0)
         self.assertEqual(trace["R_MODEL_LOCALITY"], "UNCERTAIN")
         self.assertNotIn("name", str(trace).lower())
+
+    def test_small_r8_life_reference_requires_integer_evidence(self):
+        from audit_withholding_reconciliation import progressive_income_tax
+        for premium, invalid in ((1, True), (10000, 10000.0)):
+            total = 2050000 + premium
+            taxable = (5200000 - total) // 1000 * 1000
+            withheld = progressive_income_tax(taxable) * 1021 // 100000 * 100
+            item = source(year=2026, salary_gross=7000000,
+                          salary_reference=5200000, basic_reference=670000,
+                          social_insurance=1000000, dependent_general_count=1,
+                          life_new=premium, life_deduction_reference=premium,
+                          deductions_reference=total, income_tax_withheld=withheld)
+            good = make_automatic_reference(item, 2026)
+            self.assertEqual(good["status"], "AUTO_REFERENCE", good)
+            item["fields"]["life_deduction_reference"] = invalid
+            bad = make_automatic_reference(item, 2026)
+            self.assertEqual(bad, {"status":"HOLD", "reason":"MORTGAGE_LIFE_PREMIUM_REVIEW"})
+            self.assertNotIn("limit", bad)
 
     def test_unverified_housing_is_hold_not_an_undiscounted_limit(self):
         result = make_automatic_reference(
@@ -122,6 +149,7 @@ class AutoReferenceTests(unittest.TestCase):
             salary_reference=5_200_000, basic_reference=670_000,
             social_insurance=1_000_000,
             life_new=120_000, life_deduction_reference=40_000,
+            under23_life_eligible_flag=0,  # explicitly confirmed in this synthetic ordinary case
             deductions_reference=1_710_000, income_tax_withheld=0,
             mortgage_possible_credit=300_000, mortgage_credit=270_500,
             mortgage_claim_count=1, mortgage_occupancy_year=2024)
@@ -131,6 +159,10 @@ class AutoReferenceTests(unittest.TestCase):
         self.assertEqual(
             accepted["report_trace"]["R_RESIDENT_DEDUCTIONS"], 1_458_000)
         self.assertGreater(accepted["limit"], 0)
+        unconfirmed = dict(insured, fields=dict(insured["fields"]))
+        del unconfirmed["fields"]["under23_life_eligible_flag"]
+        self.assertEqual(make_automatic_reference(unconfirmed, 2026), {
+            "status": "HOLD", "reason": "MORTGAGE_FAMILY_DEDUCTION_REVIEW"})
         # Nonreconciling the printed national deduction cannot be silently
         # mistaken for identical local and national life relief.
         insured["fields"]["life_deduction_reference"] = 39_999
@@ -246,7 +278,8 @@ class AutoReferenceTests(unittest.TestCase):
             self.assertNotIn("limit", report)
 
     def test_native_blank_g26_is_only_a_provisional_zero_hypothesis(self):
-        original = source(social_insurance=0, deductions_reference=630000)
+        original = source(social_insurance=0, deductions_reference=580000,
+                          income_tax_withheld=843800)
         original["warnings"] = ["BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW"]
         proposed = make_automatic_reference(original, 2026)
         self.assertEqual(proposed["status"], "AUTO_REFERENCE")

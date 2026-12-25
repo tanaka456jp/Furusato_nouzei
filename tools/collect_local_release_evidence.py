@@ -12,6 +12,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
+from contextlib import contextmanager
 
 from release_readiness import REQUIRED, REVIEWER_ROLES, SCHEMA, evaluate, parse_evidence_json
 
@@ -81,6 +82,25 @@ def create_local_manifest(path, head_sha):
     return evaluate(head_sha, payload)
 
 
+@contextmanager
+def _manifest_writer_lock(manifest_path):
+    """Serialize cooperating collectors; an abandoned lock stays on hold."""
+    lock = manifest_path.with_name("." + manifest_path.name + ".record.lock")
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError:
+        raise ValueError("MANIFEST_WRITE_BUSY_OR_ABANDONED") from None
+    try:
+        yield
+    finally:
+        try:
+            lock.rmdir()
+        except OSError:
+            # Replacement may already have succeeded. The operator must read
+            # the manifest before retrying and never remove a live lock.
+            raise ValueError("MANIFEST_LOCK_RELEASE_HOLD_CHECK_RECORD_BEFORE_RETRY") from None
+
+
 def record_local_evidence(manifest_path, gate, evidence_path, reviewer_role, *,
                           explicitly_reviewed=False):
     if not explicitly_reviewed:
@@ -93,28 +113,29 @@ def record_local_evidence(manifest_path, gate, evidence_path, reviewer_role, *,
     evidence_path = _safe_private_path(evidence_path)
     if evidence_path == manifest_path:
         raise ValueError("SELF_REFERENTIAL_EVIDENCE")
-    current = _read_manifest(manifest_path)
-    if gate in current["checks"]:
-        raise ValueError("GATE_ALREADY_RECORDED_USE_NEW_REVIEW")
-    digest = _sha256(evidence_path)
-    current["checks"][gate] = {
-        "status": "REVIEWED", "sha256": digest,
-        "reviewer_role": reviewer_role, "head_sha": current["head_sha"],
-    }
-    # Do not use untrusted evidence contents or filenames in the manifest.
-    output = (json.dumps(current, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if len(output) > MAX_MANIFEST_BYTES:
-        raise ValueError("MANIFEST_OVER_LIMIT")
-    # Rewrite atomically only after full validation.
-    fd, temp = tempfile.mkstemp(prefix=".furusato_review_", dir=manifest_path.parent)
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(output)
-        os.replace(temp, manifest_path)
-    finally:
-        if os.path.exists(temp):
-            os.unlink(temp)
-    return evaluate(current["head_sha"], current)
+    with _manifest_writer_lock(manifest_path):
+        current = _read_manifest(manifest_path)
+        if gate in current["checks"]:
+            raise ValueError("GATE_ALREADY_RECORDED_USE_NEW_REVIEW")
+        digest = _sha256(evidence_path)
+        current["checks"][gate] = {
+            "status": "REVIEWED", "sha256": digest,
+            "reviewer_role": reviewer_role, "head_sha": current["head_sha"],
+        }
+        # Do not use untrusted evidence contents or filenames in the manifest.
+        output = (json.dumps(current, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        if len(output) > MAX_MANIFEST_BYTES:
+            raise ValueError("MANIFEST_OVER_LIMIT")
+        # Rewrite atomically only after full validation.
+        fd, temp = tempfile.mkstemp(prefix=".furusato_review_", dir=manifest_path.parent)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(output)
+            os.replace(temp, manifest_path)
+        finally:
+            if os.path.exists(temp):
+                os.unlink(temp)
+        return evaluate(current["head_sha"], current)
 
 
 def check_local_manifest(path, head_sha):

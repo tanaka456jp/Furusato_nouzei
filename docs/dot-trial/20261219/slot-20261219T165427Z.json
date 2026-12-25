@@ -1,0 +1,21 @@
+{
+  "scheduled_for": "2026-12-19T16:54:27Z",
+  "actual_work_started_utc": "2026-12-19T16:53:07.863Z",
+  "prepublish_verified_through_utc": "2026-12-19T16:54:20.010Z",
+  "prepublish_wall_seconds": 72.147,
+  "parent": "93298ee6d06ad6adbbff60aebaaee6a1f9881167",
+  "official_pr9": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "PASS_LINUX_ONLY",
+  "change": "Check sampled formula cells on all four required research sheets before binding. Reject a values-only substituted anchor, without asserting formula content, full coverage, or actual calculation.",
+  "old_unexpected_bind_reproduced": true,
+  "linux_binding_tests": 40,
+  "linux_synthetic_pipeline": 1,
+  "windows_excel": "NOT_RUN",
+  "real_data": "NOT_READ",
+  "tax_formula_change": false,
+  "runner_dispatches": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "release": "HOLD",
+  "next": "Actual integrated PR9 Excel run remains failed at the PowerShell HOME collision until a permitted exact-candidate rerun. Do not turn formula-presence checks into evidence of correct recalculation."
+}

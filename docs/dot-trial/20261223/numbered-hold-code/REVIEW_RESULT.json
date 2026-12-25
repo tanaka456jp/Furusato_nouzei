@@ -1,0 +1,26 @@
+{
+  "review": "REVIEWED: candidate source + Linux synthetic producer + scoped old/new VBA reason-gate model only",
+  "fixed": "f32208359c7a326815767c6475f82386a5156049",
+  "base_blob": "b682f4e38e3d7a5ffe9f12c4898a59dd3190c570",
+  "candidate_blob": "25de729240000d7e3285a11ec9f88ae0f740e78c",
+  "fixed_manifest_checked": 19,
+  "two_person_real_synthetic_detector_pdfium_and_tsv_writer": {
+    "old_blocked_new_reason_gate_accepts": 6,
+    "clean_controls": 2,
+    "unaffected_normal_entire_wire_row_exact_matches": 6
+  },
+  "evaluator_and_native_v1_writer_under16_mixed_both_orders": 2,
+  "numeric_HOLD_only_exception_codes": [
+    "PDF_G26_INCLUDED_REVIEW",
+    "PDF_G46_AMOUNT_REVIEW",
+    "PDF_G47_AMOUNT_REVIEW",
+    "UNDER16_REVIEW_REQUIRED"
+  ],
+  "adversarial_code_status_comparisons": 3168,
+  "legacy_controls": 12,
+  "no_other_vba_changes": true,
+  "qt_or_excel_vba_windows_ui": "NOT_RUN",
+  "real_customer_records": "NOT_USED",
+  "actual_tax_compliance": "NOT_REVIEWED",
+  "full_VBA_batch_acceptance": "NOT_RUN; model evaluates reason gate and verifies unchanged surrounding source only"
+}

@@ -1,0 +1,19 @@
+{
+  "slot": "2026-12-20T05:54:27Z",
+  "start": "2026-12-20T05:55:57.406Z",
+  "end": "2026-12-20T05:57:15.542Z",
+  "elapsedSeconds": 78,
+  "activeSeconds": null,
+  "prior": "26be381ee45746015afad8ef2d8270d7e34c185c",
+  "linux": 49,
+  "oldFailures": 9,
+  "independentMatrix": 156,
+  "excel": "NOT_RUN",
+  "phases": [
+    "prior reproduction",
+    "implementation",
+    "combined envelope and receipt tests",
+    "independent review"
+  ],
+  "elapsedTarget": "not met; PC1 and official PR execution outside this approved slot"
+}

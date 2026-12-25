@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from openpyxl.styles import Alignment, Font, PatternFill, Protection
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.utils import get_column_letter
 
 SPEC = json.loads((Path(__file__).resolve().parents[1] / "taxdata/separate-tax-v1.json").read_text(encoding="utf-8"))
@@ -20,16 +21,17 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     """Leave salary inputs in place and add a separate, explicitly enabled case."""
     model = book.create_sheet(MODEL)
     buckets = SPEC["buckets"]
-    bar(home, 42, "詳細設定 | 課税自治体・申告分離課税（条件限定）")
-    note(home, 43, "総所得金額は給与所得控除後等の所得です。分離所得は所得控除前・経費差引後で入力。源泉分離・申告不要・NISAは加えません。金額は円、該当なしは0です。")
+    bar(home, 42, "源泉票なし | 課税自治体・所得・分離課税（条件限定）")
+    note(home, 43, "① B44で申告分離を選択　② 左に所得控除前・経費差引後の所得（該当なしは空欄）　③ 右に税目別控除と条件を入力。源泉票入力は不要。")
+    home.row_dimensions[43].height = 48
     field("B44", "計算する案件", "給与・通常", ("給与・通常", "申告分離"))
     field("D44", "申告方式", "確定申告", ("確定申告", "ワンストップ"))
     for row, bucket in enumerate(buckets, 45):
-        field(f"B{row}", bucket[1])
+        field(f"B{row}", bucket[1], allow_blank=True)
     field("D45", "所得税の控除合計（寄附前）")
     field("D46", "住民税の所得控除合計")
     field("D47", "法定人的控除差の合計")
-    field("D48", "検算する寄附額")
+    field("D48", "検算する寄附額（任意）", allow_blank=True)
     field("D49", "適用条件", "未確認", ("未確認", "照合済", "特例あり"))
     field("D50", "分離課税の所得年", 2026, maximum=2026)
     field("D51", "住民税の課税自治体", "条例差・不明", ("標準市町村", "標準指定都市", "条例差・不明"))
@@ -37,8 +39,20 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     home["F51"].protection = Protection(locked=True)
     home.column_dimensions["F"].hidden = True
     note(home, 52, '=IF(F51="","課税自治体は対象住民税年度1月1日の住所地と条例を確認しD51で選択。", "源泉票の受給者住所からの候補："&F51&"。住民税年度1月1日の住所地・条例を確認してください。")')
-    note(home, 53, "検算対象を含む寄附金控除を除き、基礎控除を含む控除合計を税目別に入力。法定人的控除差は基礎控除5万円を含み、国税と住民税の控除合計の差とは別です。")
-    note(home, 54, "入力はブックに保存できます。修正後は自動再計算（手動時はF9）。控除配分・年税額・寄附負担を再計算します。")
+    note(home, 53, "必須：D45・D46は寄附金控除を除いた税目別所得控除合計（基礎控除を含む）、D47は法定人的控除差（合計控除額の差ではない）。D48の寄附額は任意。")
+    home.row_dimensions[53].height = 48
+    # Never copy a legacy taxable value into a pre-deduction income field.
+    old = "'例外・分離課税'!"
+    legacy_pending = "OR(" + ",".join(f'AND({old}{cell}<>"",{old}{cell}<>0)' for cell in ("B24","B26","B36")) + ")"
+    note(home, 54, f'=IF({legacy_pending},"旧入力B24・B26・B36に値があります。新入力との重複を避けるため保留します。旧値を控え、控除前所得を確認して転記後、旧欄を整理してください。","④ D49で適用条件を照合し、55～56行で状態・結果を確認。変更時は自動再計算（手動時F9）。")')
+    home.row_dimensions[54].height = 48
+    # Highlight missing/invalid required entries individually in split mode.
+    # Formula validation remains authoritative, including pasted values.
+    for addr in ("D45", "D46", "D47"):
+        home.conditional_formatting.add(addr, FormulaRule(
+            formula=[f'AND($B$44="申告分離",IFERROR(OR(NOT(ISNUMBER({addr})),{addr}<0,MOD({addr},1)<>0),TRUE))'],
+            fill=PatternFill("solid", fgColor="FCE8E6"),
+            font=Font(name="Yu Gothic", color="A4242D", bold=True)))
     home["A55"] = "詳細設定の状態"
     home["B55"] = f"='{MODEL}'!B2"
     home["B55"].alignment = Alignment(wrap_text=True, vertical="center")
@@ -47,7 +61,7 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     home["A56"] = "寄附目安（千円刻み）"
     home["B56"] = f'=IF(\'{MODEL}\'!B2="計算可能",\'{MODEL}\'!B12,"")'
     home["C56"] = "入力寄附の自己負担"
-    home["D56"] = f'=IF(\'{MODEL}\'!B2="計算可能",\'{MODEL}\'!S{CANDIDATE},"")'
+    home["D56"] = f"""=IF(AND('{MODEL}'!B2="計算可能",ISNUMBER(D48)),'{MODEL}'!S{CANDIDATE},"")"""
     labels = ("所得区分", "控除配分 国税／住民税", "国税課税所得", "住民税課税所得")
     for col, label in enumerate(labels, 1):
         home.cell(57, col, label)
@@ -186,6 +200,8 @@ def add_separate_tax(book, home, field, bar, note, progressive):
     model["B5"] = f'=IF({home_ref}D51="標準指定都市",4,3)'
     valid_range = f"{home_ref}B45:B51"
     deduction_range = f"{home_ref}D45:D48"
+    required_deductions = f"{home_ref}D45:D47"
+    optional_donation = f"{home_ref}D48"
     credit_range = f"{home_ref}D72:D77"
     grid_last = GRID_FIRST + (SPEC["gridMaximum"] - 3000) // SPEC["gridStep"]
     last = FIRST + len(buckets) - 1
@@ -248,10 +264,11 @@ def add_separate_tax(book, home, field, bar, note, progressive):
         f'IF({home_ref}D49<>"照合済","SAFE-TAX-013 対象外または要確認。適用条件を照合。特例ありは個別計算。",'
         f'IF(AND({home_ref}D51<>"標準市町村",{home_ref}D51<>"標準指定都市"),'
         f'"SAFE-TAX-019 自治体の条例と税率を確認。超過課税等は個別計算。",'
-        f'IF(OR(AND({home_ref}D50<>2025,{home_ref}D50<>2026),COUNT({valid_range},{deduction_range},{credit_range})<>17,'
+        f'IF(OR(AND({home_ref}D50<>2025,{home_ref}D50<>2026),COUNT({required_deductions},{credit_range})<>9,'
+        f'COUNT({valid_range},{optional_donation})<>COUNTA({valid_range},{optional_donation}),'
         f'MIN({valid_range},{deduction_range},{credit_range})<0,MAX({valid_range},{deduction_range},{credit_range})>100000000,'
         f'SUMPRODUCT(--(MOD({valid_range},1)<>0))+SUMPRODUCT(--(MOD({deduction_range},1)<>0))+SUMPRODUCT(--(MOD({credit_range},1)<>0))>0),'
-        f'"SAFE-TAX-011 要確認。所得年と全金額を確認。該当なしは0。",'
+        f'"SAFE-TAX-011 D45～D47の必須控除額・所得年・金額の整数入力を確認。所得欄と寄附額の空欄は0として扱います。",'
         f'IF(OR(B3<1000000,B3>{SPEC["maximumIncome"]},AND(B3={home_ref}B45,NOT(D2)),'
         f'AND({home_ref}B48>0,B3-{home_ref}B45>{home_ref}B48)),'
         f'"SAFE-TAX-014 対象外。所得額・配当と他の分離所得の併用を個別確認。",'
@@ -264,6 +281,15 @@ def add_separate_tax(book, home, field, bar, note, progressive):
         'IF(D14,"SAFE-TAX-022 外国税が所得税の限度を超過。残余・繰越は個別計算。",'
         'IF(D15,"SAFE-TAX-024 総合課税のみで特例割合の判定額が負。控除明細を個別確認。",'
         '"計算可能")))))))))))))),"SAFE-TAX-011 要確認。入力エラーを修正して再計算。")'
+    )
+    # Preserve all reviewed computation limits. Explain legacy conflicts and scope.
+    prior_status = model["B2"].value[1:]
+    model["B2"] = (
+        f'=IFERROR(IF(AND({home_ref}B44="申告分離",{legacy_pending}),'
+        f'"SAFE-TAX-016 旧入力B24・B26・B36が残っています。控除前所得に照合して転記後、旧入力を整理してください。",'
+        f'IF(AND({home_ref}B44="申告分離",B3>{SPEC["maximumIncome"]}),'
+        '"SAFE-TAX-014 所得合計2,350万円超は現行検証範囲外です。高額所得対応版が必要です。",'
+        + prior_status + ')),"SAFE-TAX-011 入力エラーを修正してください。")'
     )
     model["B6"] = f'=IF(AND(G{FIRST}>0,G{FIRST}-{home_ref}D47-MAX(0,B4-480000)>=0),90000-1021*LOOKUP(G{FIRST}-{home_ref}D47-MAX(0,B4-480000),{{0,1950001,3300001,6950001,9000001,18000001,40000001}},{{5,10,20,23,33,40,45}}),IF(B{FIRST+1}>0,59370,74685))'
     model["B7"] = f"={national_annual(gross_before)}"

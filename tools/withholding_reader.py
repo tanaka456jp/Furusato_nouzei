@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from datetime import date
 import csv
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
+import unicodedata
 from municipality_hint import recipient_municipality_hint, encode_municipality_name
 from recipient_name import from_e03, encode as encode_name
 
@@ -40,9 +44,12 @@ TEXT_MAP = {
     "住宅借入金等特別控除の額":"mortgage_credit",
     "住宅借入金等特別控除可能額":"mortgage_possible_credit",
     "配偶者の合計所得":"spouse_income_reference",
+    "基礎控除の額":"basic_reference",
+    "所得金額調整控除額":"income_adjustment", "所得金額調整控除の額":"income_adjustment",
     "住宅借入金等特別控除適用数":"mortgage_claim_count",
     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
 }
+STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
 AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
 YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
 DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
@@ -109,65 +116,304 @@ def detect_year(text, words=None):
     return next(iter(found)) if len(found) == 1 else None
 
 
-def extract_occupancy_year(text, words=None):
-    """Read the N01 housing-occupancy year even with reordered PDF layers.
+N01_REIWA_ANCHOR = re.compile(r"(?<![0-9０-９])[1１]回目\s*N01\s*令和\s*([0-9０-９]{1,2})(?![0-9０-９])")
+N01_MONTH_DAY = re.compile(
+    r"(?:\s*年\s*|\s+)([0-9０-９]{1,2})(?![0-9０-９])"
+    r"(?:\s*月\s*|\s+)([0-9０-９]{1,2})(?![0-9０-９])"
+)
+N01_NUMBER = re.compile(r"[0-9０-９]{1,2}")
 
-    The fallback requires Reiwa/year/month/day printed beside N01, never
-    the L01 document income year. Conflicting text/layout years are rejected.
-    """
-    matches = re.findall(r"1回目\s*N01\s*令和\s*([0-9０-９]{1,2})", text)
-    years = {2018 + int(x.translate(DIGITS)) for x in matches}
+
+def extract_occupancy_year(text, words=None, *, with_flags=False):
+    """Read an N01 year only when a complete Reiwa calendar date supports it."""
+    seen_text_years, seen_geometry_years, valid_dates = set(), set(), set()
+    invalid_date = False
+
+    def record(year, month, day):
+        nonlocal invalid_date
+        year = 2018 + int(year.translate(DIGITS))
+        try:
+            value = date(year, int(month.translate(DIGITS)), int(day.translate(DIGITS)))
+        except ValueError:
+            invalid_date = True
+            return
+        if value < date(2019, 5, 1):
+            invalid_date = True
+            return
+        valid_dates.add(value)
+
+    for match in N01_REIWA_ANCHOR.finditer(text):
+        era = match[1]
+        seen_text_years.add(2018 + int(era.translate(DIGITS)))
+        tail = N01_MONTH_DAY.match(text, match.end())
+        if tail:
+            record(era, tail[1], tail[2])
+
     words = words or []
 
     def same_row(a, b):
         return abs((a[1] + a[3] - b[1] - b[3]) / 2) <= 12
 
+    def nearest_after(anchor, row):
+        choices = sorted((word for word in words
+                          if word[4].strip() and anchor[2] < word[0] < anchor[2] + 35
+                          and same_row(row, word)),
+                         key=lambda word: word[0])
+        if not choices:
+            return None, False
+        if len(choices) > 1 and choices[1][0] <= choices[0][2]:
+            return None, True  # Overlapping glyph boxes cannot be ordered safely.
+        return choices[0], False
+
+    def date_number(anchor, row, optional_unit=None):
+        word, unclear = nearest_after(anchor, row)
+        if word is not None and word[4] == optional_unit:
+            word, unclear = nearest_after(word, row)
+        if word is not None and not N01_NUMBER.fullmatch(word[4]):
+            if word[4] in {"年", "月", "日"} or re.fullmatch(r"[GN][0-9]{2}", word[4]):
+                return None, False  # Unfilled printed unit, or next form field; never cross it.
+            return None, True  # Do not skip a garbled token to find a later digit.
+        return word, unclear
+
     for label in words:
         if label[4] != "N01":
             continue
-        for era in words:
-            if (era[4] != "令和" or not label[2] < era[0] < label[2] + 35
-                    or not same_row(label, era)):
-                continue
-            for year in words:
-                if (not re.fullmatch(r"[0-9０-９]{1,2}", year[4])
-                        or not era[2] < year[0] < era[2] + 35
-                        or not same_row(era, year)):
-                    continue
-                months = [w for w in words if re.fullmatch(r"[0-9０-９]{1,2}", w[4])
-                          and year[2] < w[0] < year[2] + 35
-                          and same_row(year, w)
-                          and 1 <= int(w[4].translate(DIGITS)) <= 12]
-                for month in months:
-                    if any(re.fullmatch(r"[0-9０-９]{1,2}", day[4])
-                           and month[2] < day[0] < month[2] + 35
-                           and same_row(month, day)
-                           and 1 <= int(day[4].translate(DIGITS)) <= 31
-                           for day in words):
-                        years.add(2018 + int(year[4].translate(DIGITS)))
-    if len(years) == 1:
-        return {"mortgage_occupancy_year": years.pop()}
-    return {}
+        era, _ = nearest_after(label, label)
+        if era is None or era[4] != "令和":
+            continue
+        year, unclear = date_number(era, label)
+        invalid_date |= unclear
+        if year is None:
+            continue
+        seen_geometry_years.add(2018 + int(year[4].translate(DIGITS)))
+        month, unclear_month = date_number(year, label, "年")
+        day, unclear_day = date_number(month, label, "月") if month else (None, False)
+        invalid_date |= unclear_month or unclear_day
+        if day is not None:
+            record(year[4], month[4], day[4])
+
+    valid_years = {value.year for value in valid_dates}
+    combined = seen_text_years | seen_geometry_years | valid_years
+    flags = []
+    if invalid_date:
+        flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID")
+    if len(combined) > 1:
+        flags.append("CONFLICT_mortgage_occupancy_year")
+    elif len(valid_dates) > 1:
+        flags.append("CONFLICT_mortgage_occupancy_date")
+    if (seen_text_years or seen_geometry_years) and not valid_years and not invalid_date:
+        flags.append("UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE")
+    result = ({"mortgage_occupancy_year": next(iter(valid_years))}
+              if len(valid_years) == 1 and not flags else {})
+    return (result, flags) if with_flags else result
 
 
-def extract_codes(words):
+G26_FUSED = re.compile(r"G26[0-9０-９,，.． \t\-−－–—…?？*＊△▲(（¥￥円/／].*")
+
+
+def _fused_g26_token(value):
+    """Recognize a native G26 code joined to amount-like or damaged ink."""
+    return G26_FUSED.fullmatch(value.strip()) is not None
+
+
+def _fused_g46_token(value):
+    # A code joined to a sign, digits or other non-label ink is not
+    # independent evidence of an amount, but still bounds its neighbour.
+    return re.fullmatch(r"G46[^A-Za-z].*", value.strip()) is not None
+
+
+G46_UNPARSED = "UNSUPPORTED_G46_UNPARSED_AMOUNT"
+G46_UNOBSERVED = "UNSUPPORTED_G46_UNOBSERVED_AMOUNT"
+G47_UNPARSED = "UNSUPPORTED_G47_UNPARSED_AMOUNT"
+
+
+def _fused_g47_token(value):
+    # The native label must be a standalone token. Alphabetic OCR
+    # disambiguation or damaged ink must not turn a printed value into
+    # a supposedly absent optional field.
+    text = value.strip()
+    return text.startswith("G47") and len(text) > 3
+
+
+_NATIVE_VALUE_SPAN = 125  # Existing rightward span of one code's value on a native page.
+
+
+def _g47_requires_global_review(value):
+    # Retain the earlier whole-page veto for a sign, number, question mark
+    # or other non-Latin ink fused to G47. A single Latin letter (e.g. O/X)
+    # is a damaged-code candidate, not an ordinary name or identifier.
+    suffix = value.strip()[3:]
+    return bool(suffix) and (len(suffix) == 1 or re.match(r"[A-Za-z]", suffix) is None)
+
+
+def _g47_shares_ink_row(word, code, ink_rows):
+    top, bottom = ink_rows.get(id(word), (word[1], word[3]))
+    code_top, code_bottom = ink_rows.get(id(code), (code[1], code[3]))
+    # Positive overlap in the rendered glyph bounds, not a midpoint distance.
+    return max(top, code_top) < min(bottom, code_bottom)
+
+
+def _native_fused_g47_anchors(words, exact, ink_rows=None):
+    """Whole-page review for damaged codes; place ordinary words locally."""
+    damaged = [word for word in words if _fused_g47_token(word[4])]
+    locators = [code for code in exact if code[4] in {"G46", "G47", "G48"}]
+    if not locators:
+        # Unsupported layout: no independent neighbourhood witness.
+        return {id(word) for word in damaged}
+    ink_rows = ink_rows or {}
+    bounded = {id(word) for word in damaged if _g47_requires_global_review(word[4])}
+    left_priority = {"G46": 3, "G47": 2, "G45": 1}
+    right_partner = {"G47", "G48"}
+    for word in damaged:
+        if id(word) in bounded:
+            continue
+        x = word[0]
+        row = [code for code in exact if _g47_shares_ink_row(word, code, ink_rows)]
+        # Equal x positions may be overlapping/ambiguous ink. Do not let
+        # PDF text traversal order hide a possible G47 review witness.
+        previous = max((c for c in row if c[0] <= x),
+                       key=lambda c: (c[0], left_priority.get(c[4], 0), c[2]), default=None)
+        following = min((c for c in row if c[0] > x),
+                        key=lambda c: (c[0], c[4] not in right_partner), default=None)
+        # A G46 label, its one value span, and the immediately following
+        # G47 cell are local evidence. An intervening exact code owns its
+        # cell; G48 and later cells are not evidence for G47.
+        if (previous is not None
+                and (previous[4] == "G46" and x <= previous[2] + 2 * _NATIVE_VALUE_SPAN
+                     or previous[4] == "G47" and x <= previous[2] + _NATIVE_VALUE_SPAN)):
+            bounded.add(id(word))
+        elif (following is not None and following[4] in right_partner
+              and following[0] - x <= _NATIVE_VALUE_SPAN
+              and (previous is None or previous[4] in {"G45", "G46", "G47"})):
+            bounded.add(id(word))
+    return bounded
+
+
+def _native_code_anchors(words, *, fused_g26_boundary, strict_native_g46, strict_native_g47,
+                         native_g47_ink_rows=None):
+    exact = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])]
+    fused_g47 = (_native_fused_g47_anchors(words, exact, native_g47_ink_rows)
+                 if strict_native_g47 else set())
+    exact_ids = {id(word) for word in exact}
+    # Preserve word order and duplicate occurrences even when boxes/text match.
+    return [word for word in words if id(word) in exact_ids or id(word) in fused_g47
+            or fused_g26_boundary and _fused_g26_token(word[4])
+            or strict_native_g46 and _fused_g46_token(word[4])]
+
+
+def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None):
+    # Unlike ordinary code lookup, inspect all native tokens in its bounded
+    # cell: a surviving digit token cannot erase a sign or unknown ink.
+    entries = sorted((w for w in words if _in_code_value_region(code, w, anchors)),
+                     key=lambda w: w[0])
+    if not entries:
+        return None, empty
+    # Preserve a separate trailing 円 label as a unit, never a missing value.
+    if len(entries) == 2 and entries[1][4] == "円":
+        entries.pop()
+    value = number(entries[0][4]) if len(entries) == 1 else None
+    return (None, unparsed) if value is None else (value, None)
+
+
+def _in_code_value_region(code, word, anchors):
+    if not code[2]+1 <= word[0] <= code[2]+_NATIVE_VALUE_SPAN:
+        return False
+    if abs((word[1]+word[3])/2 - (code[1]+code[3])/2) > 9:
+        return False
+    return not any(other[0] <= word[0] and _next_native_code_on_row(code, other)
+                   for other in anchors)
+
+
+def _next_native_code_on_row(code, other):
+    return (other is not code and code[0] < other[0]
+            and (abs(other[1]-code[1]) <= 9
+                 or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4])
+                      or _fused_g47_token(other[4]))
+                     and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
+
+
+def _lost_native_amount_flags(page, page_top, words, ink_rows):
+    """Only a uniquely anchored native value lane can veto its own field.
+
+    The object origin is a baseline, not the center of an extracted glyph.
+    Use the code's own row band, rightward span and next same-row anchor.
+    No dropped object can supply a sign, a digit, a zero, or a deduction.
+    """
+    from two_up_withholding import has_unavailable_native_text
+    anchors = _native_code_anchors(words, fused_g26_boundary=True,
+                                   strict_native_g46=True, strict_native_g47=True,
+                                   native_g47_ink_rows=ink_rows)
+    flags = []
+    for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
+                             ("G47", _fused_g47_token, G47_UNPARSED)):
+        hits = [w for w in anchors if w[4] == tag or fused(w[4])]
+        if len(hits) != 1 or hits[0][4] != tag:
+            continue  # Existing missing/duplicate/damaged-anchor rules are unchanged.
+        code = hits[0]
+        end = min((other[0] for other in anchors if _next_native_code_on_row(code, other)),
+                  default=math.inf)
+        left, right = code[2] + 1, min(end, math.nextafter(code[2] + _NATIVE_VALUE_SPAN, math.inf))
+        if left >= right:
+            continue
+        bands = [(left, code[1], right, code[3])]
+        # An accepted value can have another baseline within the same-row
+        # tolerance. Its actual word band, not only the label, owns that value.
+        accepted_words = (w for w in words if left <= w[0] < right
+                          and abs(w[1]+w[3]-code[1]-code[3]) <= 18
+                          and number(w[4]) is not None)
+        first = next(accepted_words, None)
+        if first is not None and next(accepted_words, None) is None:
+            bands.append((left, first[1], right, first[3]))
+        if has_unavailable_native_text(page, page_top, bands, amount_x_domain=(code[2], right)):
+            flags.append(flag)
+    return flags
+
+
+def g26_has_unparsed_native_text(words):
+    """An occupied native amount box must not fall back to a provisional zero."""
+    anchors = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])
+               or _fused_g46_token(word[4])]
+    return any(word[4].strip() not in {"", "円"}
+               and number(word[4]) is None
+               and _in_code_value_region(code, word, anchors)
+               for code in anchors if code[4] == "G26" for word in words)
+
+
+def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
+                  strict_native_g47=False, native_g47_ink_rows=None):
     """A value must be a *single* numeric token right of its G-code in same row."""
     out, flags = {}, []
-    anchors = [w for w in words if re.fullmatch(r"G[0-9]{2}",w[4])]
+    anchors = _native_code_anchors(words, fused_g26_boundary=fused_g26_boundary,
+                                   strict_native_g46=strict_native_g46,
+                                   strict_native_g47=strict_native_g47,
+                                   native_g47_ink_rows=native_g47_ink_rows)
+    native_amount_anchors = []
+    for enabled, tag, field, fused, unparsed, empty in (
+            (strict_native_g46, "G46", "basic_reference", _fused_g46_token, G46_UNPARSED, G46_UNOBSERVED),
+            (strict_native_g47, "G47", "income_adjustment", _fused_g47_token, G47_UNPARSED, None)):
+        matching = [code for code in anchors if enabled and (code[4] == tag or fused(code[4]))]
+        native_amount_anchors.extend(matching)
+        if not matching:
+            continue
+        if len(matching) != 1 or matching[0][4] != tag:
+            flags.append(unparsed)
+            continue
+        value, flag = _native_bounded_amount(matching[0], words, anchors,
+                                             unparsed=unparsed, empty=empty)
+        if flag:
+            flags.append(flag)
+        elif value is not None:
+            out[field] = value
     nums = [w for w in words if number(w[4]) is not None]
     for code in anchors:
+        if code in native_amount_anchors:
+            continue
         # G73 is the secondary special-relative count, not the under-16 count.
         # G20 is the correct under-16 field in both attached form years.
         key = ("special_relative_subordinate_count" if code[4] == "G73"
                else CODE_MAP.get(code[4]))
         if key is None: continue
-        choices = []
-        for w in nums:
-            if not (w[0] >= code[2]+1 and w[0] <= code[2]+125): continue
-            if abs((w[1]+w[3])/2 - (code[1]+code[3])/2)>9: continue
-            if any(a is not code and a[0]>code[0] and a[0]<w[0]
-                   and abs(a[1]-code[1])<=9 for a in anchors): continue
-            choices.append(w)
+        choices = [word for word in nums if _in_code_value_region(code, word, anchors)]
         if len(choices)!=1:
             if len(choices)>1: flags.append("AMBIGUOUS_"+key)
             continue
@@ -249,12 +495,15 @@ def pdf_slip_slots(doc):
     """Logical source indices: physical pages in order, left then right."""
     from two_up_withholding import detect
     slots = []
+    previous_pair = False
     for index in range(len(doc)):
         page = doc[index]
         try:
             text_page = page.get_textpage()
             try:
-                shifts = detect(page, text_page)
+                shifts = detect(page, text_page, terminal_after_pair=(
+                    previous_pair and index == len(doc) - 1))
+                previous_pair = shifts is not None and len(shifts) == 2
                 slots.extend((index, shift) for shift in
                              (shifts if shifts is not None else (None,)))
             finally:
@@ -272,22 +521,72 @@ def pdf_page_count(path):
         return len(pdf_slip_slots(doc))
 
 
-def pdf_words(text_page, page_top):
+def _unsafe_native_amount_glyphs(text_page, indices):
+    # Loose boxes intentionally allow PDF words to join. Check the actual
+    # ink boxes in text order before a numeric word can be G46 evidence.
+    prior = None
+    for index in indices:
+        left, bottom, right, top = text_page.get_charbox(index)
+        if (not all(map(math.isfinite, (left, bottom, right, top)))
+                or left >= right or bottom >= top):
+            return True
+        if prior is not None:
+            prev_left, prev_right = prior
+            narrower = min(right - left, prev_right - prev_left)
+            if left <= prev_left or prev_right - left > 0.35 * narrower:
+                return True
+        prior = (left, right)
+    return False
+
+
+def _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused, native_g47_ink_rows):
+    if not unsafe_amount_words:
+        return False
+    codes = _native_code_anchors(words, fused_g26_boundary=True,
+                                 strict_native_g46=True, strict_native_g47=True,
+                                 native_g47_ink_rows=native_g47_ink_rows)
+    amounts = [w for w in codes if w[4] == tag or fused(w[4])]
+    # Absent/ambiguous/fused anchors retain their existing independent guard.
+    return (len(amounts) == 1 and amounts[0][4] == tag
+            and any(_in_code_value_region(amounts[0], word, codes) for word in unsafe_amount_words))
+
+
+def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None):
     """Return word boxes in points from the page top for same-row matching."""
+    from pypdfium2 import PdfiumError
     import pypdfium2.raw as pdfium
 
     words = []
     letters = []
     boxes = []
 
+    indices = []
+
     def finish_word():
         if not letters:
             return
-        words.append((min(box[0] for box in boxes), min(box[1] for box in boxes),
-                      max(box[2] for box in boxes), max(box[3] for box in boxes),
-                      "".join(letters)))
+        word = (min(box[0] for box in boxes), min(box[1] for box in boxes),
+                max(box[2] for box in boxes), max(box[3] for box in boxes),
+                "".join(letters))
+        words.append(word)
+        if (native_g47_ink_rows is not None
+                and (re.fullmatch(r"G[0-9]{2}", word[4]) or _fused_g47_token(word[4]))):
+            # The suffix may use a different font. Measure just the three
+            # code glyphs in PDFium's tight, rather than loose, ink boxes.
+            try:
+                spans = [text_page.get_charbox(index) for index in indices[:3]]
+            except PdfiumError:
+                spans = []  # The wider word geometry remains available.
+            if len(spans) == 3 and all(all(map(math.isfinite, span))
+                                      and span[1] < span[3] for span in spans):
+                native_g47_ink_rows[id(word)] = (page_top - max(span[3] for span in spans),
+                                                page_top - min(span[1] for span in spans))
+        if (unsafe_amount_words is not None and number(word[4]) is not None
+                and _unsafe_native_amount_glyphs(text_page, indices)):
+            unsafe_amount_words.add(word)
         letters.clear()
         boxes.clear()
+        indices.clear()
 
     count = text_page.count_chars()
     if count < 0 or count > 100_000:
@@ -316,8 +615,142 @@ def pdf_words(text_page, page_top):
                 finish_word()
         letters.append(char)
         boxes.append(box)
+        if unsafe_amount_words is not None or native_g47_ink_rows is not None:
+            indices.append(index)
     finish_word()
     return words
+
+
+def _compact_g26_token(value):
+    return unicodedata.normalize("NFKC", value).strip()
+
+
+_G26_INNER_MARKERS = ("内", "内書", "内書き", "(内)")
+_G26_AMOUNT_CUE = re.compile(r"[0-9,.\-−–—…?*△▲(¥円/]")
+_G26_FUSED_INNER = re.compile(r"(?:内書き?|内|\(内\))[ \t]*[0-9,.\-−–—…?*△▲¥円/]")
+
+
+def _g26_upper_graphics_boxes(x0, x1, y0, y1, codes):
+    # Do not assign marks from a distinct G-code row to this source field.
+    # Keep only unowned slices of the otherwise plausible upper amount band.
+    zones = [(x0, y0, x1, y1)]
+    for code in codes:
+        cy = (code[1] + code[3]) / 2
+        owned_from_x = code[0] - 1
+        updated = []
+        for left, lo, right, hi in zones:
+            overlap_lo, overlap_hi = max(lo, cy - 7), min(hi, cy + 7)
+            if owned_from_x >= right or overlap_lo >= overlap_hi:
+                updated.append((left, lo, right, hi))
+                continue
+            # Keep the unowned left part of the same row as well as its
+            # top/bottom neighbours. A G27 to the right does not own G26.
+            if owned_from_x > left:
+                updated.append((left, overlap_lo, owned_from_x, overlap_hi))
+            if lo < overlap_lo:
+                updated.append((left, lo, right, overlap_lo))
+            if overlap_hi < hi:
+                updated.append((left, overlap_hi, right, hi))
+        zones = updated
+    return [(l, t, r, b) for l, t, r, b in zones if r - l >= 4 and b - t >= 4]
+
+
+def _single_native_g26_review(words, glyphs, page, height):
+    """A nearby upper number can veto; require its explicit "内" to transcribe it."""
+    from two_up_withholding import (
+        G26_INCLUDED_UNVERIFIED, _has_relief_graphics, g26_review_candidate,
+        g26_strict_amount,
+    )
+    codes = [w for w in words if re.fullmatch(r"G[0-9]{2}", w[4])
+             or _fused_g26_token(w[4]) or _fused_g46_token(w[4])]
+    anchors = [w for w in codes if w[4] == "G26"]
+    label_only = not anchors
+    if label_only:
+        # The existing label fallback also reads a native printed total
+        # without G26. This route can veto a bridge value, but may not
+        # diagnose separate source amounts from that looser label geometry.
+        anchors = [w for w in words if re.fullmatch(
+            r"社会保険料等の金額(?::[ \t]*[0-9,]*)?", _compact_g26_token(w[4]))]
+        if not anchors:
+            return None, None
+        codes.extend(w for w in words if w in anchors or
+                     _compact_g26_token(w[4]).rstrip(":") in TEXT_MAP)
+    witnesses = []
+    for code in anchors:
+        cy = (code[1] + code[3]) / 2
+        max_x = code[2] + 125
+        value_left = (code[0] + (code[2] - code[0]) / 3 if label_only else code[2] + 5)
+        nearby = [w for w in words if code[0] - 2 <= w[0] <= max_x]
+        upper = [w for w in nearby if 8 <= cy - (w[1] + w[3]) / 2 <= 23]
+        lower = [w for w in words if number(w[4]) is not None
+                 and _in_code_value_region(code, w, codes)
+                 and abs((w[1] + w[3]) / 2 - cy) <= 4]
+        def other_code_owns(word):
+            y = (word[1] + word[3]) / 2
+            return any(other is not code and other[0] <= word[0]
+                       and abs((other[1] + other[3]) / 2 - y) <= 4 for other in codes)
+        below = [w for w in nearby if 8 <= (w[1] + w[3]) / 2 - cy <= 18]
+        for possible in upper + below:
+            if not other_code_owns(possible) and _G26_FUSED_INNER.match(_compact_g26_token(possible[4])):
+                return G26_INCLUDED_UNVERIFIED, None
+        # A standalone non-embedded CJK "内" may disappear from PDFium's
+        # character array when no substitute font is available. The remaining
+        # lower-band amount is evidence of ambiguity, never of its category,
+        # a confirmed deduction or a zero. Exclude separately owned rows.
+        if any(w[0] >= value_left and not other_code_owns(w)
+               and _compact_g26_token(w[4]) not in ("千", "円")
+               and _G26_AMOUNT_CUE.match(_compact_g26_token(w[4])) for w in below):
+            return G26_INCLUDED_UNVERIFIED, None
+        for marker in (w for w in below if _compact_g26_token(w[4]) in _G26_INNER_MARKERS):
+            if other_code_owns(marker):
+                continue
+            y = (marker[1] + marker[3]) / 2
+            if any(w[0] >= marker[2] and abs((w[1] + w[3]) / 2 - y) <= 4
+                   and _G26_AMOUNT_CUE.match(_compact_g26_token(w[4]))
+                   and not other_code_owns(w) for w in nearby):
+                return G26_INCLUDED_UNVERIFIED, None  # inverted: never classify
+        markers = [w for w in upper if _compact_g26_token(w[4]) in _G26_INNER_MARKERS
+                   and not other_code_owns(w)]
+        if not markers:
+            for word in upper:
+                # With no label, an isolated amount-like token above the
+                # G26 value may be an inner amount, but cannot be classified.
+                if (word[0] >= value_left and not other_code_owns(word)
+                        and _G26_AMOUNT_CUE.match(_compact_g26_token(word[4]))):
+                    return G26_INCLUDED_UNVERIFIED, None
+            left = (max(value_left, lower[0][0] - 7)
+                    if len(lower) == 1 and not label_only else value_left)
+            right = min(max_x, lower[0][2] + 12) if len(lower) == 1 else max_x
+            boxes = _g26_upper_graphics_boxes(left, right, cy - 23, cy - 8, codes)
+            if boxes and _has_relief_graphics(page, height, boxes, short_horizontal_rule=35):
+                return G26_INCLUDED_UNVERIFIED, None
+            continue
+        if len(markers) != 1:
+            return G26_INCLUDED_UNVERIFIED, None
+        marker = markers[0]
+        row_y = (marker[1] + marker[3]) / 2
+        row = [w for w in upper if abs((w[1] + w[3]) / 2 - row_y) <= 4]
+        if any(w in codes for w in row):
+            continue  # A separately marked G-code owns its own upper row.
+        entered = [w for w in row if w != marker and w[4] not in ("円", "千")]
+        bounds = (marker[2] + 1, row_y - 4, max_x, row_y + 4)
+        graphics = _has_relief_graphics(page, height, [bounds], short_horizontal_rule=35)
+        if not entered and not graphics:
+            continue
+        if (label_only or graphics or len(entered) != 1 or entered[0][0] < bounds[0]
+                or entered[0][2] > bounds[2] or any(w[4] in ("円", "千") for w in row)):
+            return G26_INCLUDED_UNVERIFIED, None
+        if len(lower) != 1 or lower[0][2] > bounds[2]:
+            return G26_INCLUDED_UNVERIFIED, None
+        def amount(word):
+            l, t, R, b, _ = word
+            observed = [g for g in glyphs if l <= g[0] <= R and t <= g[1] <= b]
+            value = number(word[4])
+            return value if value is not None and g26_strict_amount(observed) == value else None
+        witnesses.append(g26_review_candidate(amount(entered[0]), amount(lower[0])))
+    if len(witnesses) == 1 and len(anchors) == 1:
+        return witnesses[0]
+    return (G26_INCLUDED_UNVERIFIED, None) if witnesses else (None, None)
 
 
 def pdf_content(path, page_number):
@@ -337,14 +770,46 @@ def pdf_content(path, page_number):
                 if not 0 <= text_page.count_chars() <= 100_000:
                     raise ValueError("PDF text length outside supported range")
                 if shift is not None:
-                    from two_up_withholding import extract as extract_two_up
-                    year, fields, name, flags, hint = extract_two_up(page, text_page, shift)
+                    from two_up_withholding import TerminalOrigin, _plain_terminal_ink, extract as extract_two_up
+                    if isinstance(shift, TerminalOrigin) and not _plain_terminal_ink(page, text_page):
+                        # Count known; scope/appearance of this person's source
+                        # is not. Batch retains siblings and blanks this row.
+                        raise ValueError("UNVERIFIED_TERMINAL_PRINT")
+                    year, fields, name, flags, hint, g26_review = extract_two_up(page, text_page, shift)
                     return {"year": year, "fields": fields, "name": name,
-                            "flags": flags, "municipality_hint": hint}
+                            "flags": flags, "municipality_hint": hint, "g26_review": g26_review}
                 text = text_page.get_text_bounded()
                 if len(text.strip()) >= 40:
-                    return (text, pdf_words(text_page, page.get_bbox()[3]),
-                            "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT")
+                    from two_up_withholding import (
+                        TITLE, compact, glyphs, native_form_scan_warnings,
+                        personal_relief_flags, remarks_review_flags,
+                    )
+                    flags = native_form_scan_warnings(page, page.get_height())
+                    g26 = (None, None)
+                    unsafe_amount_words = set()
+                    native_g47_ink_rows = {}
+                    words = pdf_words(text_page, page.get_bbox()[3],
+                                      unsafe_amount_words=unsafe_amount_words,
+                                      native_g47_ink_rows=native_g47_ink_rows)
+                    if TITLE in compact(text):
+                        width, height = page.get_size()
+                        remark_spaces = []
+                        items = glyphs(text_page, height, remark_spaces=remark_spaces)
+                        flags.extend(personal_relief_flags(items, height=height, page=page))
+                        flags.extend(remarks_review_flags(
+                            items + remark_spaces, height=height, width=width,
+                            page=page))
+                        g26 = _single_native_g26_review(words, items, page, height)
+                    flags.extend(_lost_native_amount_flags(
+                        page, page.get_bbox()[3], words, native_g47_ink_rows))
+                    # Only recognized native boxes can acquire a generic warning.
+                    for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
+                                             ("G47", _fused_g47_token, G47_UNPARSED)):
+                        if _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused,
+                                                         native_g47_ink_rows):
+                            flags.append(flag)
+                    return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT",
+                            flags, g26, native_g47_ink_rows)
             finally:
                 text_page.close()
             scale = 2
@@ -391,15 +856,14 @@ def finish(year,fields,mode,warnings=None):
         year=None
     if not isinstance(fields,dict):
         raise ValueError("Malformed structured fields")
-    allowed=set(CODE_MAP.values())|set(TEXT_MAP.values())
     # A recognized optional field with an invalid numeric value must not
     # disappear while the remaining fields are marked crosscheck-ready.
     # Unknown identifier-like keys are never transferred to Excel.
-    if any(k in allowed and (type(v) is not int or not 0<=v<=10**12)
+    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
            for k,v in fields.items()):
         warnings.append("INVALID_STRUCTURED_FIELD")
     fields={k:v for k,v in fields.items()
-            if k in allowed and type(v) is int and 0<=v<=10**12}
+            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
     needed={"salary_gross","income_tax_withheld","social_insurance"}
     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
@@ -491,7 +955,7 @@ def extract(path,page_number=None,include_recipient_name=False):
         try: year=int(raw.get("year",""))
         except ValueError: year=None
         fields={k:number(v) for k,v in raw.items()
-                if k!="year" and k in CODE_MAP.values()}
+                if k in STRUCTURED_FIELDS}
         return finish(year,fields,"STRUCTURED_TEXT")
     content = document_content(path, page_number=page_number)
     if isinstance(content, dict):
@@ -524,34 +988,109 @@ def extract(path,page_number=None,include_recipient_name=False):
         report = finish(year, fields, "PDF_PAGE_SELECTED", flags)
         if content.get("municipality_hint"):
             report["municipality_hint"] = content["municipality_hint"]
+        if content.get("g26_review") is not None:
+            report["g26_review"] = content["g26_review"]
         if include_recipient_name and name:
             report["recipient_name_hex"] = encode_name(name)
         return report
-    text,words,mode=content
-    vals,flags=extract_codes(words) if words else ({},[])
+    text,words,mode,*native_diagnostics=content
+    native_pdf = mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
+    native_g47_ink_rows = native_diagnostics[2] if len(native_diagnostics) > 2 else None
+    vals,flags=extract_codes(words, fused_g26_boundary=native_pdf,
+                             strict_native_g46=native_pdf,
+                             strict_native_g47=native_pdf,
+                             native_g47_ink_rows=native_g47_ink_rows) if words else ({},[])
+    if native_diagnostics:
+        flags.extend(native_diagnostics[0])
+    from_codes=bool(vals)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
+    field = "social_insurance"
+    has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+    fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
+    unreadable_g26 = fused_g26 or (has_g26 and g26_has_unparsed_native_text(words))
+    if unreadable_g26:
+        # A valid-looking fragment beside malformed ink is not a whole amount.
+        flags.append("UNSUPPORTED_G26_UNPARSED_AMOUNT")
+    labelled_g26_hold = False
+    if has_g26 and from_codes:
+        # Text labels may only veto this coordinate candidate. They never
+        # fill or replace a G26 value on a page with detected numeric codes.
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [flag for flag in label_flags
+                    if flag in {f"CONFLICT_{field}", f"INVALID_LABELLED_{field}"}]
+        if field in labels and labels[field] != vals.get(field, 0):
+            relevant.append(f"CONFLICT_{field}")
+        labelled_g26_hold = bool(relevant)
+        flags.extend(relevant)
+    g26_flag, g26_review = native_diagnostics[1] if len(native_diagnostics) > 1 else (None, None)
+    if g26_flag and (unreadable_g26 or labelled_g26_hold or not g26_review
+                     or vals.get(field) != g26_review["printed_total_including_small_business"]):
+        from two_up_withholding import G26_INCLUDED_UNVERIFIED
+        g26_flag, g26_review = G26_INCLUDED_UNVERIFIED, None
+    if g26_flag:
+        flags.append(g26_flag)
+    if unreadable_g26 or labelled_g26_hold or g26_flag:
+        vals.pop(field, None)
+    # Labelled text can independently veto, but cannot repair a blank,
+    # ambiguous or unreadable native G46 field. Keep explicit numeric zero.
+    basic = "basic_reference"
+    if native_pdf and any(w[4] == "G46" or _fused_g46_token(w[4]) for w in words):
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [f for f in label_flags
+                    if f in {f"CONFLICT_{basic}", f"INVALID_LABELLED_{basic}"}]
+        if basic in labels and labels[basic] != vals.get(basic):
+            relevant.append(f"CONFLICT_{basic}")
+        flags.extend(relevant)
+        if relevant or any(f in flags for f in (G46_UNPARSED, G46_UNOBSERVED)):
+            vals.pop(basic, None)
+    adjustment = "income_adjustment"
+    if native_pdf:
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [flag for flag in label_flags
+                    if flag in {f"CONFLICT_{adjustment}", f"INVALID_LABELLED_{adjustment}"}]
+        if adjustment in labels and labels[adjustment] != vals.get(adjustment):
+            relevant.append(f"CONFLICT_{adjustment}")
+        flags.extend(relevant)
+        if relevant or G47_UNPARSED in flags:
+            vals.pop(adjustment, None)
+    # A labelled source tax is independent evidence, not a way to fill a
+    # missing G08 on a code-based PDF. Explicit zero remains a valid value.
+    if native_pdf and from_codes and any(w[4] == "G08" for w in words):
+        tax_field = "income_tax_withheld"
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        relevant = [flag for flag in label_flags
+                    if flag in {f"CONFLICT_{tax_field}", f"INVALID_LABELLED_{tax_field}"}]
+        if tax_field in labels and labels[tax_field] != vals.get(tax_field):
+            relevant.append(f"CONFLICT_{tax_field}")
+        if relevant:
+            flags.extend(relevant)
+            vals.pop(tax_field, None)
     # A visibly blank G26 box is distinct from a missing/garbled PDF field.
     # Transfer a provisional zero only from a native-text page whose G26
     # coordinate anchor exists.  Force source verification; never mark READY.
-    if (mode in {"PDF_TEXT", "PDF_PAGE_SELECTED"}
+    if (has_g26 and not unreadable_g26 and not labelled_g26_hold and not g26_flag
             and "social_insurance" not in vals
             and {"salary_gross", "income_tax_withheld"}.issubset(vals)
-            and any(w[4] == "G26" for w in words)
             and not any(f in {"AMBIGUOUS_social_insurance",
                               "CONFLICT_social_insurance"} for f in flags)):
         vals["social_insurance"] = 0
         flags.append("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW")
     # Occupancy year is an anchored field, not the document income year.
     # Never override a disagreeing structured value.
-    occupancy=extract_occupancy_year(text, words)
-    if occupancy and "mortgage_occupancy_year" in vals and vals["mortgage_occupancy_year"]!=occupancy["mortgage_occupancy_year"]:
+    occupancy, occupancy_flags = extract_occupancy_year(text, words, with_flags=True)
+    flags.extend(occupancy_flags)
+    if occupancy_flags:
+        vals.pop("mortgage_occupancy_year", None)
+    elif occupancy and "mortgage_occupancy_year" in vals and vals["mortgage_occupancy_year"]!=occupancy["mortgage_occupancy_year"]:
         flags.append("CONFLICT_mortgage_occupancy_year")
         vals.pop("mortgage_occupancy_year",None)
     elif occupancy:
         vals.update(occupancy)
     report = finish(detect_year(text, words),vals,mode,flags)
+    if g26_review is not None:
+        report["g26_review"] = g26_review
     # Only batch mode opts into E03; default JSON stays identifier-free.
     if include_recipient_name and mode in ("PDF_TEXT","PDF_PAGE_SELECTED"):
         recipient = from_e03(words)
@@ -566,37 +1105,81 @@ def extract(path,page_number=None,include_recipient_name=False):
     return report
 
 
+def _write_bridge_rows(result,writer):
+    writer.writerow(["STATUS",result["status"]])
+    writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
+    # ASCII warnings, not raw personal data. The VBA UI can show precisely
+    # why the extracted document is only a *provisional* import.
+    writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
+    auto = result.get("automatic_reference")
+    if auto is not None:
+        if auto.get("status") == "AUTO_REFERENCE":
+            amount, year = auto["limit"], auto["target_year"]
+            if type(amount) is not int or not 0 <= amount <= 10**9:
+                raise ValueError("INVALID_AUTOMATIC_LIMIT")
+            if type(year) is not int or year not in (2025, 2026):
+                raise ValueError("INVALID_AUTOMATIC_YEAR")
+            writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
+            writer.writerow(["AUTO_LIMIT", amount])
+            writer.writerow(["AUTO_YEAR", year])
+            writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
+            writer.writerow(["AUTO_WARNINGS", auto["reason"]])
+        else:
+            writer.writerow(["AUTO_STATUS", "HOLD"])
+    hint = result.get("municipality_hint")
+    if isinstance(hint, dict) and hint.get("class") in (
+            "STANDARD", "DESIGNATED", "SPECIAL"):
+        writer.writerow(["MUNI_CLASS", hint["class"]])
+        writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
+    for key,val in sorted(result["fields"].items()):
+        writer.writerow([key,val])
+
+
+def _write_atomic(output, writer, *, encoding, prefix, newline=None):
+    """Replace one output only after a complete same-directory staged write."""
+    target = Path(output)
+    opened = tempfile.NamedTemporaryFile(
+        mode="w", encoding=encoding, newline=newline, dir=target.parent,
+        prefix=prefix, suffix=".tmp", delete=False,
+    )
+    staged = Path(opened.name)
+    try:
+        with opened:
+            writer(opened)
+            opened.flush()
+            os.fsync(opened.fileno())
+        # The file is closed before replacement for Windows compatibility.
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def write_bridge(result,output):
-    """Allowlisted numeric rows only. Explicit status prevents implicit OCR use."""
-    with Path(output).open("w",encoding="utf-8",newline="") as f:
-        writer=csv.writer(f,delimiter="\t")
-        writer.writerow(["STATUS",result["status"]])
-        writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
-        # ASCII warnings, not raw personal data. The VBA UI can show precisely
-        # why the extracted document is only a *provisional* import.
-        writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
-        auto = result.get("automatic_reference")
-        if auto is not None:
-            if auto.get("status") == "AUTO_REFERENCE":
-                amount, year = auto["limit"], auto["target_year"]
-                if type(amount) is not int or not 0 <= amount <= 10**9:
-                    raise ValueError("INVALID_AUTOMATIC_LIMIT")
-                if type(year) is not int or year not in (2025, 2026):
-                    raise ValueError("INVALID_AUTOMATIC_YEAR")
-                writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
-                writer.writerow(["AUTO_LIMIT", amount])
-                writer.writerow(["AUTO_YEAR", year])
-                writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
-                writer.writerow(["AUTO_WARNINGS", auto["reason"]])
-            else:
-                writer.writerow(["AUTO_STATUS", "HOLD"])
-        hint = result.get("municipality_hint")
-        if isinstance(hint, dict) and hint.get("class") in (
-                "STANDARD", "DESIGNATED", "SPECIAL"):
-            writer.writerow(["MUNI_CLASS", hint["class"]])
-            writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
-        for key,val in sorted(result["fields"].items()):
-            writer.writerow([key,val])
+    """Publish a complete TSV of allowlisted fields, never a partial target."""
+    def write_rows(stream):
+        _write_bridge_rows(result, csv.writer(stream, delimiter="\t"))
+    _write_atomic(output, write_rows, encoding="utf-8",
+                  prefix=".withholding-bridge-", newline="")
+
+
+def require_distinct_io_paths(input_path, output_path, bridge_path=None):
+    """Reject accidental aliases before any CLI output, not a concurrent lock."""
+    declared = [input_path, output_path]
+    if bridge_path is not None:
+        declared.append(bridge_path)
+    seen = []
+    for entry in declared:
+        current = Path(entry).resolve()
+        for older in seen:
+            equal = current == older
+            if not equal:
+                try:
+                    equal = current.samefile(older)
+                except FileNotFoundError:
+                    pass  # A not-yet-created path cannot be an existing hard link.
+            if equal:
+                raise ValueError("INPUT_AND_OUTPUT_PATHS_MUST_BE_DISTINCT")
+        seen.append(current)
 
 
 if __name__=="__main__":
@@ -616,6 +1199,7 @@ if __name__=="__main__":
                     help="automatic provisional per-page target year")
     args=ap.parse_args()
     try:
+        require_distinct_io_paths(args.input,args.output,args.bridge)
         if args.batch_recalculate:
             if (args.batch_bridge or args.page is not None or
                     args.bridge is not None or args.page_count or
@@ -639,7 +1223,9 @@ if __name__=="__main__":
         if args.page_count:
             if args.page is not None or args.bridge is not None:
                 raise ValueError("Page-count mode does not accept --page or --bridge")
-            args.output.write_text(str(pdf_page_count(args.input))+"\n",encoding="ascii")
+            count = str(pdf_page_count(args.input))+"\n"
+            _write_atomic(args.output, lambda stream: stream.write(count),
+                          encoding="ascii", prefix=".withholding-count-")
             print("PAGE_COUNT_READY")
             sys.exit(0)
         data=extract(args.input,page_number=args.page)
@@ -649,7 +1235,9 @@ if __name__=="__main__":
             from automatic_slip_reference import make_automatic_reference
             data["automatic_reference"] = make_automatic_reference(
                 data,args.auto_reference_year)
-        args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        report = json.dumps(data,ensure_ascii=False,indent=2)+"\n"
+        _write_atomic(args.output, lambda stream: stream.write(report),
+                      encoding="utf-8", prefix=".withholding-json-")
         if args.bridge: write_bridge(data,args.bridge)
         print("READER_"+data["status"])
     except Exception as exc:

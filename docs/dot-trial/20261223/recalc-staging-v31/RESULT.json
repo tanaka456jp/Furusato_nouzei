@@ -1,0 +1,95 @@
+{
+  "ticket": "furu-editor-recalc-linux-staging-v3.1",
+  "stage": "synthetic research only; no product integration",
+  "base_sha": "7e39145468e824541e38176653487baa6351e279",
+  "pr9_head": "4c911faf1b23d28625535a249ec526272535d027",
+  "main_head": "7c502c997c2851f50398a9a2df831156c8b3ae51",
+  "fixed_modules": {
+    "batch_recalc_transport_proof.py": {
+      "bytes": 15771,
+      "sha256": "0cbf4421bd9a8ba50e1ce6ad193bc9007d6b2f36a86e9c0b637aecdd1c2da96c",
+      "blob": "9ff1b7ae2ad740cc453b39e0eba4b8af4de037d5"
+    },
+    "test_batch_recalc_transport_proof.py": {
+      "bytes": 10419,
+      "sha256": "207c56d9b2ec25243fe0593c4f2e838a114ca0ceb44838ee926f6cd01b4052e0",
+      "blob": "7baf64e512af368935ff177d97e99f6098693a93"
+    },
+    "bulk_salary_only.py.patch": {
+      "bytes": 1039,
+      "sha256": "21a805fa8d6643d34779921836525096d6705f3f60f018eea7cf5a9ccf0189c0",
+      "blob": "2ea53e067be320423b6ddcd5b2c0aa1c21da751f"
+    },
+    "batch_manual_edit.py.patch": {
+      "bytes": 3961,
+      "sha256": "e172302980dd7e424be12822dc7a67b2f7878284e0abe4b5c6a8716d45eab316",
+      "blob": "45fe6e7eefc8789af09d1d2391670e1feeda2a09"
+    }
+  },
+  "reproduce_sha256": "2a317f21d967b185b141ce1e660bd61dad34e821319dec252a45b3a13d074660",
+  "base_modules": {
+    "audit_insurance_deductions": "94476824c3541f1488af18a1438e86ed0d90a785",
+    "audit_salary_filing": "5141159d46f88390a306d14d7babd10087c4b2b5",
+    "audit_withholding_reconciliation": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+    "automatic_slip_reference": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+    "batch_mortgage_one_stop": "df9476a6eaab93b989a77053aa30144821b24c3a",
+    "recipient_name": "e54756a53755b64aed43f14551c6e283e951bd0c",
+    "batch_source_deductions": "af825648f676663753d373e6800bd0b030805f0e",
+    "audit_mortgage_filing": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+    "audit_salary_donation_limit": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+    "bulk_salary_only": "f991e61c4d562ac0e65c750facac0f5a22a3dc45",
+    "batch_manual_edit": "14b00a3e5315e316c6d881aef96557f9262cbf97",
+    "test_batch_manual_edit": "0d99c7424eae63de67bbf15796667c6ac92b3e9d"
+  },
+  "v2_memory_after_patch": {
+    "batch_manual_edit": "6c43a03b87eca87b5e86cf3256fa1680756c6f3d",
+    "bulk_salary_only": "cb03d1799253fd49447cc2b9070b0009eb58e6a5"
+  },
+  "author": {
+    "platform": "Linux Python 3.12.16, isolated native subprocess + memory modules",
+    "methods_passed": 9,
+    "unittest_elapsed_seconds": 2.596,
+    "sample_batch_rows": [
+      1,
+      2,
+      4,
+      7,
+      10,
+      25,
+      50,
+      100
+    ],
+    "headless_proof": true,
+    "gate": "synthetic only"
+  },
+  "independent_review": {
+    "first_candidate": "HOLD: cross-recipient derived summary and 5 individual summary column substitutions accepted",
+    "v31": "REVIEWED offline transport/staging only",
+    "cases_as_reported_by_reviewer": {
+      "cross_recipient_summary_rejected": 1,
+      "direct_columns_rejected": 5,
+      "normal_sizes": 7,
+      "concurrent_normal_cases": 2,
+      "old_schema_combinations": 24,
+      "input_field_mutations": 99,
+      "identity_or_order": 5,
+      "state": 11,
+      "pipe": 10,
+      "close_during_verification": 1
+    }
+  },
+  "not_run": [
+    "Windows, Job Object and descendant cleanup",
+    "Excel/VBA live one-click route, display and atomic rollback",
+    "Private 11 real withholding statements",
+    "Independent tax oracle and Excel/Web calculation parity",
+    "Package or code signing, distribution, production deployment"
+  ],
+  "unchanged": [
+    "Tax calculations",
+    "Acceptance criteria",
+    "Product UI/VBA and existing packages",
+    "PR9 and main"
+  ],
+  "actions_started": 0
+}

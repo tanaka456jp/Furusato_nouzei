@@ -117,7 +117,15 @@ try {
     Assert-MacroAction ([string]$homeSheet.Buttons().Item('btnTaxLawUpdate').OnAction) 'FurusatoQA.xlsm!TaxLawUpdater.TaxLawUpdate' 'Main case macro ownership'
     $splitLink = $homeSheet.Range('A2')
     Assert-Value $splitLink.Hyperlinks.Count 1 'Split settings link available at A2'
-    Assert-Value ([string]$splitLink.Hyperlinks.Item(1).SubAddress) "'操作画面'!A42" 'Split settings link target'
+    Assert-Value ([string]$splitLink.Hyperlinks.Item(1).SubAddress) "'操作画面'!A95" 'Four-mode menu link target'
+    foreach ($route in @(@{Cell='A97'; Target='A10'}, @{Cell='A101'; Target='A42'}, @{Cell='A105'; Target='A1'})) {
+        $routeCell = $homeSheet.Range($route.Cell)
+        Assert-Value $routeCell.Hyperlinks.Count 1 ("Menu link count " + $route.Cell)
+        Assert-Value ([string]$routeCell.Hyperlinks.Item(1).SubAddress) ("'操作画面'!" + $route.Target) ("Menu link target " + $route.Cell)
+    }
+    foreach ($disabledCell in @('A99','A103')) {
+        Assert-Value $homeSheet.Range($disabledCell).Hyperlinks.Count 0 ("Unavailable mode must not link " + $disabledCell)
+    }
     $linkBottom = [double]$splitLink.Top + [double]$splitLink.Height
     $controls = $homeSheet.Buttons()
     for ($i=1; $i -le $controls.Count; $i++) {
@@ -217,6 +225,47 @@ try {
     if ($badAccepted) { throw 'Batch HOLD row with a limit was improperly accepted' }
     Assert-Value $batchSheet.Range('I6').Value2 55000 'Previous list survives failed batch'
     Assert-Value $batchSheet.Range('B10').Value2 5 'No rows lost on bad batch'
+    # Approved numeric reason codes identify the unresolved field, not a limit.
+    # Four reasons in one valid mixed batch: each HOLD remains visible while
+    # the neighboring PROVISIONAL row retains its own amount. No re-calculation.
+    $fieldReasons = @('PDF_G26_INCLUDED_REVIEW','PDF_G46_AMOUNT_REVIEW',
+                      'PDF_G47_AMOUNT_REVIEW','UNDER16_REVIEW_REQUIRED')
+    $fieldLabels = @('社会保険料等の内書き','基礎控除額の印字',
+                     '所得金額調整控除額の印字','16歳未満の扶養人数')
+    $fieldLines = @($batchLines)
+    for ($k=0; $k -lt 4; $k++) {
+        $fieldLines[2 + $k] = $fieldLines[2 + $k].Replace(
+            'COMPLEX_DEDUCTIONS_SINGLE_ONLY', $fieldReasons[$k])
+    }
+    $fieldPath = Join-Path $dir 'synthetic-field-number-holds.tsv'
+    [IO.File]::WriteAllLines($fieldPath, [string[]]$fieldLines, [Text.Encoding]::ASCII)
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$fieldPath))) {
+        throw 'BATCH_FIELD_NUMBER_HOLD_REJECTED'
+    }
+    for ($k=0; $k -lt 4; $k++) {
+        $r = 7 + $k
+        Assert-Value ([string]$batchSheet.Range("I$r").Value2) '' 'Field HOLD has no limit'
+        Assert-Value ([string]$batchSheet.Range("J$r").Value2) 'HOLD／要確認' 'Field HOLD'
+        if (-not ([string]$batchSheet.Range("K$r").Value2).Contains($fieldLabels[$k])) {
+            throw 'BATCH_FIELD_HOLD_GUIDANCE_LOST'
+        }
+    }
+    foreach ($badCase in @('UNKNOWN_FIELD','PROVISIONAL_WITH_HOLD_REASON')) {
+        $badField = @($fieldLines)
+        if ($badCase -eq 'UNKNOWN_FIELD') {
+            $badField[5] = $badField[5].Replace($fieldReasons[3], 'PDF_G48_AMOUNT_REVIEW')
+        } else {
+            $badField[1] = $badField[1].Replace('SALARY_ONLY_HYPOTHESIS',$fieldReasons[0])
+        }
+        [IO.File]::WriteAllLines($fieldPath, [string[]]$badField, [Text.Encoding]::ASCII)
+        if ([bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$fieldPath))) {
+            throw 'BATCH_NUMERIC_REASON_SCOPE_EXPANDED'
+        }
+        Assert-Value $batchSheet.Range('I6').Value2 55000 'Prior valid row preserved'
+        if (-not ([string]$batchSheet.Range('K10').Value2).Contains($fieldLabels[3])) {
+            throw 'BATCH_FIELD_HOLD_ROLLBACK_LOST'
+        }
+    }
     # Client case files must never contain unrelated bulk salary rows.
     $leakTarget = Join-Path $dir 'must-not-leak-other-taxpayers.xlsm'
     Assert-Value ([bool]($excel.Run('TaxLawUpdater.TrySaveCaseToFileForTest', $leakTarget))) $false 'Case save refuses a nonempty bulk list'
@@ -980,11 +1029,74 @@ try {
     # confirmation. A later input edit MUST revoke that exact attestation,
     # even if the review status itself remains VERIFIED_AFTER_CORRECTION.
     $fingerprint = [string]$sourceAudit.Range('B42').Value2
-    # Original 95 inputs + one municipality candidate + four auto-preview
-    # metadata fields. Every edit invalidates the exact source snapshot.
-    if ($fingerprint -notmatch '^[0-9]+:' -or $fingerprint.Split('|').Count -ne 100) {
-        throw 'Source review snapshot missing length-prefixed fields'
+    # The builder has 102 always-present inputs plus the conditional B50
+    # confirmation for gross salary above 8.5m. Its formula always contains
+    # 103 LEN calls, but the evaluated low-salary snapshot has only 102.
+    # D24 remains duplicated intentionally for compatibility.
+    $expectedBaseSegments = 102
+    $expectedFormulaSegments = $expectedBaseSegments + 1
+    $formula = [string]$sourceAudit.Range('B42').Formula
+    if ([regex]::Matches($formula, 'LEN\(').Count -ne $expectedFormulaSegments -or
+        $formula -notmatch 'F49\)' -or $formula -notmatch 'F50\)' -or
+        $formula -notmatch 'B50\)' -or $formula -notmatch 'B12\)>8500000') {
+        throw 'Source review formula missing required unconditional or conditional length-prefixed inputs'
     }
+    function Assert-SourceSnapshot([string]$snapshot, [int]$expectedSegments) {
+        # Parse lengths rather than split on "|" (a field may contain "|").
+        $position = 0
+        for ($segment = 0; $segment -lt $expectedSegments; $segment++) {
+            $match = [regex]::Match($snapshot.Substring($position), '^([0-9]+):')
+            if (-not $match.Success) { throw 'Source review snapshot invalid length prefix' }
+            $length = [int]$match.Groups[1].Value
+            $position += $match.Length + $length
+            if ($position -gt $snapshot.Length) { throw 'Source review snapshot truncated' }
+            if ($segment -lt ($expectedSegments - 1)) {
+                if ($position -ge $snapshot.Length -or $snapshot[$position] -ne '|') {
+                    throw 'Source review snapshot invalid separator'
+                }
+                $position++
+            }
+        }
+        if ($position -ne $snapshot.Length) { throw 'Source review snapshot unexpected suffix' }
+    }
+    Assert-SourceSnapshot $fingerprint $expectedBaseSegments
+    $snapshotGross = $homeSheet.Range('B12').Value2
+    $snapshotConfirmation = $sourceAudit.Range('B50').Value2
+    try {
+        $homeSheet.Range('B12').Value2 = 8500000.0
+        $sourceAudit.Range('B50').Value2 = '未確認'
+        $excel.Calculate()
+        $atBoundary = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $atBoundary $expectedBaseSegments
+        $confirmation = '2026 双方非該当を確認'
+        $sourceAudit.Range('B50').Value2 = $confirmation
+        $excel.Calculate()
+        Assert-Value ([string]$sourceAudit.Range('B42').Value2) $atBoundary 'B50 does not alter low-income snapshot'
+        $homeSheet.Range('B12').Value2 = 8500001.0
+        $excel.Calculate()
+        $aboveBoundary = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $aboveBoundary $expectedFormulaSegments
+        $suffix = '|' + $confirmation.Length + ':' + $confirmation
+        if (-not $aboveBoundary.EndsWith($suffix, [StringComparison]::Ordinal)) {
+            throw 'High-income snapshot missing exact B50 attestation'
+        }
+        $sourceAudit.Range('B50').Value2 = '未確認'
+        $excel.Calculate()
+        $changedConfirmation = [string]$sourceAudit.Range('B42').Value2
+        Assert-SourceSnapshot $changedConfirmation $expectedFormulaSegments
+        $changedSuffix = '|' + ('未確認').Length + ':未確認'
+        Assert-Value $changedConfirmation ($aboveBoundary.Substring(0, $aboveBoundary.Length - $suffix.Length) + $changedSuffix) 'High-income snapshot changes only conditional B50 segment'
+    } finally {
+        $homeSheet.Range('B12').Value2 = [double]$snapshotGross
+        if ([string]$snapshotConfirmation -eq '') {
+            $sourceAudit.Range('B50').ClearContents()
+        } else {
+            $sourceAudit.Range('B50').Value2 = [string]$snapshotConfirmation
+        }
+        $excel.Calculate()
+    }
+    Assert-Value ([string]$sourceAudit.Range('B42').Value2) $fingerprint 'Original source snapshot restored after boundary fixtures'
+    QA-Stage 'source-review-conditional-snapshot-boundaries-pass'
     $sourceAudit.Range('B41').Value2 = $fingerprint
     $sourceAudit.Range('B20').Value2 = 'VERIFIED_AFTER_CORRECTION'
     $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1333,9 +1445,13 @@ try {
             )
             foreach ($sample in $fifthTable2025) {
                 $homeSheet.Range('B12').Value2 = [double]$sample.Gross
+                if ($sample.Gross -gt 8500000) {
+                    $sourceAudit.Range('B50').Value2 = '2025 双方非該当を確認'
+                }
                 $excel.Run('TaxLawUpdater.RecalculateCase')
                 Assert-Value $homeSheet.Range('B13').Value2 $sample.Expected ('NTA 2025 salary ' + $sample.Gross)
             }
+            $sourceAudit.Range('B50').Value2 = '未確認'
             QA-Stage 'nta-2025-salary-boundaries-pass'
             $homeSheet.Range('B12').Value2 = 7000000.0
             $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1371,9 +1487,13 @@ try {
             )
             foreach($sample in $specialSalary2026) {
                 $homeSheet.Range('B12').Value2 = [double]$sample.Gross
+                if ($sample.Gross -gt 8500000) {
+                    $sourceAudit.Range('B50').Value2 = '2026 双方非該当を確認'
+                }
                 $excel.Run('TaxLawUpdater.RecalculateCase')
                 Assert-Value $homeSheet.Range('B13').Value2 $sample.Expected ('NTA 2026 salary '+ $sample.Gross)
             }
+            $sourceAudit.Range('B50').Value2 = '未確認'
             QA-Stage 'nta-2026-salary-boundaries-pass'
             $homeSheet.Range('B12').Value2 = 7000000
             $excel.Run('TaxLawUpdater.RecalculateCase')
@@ -1617,9 +1737,17 @@ try {
         foreach ($sample in $childCases) {
             $homeSheet.Range('B12').Value2 = [double]$sample.Gross
             $homeSheet.Range('B25').Value2 = 'なし'
+            $sourceAdjustmentSheet.Range('B50').Value2 = '未確認'
             $excel.Run('TaxLawUpdater.RecalculateCase')
+            if ($sample.Gross -gt 8500000) {
+                Assert-Value ([string]$homeSheet.Range('B13').Value2) '' 'Unconfirmed high-income salary stays blank'
+                $sourceAdjustmentSheet.Range('B50').Value2 = ([string]$taxYear + ' 双方非該当を確認')
+                $excel.Run('TaxLawUpdater.RecalculateCase')
+            }
             $without = [double]$homeSheet.Range('B13').Value2
+            Assert-Value $without ($sample.Gross - 1950000.0) 'Confirmed non-applicability salary baseline'
             $homeSheet.Range('B25').Value2 = 'あり'
+            $sourceAdjustmentSheet.Range('B50').Value2 = '未確認'
             $excel.Run('TaxLawUpdater.RecalculateCase')
             $with = [double]$homeSheet.Range('B13').Value2
             $observed = $without - $with
@@ -2883,18 +3011,33 @@ try {
     # Only the Excel instance created above is quit; other user sessions remain untouched.
     if ($null -ne $savedCase) { try { $savedCase.Close($false) } catch {} }
     if ($null -ne $book) { try { $book.Close($false) } catch {} }
-    if ($null -ne $excel) { try { $excel.Quit() } catch {} }
-    # Release new COM worksheet handles used by pension/other-income QA,
-    # otherwise an orphan Excel process can keep the staged XLSM locked
-    # when VBAUpdater immediately opens it in the same CI job.
-    foreach ($obj in @($extraSheet,$whtSheet,$engineSheet,$residentSheet,
-                       $savedCase,$detail,$checks,$settings,$homeSheet,$book,$excel)) {
+    # Release explicitly retained child handles before quitting our Excel instance.
+    foreach ($name in @('splitLink','routeCell','projectionInput','savedRelative',
+        'batchSheet','reportSheet','batchEditor','individualExtra','projectionRef',
+        'projectionEngine','projectionResident','projectionAdditional','sourceAudit',
+        'relativeSheet','familySheet','municipalRoundingSheet','sourceAdjustmentSheet',
+        'sourceExtra','extraSheet','whtSheet','engineSheet','residentSheet','allocation',
+        'mortgageFiling','incomeTestExtra','importExtra','detail','checks','settings',
+        'homeSheet','savedCase','book')) {
         try {
+            $obj = Get-Variable -Name $name -ValueOnly -ErrorAction SilentlyContinue
             if ($null -ne $obj -and [Runtime.InteropServices.Marshal]::IsComObject($obj)) {
                 [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($obj)
             }
-        } catch {}
+        } catch { Write-Warning 'QA_COM_CHILD_RELEASE_WARNING' }
+        Set-Variable -Name $name -Value $null
     }
+    $obj = $null
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+    if ($null -ne $excel) {
+        try { $excel.Quit() } catch { Write-Warning 'QA_EXCEL_QUIT_WARNING' }
+        try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+        catch { Write-Warning 'QA_EXCEL_RELEASE_WARNING' }
+    }
+    $excel = $null
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
     # Only sanitized stage identifiers are collected before deleting the

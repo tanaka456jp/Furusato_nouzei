@@ -19,7 +19,46 @@ FATAL_WARNINGS = ("INVALID_", "CONFLICT_", "AMBIGUOUS_", "UNSUPPORTED_",
                   "YEAR_NOT_APPROVED")
 
 
-def make_automatic_reference(extracted, target_year, filing_trial_donation=None):
+def _plain_zero_national_source(extracted, fields, source_year, target_year, confirmations):
+    # Only an explicit structured comparison can use the extra reference.
+    # PDF blank/fused fields can look like a literal zero after extraction.
+    # The companion confirmations are supplied by a caller that has separately
+    # reviewed the stated facts; they are never loaded from a PDF or inferred.
+    needed = {"salary_only_no_pension_or_other_income",
+              "no_other_credits_or_personal_reliefs", "no_dependents_or_spouse_relief",
+              "under16_count_zero_checked", "salary_adjustment_zero_checked",
+              "basic_and_social_only_checked"}
+    if (extracted.get("format") not in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
+            or extracted.get("schema") != "furusato-withholding-extract/v1"
+            or extracted.get("status") != "READY_FOR_EXCEL_CROSSCHECK"
+            or extracted.get("warnings") != [] or type(confirmations) is not dict
+            or confirmations.keys() != needed
+            or any(value is not True for value in confirmations.values())):
+        return False
+    # Scope admission only. Unknown/present special fields do not prove
+    # ordinary eligibility; an unobserved under-16 count is not zero.
+    # Keep the result conditional on the existing salary/residence assumptions.
+    required = set(REQUIRED) | {"basic_reference", "under16_count", "income_adjustment"}
+    ordinary_zero = {"dependent_general_count", "dependent_special_count",
+                     "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+                     "special_relative_count", "special_relative_deduction_reference",
+                     "spouse_eligibility_flag", "spouse_deduction_reference",
+                     "under23_life_eligible_flag", "life_deduction_reference",
+                     "life_new", "life_old", "medical_care", "annuity_new", "annuity_old",
+                     "earthquake_deduction_reference", "old_long_premium_reference",
+                     "income_adjustment"}
+    if not (source_year == target_year == 2026 and required <= fields.keys()
+            and fields.keys() <= required | ordinary_zero
+            and all(type(v) is int for v in fields.values())
+            and fields["income_tax_withheld"] == fields["under16_count"] == 0
+            and fields["deductions_reference"] == fields["basic_reference"] + fields["social_insurance"]
+            and all(fields[k] == 0 for k in fields.keys() & ordinary_zero)):
+        return False
+    return True
+
+
+def make_automatic_reference(extracted, target_year, filing_trial_donation=None, *,
+                             structured_zero_filing_checks=None):
     """Return only a safe numeric hypothetical or a no-number HOLD code."""
     def hold(reason):
         return {"status": "HOLD", "reason": reason}
@@ -59,18 +98,57 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
             or not 0 <= social <= gross_deductions
             or not 0 <= fields["income_tax_withheld"] <= gross):
         return hold("INVALID_INCOME_OR_DEDUCTIONS")
-    source_basic = fields.get("basic_reference")
-    if source_basic is None:
-        source_basic = next((v for upper, v in BASIC[source_year]
-                             if gross_source_income <= upper), None)
-    if type(source_basic) is not int or source_basic < 0:
+    # For ordinary salary at/below 8.5m there is no year-end family
+    # salary adjustment. A zero (or even matching positive) withholding
+    # total cannot validate G05; use the original slip's statutory table,
+    # not the donation year's table or a value inferred from deductions.
+    # Other regimes, such as an early R8 settlement, require manual review.
+    if gross <= 8_500_000 and (
+            gross_source_income != independent_nta_fifth_table_salary_income(source_year, gross)
+            or type(fields.get("income_adjustment", 0)) is not int
+            or fields.get("income_adjustment", 0) != 0):
+        return hold("SALARY_REFERENCE_NOT_RECONCILED")
+    if gross > 8_500_000:
+        # No family fact is inferred. An ordinary year-end salary slip can
+        # record no adjustment or the entire statutory amount (rounded UP
+        # to one yen), NEVER an arbitrary portion below the 150k maximum.
+        # A pension adjustment is a different final-return calculation.
+        source_adjustment = fields.get("income_adjustment", 0)
+        full_adjustment = (min(gross, 10_000_000) - 8_500_000 + 9) // 10
+        if (type(source_adjustment) is not int
+                or source_adjustment not in (0, full_adjustment)
+                or gross_source_income !=
+                    independent_nta_fifth_table_salary_income(source_year, gross) - source_adjustment):
+            return hold("SALARY_REFERENCE_NOT_RECONCILED")
+    # G46 is national, and belongs to the slip's year, not the donation year.
+    # G05 is only a proxy for total income within this salary-only hypothesis.
+    expected_basic = next((v for upper, v in BASIC[source_year]
+                           if gross_source_income <= upper), None)
+    if expected_basic is None:
         return hold("BASIC_DEDUCTION_UNKNOWN")
+    if ("basic_reference" not in fields and extracted["format"] not in
+            ("STRUCTURED_JSON", "STRUCTURED_TEXT")):
+        # A missing extraction is not an assertion that the source omitted G46.
+        # Native/label readers can lose an explicit zero or unreadable amount.
+        return hold("MORTGAGE_BASIC_DEDUCTION_REVIEW")
+    source_basic = fields.get("basic_reference", expected_basic)
+    if type(source_basic) is not int or source_basic != expected_basic:
+        # Reuse the bridge's existing localized basic-deduction review reason.
+        # Other income, residence or pre-reform treatment can legitimately differ.
+        return hold("MORTGAGE_BASIC_DEDUCTION_REVIEW")
     nonbasic = gross_deductions - source_basic
     if nonbasic < social:
         return hold("SOURCE_DEDUCTIONS_INCONSISTENT")
     mortgage_keys = ("mortgage_credit", "mortgage_possible_credit",
                      "mortgage_occupancy_year", "mortgage_claim_count")
     mortgage_present = any(fields.get(k) not in (None, 0) for k in mortgage_keys)
+    # An explicitly mismatching source-year tax is evidence for review,
+    # not grounds to return a source-based number. Zero remains valid when
+    # it reconciles. Housing keeps its existing specialized review path.
+    if not mortgage_present:
+        from audit_withholding_reconciliation import reconcile
+        if reconcile(source_year, fields)["source_tax"] != "MATCH":
+            return hold("SOURCE_TAX_NOT_RECONCILED")
     # Source-year deductions are reconciled after salary projection so the
     # target-year basic/insurance rules cannot contaminate the source check.
     mortgage_deductions = None
@@ -87,6 +165,16 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                                 target_year, gross) - adjustment)
         if projected_salary < 0 or projected_salary > gross:
             return hold("PROJECTED_SALARY_INVALID")
+        # Both dates matter: the statutory salary deduction can move the
+        # same gross wage across the 450k threshold in the projected year.
+        # A presumptive local exemption cannot validate other source amounts.
+        blank_g26_low = ("BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW" in warnings
+                         and min(gross_source_income, projected_salary) <= 450_000)
+        if blank_g26_low and social != 0:
+            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
+        if (blank_g26_low and "life_deduction_reference" in fields
+                and type(fields["life_deduction_reference"]) is not int):
+            return hold("MORTGAGE_LIFE_PREMIUM_REVIEW")
         # A verified family count requires recomputation of LOCAL deductions,
         # never the source national nonbasic amount carried into local tax.
         family_details_entered = any(fields.get(k, 0) for k in (
@@ -97,7 +185,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
             "spouse_eligibility_flag", "life_new", "life_old",
             "medical_care", "annuity_new", "annuity_old",
             "earthquake_deduction_reference"))
-        if mortgage_present or family_details_entered:
+        if mortgage_present or family_details_entered or blank_g26_low:
             try:
                 mortgage_deductions = reconcile_mortgage_deductions(
                     fields, source_year, target_year, source_basic,
@@ -152,6 +240,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
     first_year_filing_only = False
     filing_trial_amount = None
     filing_trial_burden = None
+    zero_filing_evidence_missing = False
     if not mortgage_present and model is not None:
         # Compute the tax-return pathway independently, not by copying I.
         # A source-year income-tax match and reconciled target-year resident
@@ -168,13 +257,23 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                     and projected["target_resident"] == resident_deductions
                     and (extracted.get("municipality_hint") or {}).get("class")
                     in ("STANDARD", "DESIGNATED")):
-                filing_limit = independent_salary_filing_ceiling(
-                    year=target_year, salary_income=projected_salary,
-                    national_deductions=projected["target_national"],
-                    resident_deductions=projected["target_resident"],
-                    municipality=places[0],
-                    personal_difference=projected["personal_difference"]
-                )["tax_return_thousand_yen_reference"]
+                if projected["target_national"] >= projected_salary:
+                    if not _plain_zero_national_source(extracted, fields, source_year, target_year,
+                                                       structured_zero_filing_checks):
+                        zero_filing_evidence_missing = True
+                        raise ValueError("ZERO_NATIONAL_FILING_SOURCE_UNCONFIRMED")
+                    from audit_salary_filing import zero_national_salary_filing_reference
+                    filing_limit = zero_national_salary_filing_reference(
+                        year=target_year, salary_income=projected_salary, basic=source_basic,
+                        social=social, municipality=places[0])
+                else:
+                    filing_limit = independent_salary_filing_ceiling(
+                        year=target_year, salary_income=projected_salary,
+                        national_deductions=projected["target_national"],
+                        resident_deductions=projected["target_resident"],
+                        municipality=places[0],
+                        personal_difference=projected["personal_difference"]
+                    )["tax_return_thousand_yen_reference"]
                 if filing_limit > amount:
                     filing_higher = filing_limit
         except (MortgageDeductionError, ValueError, TypeError, KeyError):
@@ -235,6 +334,10 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None)
                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
     locality = (extracted.get("municipality_hint") or {}).get("class")
+    if zero_filing_evidence_missing:
+        caveats.append("FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW")
+    if "basic_reference" not in fields:
+        caveats.append("SOURCE_BASIC_ASSUMED_NOT_READ")
     if locality in ("STANDARD", "DESIGNATED"):
         caveats.append("MUNICIPALITY_FROM_DOCUMENT_ASSUMED")
     else:

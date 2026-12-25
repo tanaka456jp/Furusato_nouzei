@@ -1,0 +1,29 @@
+{
+  "scheduled_for": "2026-12-19T19:24:27Z",
+  "actual_work_started_utc": "2026-12-19T19:23:54.262Z",
+  "prepublish_verified_through_utc": "2026-12-19T19:24:45.133Z",
+  "prepublish_wall_seconds": 50.871,
+  "source_parent": "cc278df0b7a65bad720ffd5261f75511c6667fd4",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "INDEPENDENT_EVIDENCE_GAP_IDENTIFIED_NOT_EXECUTED",
+  "completed_stages": 1,
+  "new_code_this_slot": false,
+  "source_invariants": {
+    "integration_write": true,
+    "receipt_in_upload": true,
+    "integration_book_absent_from_diagnostics": true,
+    "separate_review_book": true,
+    "delete_temp": true
+  },
+  "independent_agents": 1,
+  "assigned_model": "gpt-6.2-astra",
+  "assigned_reasoning": "ultra",
+  "actual_backend": "UNCONFIRMED",
+  "shared_usage_attribution": "UNCONFIRMED",
+  "linux_this_slot": "NOT_RUN",
+  "native": "NOT_RUN",
+  "external_delegation_count": 0,
+  "actions_dispatched": 0,
+  "production_workflow_changes": 0,
+  "next": "docs/dot-trial/20261219/PR9_INTEGRATION_HASH_PROVENANCE_REVIEW.md"
+}

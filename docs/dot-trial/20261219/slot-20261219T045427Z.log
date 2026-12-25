@@ -1,0 +1,29 @@
+FAILED (failures=4)
+LINUX_START=2026-12-19T04:56:00.358642085Z
+LINUX_END=2026-12-19T04:56:00.774204618Z
+test_all_four_success_are_mandatory (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_all_four_success_are_mandatory) ... ok
+test_cli_duplicate_review_field_does_not_create_receipt (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_cli_duplicate_review_field_does_not_create_receipt) ... ok
+test_cli_failed_excel_job_does_not_create_receipt (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_cli_failed_excel_job_does_not_create_receipt) ... ok
+test_cli_synthetic_receipt_stays_on_release_hold_and_is_not_overwritten (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_cli_synthetic_receipt_stays_on_release_hold_and_is_not_overwritten) ... ok
+test_duplicate_member_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_duplicate_member_rejected) ... ok
+test_extra_member_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_extra_member_rejected) ... ok
+test_forged_report_status_and_checksums_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_forged_report_status_and_checksums_rejected) ... ok
+test_matching_archive_is_ci_pass_but_release_hold (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_matching_archive_is_ci_pass_but_release_hold) ... ok
+test_missing_review_warning_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_missing_review_warning_rejected) ... ok
+test_tampered_archive_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_tampered_archive_rejected) ... ok
+test_wrong_head_and_run_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_wrong_head_and_run_rejected) ... ok
+test_existing_second_binding_is_not_changed_or_supplemented (test_integrated_fixture_binding.IntegratedFixtureBindingTests.test_existing_second_binding_is_not_changed_or_supplemented) ... ok
+test_mismatched_second_run_leaves_no_first_binding (test_integrated_fixture_binding.IntegratedFixtureBindingTests.test_mismatched_second_run_leaves_no_first_binding) ... ok
+test_object_with_correct_count_is_not_a_case_array (test_integrated_fixture_binding.IntegratedFixtureBindingTests.test_object_with_correct_count_is_not_a_case_array) ... ok
+test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold (test_integrated_fixture_binding.IntegratedFixtureBindingTests.test_two_valid_bindings_identify_same_pinned_workbook_and_keep_hold) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.179s
+
+OK
+INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE
+
+DIRECT_TAXABLE_EXCEL_INPUT_PROTOTYPE_STRUCTURE_PASS; not Excel recalculation
+INTEGRATED_SYNTHETIC_ORACLES_BOUND_TO_STAGED_XLSM_NOT_RELEASE
+expected.json {'cases': 30} exact unchanged cases; synthetic inputs only; staging workbook is mock
+salary-expected.json {'cases': 52, 'returnCases': 12, 'housingCases': 24, 'comparisonCases': 48} exact unchanged cases; synthetic inputs only; staging workbook is mock

@@ -1,0 +1,19 @@
+{
+  "scheduled_for": "2026-12-19T02:24:27Z",
+  "linux_test_started_at": "2026-12-19T02:26:54Z",
+  "linux_test_ended_at": "2026-12-19T02:26:55Z",
+  "outcome": "COMPLETED",
+  "operation": "add-synthetic-regressions-for-excel-review-receipt",
+  "source_ref": "72cb1eab48b4c7230455450f61797432f51d1fdb",
+  "source_pr_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "change": "Test-only coverage: reject repeated archive member names, write no result on failed Excel job, and keep synthetic success in release HOLD without overwriting an existing receipt.",
+  "tests": {
+    "original_linux_synthetic_pass": 7,
+    "expanded_linux_synthetic_pass": 10
+  },
+  "windows": "NOT_RUN",
+  "real_excel_parity": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "next": "Excel parity for the earlier $HOME candidate still requires separately approved exact-SHA Windows Excel verification. This change does not qualify the Excel workbook or release."
+}

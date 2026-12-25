@@ -1,0 +1,14 @@
+{
+  "sourceSha": "a86333d0ce367214e8f19a0d42122c0cc514b614",
+  "runId": 49608022282,
+  "jobId": 152770836373,
+  "observed": [
+    "EXCEL_STATUTORY_SPLIT_70_CASES_PASS",
+    "EXCEL_SIMULATION_INPUT_RESTORE_PASS",
+    "EXCEL_SPLIT_PDF_BEFORE current=True calcState=0 calcMode=-4105",
+    "EXCEL_SPLIT_PDF_DIAGNOSTIC HOLD|30|-2147221393"
+  ],
+  "rootCause": "New A42 UI title not in HasSeparateInputs accepted layouts; explicit split mode fell through ordinary report validation. Also affects reset dispatch.",
+  "repair": "Recognize current heading and retain legacy headings; reject explicit split if unknown layout; static builder/VBA title agreement. No tax formula or safety relaxation.",
+  "release": "HOLD"
+}

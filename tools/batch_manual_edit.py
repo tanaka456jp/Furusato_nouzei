@@ -13,7 +13,8 @@ from audit_salary_donation_limit import BASIC, independent_nta_fifth_table_salar
 from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
-    write_batch_bridge, pack_editor_source,
+    write_batch_bridge, pack_editor_source, editor_warning_codes,
+    year_order_diagnostic_warnings_clear,
 )
 from automatic_slip_reference import make_automatic_reference
 from batch_source_deductions import (
@@ -233,13 +234,37 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
         else:
             specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
-            row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
-                             else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+            if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+                    and type(record["year"]) is int and type(target) is int
+                    and record["year"] == 2026 and target == 2025
+                    and year_order_diagnostic_warnings_clear(
+                        editor_warning_codes(record.get("warnings")))):
+                row["REASON"] = "EDIT_SOURCE_YEAR_AFTER_TARGET"
+            else:
+                row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
+                                 else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     row.update(pack_editor_source(record, target))
     # Preserve the user's independent donation scenario across re-import.
     trial = record.get("filing_trial_donation")
     row["EDIT_TRIAL_DONATION"] = trial if trial is not None else ""
     return row
+
+
+def _edit_records(handle):
+    """The private edit wire format has exactly one physical line per record."""
+    reader = csv.reader(handle, delimiter="\t", strict=True)
+    try:
+        header = next(reader, None)
+        if header != list(INPUT_COLUMNS) or reader.line_num != 1:
+            fail("EDIT_HEADER_INVALID")
+        previous_line = reader.line_num
+        for fields in reader:
+            if reader.line_num != previous_line + 1 or len(fields) != len(INPUT_COLUMNS):
+                fail("EDIT_ROW_COLUMNS_INVALID")
+            previous_line = reader.line_num
+            yield dict(zip(INPUT_COLUMNS, fields, strict=True))
+    except csv.Error:
+        raise ValueError("EDIT_TSV_SYNTAX_INVALID") from None
 
 
 def recalculate_file(source: Path, destination: Path):
@@ -249,12 +274,9 @@ def recalculate_file(source: Path, destination: Path):
             destination.exists() or source.resolve() == destination.resolve()):
         fail("EDIT_FILES_INVALID")
     with source.open("r", encoding="ascii", newline="") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
-        if reader.fieldnames != list(INPUT_COLUMNS):
-            fail("EDIT_HEADER_INVALID")
         results = []
-        for record in reader:
-            if None in record or len(results) == 100:
+        for record in _edit_records(handle):
+            if len(results) == 100:
                 fail("EDIT_ROW_COLUMNS_INVALID")
             page = parse_integer(record["PAGE"])
             if page != len(results) + 1:

@@ -4,11 +4,20 @@
 param([Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$SourceHead)
 $ErrorActionPreference = 'Stop'
 $repo = 'tanaka456jp/Furusato_nouzei'
-$prNumber = 5
+# Exact branch/PR routing: no caller-supplied PR number, wildcard or fallback.
+$branch = $null
+$prNumber = 0
+if ($env:GITHUB_REF -ceq 'refs/heads/fix/excel-2026-salary-nta-20261107') {
+    $branch = 'fix/excel-2026-salary-nta-20261107'
+    $prNumber = 5
+} elseif ($env:GITHUB_REF -ceq 'refs/heads/feature/excel-simulation-ux-20261215') {
+    $branch = 'feature/excel-simulation-ux-20261215'
+    $prNumber = 9
+}
 $owner = 'tanaka456jp'
 if ($env:GITHUB_ACTIONS -cne 'true' -or
     $env:GITHUB_EVENT_NAME -cne 'workflow_dispatch' -or
-    $env:GITHUB_REF -cne 'refs/heads/fix/excel-2026-salary-nta-20261107' -or
+    $null -eq $branch -or $prNumber -lt 1 -or
     $env:GITHUB_REPOSITORY -cne $repo -or
     $env:GITHUB_SHA -cne $SourceHead -or
     $env:RUNNER_NAME -cne 'PC1-Furusato-Excel' -or
@@ -30,7 +39,7 @@ $headers = @{
 function Assert-PRHead {
     $pr = Invoke-RestMethod -Method Get -Uri "$base/pulls/$prNumber" -Headers $headers -TimeoutSec 20
     if ($pr.state -cne 'open' -or
-        $pr.head.ref -cne 'fix/excel-2026-salary-nta-20261107' -or
+        $pr.head.ref -cne $branch -or
         $pr.head.sha -cne $SourceHead -or
         $pr.head.repo.full_name -cne $repo) {
         throw 'PC1_OPERATOR_PR_HEAD_CHANGED_RELEASE_HOLD'

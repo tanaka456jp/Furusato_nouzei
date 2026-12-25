@@ -1,0 +1,33 @@
+{
+  "scheduled_for": "2026-12-19T04:54:27Z",
+  "actual_work_started_utc": "2026-12-19T04:55:11.884Z",
+  "prepublish_verified_through_utc": "2026-12-19T04:57:08.640Z",
+  "prepublish_elapsed_seconds": 116.756,
+  "final_actual_end": "Activity records post-publish verification separately",
+  "source_ref": "10d4c07ce780ecaf71a10e43012c4cf6f599566a",
+  "source_pr_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "COMPLETED",
+  "completed_stages": 3,
+  "stages": [
+    {
+      "name": "Ambiguous CI JSON",
+      "outcome": "CLI refuses duplicate review metadata; fails without receipt"
+    },
+    {
+      "name": "Integrated binding",
+      "outcome": "Both manifests validated before writing; require case arrays, no partial output for invalid second input, existing outputs retained"
+    },
+    {
+      "name": "Real versioned synthetic generator compatibility",
+      "outcome": "30 direct +52 salary +12 return +24 housing +48 comparison expected records remain identical through binding to a mock workbook; never Excel/tax acceptance"
+    }
+  ],
+  "baseline_failures_reproduced": 4,
+  "linux_regressions_pass": 15,
+  "linux_test_suite_elapsed_seconds": 0.179,
+  "windows": "NOT_RUN",
+  "production": "HOLD",
+  "actions_dispatched": 0,
+  "below_target_reason": "Three independent stages complete. The remaining real Excel test still requires an eligible confirmed path; no repeated or idle waiting.",
+  "next": "Explore other distinct offline acceptance gaps; real Excel in separate approved fixed-candidate path."
+}

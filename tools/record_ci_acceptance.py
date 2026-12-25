@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import re
+from tempfile import TemporaryFile
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
@@ -18,6 +19,7 @@ MEMBERS = (
     "README.txt",
     "NOT_FOR_PUBLIC_RELEASE.txt",
 )
+ARCHIVE_LIMIT = 120_000_000
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 HEAD = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -63,36 +65,50 @@ def evaluate(head_sha, run_id, jobs, review, archive):
            for value in (reported_zip, *checksums.values())):
         raise ValueError("INVALID_REVIEW_DIGEST")
     path = Path(archive)
-    if not path.is_file() or not 0 < path.stat().st_size <= 120_000_000:
+    if not path.is_file():
         raise ValueError("INVALID_REVIEW_ZIP_SIZE")
-    actual_zip = digest_file(path)
-    if actual_zip != reported_zip:
-        raise ValueError("REVIEW_ZIP_SHA256_MISMATCH")
-    try:
-        with ZipFile(path) as zipped:
-            info = zipped.infolist()
-            if (len(info) != len(MEMBERS)
-                    or set(item.filename for item in info) != set(MEMBERS)
-                    or any(item.is_dir() or item.file_size > 120_000_000
-                           for item in info)
-                    or sum(item.file_size for item in info) > 150_000_000):
-                raise ValueError("REVIEW_ZIP_MEMBERS_INVALID")
-            if zipped.testzip() is not None:
-                raise ValueError("REVIEW_ZIP_CRC_FAILURE")
-            for member, expected in checksums.items():
-                if digest_member(zipped, member) != expected:
-                    raise ValueError("REVIEW_MEMBER_SHA256_MISMATCH")
-            marker = zipped.read("NOT_FOR_PUBLIC_RELEASE.txt")
-            if b"NOT FOR PUBLIC DISTRIBUTION" not in marker:
-                raise ValueError("REVIEW_ZIP_MARKER_MISSING")
-            readme = zipped.read("README.txt")
-            if (not readme.startswith(
-                    "# 次期版 ReadyToUse 実機検証用".encode("utf-8"))
-                    or head_sha.encode("ascii") not in readme
-                    or "正式配布HOLD".encode("utf-8") not in readme):
-                raise ValueError("REVIEW_README_MISLEADING")
-    except BadZipFile as error:
-        raise ValueError("INVALID_REVIEW_ZIP_FORMAT") from error
+    # The outer digest and the member checks must describe the same bytes.
+    # Bound the staged copy even if the file size changes while being read.
+    with TemporaryFile() as snapshot, path.open("rb") as original:
+        digest = hashlib.sha256()
+        copied = 0
+        for chunk in iter(lambda: original.read(1024 * 1024), b""):
+            copied += len(chunk)
+            if copied > ARCHIVE_LIMIT:
+                raise ValueError("INVALID_REVIEW_ZIP_SIZE")
+            digest.update(chunk)
+            snapshot.write(chunk)
+        if not copied:
+            raise ValueError("INVALID_REVIEW_ZIP_SIZE")
+        actual_zip = digest.hexdigest()
+        if actual_zip != reported_zip:
+            raise ValueError("REVIEW_ZIP_SHA256_MISMATCH")
+        snapshot.seek(0)
+        try:
+            with ZipFile(snapshot) as zipped:
+                info = zipped.infolist()
+                if (len(info) != len(MEMBERS)
+                        or set(item.filename for item in info) != set(MEMBERS)
+                        or any(item.is_dir() or item.file_size > 120_000_000
+                               for item in info)
+                        or sum(item.file_size for item in info) > 150_000_000):
+                    raise ValueError("REVIEW_ZIP_MEMBERS_INVALID")
+                if zipped.testzip() is not None:
+                    raise ValueError("REVIEW_ZIP_CRC_FAILURE")
+                for member, expected in checksums.items():
+                    if digest_member(zipped, member) != expected:
+                        raise ValueError("REVIEW_MEMBER_SHA256_MISMATCH")
+                marker = zipped.read("NOT_FOR_PUBLIC_RELEASE.txt")
+                if b"NOT FOR PUBLIC DISTRIBUTION" not in marker:
+                    raise ValueError("REVIEW_ZIP_MARKER_MISSING")
+                readme = zipped.read("README.txt")
+                if (not readme.startswith(
+                        "# 次期版 ReadyToUse 実機検証用".encode("utf-8"))
+                        or head_sha.encode("ascii") not in readme
+                        or "正式配布HOLD".encode("utf-8") not in readme):
+                    raise ValueError("REVIEW_README_MISLEADING")
+        except BadZipFile as error:
+            raise ValueError("INVALID_REVIEW_ZIP_FORMAT") from error
     return {
         "schema": "furusato-ci-acceptance/v1",
         "head_sha": head_sha,
@@ -110,6 +126,15 @@ def evaluate(head_sha, run_id, jobs, review, archive):
     }
 
 
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("DUPLICATE_REVIEW_JSON_FIELD")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--head-sha", required=True)
@@ -123,7 +148,8 @@ def main():
     if args.output.exists() or args.output.resolve() in (
             args.review.resolve(), args.archive.resolve()):
         raise ValueError("REFUSE_TO_OVERWRITE_CI_EVIDENCE")
-    review = json.loads(args.review.read_text(encoding="utf-8-sig"))
+    review = json.loads(args.review.read_text(encoding="utf-8-sig"),
+                        object_pairs_hook=unique_json_object)
     jobs = {key: getattr(args, key) for key in JOBS}
     outcome = evaluate(args.head_sha, args.run_id, jobs, review, args.archive)
     with args.output.open("x", encoding="utf-8") as result:

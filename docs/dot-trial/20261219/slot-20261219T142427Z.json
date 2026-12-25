@@ -1,0 +1,27 @@
+{
+  "scheduled_for": "2026-12-19T14:24:27Z",
+  "started_utc": "2026-12-19T14:25:46.555Z",
+  "tested_utc": "2026-12-19T14:27:39.724Z",
+  "elapsed_seconds": 113.169,
+  "active_only": "NOT_MEASURED",
+  "other_work_overlapped": true,
+  "source_parent": "88e18f6147ae84dc9addaacc7e8f38c3d1f90666",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "changes": [
+    "tools/integrated_excel_review.py",
+    "tools/test_integrated_stage_publication.py"
+  ],
+  "linux_regression_passed": 38,
+  "linux_pipeline_passed": 1,
+  "new_cases": 4,
+  "scope": "Only synthetic integrated kit staging. No complete kit output for build or dependency failure. Reserve the destination exclusively after all required items are prepared; link without overwriting. A late error removes only this process's entries; an empty/reserved target may remain. NTFS and crash behavior not verified.",
+  "windows": "NOT_RUN",
+  "excel_recalculation": "NOT_RUN",
+  "ordinary_build_or_tax_law_changed": false,
+  "official_result": "50263773882: integrated FAIL; prior source-only PASS not a candidate result",
+  "release": "HOLD",
+  "new_actions": 0,
+  "external_delegation": 0,
+  "usage_attribution": "UNCONFIRMED",
+  "next": "Verify exact candidate in the preapproved Windows isolation and Apex One process. No same-SHA route or rollback proof on NTFS yet."
+}

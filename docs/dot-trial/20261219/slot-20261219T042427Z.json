@@ -1,0 +1,68 @@
+{
+  "scheduled_for": "2026-12-19T04:24:27Z",
+  "actual_work_started_utc": "2026-12-19T04:24:32.188Z",
+  "prepublish_verified_through_utc": "2026-12-19T04:25:04.072Z",
+  "elapsed_work_to_prepublish_seconds": 31.884,
+  "final_postpublish_end": "Tracked separately in Activity; not inferred from the commit timestamp.",
+  "outcome": "REVIEW_ONLY",
+  "operation": "verify-no-existing-exact-candidate-excel-parity-route",
+  "candidate_sha": "0e015c013358936c76fcf1e5364b37f5e858db65",
+  "upstream_pr": 9,
+  "upstream_sha": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "workflow_blob": "7c78fb49501e9324ef183c193af1c1e3f91cf8b6",
+  "source_paths": [
+    {
+      "path": "tools/test_salary_source_free_excel.ps1",
+      "trial_blob": "7e9ec8652c358c44d7a015373011f734251c700d",
+      "upstream_blob": "387735588a354e83278b51fb24909a2ac8ee1cb1",
+      "only_sheet_handle_rename": true
+    },
+    {
+      "path": "tools/test_direct_taxable_excel_research.ps1",
+      "trial_blob": "6863c83fc032c27fdba1a110165f2a72f5607072",
+      "upstream_blob": "1b8e42ffd6877753100e0f2a792bbb06169eee40",
+      "only_sheet_handle_rename": true
+    },
+    {
+      "path": "tools/integrated_excel_review.py",
+      "trial_blob": "77c793458194b64a113cdf779b8f172fd40bea97",
+      "upstream_blob": "77c793458194b64a113cdf779b8f172fd40bea97",
+      "only_sheet_handle_rename": null
+    },
+    {
+      "path": "tools/prepare_direct_taxable_excel_qa.py",
+      "trial_blob": "f824a4a89d3f0ed93d036fd95ebb9428a80db3f6",
+      "upstream_blob": "f824a4a89d3f0ed93d036fd95ebb9428a80db3f6",
+      "only_sheet_handle_rename": null
+    }
+  ],
+  "route_matrix": [
+    {
+      "route": "manual dispatch at independent trial branch",
+      "excel_job": "not admitted"
+    },
+    {
+      "route": "manual dispatch on existing PR9 feature branch",
+      "exact_candidate": "not currently there",
+      "integrated_parity_step": "skipped: PR event #9 only",
+      "reader_gate": "owner/runner/fresh acknowledgment"
+    },
+    {
+      "route": "new opted-in PR",
+      "integrated_parity_step": "skipped: PR number does not equal 9",
+      "other_side_effects": "Starts broader workflow and may run disposable VBAUpdater push before Apex One hard stop"
+    },
+    {
+      "route": "existing PR #9 with both fixes on its HEAD",
+      "exact_candidate": "requires separately authorized change to original branch",
+      "integrated_parity_step": "conditionally eligible with named runner, idle Excel, proper environment and permissions",
+      "side_effects": "Existing job has other steps; reviewing narrowly isolated parity route is preferable"
+    }
+  ],
+  "early_stop_reason": "No approved path gives the fixed trial candidate the desired synthetic parity while limiting side effects. A new PR or dispatch is not an appropriate workaround.",
+  "new_tests_run": 0,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "next": "If a controlled Windows run is desired, consider a separately approved parity-only route for the pinned scripts: keep workbook copies in an isolated workspace, no reader/unsigned EXE, no VBAUpdater, no deploy, no approval weakening; collect exact source, workbook before/after digest, 2 parity outcomes and runner evidence. No runner write/settings change under this trial."
+}

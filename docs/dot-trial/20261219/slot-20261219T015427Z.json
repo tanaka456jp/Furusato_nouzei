@@ -1,0 +1,37 @@
+{
+  "scheduled_for": "2026-12-19T01:54:27Z",
+  "observed_at": "2026-12-19T01:56:00.216Z",
+  "outcome": "REVIEW_ONLY",
+  "operation": "pin-research-excel-handoff",
+  "candidate_sha": "d6e738fa04d9a9c80c260449760a4bc22e5dc882",
+  "upstream_pr": 9,
+  "upstream_sha": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "checks": [
+    {
+      "path": "tools/test_direct_taxable_excel_research.ps1",
+      "upstream_blob": "1b8e42ffd6877753100e0f2a792bbb06169eee40",
+      "candidate_blob": "6863c83fc032c27fdba1a110165f2a72f5607072",
+      "renamed_references": 4,
+      "only_expected_rename": true
+    },
+    {
+      "path": "tools/test_salary_source_free_excel.ps1",
+      "upstream_blob": "387735588a354e83278b51fb24909a2ac8ee1cb1",
+      "candidate_blob": "7e9ec8652c358c44d7a015373011f734251c700d",
+      "renamed_references": 4,
+      "only_expected_rename": true
+    }
+  ],
+  "prior_upstream_actions": [
+    [
+      50263773882,
+      "failure"
+    ]
+  ],
+  "observed_runs_on_candidate": 0,
+  "previous_linux_static_tests": "10 PASS on the previous slot; not repeated",
+  "new_tests_run": 0,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "next": "For the reserved-variable fix, the remaining evidence is the exact candidate's Windows Excel parity in a separately approved environment. Other independent Windows-free work only on a concrete project task; never reuse older failed or partial runs as acceptance."
+}

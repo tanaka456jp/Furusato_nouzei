@@ -1,0 +1,25 @@
+{
+  "scheduled_for": "2026-12-19T15:54:27Z",
+  "started_utc": "2026-12-19T15:56:10.082Z",
+  "verified_utc": "2026-12-19T15:57:37.449Z",
+  "elapsed_seconds": 87.367,
+  "active_only": "NOT_MEASURED",
+  "other_work_overlapped": true,
+  "source_parent": "3b2d14faad5eb5f6719825498c851d5e96408b04",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "changes": [
+    "tools/integrated_excel_review.py",
+    "tools/test_integrated_fixture_binding.py"
+  ],
+  "scope": "Synthetic review binder distinguishes visible research screens from required-hidden calculation-detail grid on the same workbook snapshot. Correct title alone does not allow a workbook with wrong sheet visibility. No base formulas, data, approved action or release changes.",
+  "new_controls": 2,
+  "linux_regression_passed": 38,
+  "linux_pipeline_passed": 1,
+  "windows": "NOT_RUN",
+  "excel_recalculation": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Verify that the actual isolated macro-disabled Windows build preserves sheet state and passes same-run parity under the existing gate."
+}

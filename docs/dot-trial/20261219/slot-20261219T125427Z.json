@@ -1,0 +1,42 @@
+{
+  "scheduled_for": "2026-12-19T12:54:27Z",
+  "actual_work_started_utc": "2026-12-19T12:56:05.958Z",
+  "prepublish_verified_through_utc": "2026-12-19T12:57:05.002Z",
+  "source_parent": "31944dbc3ae6f5f8b42a19a4a636e595abeb872b",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "REVIEW_ONLY",
+  "completed_stages": 2,
+  "new_code_this_slot": false,
+  "other_work_overlapped": true,
+  "stages": [
+    "Downloaded only the approved synthetic diagnostics artifact and matched the archive digest to GitHub metadata.",
+    "Reconciled the verified Source-Only receipt with exact Windows job steps: separate integrated candidate step failed and has no integrated receipt in the archive. No fresh test started."
+  ],
+  "archived_receipt": {
+    "run_id": 50263773882,
+    "run_attempt": 1,
+    "job_id": 155029962784,
+    "artifact_id": 17211649011,
+    "archive_sha256": "ca2c2abbfa9d12d46f704c2a2d0f213693534c04e481ebdd9e8cf518eff47afe",
+    "sourceonly": {
+      "schema": "furusato-excel-source-only-acceptance/v1",
+      "source_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+      "workbook_sha256": "1b30dfde34f2bd7e1282392d110ea8a8b07401935ae5b33db4b96f57dd0fb3e9",
+      "verdict": "SOURCE_ONLY_PASS_RELEASE_HOLD",
+      "bundled_exe_executed": false,
+      "signed_product_accepted": false,
+      "release_approved": false
+    },
+    "integrated_receipt_present": false,
+    "integrated_job_step": "FAIL"
+  },
+  "linux_this_slot": "NOT_RUN",
+  "windows_this_slot": "NOT_RUN",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "subagents_used": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "early_stop_reason": "The new exact-source receipt does not authorize or prove integrated Excel or deployment readiness. Native execution and independent review remain outside this automatic slot.",
+  "next": "Review the earlier exact two-line PowerShell scope fix and arrange existing approved integrated Windows path, not the source-only job or a release package."
+}

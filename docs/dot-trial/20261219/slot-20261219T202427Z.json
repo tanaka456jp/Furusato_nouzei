@@ -1,0 +1,33 @@
+{
+  "scheduled_for": "2026-12-19T20:24:27Z",
+  "started_utc": "2026-12-19T20:23:46.653Z",
+  "prepublish_checked_utc": "2026-12-19T20:25:48.976Z",
+  "prepublish_elapsed_seconds": 122.323,
+  "base": "30c69aaffd9771239de913fe1456a877df667978",
+  "official_pr9": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "LINUX_OFFLINE_JOIN_PASS_REVIEW_ONLY",
+  "tests": 11,
+  "linux_offline": true,
+  "step_and_receipt_composition": true,
+  "historical": {
+    "run_id": 50263773882,
+    "attempt": 1,
+    "job_id": 155029962784,
+    "step_number_observed": 8,
+    "excel_step": "FAIL",
+    "actual_pretest": "NOT_ACQUIRED"
+  },
+  "independent_design_review": {
+    "requested_model": "GPT-6.2 Astra",
+    "requested_reasoning": "Ultra",
+    "count": 1,
+    "actual_model_and_reasoning": "UNCONFIRMED",
+    "scope": "Design only; exact patch pending."
+  },
+  "current_candidate_native_excel": "NOT_RUN",
+  "release": "HOLD",
+  "runner_started": 0,
+  "actions_started": 0,
+  "work_codex_delegation": 0,
+  "shared_usage": "UNCONFIRMED"
+}

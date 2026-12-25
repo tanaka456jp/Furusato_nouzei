@@ -1,0 +1,8 @@
+{
+  "sourceSha": "a5a5ae0a95a9a99b56dab2d6adf56c69f8fc2608",
+  "runId": 49564891670,
+  "jobId": 152615354733,
+  "observed": "PowerShell parser error; generated regex line truncated and duplicated suffix. No split PDF diagnostic executed.",
+  "repair": "Restore exact pre-diagnostic script and apply literal replacements; add static PowerShell parser gate for acceptance scripts. No calculation or PDF safety changes.",
+  "release": "HOLD"
+}

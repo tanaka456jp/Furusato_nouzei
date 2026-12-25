@@ -93,22 +93,22 @@ class IndependentInsuranceDeductionTest(unittest.TestCase):
             verified_2026_under23_dependent=True))
         self.assertEqual(r["national_life"], 120_000)
         self.assertEqual(r["resident_life"], 70_000)
-        old_only = calculate_insurance(year=2026, record=insurance(
+        combined = calculate_insurance(year=2026, record=insurance(
             new_life=30_000, old_life=100_000,
-            life_reference=50_000,
+            life_reference=60_000,
             no_2026_under23_life_exception_confirmed=False,
             verified_2026_under23_dependent=True))
-        self.assertEqual(old_only["national_life"], 50_000)
-        self.assertEqual(old_only["resident_life"], 35_000)
+        self.assertEqual(combined["national_life"], 60_000)
+        self.assertEqual(combined["resident_life"], 35_000)
 
-    def test_2026_old_premium_sixty_thousand_transition_no_illegal_sum(self):
-        # Under the special 60k combined cap, old premiums at 60k may
-        # combine; over 60k, the NTA No.1140 combined option is unavailable.
+    def test_2026_old_premium_boundary_enhanced_both_sides(self):
+        # Under NTA No.1140 table (3), the enhanced column spans both
+        # old-premium rows. The resident-tax amounts do not get this boost.
         for old_paid, expected_national, expected_resident in (
             (59_999, 60_000, 32_500),
             (60_000, 60_000, 32_500),
-            (60_001, 40_001, 32_501),
-            (100_000, 50_000, 35_000),
+            (60_001, 60_000, 32_501),
+            (100_000, 60_000, 35_000),
         ):
             with self.subTest(old_paid=old_paid):
                 r = calculate_insurance(year=2026, record=insurance(

@@ -3,6 +3,7 @@ Option Explicit
 
 ' Only isolated tests use this nonmodal diagnostic state.
 Private mLastTestFailure As String
+Private mPdfExportStage As Long
 Private mResultUnverified As Boolean
 ' Numeric-only diagnostic for isolated PC1 tests. Never records name/text/paths.
 Private mBatchLastInnerError As Long
@@ -618,6 +619,38 @@ Rejected:
     TryLoadBatchFromTsvForTest = False
 End Function
 
+' Existing ASCII reason grammar; four field-number codes are display-only HOLDs.
+' Never treat a numeric field identifier as authority for a provisional result.
+Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As String) As Boolean
+    If Len(code) = 0 Or Len(code) > 64 Then Exit Function
+    If Not (code Like "*[!A-Z_]*") Then
+        BatchWireReasonAllowed = True
+        Exit Function
+    End If
+    If StrComp(status, "HOLD", vbBinaryCompare) <> 0 Then Exit Function
+    Select Case code
+        Case "PDF_G26_INCLUDED_REVIEW", "PDF_G46_AMOUNT_REVIEW", _
+             "PDF_G47_AMOUNT_REVIEW", "UNDER16_REVIEW_REQUIRED"
+            BatchWireReasonAllowed = True
+    End Select
+End Function
+
+Private Function BatchYearOrderWarningClear(ByVal source As String) As Boolean
+    Dim warning As Variant, code As String, prefix As Variant
+    If Len(source) > 250 Then Exit Function
+    If Len(source) > 0 Then
+        For Each warning In Split(source, "|")
+            code = CStr(warning)
+            If Len(code) = 0 Or Len(code) > 64 Or code Like "*[!A-Z0-9_]*" Then Exit Function
+            For Each prefix In Array("INVALID_", "CONFLICT_", "AMBIGUOUS_", _
+                                     "UNSUPPORTED_", "YEAR_NOT_APPROVED")
+                If StrComp(Left$(code, Len(CStr(prefix))), CStr(prefix), vbBinaryCompare) = 0 Then Exit Function
+            Next prefix
+        Next warning
+    End If
+    BatchYearOrderWarningClear = True
+End Function
+
 Private Function BatchReasonLabel(ByVal code As String) As String
     Select Case code
         Case "AUTO_SOURCE_ASSUMPTION"
@@ -628,6 +661,22 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "住宅控除を含む仮の参考額／配偶者控除額は原票の所得控除合計との差額から仮定（要確認）"
         Case "AUTO_SOURCE_HOLD"
             BatchReasonLabel = "原票の必須項目欠落・不一致等で自動目安は保留"
+        Case "PDF_RELIEF_TEXT_REVIEW"
+            BatchReasonLabel = "寡婦・ひとり親等の印字を読取できません。原票の該当欄を確認"
+        Case "PDF_REMARKS_TEXT_REVIEW"
+            BatchReasonLabel = "摘要欄の印字を読取できません。文字を埋め込んだ原票PDFを確認"
+        Case "PDF_G26_INCLUDED_REVIEW"
+            BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
+        Case "PDF_G46_AMOUNT_REVIEW"
+            BatchReasonLabel = "基礎控除額の印字または符号に不確実性。原票を確認"
+        Case "PDF_G47_AMOUNT_REVIEW"
+            BatchReasonLabel = "所得金額調整控除額の印字または符号に不確実性。原票を確認"
+        Case "PDF_FORM_DEPTH_REVIEW", "PDF_FORM_BUDGET_REVIEW"
+            BatchReasonLabel = "PDF内部構造の検査限界。発行元の文字埋込済みPDFまたは原票を確認"
+        Case "PDF_FORM_SCOPE_REVIEW"
+            BatchReasonLabel = "PDF内の印字がどの票に属するか未確認。該当ページを個別確認"
+        Case "PDF_MULTIPLE_SOURCE_REVIEW"
+            BatchReasonLabel = "複数の読取・確認項目が保留。原票と各入力欄を個別確認"
         Case "MORTGAGE_POSSIBLE_AMOUNT_MISSING"
             BatchReasonLabel = "住宅ローン控除可能額が不明。源泉票の記載を確認"
         Case "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
@@ -714,6 +763,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "手修正欄による試算／住宅控除の所得税・住民税配分を再計算"
         Case "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
             BatchReasonLabel = "手修正試算の住宅控除可能額を入力・確認してください"
+        Case "EDIT_SOURCE_YEAR_AFTER_TARGET"
+            BatchReasonLabel = "原票の年分が計算対象年より後です。「一括入力修正」で原票年・対象年を確認し再計算"
         Case "EDIT_SOURCE_TAX_MISMATCH"
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
@@ -949,7 +1000,7 @@ Public Function RecalculateBatchFromEditor( _
         Err.Raise vbObjectError + 473, , _
             "修正値の検証・再計算に失敗しました。元の一覧は変更していません。"
     mBatchRecalcLastStage = 6
-    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut)
+    RecalculateBatchFromEditor = LoadBatchFromTsv(temporaryOut, total)
     If RecalculateBatchFromEditor <> total Then _
         Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     mBatchRecalcLastStage = 7
@@ -1035,7 +1086,8 @@ Private Function BatchEditFieldHeaderTrial() As String
                                "EDIT_TRIAL_DONATION"
 End Function
 
-Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
+Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
+        Optional ByVal expectedCount As Long = 0) As Long
     Dim fso As Object, inputFile As Object, target As Worksheet
     Dim rows As Collection, pieces As Variant, record As Variant
     Dim line As String, requiredHeader As String, status As String
@@ -1114,6 +1166,14 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
         If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then
             Err.Raise vbObjectError + 355, , "保留行に限度額が含まれています。"
         End If
+        If CStr(pieces(9)) = "EDIT_SOURCE_YEAR_AFTER_TARGET" Then
+            If status <> "HOLD" Or Not withEdit Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由が不正です。"
+            If pieces(20) <> "2026" Or pieces(21) <> "2025" Or pieces(1) <> "2025" Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由と入力年が一致しません。"
+            If Not BatchYearOrderWarningClear(CStr(pieces(24))) Then _
+                Err.Raise vbObjectError + 357, , "修正年分の確認理由より優先する注意コードがあります。"
+        End If
         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
             If status <> "PROVISIONAL" Or Not withEdit Or Not withFiling Or _
                Len(CStr(pieces(7))) <> 0 Then _
@@ -1125,9 +1185,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
            ((Len(CStr(pieces(7))) = 0 And CStr(pieces(9)) <> "EDIT_FIRST_YEAR_FILING_ONLY") Or pieces(1) = "") Then
             Err.Raise vbObjectError + 356, , "参考額の根拠がありません。"
         End If
-        If Len(CStr(pieces(9))) = 0 Or _
-            Len(CStr(pieces(9))) > 64 Or _
-            CStr(pieces(9)) Like "*[!A-Z_]*" Then
+        If Not BatchWireReasonAllowed(status, CStr(pieces(9))) Then
             Err.Raise vbObjectError + 357, , "一覧の理由コードが不正です。"
         End If
         ReDim record(1 To 55)
@@ -1235,6 +1293,17 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
                         End If
                 End Select
             Next col
+            ' Append guidance to K only. I and T remain independent:
+            ' no status, amount, approval, or TSV schema is changed here.
+            If status = "PROVISIONAL" And CStr(pieces(9)) = "AUTO_SOURCE_ASSUMPTION" Then
+                If (CStr(record(24)) = "PDF_TEXT" Or CStr(record(24)) = "PDF_PAGE_SELECTED") And _
+                   Len(CStr(record(20))) = 0 And CDbl(record(3)) = 2026 And CDbl(record(12)) = 2026 And _
+                   CDbl(record(7)) = 0 And CDbl(record(6)) > CDbl(record(5)) And CDbl(record(16)) > 0 Then
+                    record(11) = CStr(record(11)) & _
+                        "／申告欄：原票の16歳未満人数・所得金額調整控除と年金など他所得の有無、" & _
+                        "翌年1月1日の住所地・住民税所得割を確認"
+                End If
+            End If
         End If
         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
             If record(21) <> record(3) Or record(22) <> record(3) Or _
@@ -1261,6 +1330,10 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String) As Long
     inputFile.Close
     Set inputFile = Nothing
     If rows.Count < 1 Then Err.Raise vbObjectError + 358, , "ページがありません。"
+    If expectedCount < 0 Or expectedCount > 100 Then _
+        Err.Raise vbObjectError + 474, , "再計算人数の指定が不正です。"
+    If expectedCount > 0 And rows.Count <> expectedCount Then _
+        Err.Raise vbObjectError + 474, , "再計算した人数が一致しません。"
     Set target = ThisWorkbook.Worksheets("一括計算一覧")
     Set editor = ThisWorkbook.Worksheets("一括入力修正")
     target.Unprotect
@@ -1687,6 +1760,7 @@ Public Sub ImportWithholding()
     extra.Range("B38:B40").ClearContents
     extra.Range("B43:B44").ClearContents
     extra.Range("B45:B49").ClearContents ' discard prior source-only estimate
+    extra.Range("B50").ClearContents ' New source never inherits the previous person's adjustment evidence.
     extra.Range("B41").ClearContents ' Replacing source invalidates any prior attestation.
     extra.Range("B32").ClearContents
     ' B4 and home B26 are calculated indicators: never overwrite formulas.
@@ -2179,7 +2253,9 @@ End Sub
 Private Function HasSeparateInputs(ByVal screen As Worksheet) As Boolean
     ' Keep case reset and print routing compatible with existing project copies.
     Select Case CStr(screen.Range("A42").Value2)
-        Case "詳細設定 | 申告分離課税（検証版）", "詳細設定 | 課税自治体・申告分離課税（条件限定）"
+        Case "詳細設定 | 申告分離課税（検証版）", _
+             "詳細設定 | 課税自治体・申告分離課税（条件限定）", _
+             "源泉票なし | 課税自治体・所得・分離課税（条件限定）"
             HasSeparateInputs = True
     End Select
 End Function
@@ -2368,7 +2444,7 @@ Private Sub ResetSingleCaseInputs()
         ' B4 is calculated from B24, and must survive NewCase.
         .Range("B8").ClearContents
         .Range("B19:B20").ClearContents
-        .Range("B40,B43:B44,B45:B49").ClearContents
+        .Range("B40,B43:B44,B45:B50").ClearContents ' Reset evidence; preserve calculated B51.
     End With
     Application.Calculate
     RevealVerifiedResults
@@ -2490,6 +2566,11 @@ Private Sub CheckReportAvailable(ByVal screen As Worksheet)
     If Not ResultsAreCurrent() Then
         Err.Raise vbObjectError + 310, , "計算未完了です。古い結果は使用できません。自動計算に戻して再計算してください。"
     End If
+    ' An explicit split request must never fall back to a salary report
+    ' if a future workbook layout is not recognized.
+    If CStr(screen.Range("B44").Value2) = "申告分離" And Not HasSeparateInputs(screen) Then
+        Err.Raise vbObjectError + 111, , "分離課税の入力画面を確認できません。対応版で再計算してください。"
+    End If
     If SeparateMode(screen) Then
         If CStr(screen.Range("B55").Value2) <> "計算可能" Then
             Err.Raise vbObjectError + 111, , CStr(screen.Range("B55").Value2)
@@ -2541,10 +2622,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     Dim i As Long, code As Long, problem As String, openedDetail As Boolean
     Dim screen As Worksheet, previousArea As String, areaChanged As Boolean
     On Error GoTo Failed
+    mPdfExportStage = 10
     Application.Calculate
+    mPdfExportStage = 20
     RevealVerifiedResults
     Set screen = ThisWorkbook.Worksheets("操作画面")
+    mPdfExportStage = 30
     CheckReportAvailable screen
+    mPdfExportStage = 40
     Set fso = CreateObject("Scripting.FileSystemObject")
     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 4)) <> ".pdf" Then
         Err.Raise vbObjectError + 112, , ".pdfの拡張子で保存してください。"
@@ -2564,11 +2649,14 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     If i > 1000 Then
         Err.Raise vbObjectError + 122, , "PDF用一時ファイル名を確保できません。"
     End If
+    mPdfExportStage = 50
     If SeparateMode(screen) Then
         previousArea = screen.PageSetup.PrintArea
         screen.PageSetup.PrintArea = DetailsPrintArea(screen)
         areaChanged = True
+        mPdfExportStage = 60
         screen.ExportAsFixedFormat Type:=xlTypePDF, Filename:=temporary
+        mPdfExportStage = 70
         screen.PageSetup.PrintArea = previousArea
         areaChanged = False
     Else
@@ -2576,17 +2664,21 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
             ShowDetails
             openedDetail = True
         End If
+        mPdfExportStage = 60
         ThisWorkbook.Worksheets("計算根拠").ExportAsFixedFormat _
             Type:=xlTypePDF, Filename:=temporary
     End If
+    mPdfExportStage = 80
     If Not fso.FileExists(temporary) Then
         Err.Raise vbObjectError + 123, , "PDFの作成を確認できません。"
     End If
     If fso.GetFile(temporary).Size < 500 Then
         Err.Raise vbObjectError + 124, , "生成されたPDFのサイズが不正です。"
     End If
+    mPdfExportStage = 90
     fso.MoveFile temporary, destination
     If openedDetail Then ReturnHome
+    mPdfExportStage = 100
     ExportDetailsToFile = True
     Exit Function
 Failed:
@@ -2602,6 +2694,20 @@ Failed:
     If openedDetail Then ReturnHome
     On Error GoTo 0
     Err.Raise code, "TaxLawUpdater.ExportDetailsToFile", problem
+End Function
+
+' Nonmodal isolated QA diagnostic; identical guarded export, numeric error only.
+Public Function ExportDetailsDiagnosticForTest(ByVal destination As String) As String
+    On Error GoTo Failed
+    mPdfExportStage = 0
+    If ExportDetailsToFile(destination) Then
+        ExportDetailsDiagnosticForTest = "PASS|100|0"
+    Else
+        ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|0"
+    End If
+    Exit Function
+Failed:
+    ExportDetailsDiagnosticForTest = "HOLD|" & CStr(mPdfExportStage) & "|" & CStr(Err.Number)
 End Function
 
 Public Sub ExportDetails()
