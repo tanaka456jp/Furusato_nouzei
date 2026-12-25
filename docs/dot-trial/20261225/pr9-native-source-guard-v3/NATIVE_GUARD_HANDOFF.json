@@ -1,0 +1,84 @@
+{
+  "base": "e40c4eac298d3294afacb28b762056769ff431e1",
+  "base_tree": "5d4cda73d999131a68a484be331d5d9433a198c6",
+  "detached_tree": "d7ab57e67952821b7caa5abd884d52993a043490",
+  "product_supplement": {
+    "patch_sha256": "8d107b8d25cb3757315ea820ae8a7259c4c8530053faedf9938c72bc8fa612c3",
+    "source_commit": "0654e50d569ea5b6d520f44d65bd980dc917bfd0",
+    "paths": [
+      {
+        "path": "tools/automatic_slip_reference.py",
+        "blob": "f2e7d171fbc527de88f0c2fc16788b0ca784ff05"
+      },
+      {
+        "path": "tools/batch_manual_edit.py",
+        "blob": "26bd07f5a23dbad91a6ec0938ee6f87125d20f9d"
+      },
+      {
+        "path": "tools/batch_source_deductions.py",
+        "blob": "017fa067c136e53e6c445c63bc12b4c4b9cc0d92"
+      },
+      {
+        "path": "tools/build_workbook.py",
+        "blob": "d608e6a6b7f89d41ba2c780ede16f649624bbdc0"
+      },
+      {
+        "path": "tools/bulk_salary_only.py",
+        "blob": "9c14c30a4832f77a2c746f914a4a03c7bb75f920"
+      },
+      {
+        "path": "tools/test_automatic_slip_reference.py",
+        "blob": "a3052711e3948c1c9fe8039daf4ab7578f35bb69"
+      },
+      {
+        "path": "tools/test_batch_manual_edit.py",
+        "blob": "a95f69ce8dc4f8cca81dfe684f343f39dff27a9a"
+      },
+      {
+        "path": "tools/test_g47_family_reference.py",
+        "blob": "b6100bc000d0e1f190c80adc7e7405e818ff4cc9"
+      },
+      {
+        "path": "tools/test_native_personal_relief.py",
+        "blob": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+      },
+      {
+        "path": "tools/test_source_salary_high_adjustment.py",
+        "blob": "616079fbfb904d401de77930d63ce22129d1127e"
+      },
+      {
+        "path": "tools/test_workbook.py",
+        "blob": "67f74f8db3983c41a840ef9910010a011ca3745f"
+      },
+      {
+        "path": "tools/withholding_reader.py",
+        "blob": "f8af8d0bcb1c719cd629c0a0ea83e88f244cbf3e"
+      },
+      {
+        "path": "vba/TaxLawUpdater.bas",
+        "blob": "67930ce0404327761f1288b9ffc3054a83025e89"
+      }
+    ]
+  },
+  "optional_native_test": {
+    "patch_sha256": "a38578456b87fb71f5bfe4ae09b6559fd7334f39c76590d6462cd8764c4966bb",
+    "paths": [
+      {
+        "path": "tools/verify_excel.ps1",
+        "blob": "a0bee7c0514d1ae12fb6296aadb3075520266dee"
+      },
+      {
+        "path": "tools/NativeSourceGuardQA.ps1",
+        "blob": "49511cb2f4868da29ef76b2ef5ff47c8554d2b5d"
+      },
+      {
+        "path": "tools/make_native_source_guard_fixture.py",
+        "blob": "0d001e929dec6b64ca082fdd93483053312a035a"
+      }
+    ]
+  },
+  "workflow_blob": "e9660d55cb80751c3922b53cb51fa67f0fbde074",
+  "authority": "NONE",
+  "windows": "NOT_RUN",
+  "formal_acceptance": "HOLD"
+}

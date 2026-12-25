@@ -1,0 +1,1 @@
+{"actualExcel": false, "allWarningsExactRoundtrip": true, "authority": "NONE", "cliCalls": 4, "pdfPages": 4, "pdfSha256": "53209dbac32f1e30bcf694a380e226414e1cfc31573eb32c10525e6dd157555a", "phaseSequence": ["source", "unedited", "repaired", "reverted"], "readerSha256": "4bef96c79e2a9a2ad1e8545dad6981f076bed76a686c6b57f7250a6e1274f6dd", "rowsChecked": 16}
