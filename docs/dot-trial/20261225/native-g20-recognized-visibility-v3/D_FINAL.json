@@ -1,0 +1,660 @@
+{
+  "scope": "Synthetic PDFium reader and batch results only; no tax-law oracle, live data, native Excel/WEB, Windows, deployment or acceptance. Same CLI source but differential separate old and new file imports; past base run used ordinary-salary two-up only. Fully absent anchor with orphan numeral is NOT certified.",
+  "single_reader": "b9f72dc6203f9d2267c803227cc20621afae012d",
+  "two_up_reader": "a357138c6f73d2d7ba722f2c03809bc9ca122736",
+  "independent_generator_sha256": "39b7a7cddb1d04ab5c3460bed1f4b8aad9f88e38b39857994b5f53bc7a03c483",
+  "versions": {
+    "pypdfium2": "5.13.0",
+    "PyMuPDF": "1.26.6",
+    "pillow": "13.0.0"
+  },
+  "comparison": {
+    "v2": {
+      "scenarios": 36,
+      "matched": 16,
+      "sibling_matched": 36,
+      "misses": [
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "label",
+          "effect": "hide",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "label",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "label",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "label",
+          "effect": "flat",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "digit",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "digit",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "label",
+          "effect": "hide",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "label",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "label",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "label",
+          "effect": "flat",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "digit",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "digit",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 0,
+          "target": "digit",
+          "effect": "hide",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 0,
+          "target": "digit",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 0,
+          "target": "digit",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 0,
+          "target": "digit",
+          "effect": "flat",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 1,
+          "target": "digit",
+          "effect": "hide",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 1,
+          "target": "digit",
+          "effect": "cover",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 1,
+          "target": "digit",
+          "effect": "partial",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        },
+        {
+          "mode": "two",
+          "side": 1,
+          "target": "digit",
+          "effect": "flat",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              34000,
+              34000
+            ]
+          ]
+        }
+      ],
+      "evidence_sha256": "aeee7ea2ccf014148938a4d0ebe5c86da3aa7062abd526ba79f20aaa8e94b80c"
+    },
+    "singlev3": {
+      "scenarios": 52,
+      "matched": 52,
+      "sibling_matched": 52,
+      "misses": [],
+      "evidence_sha256": "48706b21344201c1d72a16c2afb453daff739f282d0c1fb5c41bd8541b8ebf75"
+    },
+    "single-paint": {
+      "scenarios": 16,
+      "matched": 12,
+      "sibling_matched": 16,
+      "misses": [
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "label",
+          "effect": "annotation",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 0,
+          "target": "digit",
+          "effect": "annotation",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "label",
+          "effect": "annotation",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        },
+        {
+          "mode": "single",
+          "side": 1,
+          "target": "digit",
+          "effect": "annotation",
+          "rows": [
+            [
+              1,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ],
+            [
+              2,
+              "PROVISIONAL",
+              "AUTO_SOURCE_ASSUMPTION",
+              0,
+              ""
+            ]
+          ]
+        }
+      ],
+      "evidence_sha256": "ae46da78f89408df25e098966160da0f4826ec591ea9219c5b7f72b281672a4f"
+    },
+    "single-final": {
+      "scenarios": 68,
+      "matched": 68,
+      "sibling_matched": 68,
+      "misses": [],
+      "evidence_sha256": "a20cc4803bc666257ea3c222c41dd47f532819b0f2c81e86134e90e8f6c3ea48"
+    },
+    "two-final-r2-scored": {
+      "scenarios": 34,
+      "matched": 34,
+      "sibling_matched": 34,
+      "misses": [],
+      "evidence_sha256": "ea027823fb3cf54c130cd8602bda11a67bc49897606f5d23261a01d3ff2bece8"
+    }
+  },
+  "raster_blank_assertions": [
+    [
+      "single",
+      "digit",
+      83,
+      true,
+      0,
+      0,
+      42,
+      true
+    ],
+    [
+      "single",
+      "label",
+      555,
+      true,
+      0,
+      0,
+      284,
+      true
+    ],
+    [
+      "two",
+      "digit",
+      63,
+      true,
+      0,
+      0,
+      34,
+      true
+    ]
+  ],
+  "supplemental": {
+    "count": 24,
+    "exceptions": [
+      [
+        [
+          "two",
+          0,
+          "digit",
+          "before_image"
+        ],
+        [
+          [
+            "HOLD",
+            ""
+          ],
+          [
+            "PROVISIONAL",
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          "two",
+          1,
+          "digit",
+          "before_image"
+        ],
+        [
+          [
+            "PROVISIONAL",
+            0
+          ],
+          [
+            "HOLD",
+            ""
+          ]
+        ]
+      ]
+    ],
+    "note": "Unrecognised image backgrounds may be held conservatively, not inferred."
+  },
+  "raw_extract_previous_B_then_current_A": {
+    "count": 36,
+    "matched": 36,
+    "previous_two_reader": "4c24fa816b3f222c62b96dc1ec512a07f4ab1c7c",
+    "meaning": "raw extracted suspect count absent AND warnings on target; ordinary sibling exactly one, no G20 warnings."
+  },
+  "two_scoring_note": "Visible 01 is intentionally supported as 1 in established two-up layout. Original test first guessed HOLD for this clean padded control. Score corrected after checking existing format requirement and printed baseline; no PDF or observed outcome changed. RED baseline V2 used ordinary-salary two-up, final integration matrix uses stress low-income salary; source masks and field mappings not tax-law assertions.",
+  "audit_status": "LIMITED_REVIEWED only for fixed recognized-anchor paths and measured synthetic cases. Whole-page or generic orphan recognition not claimed. White image underneath readable text may HOLD conservatively on the two-up profile."
+}

@@ -1,0 +1,11 @@
+test_annotations_and_optional_content (test_native_g20_count_boundary.NativeCountLaneTests.test_annotations_and_optional_content) ... ok
+test_batch_covered_person_is_local (test_native_g20_count_boundary.NativeCountLaneTests.test_batch_covered_person_is_local) ... ok
+test_real_multi_page_target_batch_preserves_neighbors (test_native_g20_count_boundary.NativeCountLaneTests.test_real_multi_page_target_batch_preserves_neighbors) ... ok
+test_single_count_read_and_malformed (test_native_g20_count_boundary.NativeCountLaneTests.test_single_count_read_and_malformed) ... ok
+test_source_label_and_paint_order (test_native_g20_count_boundary.NativeCountLaneTests.test_source_label_and_paint_order) ... ok
+test_unsafe_count_glyphs (test_native_g20_count_boundary.NativeCountLaneTests.test_unsafe_count_glyphs) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 55.840s
+
+OK

@@ -1,0 +1,3 @@
+two 0 cases 17 failed 1
+two 1 cases 34 failed 2
+FAIL [('two', 0, 'digit', 'leading', (1, 'PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION', 0, ''), True), ('two', 1, 'digit', 'leading', (2, 'PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION', 0, ''), True)]

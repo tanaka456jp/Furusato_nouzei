@@ -1,0 +1,732 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -229,6 +229,20 @@
+     return re.fullmatch(r"G46[^A-Za-z].*", value.strip()) is not None
+ 
+ 
++G20_UNPARSED = "UNSUPPORTED_G20_UNPARSED_COUNT"
++
++
++def _native_count(value):
++    # A count is not currency. Never interpret a grouped count or a sign.
++    return number(value) if re.fullmatch(r"[0-9０-９]{1,12}", value) else None
++
++
++def _fused_g20_token(value):
++    # An amount or a single damaged letter attached to the count label is
++    # not a standalone native code. Do not consume ordinary longer words.
++    return re.fullmatch(r"G20(?:[^A-Za-z].*|[A-Za-z])", value.strip()) is not None
++
++
+ G46_UNPARSED = "UNSUPPORTED_G46_UNPARSED_AMOUNT"
+ G46_UNOBSERVED = "UNSUPPORTED_G46_UNOBSERVED_AMOUNT"
+ G47_UNPARSED = "UNSUPPORTED_G47_UNPARSED_AMOUNT"
+@@ -297,7 +311,7 @@
+ 
+ 
+ def _native_code_anchors(words, *, fused_g26_boundary, strict_native_g46, strict_native_g47,
+-                         native_g47_ink_rows=None):
++                         native_g47_ink_rows=None, strict_native_g20=False):
+     exact = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])]
+     fused_g47 = (_native_fused_g47_anchors(words, exact, native_g47_ink_rows)
+                  if strict_native_g47 else set())
+@@ -305,10 +319,12 @@
+     # Preserve word order and duplicate occurrences even when boxes/text match.
+     return [word for word in words if id(word) in exact_ids or id(word) in fused_g47
+             or fused_g26_boundary and _fused_g26_token(word[4])
+-            or strict_native_g46 and _fused_g46_token(word[4])]
++            or strict_native_g46 and _fused_g46_token(word[4])
++            or strict_native_g20 and _fused_g20_token(word[4])]
+ 
+ 
+-def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None):
++def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None,
++                           unit="円", bare_unit_blank=False, value_parser=number):
+     # Unlike ordinary code lookup, inspect all native tokens in its bounded
+     # cell: a surviving digit token cannot erase a sign or unknown ink.
+     entries = sorted((w for w in words if _in_code_value_region(code, w, anchors)),
+@@ -316,9 +332,11 @@
+     if not entries:
+         return None, empty
+     # Preserve a separate trailing 円 label as a unit, never a missing value.
+-    if len(entries) == 2 and entries[1][4] == "円":
++    if bare_unit_blank and len(entries) == 1 and entries[0][4] == unit:
++        return None, empty
++    if len(entries) == 2 and entries[1][4] == unit:
+         entries.pop()
+-    value = number(entries[0][4]) if len(entries) == 1 else None
++    value = value_parser(entries[0][4]) if len(entries) == 1 else None
+     return (None, unparsed) if value is None else (value, None)
+ 
+ 
+@@ -335,7 +353,7 @@
+     return (other is not code and code[0] < other[0]
+             and (abs(other[1]-code[1]) <= 9
+                  or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4])
+-                      or _fused_g47_token(other[4]))
++                      or _fused_g47_token(other[4]) or _fused_g20_token(other[4]))
+                      and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
+ 
+ 
+@@ -349,10 +367,11 @@
+     from two_up_withholding import has_unavailable_native_text
+     anchors = _native_code_anchors(words, fused_g26_boundary=True,
+                                    strict_native_g46=True, strict_native_g47=True,
+-                                   native_g47_ink_rows=ink_rows)
++                                   native_g47_ink_rows=ink_rows, strict_native_g20=True)
+     flags = []
+     for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
+-                             ("G47", _fused_g47_token, G47_UNPARSED)):
++                             ("G47", _fused_g47_token, G47_UNPARSED),
++                             ("G20", _fused_g20_token, G20_UNPARSED)):
+         hits = [w for w in anchors if w[4] == tag or fused(w[4])]
+         if len(hits) != 1 or hits[0][4] != tag:
+             continue  # Existing missing/duplicate/damaged-anchor rules are unchanged.
+@@ -387,14 +406,29 @@
+ 
+ 
+ def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
+-                  strict_native_g47=False, native_g47_ink_rows=None):
++                  strict_native_g47=False, native_g47_ink_rows=None,
++                  strict_native_g20=False):
+     """A value must be a *single* numeric token right of its G-code in same row."""
+     out, flags = {}, []
+     anchors = _native_code_anchors(words, fused_g26_boundary=fused_g26_boundary,
+                                    strict_native_g46=strict_native_g46,
+                                    strict_native_g47=strict_native_g47,
+-                                   native_g47_ink_rows=native_g47_ink_rows)
++                                   native_g47_ink_rows=native_g47_ink_rows,
++                                   strict_native_g20=strict_native_g20)
+     native_amount_anchors = []
++    if strict_native_g20:
++        counts = [code for code in anchors if code[4] == "G20" or _fused_g20_token(code[4])]
++        native_amount_anchors.extend(counts)
++        if len(counts) > 1 or (counts and counts[0][4] != "G20"):
++            flags.append(G20_UNPARSED)
++        elif counts:
++            count, flag = _native_bounded_amount(counts[0], words, anchors,
++                                      unparsed=G20_UNPARSED, unit="人", bare_unit_blank=True,
++                                      value_parser=_native_count)
++            if flag or (count is not None and count > 30):
++                flags.append(G20_UNPARSED)
++            elif count is not None:
++                out["under16_count"] = count
+     for enabled, tag, field, fused, unparsed, empty in (
+             (strict_native_g46, "G46", "basic_reference", _fused_g46_token, G46_UNPARSED, G46_UNOBSERVED),
+             (strict_native_g47, "G47", "income_adjustment", _fused_g47_token, G47_UNPARSED, None)):
+@@ -546,19 +580,134 @@
+     return False
+ 
+ 
++def _unsafe_native_count_visibility(text_page, indices):
++    # G20 is a count: do not accept a native numeric glyph that may be
++    # extracted but is not visibly printed. This is a veto on the supported
++    # ordinary print profile, not raster reconstruction or authenticity.
++    try:
++        from ctypes import byref, c_int, c_uint
++        import pypdfium2.raw as raw
++        for index in indices:
++            left, bottom, right, top = text_page.get_charbox(index)
++            matrix = raw.FS_MATRIX()
++            if (not all(map(math.isfinite,(left,bottom,right,top)))
++                    or right-left < 1.4 or top-bottom < 3.2
++                    or not raw.FPDFText_GetMatrix(text_page, index, byref(matrix))
++                    or not all(math.isfinite(v) for v in (matrix.a,matrix.b,matrix.c,matrix.d))
++                    or matrix.a <= 0 or matrix.d <= 0
++                    or abs(matrix.b) > .0001 or abs(matrix.c) > .0001):
++                return True
++            obj = raw.FPDFText_GetTextObject(text_page, index)
++            if not obj:
++                return True
++            active, rgba = c_int(), [c_uint() for _ in range(4)]
++            clip = raw.FPDFPageObj_GetClipPath(obj)
++            if (not raw.FPDFPageObj_GetIsActive(obj, byref(active)) or not active.value
++                    or raw.FPDFPageObj_CountMarks(obj) != 0
++                    or raw.FPDFPageObj_HasTransparency(obj)
++                    or (clip and raw.FPDFClipPath_CountPaths(clip) > 0)
++                    or raw.FPDFTextObj_GetTextRenderMode(obj) != raw.FPDF_TEXTRENDERMODE_FILL
++                    or not raw.FPDFPageObj_GetFillColor(obj, *(byref(c) for c in rgba))
++                    or [c.value for c in rgba] != [0,0,0,255]):
++                return True
++        return False
++    except (ValueError, RuntimeError, OSError, AttributeError):
++        return True
++
++
++def _native_g20_paint_veto(text_page, words, index_map, ink_rows):
++    """Require the observed label and count to be ordinary, uncovered page text.
++
++    A later active object intersecting the tight ink box is ambiguous even
++    if it may not actually obscure the glyph. Earlier objects are not covers.
++    Nested text, ambiguous ordering or unavailable geometry is not proof.
++    """
++    from ctypes import cast, c_void_p
++    import pypdfium2.raw as raw
++
++    codes = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
++                                 strict_native_g47=True, native_g47_ink_rows=ink_rows,
++                                 strict_native_g20=True)
++    anchors = [w for w in codes if w[4] == "G20" or _fused_g20_token(w[4])]
++    if len(anchors) != 1 or anchors[0][4] != "G20":
++        return False  # duplicate/fused anchors are rejected by extract_codes
++    code = anchors[0]
++    required = [code] + [w for w in words if _in_code_value_region(code, w, codes)
++                         and (_native_count(w[4]) is not None or w[4] == "人")]
++    try:
++        from ctypes import byref, c_int
++        if len(required) > 3:
++            return True
++        targets = []
++        for word in required:
++            indices = index_map.get(id(word))
++            if not indices or _unsafe_native_count_visibility(text_page, indices):
++                return True
++            for i in indices:
++                owner = cast(raw.FPDFText_GetTextObject(text_page, i), c_void_p).value
++                targets.append((owner, text_page.get_charbox(i)))
++        page = text_page.page
++        if not 0 <= raw.FPDFPage_CountObjects(page) <= 20000:
++            return True
++        pending = {owner for owner, _ in targets}
++        live = []
++        for obj in page.get_objects(max_depth=1):
++            key = cast(obj.raw, c_void_p).value
++            if live:
++                active = c_int()
++                if not raw.FPDFPageObj_GetIsActive(obj, byref(active)):
++                    return True
++                if active.value:
++                    l,b,r,t = obj.get_bounds()
++                    if not all(map(math.isfinite,(l,b,r,t))) or l > r or b > t:
++                        return True
++                    if any(min(r,x1)>=max(l,x0) and min(t,y1)>=max(b,y0)
++                           for x0,y0,x1,y1 in live):
++                        return True
++            if key in pending:
++                pending.remove(key)
++                live.extend(box for owner, box in targets if owner == key)
++        if pending:
++            return True
++        # Annotations paint separately from the normal page display list.
++        # Never treat a potentially covering annotation as proof of a value.
++        n = raw.FPDFPage_GetAnnotCount(page)
++        if not 0 <= n <= 2000:
++            return True
++        for i in range(n):
++            annot = raw.FPDFPage_GetAnnot(page, i)
++            if not annot:
++                return True
++            try:
++                rect = raw.FS_RECTF()
++                if not raw.FPDFAnnot_GetRect(annot, byref(rect)):
++                    return True
++                l,b,r,t = rect.left,rect.bottom,rect.right,rect.top
++                if (not all(map(math.isfinite,(l,b,r,t))) or l > r or b > t
++                        or any(min(r,x1)>=max(l,x0) and min(t,y1)>=max(b,y0)
++                               for x0,y0,x1,y1 in live)):
++                    return True
++            finally:
++                raw.FPDFPage_CloseAnnot(annot)
++        return False
++    except (ValueError, TypeError, RuntimeError, OSError, AttributeError):
++        return True
++
++
+ def _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused, native_g47_ink_rows):
+     if not unsafe_amount_words:
+         return False
+     codes = _native_code_anchors(words, fused_g26_boundary=True,
+                                  strict_native_g46=True, strict_native_g47=True,
+-                                 native_g47_ink_rows=native_g47_ink_rows)
++                                 native_g47_ink_rows=native_g47_ink_rows, strict_native_g20=True)
+     amounts = [w for w in codes if w[4] == tag or fused(w[4])]
+     # Absent/ambiguous/fused anchors retain their existing independent guard.
+     return (len(amounts) == 1 and amounts[0][4] == tag
+             and any(_in_code_value_region(amounts[0], word, codes) for word in unsafe_amount_words))
+ 
+ 
+-def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None):
++def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None,
++              count_word_indices=None):
+     """Return word boxes in points from the page top for same-row matching."""
+     from pypdfium2 import PdfiumError
+     import pypdfium2.raw as pdfium
+@@ -591,6 +740,9 @@
+         if (unsafe_amount_words is not None and number(word[4]) is not None
+                 and _unsafe_native_amount_glyphs(text_page, indices)):
+             unsafe_amount_words.add(word)
++        if (count_word_indices is not None and (word[4] in {"G20", "人"}
++                or _native_count(word[4]) is not None)):
++            count_word_indices[id(word)] = tuple(indices)
+         letters.clear()
+         boxes.clear()
+         indices.clear()
+@@ -622,7 +774,8 @@
+                 finish_word()
+         letters.append(char)
+         boxes.append(box)
+-        if unsafe_amount_words is not None or native_g47_ink_rows is not None:
++        if (unsafe_amount_words is not None or native_g47_ink_rows is not None
++                or count_word_indices is not None):
+             indices.append(index)
+     finish_word()
+     return words
+@@ -794,10 +947,14 @@
+                     flags = native_form_scan_warnings(page, page.get_height())
+                     g26 = (None, None)
+                     unsafe_amount_words = set()
++                    count_word_indices = {}
+                     native_g47_ink_rows = {}
+                     words = pdf_words(text_page, page.get_bbox()[3],
+                                       unsafe_amount_words=unsafe_amount_words,
+-                                      native_g47_ink_rows=native_g47_ink_rows)
++                                      native_g47_ink_rows=native_g47_ink_rows,
++                                      count_word_indices=count_word_indices)
++                    if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
++                        flags.append(G20_UNPARSED)
+                     if TITLE in compact(text):
+                         width, height = page.get_size()
+                         remark_spaces = []
+@@ -811,7 +968,8 @@
+                         page, page.get_bbox()[3], words, native_g47_ink_rows))
+                     # Only recognized native boxes can acquire a generic warning.
+                     for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
+-                                             ("G47", _fused_g47_token, G47_UNPARSED)):
++                                             ("G47", _fused_g47_token, G47_UNPARSED),
++                                             ("G20", _fused_g20_token, G20_UNPARSED)):
+                         if _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused,
+                                                          native_g47_ink_rows):
+                             flags.append(flag)
+@@ -1015,13 +1173,16 @@
+     vals,flags=extract_codes(words, fused_g26_boundary=native_pdf,
+                              strict_native_g46=native_pdf,
+                              strict_native_g47=native_pdf,
+-                             native_g47_ink_rows=native_g47_ink_rows) if words else ({},[])
++                             native_g47_ink_rows=native_g47_ink_rows,
++                             strict_native_g20=native_pdf) if words else ({},[])
+     if native_diagnostics:
+         flags.extend(native_diagnostics[0])
+     from_codes=bool(vals)
+     if not vals:
+         vals,label_flags=extract_labelled(text,with_flags=True)
+         flags.extend(label_flags)
++    if native_pdf and G20_UNPARSED in flags:
++        vals.pop("under16_count", None)
+     field = "social_insurance"
+     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+     fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
+--- a/tools/two_up_withholding.py
++++ b/tools/two_up_withholding.py
+@@ -318,13 +318,15 @@
+                     for a, b in zip(points[:4], points[1:4] + points[:1])))
+ 
+ 
+-def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None):
++def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None, ignored=frozenset()):
+     # PDF paths, images and visible annotations can contain a mark with no
+     # Unicode text. Their existence permits a review flag, not a classification.
+     from ctypes import byref, c_int
+     import pypdfium2.raw as raw
+     path, img, form = raw.FPDF_PAGEOBJ_PATH, raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM
+     for obj in page.get_objects(filter=[path, img, form], max_depth=1):
++        if ignored and cast(obj.raw, c_void_p).value in ignored:
++            continue
+         left, bottom, right, top = obj.get_bounds()
+         if not all(map(math.isfinite, (left, bottom, right, top))):
+             return True
+@@ -1227,6 +1229,142 @@
+     return g26_review_candidate(g26_strict_amount(ink), lower)
+ 
+ 
++def _g20_printed_slot_ok(page, tp, shift, height, slot_bounds):
++    """Veto unverified ink in the recognized under-16 count/heading column.
++
++    A blank on this *existing anchored grid* retains its original semantics.
++    Do not infer a count from pixels or apply this geometry to other layouts.
++    """
++    from ctypes import byref, c_int, c_uint
++    import pypdfium2.raw as raw
++    rect = REGIONS["under16_count"]
++    value_box = (shift+rect[0], rect[1], shift+rect[2], rect[3])
++    label_box = (value_box[0], 126., value_box[2], value_box[1])
++    owned = _slot_boxes([label_box, value_box], slot_bounds)
++    if len(owned) != 2 or has_unavailable_native_text(page, height, owned, amount_x_domain=slot_bounds):
++        return False
++    def paper(bounds):
++        x, y, X, Y = bounds
++        return x, height-Y, X, height-y
++    ink, figures = [], []
++    seen_object, selected_objects = set(), set()
++    try:
++        # This is the fixed landscape profile, not an unbounded rasterizer.
++        w=page.get_width()
++        if not (abs(w-841.89)<=2 and abs(height-595.28)<=2
++                and math.ceil(3*w)*math.ceil(3*height)<=4_600_000):
++            return False
++        # A plain white paper background drawn before any protected source
++        # mark cannot cover that mark. Only excuse *first paint* in its area.
++        prior,backdrop=[],set()
++        for nobj,obj in enumerate(page.get_objects(max_depth=1)):
++            if nobj>=4096: return False
++            b=paper(obj.get_bounds())
++            if not all(map(math.isfinite,b)): return False
++            hits=[(max(b[0],t[0]),max(b[1],t[1]),min(b[2],t[2]),min(b[3],t[3]))
++                  for t in owned if _intersects(b,t)]
++            if not hits: continue
++            if (obj.type==raw.FPDF_PAGEOBJ_PATH and
++                    not any(_intersects(p,h) for p in prior for h in hits)):
++                fill,stroke=c_int(),c_int()
++                rgba=[c_uint() for _ in range(4)]
++                if (raw.FPDFPath_GetDrawMode(obj,byref(fill),byref(stroke)) and
++                        fill.value!=raw.FPDF_FILLMODE_NONE and not stroke.value
++                        and not raw.FPDFPageObj_HasTransparency(obj)
++                        and raw.FPDFPageObj_GetFillColor(obj,*(byref(c) for c in rgba))
++                        and [c.value for c in rgba]==[255,255,255,255]):
++                    backdrop.add(cast(obj.raw,c_void_p).value)
++            if len(prior)>256: return False
++            prior.extend(hits)
++        if _has_relief_graphics(page,height,owned,ignored=backdrop): return False
++        n = tp.count_chars()
++        if not 0 <= n <= 100_000: return False
++        for i in range(n):
++            cp = raw.FPDFText_GetUnicode(tp, i)
++            if not 0 < cp <= 0x10ffff or raw.FPDFText_IsGenerated(tp, i) == 1:
++                continue
++            ch = chr(cp)
++            if ch.isspace(): continue
++            b = paper(tp.get_charbox(i))
++            if not any(_intersects(b, area) for area in owned):
++                continue
++            x,y,X,Y = b
++            obj = raw.FPDFText_GetTextObject(tp,i)
++            if not obj: return False
++            ident = cast(obj,c_void_p).value
++            selected_objects.add(ident)
++            m=raw.FS_MATRIX()
++            if (not raw.FPDFText_GetMatrix(tp,i,byref(m))
++                    or not all(map(math.isfinite,(m.a,m.b,m.c,m.d)))
++                    or m.a<=0 or m.d<=0 or abs(m.b)>0.0001 or abs(m.c)>0.0001):
++                return False
++            cx,cy=(x+X)/2,(y+Y)/2
++            if _intersects(b, value_box):
++                # Never accept only the portion of a digit still inside the
++                # value cell, or join different lines / distant fragments.
++                if not (rect[0]+shift<=x<X<=rect[2]+shift and rect[1]<=cy<rect[3]
++                        and X-x>=1.4 and Y-y>=3.2 and ch in "0123456789０１２３４５６７８９"):
++                    return False
++                figures.append((x,X,cy,ch,ident))
++            elif X-x < .3 or Y-y < .3:
++                return False
++            if len(ink) >= 128: return False
++            ink.append(b)
++        figures.sort()
++        if figures:
++            s="".join(compact(v[3]) for v in figures)
++            if not re.fullmatch(r"[0-9]{1,2}",s) or int(s)>30:
++                return False
++            if any(r[0]-l[1] < -.2 or r[0]-l[1] > 3 or abs(r[2]-l[2]) > 1
++                   for l,r in zip(figures,figures[1:])):
++                return False
++        # Include native objects even if PDFium suppressed a duplicate glyph.
++        for obj in page.get_objects(max_depth=1):
++            b=paper(obj.get_bounds())
++            if not all(map(math.isfinite,b)): return False
++            if not any(_intersects(b, area) for area in owned): continue
++            if obj.type != raw.FPDF_PAGEOBJ_TEXT:
++                if cast(obj.raw,c_void_p).value in backdrop: continue
++                # A thin stroke inside the value can be an extra (or the only)
++                # printed count. Never drop it or silently convert it to zero.
++                inner=(value_box[0]+1,value_box[1]+1,value_box[2]-1,value_box[3]-1)
++                if _intersects(b,inner): return False
++                # Graphics inside protected glyph ink cannot be trusted as
++                # benign rules; e.g. a line through a still-dark digit.
++                if any(_intersects(b,k) for k in ink): return False
++                continue
++            ident=cast(obj.raw,c_void_p).value
++            if ident not in selected_objects:
++                # A native object whose overall bounds span several cells can
++                # legitimately print outside this cell. Do not certify it.
++                return False
++            active, rgba = c_int(), [c_uint() for _ in range(4)]
++            clip=raw.FPDFPageObj_GetClipPath(obj)
++            if (not raw.FPDFPageObj_GetIsActive(obj,byref(active)) or not active.value
++                    or raw.FPDFTextObj_GetTextRenderMode(obj)!=raw.FPDF_TEXTRENDERMODE_FILL
++                    or raw.FPDFPageObj_CountMarks(obj)!=0 or raw.FPDFPageObj_HasTransparency(obj)
++                    or (clip and raw.FPDFClipPath_CountPaths(clip)>0)
++                    or not raw.FPDFPageObj_GetFillColor(obj,*(byref(c) for c in rgba))
++                    or [c.value for c in rgba]!=[0,0,0,255]):
++                return False
++            seen_object.add(ident)
++        if selected_objects!=seen_object: return False
++        if ink:
++            bmp=page.render(scale=3,may_draw_forms=False)
++            try:
++                with bmp.to_pil() as image, image.convert("L") as gray:
++                    for x,y,X,Y in ink:
++                        box=(math.floor(x*3),math.floor(y*3),math.ceil(X*3),math.ceil(Y*3))
++                        with gray.crop(box) as roi:
++                            hist=roi.histogram()
++                            if sum(hist[:128]) < 3 or hist[255]==0: return False
++            finally:
++                bmp.close()
++        return True
++    except (AttributeError, ValueError, RuntimeError, OSError, OverflowError, TypeError):
++        return False
++
++
+ def extract(page, text_page, shift):
+     from municipality_hint import municipality_from_address
+     width, height = page.get_size()
+@@ -1239,6 +1377,10 @@
+         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
+     middle = width / 2
+     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
++    if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):
++        fields.pop("under16_count", None)
++        if "INVALID_MULTIFORM_under16_count" not in flags:
++            flags.append("INVALID_MULTIFORM_under16_count")
+     for key in ("basic_reference", "income_adjustment"):
+         if "INVALID_MULTIFORM_" + key in flags:
+             continue
+--- /dev/null
++++ b/tools/test_native_g20_count_boundary.py
+@@ -0,0 +1,156 @@
++"""Synthetic single-page native count lane only; no real slip or tax-law changes."""
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++from automatic_slip_reference import make_automatic_reference
++from bulk_salary_only import all_page_rows, REPORT_COLUMNS
++from withholding_reader import extract
++import test_native_personal_relief as fixtures
++
++
++class NativeCountLaneTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        fixtures.NativePersonalReliefMarks.setUpClass()
++
++    @staticmethod
++    def add_page(doc, tokens):
++        p = doc.new_page(width=595.28, height=841.89)
++        fixtures.NativePersonalReliefMarks._put(p, 50, 25, "令和８年分 給与所得の源泉徴収票", 11)
++        for i, (tag, val) in enumerate((
++            ("G04",1440000), ("G05",700000), ("G06",1040000),
++            ("G08",0), ("G26",0), ("G46",1040000),
++        )):
++            fixtures.NativePersonalReliefMarks._put(p, 50, 50 + 25 * i, tag, 11, "helv")
++            fixtures.NativePersonalReliefMarks._put(p, 110, 50 + 25 * i, str(val), 11, "helv")
++        for x, y, token in tokens:
++            fixtures.NativePersonalReliefMarks._put(p, x, y, token, 10, "helv")
++
++    def test_single_count_read_and_malformed(self):
++        for name, tokens, count, limit in (
++            ("no code", [], None, 7000),
++            ("blank", [(50,225,"G20")], None, 7000),
++            ("zero", [(50,225,"G20"),(110,225,"0")], 0, 7000),
++            ("one", [(50,225,"G20"),(110,225,"1")], 1, 0),
++            ("damaged", [(50,225,"G20"),(110,225,"?")], None, None),
++            ("suffix", [(50,225,"G20"),(110,225,"1?")], None, None),
++            ("sign", [(50,225,"G20"),(110,225,"-1")], None, None),
++            ("fragment", [(50,225,"G20"),(110,225,"0"),(127,225,"?")], None, None),
++            ("fused", [(50,225,"G201")], None, None),
++            ("fused damaged letter", [(50,225,"G20O")], None, None),
++            ("duplicate", [(50,225,"G20"),(110,225,"0"), (50,250,"G20"),(110,250,"0")], None,None),
++            ("overbound", [(50,225,"G20"),(110,225,"31")], None,None),
++            ("grouping", [(50,225,"G20"),(110,225,"0,001")], None,None),
++            ("neighbor", [(50,225,"G20"),(110,225,"1"),(150,225,"G73"),(190,225,"0")], 1, 0),
++        ):
++            with self.subTest(name=name), TemporaryDirectory() as tmp, fixtures.NativePersonalReliefMarks.fitz.open() as doc:
++                self.add_page(doc, tokens)
++                p=Path(tmp)/"synthetic.pdf"; p.write_bytes(doc.tobytes())
++                e=extract(p)
++                self.assertEqual(e["fields"].get("under16_count"), count)
++                r=make_automatic_reference(e,2026)
++                if limit is None:
++                    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
++                    self.assertEqual(r, {"status":"HOLD","reason":"DOCUMENT_UNRELIABLE"})
++                else:
++                    self.assertNotIn("UNSUPPORTED_G20_UNPARSED_COUNT", e["warnings"])
++                    self.assertEqual((r["status"],r["limit"]), ("AUTO_REFERENCE",limit))
++
++    def test_unsafe_count_glyphs(self):
++        F = fixtures.NativePersonalReliefMarks
++        for variant in ("tiny", "overlapping", "invisible"):
++            with self.subTest(variant=variant), TemporaryDirectory() as tmp, F.fitz.open() as doc:
++                self.add_page(doc, [(50,225,"G20")])
++                page=doc[0]
++                if variant == "tiny":
++                    page.insert_text((110,225),"1",fontsize=1,fontname="helv")
++                elif variant == "overlapping":
++                    page.insert_text((110,225),"1",fontsize=10,fontname="helv")
++                    page.insert_text((111.5,225),"0",fontsize=10,fontname="helv")
++                else:
++                    page.insert_text((110,225),"1",fontsize=10,fontname="helv",render_mode=3)
++                p=Path(tmp)/"synthetic.pdf";p.write_bytes(doc.tobytes())
++                e=extract(p)
++                self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT",e["warnings"])
++                self.assertEqual(make_automatic_reference(e,2026),
++                                 {"status":"HOLD","reason":"DOCUMENT_UNRELIABLE"})
++
++    def test_source_label_and_paint_order(self):
++        F = fixtures.NativePersonalReliefMarks
++        for kind in ("mode3_label","alpha0_label","white_label","covered_value","covered_label",
++                     "partial_cover","late_nearby","cover_before","blank_hidden_label"):
++            with self.subTest(kind=kind), TemporaryDirectory() as tmp, F.fitz.open() as doc:
++                self.add_page(doc, [])
++                page=doc[0]
++                if kind == "cover_before":
++                    page.draw_rect((107,213,120,230), color=None, fill=(1,1,1))
++                style = ({"render_mode":3} if kind in {"mode3_label","blank_hidden_label"}
++                         else {"fill_opacity":0} if kind == "alpha0_label"
++                         else {"color":(1,1,1)} if kind == "white_label" else {})
++                page.insert_text((50,225),"G20",fontsize=10,fontname="helv", **style)
++                if kind != "blank_hidden_label":
++                    page.insert_text((110,225),"1",fontsize=10,fontname="helv")
++                rect = {"covered_value":(107,212,121,230),"covered_label":(48,212,72,230),
++                        "partial_cover":(110,214,114,220),"late_nearby":(130,212,143,230)}.get(kind)
++                if rect:
++                    page.draw_rect(rect,color=None,fill=(1,1,1))
++                p=Path(tmp)/"synthetic.pdf";p.write_bytes(doc.tobytes());e=extract(p)
++                if kind in {"late_nearby","cover_before"}:
++                    self.assertEqual(e["fields"]["under16_count"],1)
++                    self.assertEqual(make_automatic_reference(e,2026)["status"],"AUTO_REFERENCE")
++                else:
++                    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT",e["warnings"])
++                    self.assertNotIn("under16_count",e["fields"])
++                    self.assertEqual(make_automatic_reference(e,2026),
++                                     {"status":"HOLD","reason":"DOCUMENT_UNRELIABLE"})
++
++    def test_annotations_and_optional_content(self):
++        F=fixtures.NativePersonalReliefMarks
++        for kind in ("annot_label","annot_digit","annot_clear","layer_label","layer_digit"):
++            with self.subTest(kind=kind), TemporaryDirectory() as tmp, F.fitz.open() as doc:
++                self.add_page(doc,[])
++                page=doc[0]
++                hidden=doc.add_ocg("nonprinting",on=0) if kind.startswith("layer") else 0
++                page.insert_text((50,225),"G20",fontsize=10,fontname="helv",
++                                 oc=hidden if kind=="layer_label" else 0)
++                page.insert_text((110,225),"1",fontsize=10,fontname="helv",
++                                 oc=hidden if kind=="layer_digit" else 0)
++                if kind.startswith("annot"):
++                    x={"annot_label":49,"annot_digit":108,"annot_clear":136}[kind]
++                    ann=page.add_rect_annot((x,211,x+20,230))
++                    ann.set_colors(stroke=(1,1,1),fill=(1,1,1));ann.update()
++                path=Path(tmp)/"source.pdf";path.write_bytes(doc.tobytes());e=extract(path)
++                if kind=="annot_clear":
++                    self.assertEqual(e["fields"]["under16_count"],1)
++                    self.assertEqual(make_automatic_reference(e,2026)["status"],"AUTO_REFERENCE")
++                else:
++                    self.assertNotIn("under16_count",e["fields"])
++                    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT",e["warnings"])
++                    self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
++
++    def test_batch_covered_person_is_local(self):
++        with TemporaryDirectory() as tmp, fixtures.NativePersonalReliefMarks.fitz.open() as doc:
++            for i, value in enumerate(("0","1","1")):
++                self.add_page(doc, [(50,225,"G20"),(110,225,value)])
++                if i == 1:
++                    doc[i].draw_rect((107,212,121,230),color=None,fill=(1,1,1))
++            path=Path(tmp)/"batch.pdf";path.write_bytes(doc.tobytes())
++            rows=all_page_rows(path,2026)
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("PROVISIONAL",7000),("HOLD",""),("PROVISIONAL",0)])
++            self.assertTrue(all(rows[1][k]=="" for k in ("FILING_LIMIT",*REPORT_COLUMNS)))
++
++    def test_real_multi_page_target_batch_preserves_neighbors(self):
++        with TemporaryDirectory() as tmp, fixtures.NativePersonalReliefMarks.fitz.open() as doc:
++            for v in ("0","1?","1"):
++                self.add_page(doc, [(50,225,"G20"),(110,225,v)])
++            p=Path(tmp)/"synthetic.pdf"; p.write_bytes(doc.tobytes())
++            rows=all_page_rows(p,2026)
++            self.assertEqual([r["PAGE"] for r in rows],[1,2,3])
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("PROVISIONAL",7000),("HOLD",""),("PROVISIONAL",0)])
++            self.assertTrue(all(rows[1][k]=="" for k in ("FILING_LIMIT",*REPORT_COLUMNS)))
++
++if __name__=="__main__":
++    unittest.main()
+--- /dev/null
++++ b/tools/test_two_up_g20_visibility.py
+@@ -0,0 +1,80 @@
++"""Invented A4 spreads: run real PDFium through extraction and batch output."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++import test_native_personal_relief as fixture
++from bulk_salary_only import all_page_rows
++from withholding_reader import extract
++
++
++class TwoUpG20Ink(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.f=fixture.NativePersonalReliefMarks()
++        cls.f.setUpClass()
++        cls.fitz=cls.f.fitz
++
++    def write(self,path,variants):
++        with self.fitz.open() as doc:
++            for n,(left,right) in enumerate(variants,1):
++                p=doc.new_page(width=841.89,height=595.28)
++                for side,variant in enumerate((left,right)):
++                    d=418.1*side
++                    self.f._grid(p,d,"架空"+("甲","乙","丙","丁","戊","己")[2*n-2+side])
++                    if variant=="mark_only":
++                        p.draw_line((d+314,161),(d+314,170),width=.45)
++                        continue
++                    if variant=="blank": continue
++                    p.insert_text((d+310,151),"16",fontsize=7,fontname="helv",
++                                  render_mode=3 if variant=="hidden_heading" else 0)
++                    if variant=="prior":
++                        p.draw_rect(self.fitz.Rect(d+310,160,d+322,170),color=None,fill=(1,1,1))
++                    if variant=="aside":
++                        p.draw_rect(self.fitz.Rect(d+330,160,d+342,170),color=None,fill=(1,1,1))
++                    v={"zero":"0","padded":"01","bad":"1?","large":"31","suffix":"1,","two":"12"}.get(variant,"1")
++                    p.insert_text((d+313,169),v,fontsize=8 if variant!="tiny" else 1,
++                                  fontname="helv",render_mode=3 if variant=="invisible" else 0,
++                                  color=(1,1,1) if variant=="white" else (0,0,0),
++                                  fill_opacity=0 if variant=="transparent" else 1)
++                    if variant in ("covered","covered_heading"):
++                        y=169 if variant=="covered" else 151
++                        p.draw_rect(self.fitz.Rect(d+309,y-8,d+321,y+1),color=None,fill=(1,1,1))
++                    elif variant=="adjacent_stroke":
++                        p.draw_line((d+323,161),(d+323,170),width=.45)
++                    elif variant=="strike":
++                        p.draw_line((d+310,166),(d+323,166),width=.65)
++                    elif variant=="duplicate":
++                        p.insert_text((d+313,169),"1",fontsize=8,fontname="helv")
++            doc.save(path,garbage=4,deflate=True)
++
++    def test_batch_preserves_siblings_and_identity(self):
++        cases=[("invisible","ok"),("ok","covered"),("hidden_heading","blank")]
++        with TemporaryDirectory() as td:
++            path=Path(td)/"synthetic.pdf";self.write(path,cases)
++            rows=all_page_rows(path,2026)
++            self.assertEqual([r["PAGE"] for r in rows],list(range(1,7)))
++            self.assertEqual(len({r["RECIPIENT_NAME_HEX"] for r in rows}),6)
++            self.assertEqual([(r["STATUS"],r["REFERENCE_LIMIT"]) for r in rows],
++                             [("HOLD",""),("PROVISIONAL",34000),("PROVISIONAL",34000),
++                              ("HOLD",""),("HOLD",""),("PROVISIONAL",34000)])
++
++    def test_glyphs_and_rules(self):
++        with TemporaryDirectory() as td:
++            for n,variant in enumerate(("ok","two","blank","zero","padded","prior","aside","covered","covered_heading","invisible",
++                                      "hidden_heading","white","transparent","tiny","bad","suffix",
++                                      "large","strike","duplicate","mark_only","adjacent_stroke")):
++                path=Path(td)/f"synthetic{n}.pdf"; self.write(path,[(variant,"ok")])
++                for num in (1,2):
++                    with self.subTest(variant=variant,num=num):
++                        e=extract(path,num)
++                        if num==2 or variant in ("blank","ok","two","zero","padded","prior","aside"):
++                            self.assertNotIn("INVALID_MULTIFORM_under16_count",e["warnings"])
++                            self.assertEqual(e["fields"].get("under16_count"),
++                                1 if num==2 else {"blank":0,"ok":1,"two":12,"zero":0,"padded":1,"prior":1,"aside":1}[variant])
++                        else:
++                            self.assertIn("INVALID_MULTIFORM_under16_count",e["warnings"])
++                            self.assertNotIn("under16_count",e["fields"])
++
++
++if __name__=="__main__":
++    unittest.main()

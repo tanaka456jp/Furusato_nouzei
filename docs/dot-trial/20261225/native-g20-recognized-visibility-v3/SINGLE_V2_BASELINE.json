@@ -1,0 +1,103 @@
+{
+  "absent": {
+    "count": null,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 7000
+  },
+  "blank": {
+    "count": null,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 7000
+  },
+  "zero": {
+    "count": 0,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 7000
+  },
+  "one": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "prior_white_digit": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "nonoverlap_after": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "hidden_label": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "alpha0_label": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "white_label": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "cover_digit": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "cover_label": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "cover_both": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "partial_digit": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "cover_black_digit": {
+    "count": 1,
+    "warning": false,
+    "status": "AUTO_REFERENCE",
+    "limit": 0
+  },
+  "siblings": [
+    {
+      "page": 1,
+      "status": "PROVISIONAL",
+      "limit": 7000
+    },
+    {
+      "page": 2,
+      "status": "PROVISIONAL",
+      "limit": 0
+    },
+    {
+      "page": 3,
+      "status": "PROVISIONAL",
+      "limit": 0
+    }
+  ]
+}

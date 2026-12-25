@@ -318,13 +318,15 @@ def _is_cell_rule(obj, geometry, box, raw):
                     for a, b in zip(points[:4], points[1:4] + points[:1])))
 
 
-def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None):
+def _has_relief_graphics(page, height, boxes, *, short_horizontal_rule=None, ignored=frozenset()):
     # PDF paths, images and visible annotations can contain a mark with no
     # Unicode text. Their existence permits a review flag, not a classification.
     from ctypes import byref, c_int
     import pypdfium2.raw as raw
     path, img, form = raw.FPDF_PAGEOBJ_PATH, raw.FPDF_PAGEOBJ_IMAGE, raw.FPDF_PAGEOBJ_FORM
     for obj in page.get_objects(filter=[path, img, form], max_depth=1):
+        if ignored and cast(obj.raw, c_void_p).value in ignored:
+            continue
         left, bottom, right, top = obj.get_bounds()
         if not all(map(math.isfinite, (left, bottom, right, top))):
             return True
@@ -1227,6 +1229,142 @@ def _two_up_g26_review(items, shift, page, height, slot_bounds, total):
     return g26_review_candidate(g26_strict_amount(ink), lower)
 
 
+def _g20_printed_slot_ok(page, tp, shift, height, slot_bounds):
+    """Veto unverified ink in the recognized under-16 count/heading column.
+
+    A blank on this *existing anchored grid* retains its original semantics.
+    Do not infer a count from pixels or apply this geometry to other layouts.
+    """
+    from ctypes import byref, c_int, c_uint
+    import pypdfium2.raw as raw
+    rect = REGIONS["under16_count"]
+    value_box = (shift+rect[0], rect[1], shift+rect[2], rect[3])
+    label_box = (value_box[0], 126., value_box[2], value_box[1])
+    owned = _slot_boxes([label_box, value_box], slot_bounds)
+    if len(owned) != 2 or has_unavailable_native_text(page, height, owned, amount_x_domain=slot_bounds):
+        return False
+    def paper(bounds):
+        x, y, X, Y = bounds
+        return x, height-Y, X, height-y
+    ink, figures = [], []
+    seen_object, selected_objects = set(), set()
+    try:
+        # This is the fixed landscape profile, not an unbounded rasterizer.
+        w=page.get_width()
+        if not (abs(w-841.89)<=2 and abs(height-595.28)<=2
+                and math.ceil(3*w)*math.ceil(3*height)<=4_600_000):
+            return False
+        # A plain white paper background drawn before any protected source
+        # mark cannot cover that mark. Only excuse *first paint* in its area.
+        prior,backdrop=[],set()
+        for nobj,obj in enumerate(page.get_objects(max_depth=1)):
+            if nobj>=4096: return False
+            b=paper(obj.get_bounds())
+            if not all(map(math.isfinite,b)): return False
+            hits=[(max(b[0],t[0]),max(b[1],t[1]),min(b[2],t[2]),min(b[3],t[3]))
+                  for t in owned if _intersects(b,t)]
+            if not hits: continue
+            if (obj.type==raw.FPDF_PAGEOBJ_PATH and
+                    not any(_intersects(p,h) for p in prior for h in hits)):
+                fill,stroke=c_int(),c_int()
+                rgba=[c_uint() for _ in range(4)]
+                if (raw.FPDFPath_GetDrawMode(obj,byref(fill),byref(stroke)) and
+                        fill.value!=raw.FPDF_FILLMODE_NONE and not stroke.value
+                        and not raw.FPDFPageObj_HasTransparency(obj)
+                        and raw.FPDFPageObj_GetFillColor(obj,*(byref(c) for c in rgba))
+                        and [c.value for c in rgba]==[255,255,255,255]):
+                    backdrop.add(cast(obj.raw,c_void_p).value)
+            if len(prior)>256: return False
+            prior.extend(hits)
+        if _has_relief_graphics(page,height,owned,ignored=backdrop): return False
+        n = tp.count_chars()
+        if not 0 <= n <= 100_000: return False
+        for i in range(n):
+            cp = raw.FPDFText_GetUnicode(tp, i)
+            if not 0 < cp <= 0x10ffff or raw.FPDFText_IsGenerated(tp, i) == 1:
+                continue
+            ch = chr(cp)
+            if ch.isspace(): continue
+            b = paper(tp.get_charbox(i))
+            if not any(_intersects(b, area) for area in owned):
+                continue
+            x,y,X,Y = b
+            obj = raw.FPDFText_GetTextObject(tp,i)
+            if not obj: return False
+            ident = cast(obj,c_void_p).value
+            selected_objects.add(ident)
+            m=raw.FS_MATRIX()
+            if (not raw.FPDFText_GetMatrix(tp,i,byref(m))
+                    or not all(map(math.isfinite,(m.a,m.b,m.c,m.d)))
+                    or m.a<=0 or m.d<=0 or abs(m.b)>0.0001 or abs(m.c)>0.0001):
+                return False
+            cx,cy=(x+X)/2,(y+Y)/2
+            if _intersects(b, value_box):
+                # Never accept only the portion of a digit still inside the
+                # value cell, or join different lines / distant fragments.
+                if not (rect[0]+shift<=x<X<=rect[2]+shift and rect[1]<=cy<rect[3]
+                        and X-x>=1.4 and Y-y>=3.2 and ch in "0123456789０１２３４５６７８９"):
+                    return False
+                figures.append((x,X,cy,ch,ident))
+            elif X-x < .3 or Y-y < .3:
+                return False
+            if len(ink) >= 128: return False
+            ink.append(b)
+        figures.sort()
+        if figures:
+            s="".join(compact(v[3]) for v in figures)
+            if not re.fullmatch(r"[0-9]{1,2}",s) or int(s)>30:
+                return False
+            if any(r[0]-l[1] < -.2 or r[0]-l[1] > 3 or abs(r[2]-l[2]) > 1
+                   for l,r in zip(figures,figures[1:])):
+                return False
+        # Include native objects even if PDFium suppressed a duplicate glyph.
+        for obj in page.get_objects(max_depth=1):
+            b=paper(obj.get_bounds())
+            if not all(map(math.isfinite,b)): return False
+            if not any(_intersects(b, area) for area in owned): continue
+            if obj.type != raw.FPDF_PAGEOBJ_TEXT:
+                if cast(obj.raw,c_void_p).value in backdrop: continue
+                # A thin stroke inside the value can be an extra (or the only)
+                # printed count. Never drop it or silently convert it to zero.
+                inner=(value_box[0]+1,value_box[1]+1,value_box[2]-1,value_box[3]-1)
+                if _intersects(b,inner): return False
+                # Graphics inside protected glyph ink cannot be trusted as
+                # benign rules; e.g. a line through a still-dark digit.
+                if any(_intersects(b,k) for k in ink): return False
+                continue
+            ident=cast(obj.raw,c_void_p).value
+            if ident not in selected_objects:
+                # A native object whose overall bounds span several cells can
+                # legitimately print outside this cell. Do not certify it.
+                return False
+            active, rgba = c_int(), [c_uint() for _ in range(4)]
+            clip=raw.FPDFPageObj_GetClipPath(obj)
+            if (not raw.FPDFPageObj_GetIsActive(obj,byref(active)) or not active.value
+                    or raw.FPDFTextObj_GetTextRenderMode(obj)!=raw.FPDF_TEXTRENDERMODE_FILL
+                    or raw.FPDFPageObj_CountMarks(obj)!=0 or raw.FPDFPageObj_HasTransparency(obj)
+                    or (clip and raw.FPDFClipPath_CountPaths(clip)>0)
+                    or not raw.FPDFPageObj_GetFillColor(obj,*(byref(c) for c in rgba))
+                    or [c.value for c in rgba]!=[0,0,0,255]):
+                return False
+            seen_object.add(ident)
+        if selected_objects!=seen_object: return False
+        if ink:
+            bmp=page.render(scale=3,may_draw_forms=False)
+            try:
+                with bmp.to_pil() as image, image.convert("L") as gray:
+                    for x,y,X,Y in ink:
+                        box=(math.floor(x*3),math.floor(y*3),math.ceil(X*3),math.ceil(Y*3))
+                        with gray.crop(box) as roi:
+                            hist=roi.histogram()
+                            if sum(hist[:128]) < 3 or hist[255]==0: return False
+            finally:
+                bmp.close()
+        return True
+    except (AttributeError, ValueError, RuntimeError, OSError, OverflowError, TypeError):
+        return False
+
+
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
@@ -1239,6 +1377,10 @@ def extract(page, text_page, shift):
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):
+        fields.pop("under16_count", None)
+        if "INVALID_MULTIFORM_under16_count" not in flags:
+            flags.append("INVALID_MULTIFORM_under16_count")
     for key in ("basic_reference", "income_adjustment"):
         if "INVALID_MULTIFORM_" + key in flags:
             continue

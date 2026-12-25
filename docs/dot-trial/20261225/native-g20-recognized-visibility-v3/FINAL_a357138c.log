@@ -1,0 +1,13 @@
+test_batch_preserves_siblings_and_identity (test_two_up_g20_visibility.TwoUpG20Ink.test_batch_preserves_siblings_and_identity) ... ok
+test_glyphs_and_rules (test_two_up_g20_visibility.TwoUpG20Ink.test_glyphs_and_rules) ... ok
+test_clean_number_and_visible_blank_unchanged (test_two_up_social_insurance_overlay.AmountOverlay.test_clean_number_and_visible_blank_unchanged) ... ok
+test_conflict_does_not_fill_other_half (test_two_up_social_insurance_overlay.AmountOverlay.test_conflict_does_not_fill_other_half) ... ok
+test_distinct_overprint_not_only_first_digit (test_two_up_social_insurance_overlay.AmountOverlay.test_distinct_overprint_not_only_first_digit) ... ok
+test_separated_vertical_amounts_are_not_concatenated (test_two_up_social_insurance_overlay.AmountOverlay.test_separated_vertical_amounts_are_not_concatenated) ... ok
+test_small_offset_still_holds (test_two_up_social_insurance_overlay.AmountOverlay.test_small_offset_still_holds) ... ok
+test_final_person_tax_hold_not_a_count_error (test_terminal_single_spread.TerminalSingleSpread.test_final_person_tax_hold_not_a_count_error) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 108.520s
+
+OK

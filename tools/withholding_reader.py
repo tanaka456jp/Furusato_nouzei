@@ -229,6 +229,20 @@ def _fused_g46_token(value):
     return re.fullmatch(r"G46[^A-Za-z].*", value.strip()) is not None
 
 
+G20_UNPARSED = "UNSUPPORTED_G20_UNPARSED_COUNT"
+
+
+def _native_count(value):
+    # A count is not currency. Never interpret a grouped count or a sign.
+    return number(value) if re.fullmatch(r"[0-9０-９]{1,12}", value) else None
+
+
+def _fused_g20_token(value):
+    # An amount or a single damaged letter attached to the count label is
+    # not a standalone native code. Do not consume ordinary longer words.
+    return re.fullmatch(r"G20(?:[^A-Za-z].*|[A-Za-z])", value.strip()) is not None
+
+
 G46_UNPARSED = "UNSUPPORTED_G46_UNPARSED_AMOUNT"
 G46_UNOBSERVED = "UNSUPPORTED_G46_UNOBSERVED_AMOUNT"
 G47_UNPARSED = "UNSUPPORTED_G47_UNPARSED_AMOUNT"
@@ -297,7 +311,7 @@ def _native_fused_g47_anchors(words, exact, ink_rows=None):
 
 
 def _native_code_anchors(words, *, fused_g26_boundary, strict_native_g46, strict_native_g47,
-                         native_g47_ink_rows=None):
+                         native_g47_ink_rows=None, strict_native_g20=False):
     exact = [word for word in words if re.fullmatch(r"G[0-9]{2}", word[4])]
     fused_g47 = (_native_fused_g47_anchors(words, exact, native_g47_ink_rows)
                  if strict_native_g47 else set())
@@ -305,10 +319,12 @@ def _native_code_anchors(words, *, fused_g26_boundary, strict_native_g46, strict
     # Preserve word order and duplicate occurrences even when boxes/text match.
     return [word for word in words if id(word) in exact_ids or id(word) in fused_g47
             or fused_g26_boundary and _fused_g26_token(word[4])
-            or strict_native_g46 and _fused_g46_token(word[4])]
+            or strict_native_g46 and _fused_g46_token(word[4])
+            or strict_native_g20 and _fused_g20_token(word[4])]
 
 
-def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None):
+def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None,
+                           unit="円", bare_unit_blank=False, value_parser=number):
     # Unlike ordinary code lookup, inspect all native tokens in its bounded
     # cell: a surviving digit token cannot erase a sign or unknown ink.
     entries = sorted((w for w in words if _in_code_value_region(code, w, anchors)),
@@ -316,9 +332,11 @@ def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None):
     if not entries:
         return None, empty
     # Preserve a separate trailing 円 label as a unit, never a missing value.
-    if len(entries) == 2 and entries[1][4] == "円":
+    if bare_unit_blank and len(entries) == 1 and entries[0][4] == unit:
+        return None, empty
+    if len(entries) == 2 and entries[1][4] == unit:
         entries.pop()
-    value = number(entries[0][4]) if len(entries) == 1 else None
+    value = value_parser(entries[0][4]) if len(entries) == 1 else None
     return (None, unparsed) if value is None else (value, None)
 
 
@@ -335,7 +353,7 @@ def _next_native_code_on_row(code, other):
     return (other is not code and code[0] < other[0]
             and (abs(other[1]-code[1]) <= 9
                  or ((_fused_g26_token(other[4]) or _fused_g46_token(other[4])
-                      or _fused_g47_token(other[4]))
+                      or _fused_g47_token(other[4]) or _fused_g20_token(other[4]))
                      and abs((other[1]+other[3]-code[1]-code[3])/2) <= 9)))
 
 
@@ -349,10 +367,11 @@ def _lost_native_amount_flags(page, page_top, words, ink_rows):
     from two_up_withholding import has_unavailable_native_text
     anchors = _native_code_anchors(words, fused_g26_boundary=True,
                                    strict_native_g46=True, strict_native_g47=True,
-                                   native_g47_ink_rows=ink_rows)
+                                   native_g47_ink_rows=ink_rows, strict_native_g20=True)
     flags = []
     for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
-                             ("G47", _fused_g47_token, G47_UNPARSED)):
+                             ("G47", _fused_g47_token, G47_UNPARSED),
+                             ("G20", _fused_g20_token, G20_UNPARSED)):
         hits = [w for w in anchors if w[4] == tag or fused(w[4])]
         if len(hits) != 1 or hits[0][4] != tag:
             continue  # Existing missing/duplicate/damaged-anchor rules are unchanged.
@@ -387,14 +406,29 @@ def g26_has_unparsed_native_text(words):
 
 
 def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
-                  strict_native_g47=False, native_g47_ink_rows=None):
+                  strict_native_g47=False, native_g47_ink_rows=None,
+                  strict_native_g20=False):
     """A value must be a *single* numeric token right of its G-code in same row."""
     out, flags = {}, []
     anchors = _native_code_anchors(words, fused_g26_boundary=fused_g26_boundary,
                                    strict_native_g46=strict_native_g46,
                                    strict_native_g47=strict_native_g47,
-                                   native_g47_ink_rows=native_g47_ink_rows)
+                                   native_g47_ink_rows=native_g47_ink_rows,
+                                   strict_native_g20=strict_native_g20)
     native_amount_anchors = []
+    if strict_native_g20:
+        counts = [code for code in anchors if code[4] == "G20" or _fused_g20_token(code[4])]
+        native_amount_anchors.extend(counts)
+        if len(counts) > 1 or (counts and counts[0][4] != "G20"):
+            flags.append(G20_UNPARSED)
+        elif counts:
+            count, flag = _native_bounded_amount(counts[0], words, anchors,
+                                      unparsed=G20_UNPARSED, unit="人", bare_unit_blank=True,
+                                      value_parser=_native_count)
+            if flag or (count is not None and count > 30):
+                flags.append(G20_UNPARSED)
+            elif count is not None:
+                out["under16_count"] = count
     for enabled, tag, field, fused, unparsed, empty in (
             (strict_native_g46, "G46", "basic_reference", _fused_g46_token, G46_UNPARSED, G46_UNOBSERVED),
             (strict_native_g47, "G47", "income_adjustment", _fused_g47_token, G47_UNPARSED, None)):
@@ -546,19 +580,134 @@ def _unsafe_native_amount_glyphs(text_page, indices):
     return False
 
 
+def _unsafe_native_count_visibility(text_page, indices):
+    # G20 is a count: do not accept a native numeric glyph that may be
+    # extracted but is not visibly printed. This is a veto on the supported
+    # ordinary print profile, not raster reconstruction or authenticity.
+    try:
+        from ctypes import byref, c_int, c_uint
+        import pypdfium2.raw as raw
+        for index in indices:
+            left, bottom, right, top = text_page.get_charbox(index)
+            matrix = raw.FS_MATRIX()
+            if (not all(map(math.isfinite,(left,bottom,right,top)))
+                    or right-left < 1.4 or top-bottom < 3.2
+                    or not raw.FPDFText_GetMatrix(text_page, index, byref(matrix))
+                    or not all(math.isfinite(v) for v in (matrix.a,matrix.b,matrix.c,matrix.d))
+                    or matrix.a <= 0 or matrix.d <= 0
+                    or abs(matrix.b) > .0001 or abs(matrix.c) > .0001):
+                return True
+            obj = raw.FPDFText_GetTextObject(text_page, index)
+            if not obj:
+                return True
+            active, rgba = c_int(), [c_uint() for _ in range(4)]
+            clip = raw.FPDFPageObj_GetClipPath(obj)
+            if (not raw.FPDFPageObj_GetIsActive(obj, byref(active)) or not active.value
+                    or raw.FPDFPageObj_CountMarks(obj) != 0
+                    or raw.FPDFPageObj_HasTransparency(obj)
+                    or (clip and raw.FPDFClipPath_CountPaths(clip) > 0)
+                    or raw.FPDFTextObj_GetTextRenderMode(obj) != raw.FPDF_TEXTRENDERMODE_FILL
+                    or not raw.FPDFPageObj_GetFillColor(obj, *(byref(c) for c in rgba))
+                    or [c.value for c in rgba] != [0,0,0,255]):
+                return True
+        return False
+    except (ValueError, RuntimeError, OSError, AttributeError):
+        return True
+
+
+def _native_g20_paint_veto(text_page, words, index_map, ink_rows):
+    """Require the observed label and count to be ordinary, uncovered page text.
+
+    A later active object intersecting the tight ink box is ambiguous even
+    if it may not actually obscure the glyph. Earlier objects are not covers.
+    Nested text, ambiguous ordering or unavailable geometry is not proof.
+    """
+    from ctypes import cast, c_void_p
+    import pypdfium2.raw as raw
+
+    codes = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                 strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                 strict_native_g20=True)
+    anchors = [w for w in codes if w[4] == "G20" or _fused_g20_token(w[4])]
+    if len(anchors) != 1 or anchors[0][4] != "G20":
+        return False  # duplicate/fused anchors are rejected by extract_codes
+    code = anchors[0]
+    required = [code] + [w for w in words if _in_code_value_region(code, w, codes)
+                         and (_native_count(w[4]) is not None or w[4] == "人")]
+    try:
+        from ctypes import byref, c_int
+        if len(required) > 3:
+            return True
+        targets = []
+        for word in required:
+            indices = index_map.get(id(word))
+            if not indices or _unsafe_native_count_visibility(text_page, indices):
+                return True
+            for i in indices:
+                owner = cast(raw.FPDFText_GetTextObject(text_page, i), c_void_p).value
+                targets.append((owner, text_page.get_charbox(i)))
+        page = text_page.page
+        if not 0 <= raw.FPDFPage_CountObjects(page) <= 20000:
+            return True
+        pending = {owner for owner, _ in targets}
+        live = []
+        for obj in page.get_objects(max_depth=1):
+            key = cast(obj.raw, c_void_p).value
+            if live:
+                active = c_int()
+                if not raw.FPDFPageObj_GetIsActive(obj, byref(active)):
+                    return True
+                if active.value:
+                    l,b,r,t = obj.get_bounds()
+                    if not all(map(math.isfinite,(l,b,r,t))) or l > r or b > t:
+                        return True
+                    if any(min(r,x1)>=max(l,x0) and min(t,y1)>=max(b,y0)
+                           for x0,y0,x1,y1 in live):
+                        return True
+            if key in pending:
+                pending.remove(key)
+                live.extend(box for owner, box in targets if owner == key)
+        if pending:
+            return True
+        # Annotations paint separately from the normal page display list.
+        # Never treat a potentially covering annotation as proof of a value.
+        n = raw.FPDFPage_GetAnnotCount(page)
+        if not 0 <= n <= 2000:
+            return True
+        for i in range(n):
+            annot = raw.FPDFPage_GetAnnot(page, i)
+            if not annot:
+                return True
+            try:
+                rect = raw.FS_RECTF()
+                if not raw.FPDFAnnot_GetRect(annot, byref(rect)):
+                    return True
+                l,b,r,t = rect.left,rect.bottom,rect.right,rect.top
+                if (not all(map(math.isfinite,(l,b,r,t))) or l > r or b > t
+                        or any(min(r,x1)>=max(l,x0) and min(t,y1)>=max(b,y0)
+                               for x0,y0,x1,y1 in live)):
+                    return True
+            finally:
+                raw.FPDFPage_CloseAnnot(annot)
+        return False
+    except (ValueError, TypeError, RuntimeError, OSError, AttributeError):
+        return True
+
+
 def _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused, native_g47_ink_rows):
     if not unsafe_amount_words:
         return False
     codes = _native_code_anchors(words, fused_g26_boundary=True,
                                  strict_native_g46=True, strict_native_g47=True,
-                                 native_g47_ink_rows=native_g47_ink_rows)
+                                 native_g47_ink_rows=native_g47_ink_rows, strict_native_g20=True)
     amounts = [w for w in codes if w[4] == tag or fused(w[4])]
     # Absent/ambiguous/fused anchors retain their existing independent guard.
     return (len(amounts) == 1 and amounts[0][4] == tag
             and any(_in_code_value_region(amounts[0], word, codes) for word in unsafe_amount_words))
 
 
-def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None):
+def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None,
+              count_word_indices=None):
     """Return word boxes in points from the page top for same-row matching."""
     from pypdfium2 import PdfiumError
     import pypdfium2.raw as pdfium
@@ -591,6 +740,9 @@ def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_r
         if (unsafe_amount_words is not None and number(word[4]) is not None
                 and _unsafe_native_amount_glyphs(text_page, indices)):
             unsafe_amount_words.add(word)
+        if (count_word_indices is not None and (word[4] in {"G20", "人"}
+                or _native_count(word[4]) is not None)):
+            count_word_indices[id(word)] = tuple(indices)
         letters.clear()
         boxes.clear()
         indices.clear()
@@ -622,7 +774,8 @@ def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_r
                 finish_word()
         letters.append(char)
         boxes.append(box)
-        if unsafe_amount_words is not None or native_g47_ink_rows is not None:
+        if (unsafe_amount_words is not None or native_g47_ink_rows is not None
+                or count_word_indices is not None):
             indices.append(index)
     finish_word()
     return words
@@ -794,10 +947,14 @@ def pdf_content(path, page_number):
                     flags = native_form_scan_warnings(page, page.get_height())
                     g26 = (None, None)
                     unsafe_amount_words = set()
+                    count_word_indices = {}
                     native_g47_ink_rows = {}
                     words = pdf_words(text_page, page.get_bbox()[3],
                                       unsafe_amount_words=unsafe_amount_words,
-                                      native_g47_ink_rows=native_g47_ink_rows)
+                                      native_g47_ink_rows=native_g47_ink_rows,
+                                      count_word_indices=count_word_indices)
+                    if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
+                        flags.append(G20_UNPARSED)
                     if TITLE in compact(text):
                         width, height = page.get_size()
                         remark_spaces = []
@@ -811,7 +968,8 @@ def pdf_content(path, page_number):
                         page, page.get_bbox()[3], words, native_g47_ink_rows))
                     # Only recognized native boxes can acquire a generic warning.
                     for tag, fused, flag in (("G46", _fused_g46_token, G46_UNPARSED),
-                                             ("G47", _fused_g47_token, G47_UNPARSED)):
+                                             ("G47", _fused_g47_token, G47_UNPARSED),
+                                             ("G20", _fused_g20_token, G20_UNPARSED)):
                         if _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused,
                                                          native_g47_ink_rows):
                             flags.append(flag)
@@ -1015,13 +1173,16 @@ def extract(path,page_number=None,include_recipient_name=False):
     vals,flags=extract_codes(words, fused_g26_boundary=native_pdf,
                              strict_native_g46=native_pdf,
                              strict_native_g47=native_pdf,
-                             native_g47_ink_rows=native_g47_ink_rows) if words else ({},[])
+                             native_g47_ink_rows=native_g47_ink_rows,
+                             strict_native_g20=native_pdf) if words else ({},[])
     if native_diagnostics:
         flags.extend(native_diagnostics[0])
     from_codes=bool(vals)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)
+    if native_pdf and G20_UNPARSED in flags:
+        vals.pop("under16_count", None)
     field = "social_insurance"
     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
     fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
