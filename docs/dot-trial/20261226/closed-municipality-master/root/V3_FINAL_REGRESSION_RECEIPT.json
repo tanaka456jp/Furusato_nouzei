@@ -1,0 +1,88 @@
+{
+  "parent": "b59f93c141e6820a42710644b5aea33e355777f8",
+  "officialDetached": "b4c7ea20f2bde3f047fe71d00fa8dd213b122259",
+  "scope": "actual final V3 targeted broad Linux CPython tests, not Windows/Excel",
+  "startUtc": "2026-12-26T04:37:46Z",
+  "endUtc": "2026-12-26T04:43:39Z",
+  "durationSeconds": 352.241,
+  "tests": 194,
+  "exit": 0,
+  "outcome": "PASS",
+  "groups": [
+    "test_withholding_reader",
+    "test_automatic_slip_reference",
+    "test_batch_manual_edit",
+    "test_audit_salary_filing",
+    "test_terminal_single_spread",
+    "test_native_personal_relief",
+    "test_two_up_source_tax_paint",
+    "test_withholding_structured_allowlist",
+    "test_two_up_g20_unassigned",
+    "test_two_up_g20_visibility",
+    "test_two_up_g26_lower_fragments"
+  ],
+  "fivePinReadback": "5/5 exact same before and after",
+  "allToolPins": "8/8 exact including notice/direct entry (separate test runs)",
+  "sourceProductPins": [
+    {
+      "path": "tools/municipality_hint.py",
+      "sha": "dc48e995e0c22e8407e07b02dd42e354f8c7e1e3",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/withholding_reader.py",
+      "sha": "519770cccd98620103e079996625d1f3fb018d6f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "sha": "5e7dead058ee74b12e39be45b26d6b5314940d81",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/test_municipality_closed_names.py",
+      "sha": "72b43140d88592821360a2393b03a5cc42ef532b",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/municipality_names.py",
+      "sha": "f4f6a21e5d9d3f631f96714b0f0e3d4f4e666e61",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/collect_reader_notices.py",
+      "sha": "7ffcc3cbea84a36466993f748a40aa0cad03c8e7",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/test_collect_reader_notices.py",
+      "sha": "b622481bbf14d385d7ea84c2a331fceeb14eeeac",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "tools/test_municipality_hint.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88c063d269c657aa0ed28944ff46712b4ae316f4"
+    },
+    {
+      "path": "docs/user-guide.md",
+      "sha": "507a16f8421c9f59ee93a64dd5142ccf89b1f589",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "logBlob": "3e35b3b0b492bf12252bf2783ffbfa511fc8fd89",
+  "intermediateV1": "188/188 separately; not added or used as final V3 evidence",
+  "focusedDirect": "26/26 separate, may overlap; not summed",
+  "formalWindows": "NOT_RUN",
+  "actualSlips": "NOT_RUN",
+  "statutoryAcceptance": "HOLD"
+}
