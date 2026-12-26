@@ -293,6 +293,55 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertEqual(results[1]["REASON"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
         self.assertTrue(all(r["STATUS"] == "HOLD" and r["REFERENCE_LIMIT"] == "" for r in results))
 
+    def test_cli_keeps_native_pdf_hold_diagnostics_on_editor_roundtrip(self):
+        """Recalculate actual wire, including unrelated eligible siblings."""
+        import subprocess
+        import sys
+        from bulk_salary_only import REPORT_COLUMNS, EDIT_COLUMNS
+        cases = (
+            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW"], "PDF_WIDOW_MARK_REVIEW"),
+            ("PDF_PAGE_SELECTED", ["MULTIPAGE_SELECTED_PAGE_REVIEW","UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"],
+             "PDF_SINGLE_PARENT_MARK_REVIEW"),
+            ("PDF_TEXT", ["INVALID_LABELLED_basic_reference"], "PDF_G46_AMOUNT_REVIEW"),
+            ("PDF_TEXT", ["INVALID_MULTIFORM_income_adjustment"], "PDF_G47_AMOUNT_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_G26_UNPARSED_AMOUNT"], "PDF_G26_INCLUDED_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE"], "PDF_REMARKS_TEXT_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW","UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"],
+             "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_G46_UNPARSED_AMOUNT","UNSUPPORTED_G47_UNPARSED_AMOUNT"],
+             "PDF_MULTIPLE_SOURCE_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW","UNSUPPORTED_UNKNOWN"], "PDF_MULTIPLE_SOURCE_REVIEW"),
+            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW_X"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
+            ("STRUCTURED_JSON", ["UNSUPPORTED_WIDOW_MARK_REVIEW"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
+        )
+        rows = []
+        for i,(fmt,warnings,_) in enumerate(cases,1):
+            rows.append(data_row(i, dict(source(), format=fmt, warnings=warnings)))
+        rows.append(data_row(len(rows)+1, source()))
+        def actual_run(rows):
+            inp,out = self.make_files(rows)
+            run = subprocess.run([sys.executable, str(Path(__file__).with_name("withholding_reader.py")),
+                                  "--input", str(inp), "--output", str(out), "--batch-recalculate"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            with out.open(encoding="ascii", newline="") as handle:
+                return list(csv.DictReader(handle, delimiter="\t"))
+        result = actual_run(rows)
+        self.assertEqual(len(result), len(rows))
+        sibling = actual_run([data_row(1, source())])[0]
+        for row, orig, (_, _, reason) in zip(result, rows, cases):
+            with self.subTest(reason=reason, source=orig["EDIT_WARNINGS"]):
+                self.assertEqual((row["STATUS"],row["REASON"]), ("HOLD", reason))
+                self.assertTrue(all(row[k] == "" for k in ("REFERENCE_LIMIT","FILING_LIMIT",
+                                "FILING_TRIAL_DONATION","FILING_TRIAL_BURDEN", *REPORT_COLUMNS)))
+                self.assertEqual({k: row[k] for k in EDIT_COLUMNS},
+                                 {k: str(orig[k]) for k in EDIT_COLUMNS})
+        self.assertEqual(result[-1]["STATUS"],"PROVISIONAL")
+        self.assertEqual({k: v for k,v in result[-1].items() if k not in ("PAGE","RECIPIENT_NAME_HEX")},
+                         {k: v for k,v in sibling.items() if k not in ("PAGE","RECIPIENT_NAME_HEX")})
+        again = actual_run([{k: row[k] for k in INPUT_COLUMNS} for row in result])
+        self.assertEqual(result, again)
+
     def test_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow(self):
         from bulk_salary_only import editor_warning_codes
         self.assertEqual(editor_warning_codes(["INVALID_MULTIFORM_mortgage_claim_count",

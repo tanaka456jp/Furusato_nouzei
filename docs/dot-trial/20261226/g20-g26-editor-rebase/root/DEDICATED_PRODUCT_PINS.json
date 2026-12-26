@@ -1,0 +1,45 @@
+{
+  "base": "6d815be1875ae8a7aefd6bfdc0f40662c318fbf7",
+  "products": [
+    [
+      "tools/two_up_withholding.py",
+      "c50b1509fce7875dc3154e73a1968925a306a1af",
+      "c7f2cd97c92492eeae515c195fa8723a3a08fd51"
+    ],
+    [
+      "tools/test_two_up_g26_lower_fragments.py",
+      null,
+      "edd8c1a0e2bc9ead6b78fa0366f177e1fc94d105"
+    ],
+    [
+      "tools/batch_manual_edit.py",
+      "26bd07f5a23dbad91a6ec0938ee6f87125d20f9d",
+      "b0929126ad225f7273361c0b229ea73bfd5b5862"
+    ],
+    [
+      "tools/test_batch_manual_edit.py",
+      "a95f69ce8dc4f8cca81dfe684f343f39dff27a9a",
+      "57c7ff9d4517175f97835446158b071ab59bd1aa"
+    ],
+    [
+      "tools/bulk_salary_only.py",
+      "9c14c30a4832f77a2c746f914a4a03c7bb75f920",
+      "16f9842ac7ecac173c2cdcf04ebc01b904a9ec11"
+    ],
+    [
+      "vba/TaxLawUpdater.bas",
+      "78332619d8a05055cade205be33f62229dd40c52",
+      "1822c65c43fd7e8fc1401bcdf2743e821b9a5351"
+    ],
+    [
+      "tools/test_g26_diagnostic_roundtrip.py",
+      null,
+      "2674be8228ee074201af9bc07158af4a012dbd99"
+    ],
+    [
+      "tools/test_batch_field_number_hold_bridge.py",
+      "936ad87ce7c5ea656fdd961b443e59a44c01c57e",
+      "d36b1d09f415b169351443d0b9cd2566e5b0abdf"
+    ]
+  ]
+}

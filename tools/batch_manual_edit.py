@@ -14,6 +14,7 @@ from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
     write_batch_bridge, pack_editor_source, editor_warning_codes,
+    NATIVE_REVIEW_REASONS, native_hold_reason,
     year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
 )
 from automatic_slip_reference import make_automatic_reference
@@ -203,6 +204,22 @@ def reconstruct_total(record, target):
         fail("EDIT_DEDUCTIONS_NOT_RECONCILED")
 
 
+class _FatalEditorSourceWarning(ValueError):
+    """Stops a scenario before tax calculation; never an admission decision."""
+
+
+def _source_warning_display(record):
+    # TSV uppercases source field identifiers. Restore *only* existing reader
+    # enum spellings for its diagnostic classifier; unknown codes stay unknown.
+    names = {code.upper(): code for code in NATIVE_REVIEW_REASONS}
+    if len(names) != len(NATIVE_REVIEW_REASONS):
+        return "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+    reason = native_hold_reason({"format": record["format"], "warnings":
+                                [names.get(w, w) for w in record["warnings"]]})
+    return (reason if reason != "AUTO_SOURCE_HOLD"
+            else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+
+
 def scenario_for_edit(record):
     """Explicit editor calculation, not evidence of an original slip match.
 
@@ -214,7 +231,7 @@ def scenario_for_edit(record):
     warnings = record["warnings"]
     if any(w.startswith(("INVALID_", "CONFLICT_", "AMBIGUOUS_",
                          "UNSUPPORTED_", "YEAR_NOT_APPROVED")) for w in warnings):
-        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+        raise _FatalEditorSourceWarning("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     taxable = max(0, fields["salary_reference"] -
                   fields["deductions_reference"]) // 1000 * 1000
     tax = progressive_income_tax(taxable)
@@ -273,11 +290,27 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
         "FILING_TRIAL_DONATION": "", "FILING_TRIAL_BURDEN": "",
         **{k: "" for k in REPORT_COLUMNS},
     }
+    # If a known malformed G26 left only social insurance unreadable,
+    # keep that source diagnostic through the missing-field gate as well.
+    # Other missing required fields, invalid provenance or unrelated reasons
+    # remain under the existing input/error policy.
+    if (total is None and reason == "EDIT_REQUIRED_FIELDS_MISSING"
+            and record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
+            and "INVALID_MULTIFORM_SOCIAL_INSURANCE" in record["warnings"]
+            and record.get("source_deduction_guard") is None
+            and all(type(fields.get(k)) is int for k in
+                    ("salary_gross", "salary_reference", "income_tax_withheld"))
+            and "social_insurance" not in fields):
+        row["REASON"] = _source_warning_display(record)
     if total is not None:
+        source_warning_reason = None
         try:
             scenario = scenario_for_edit(record)
             auto = make_automatic_reference(
                 scenario, target, filing_trial_donation=record.get("filing_trial_donation"))
+        except _FatalEditorSourceWarning:
+            source_warning_reason = _source_warning_display(record)
+            auto = {"status": "HOLD"}
         except (ValueError, TypeError, KeyError) as exc:
             auto = {"status": "HOLD", "reason": str(exc)}
         if auto["status"] == "AUTO_REFERENCE":
@@ -302,7 +335,9 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
             specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "SALARY_ADJUSTMENT_FAMILY_REVIEW",
                         "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
-            if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+            if source_warning_reason is not None:
+                row["REASON"] = source_warning_reason
+            elif (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
                     and type(record["year"]) is int and type(target) is int
                     and record["year"] == 2026 and target == 2025
                     and year_order_diagnostic_warnings_clear(

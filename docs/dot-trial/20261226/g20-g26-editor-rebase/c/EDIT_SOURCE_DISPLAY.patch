@@ -1,0 +1,126 @@
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -14,6 +14,7 @@
+ from bulk_salary_only import (
+     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
+     write_batch_bridge, pack_editor_source, editor_warning_codes,
++    NATIVE_REVIEW_REASONS, native_hold_reason,
+     year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
+ )
+ from automatic_slip_reference import make_automatic_reference
+@@ -203,6 +204,22 @@
+         fail("EDIT_DEDUCTIONS_NOT_RECONCILED")
+ 
+ 
++class _FatalEditorSourceWarning(ValueError):
++    """Stops a scenario before tax calculation; never an admission decision."""
++
++
++def _source_warning_display(record):
++    # TSV uppercases source field identifiers. Restore *only* existing reader
++    # enum spellings for its diagnostic classifier; unknown codes stay unknown.
++    names = {code.upper(): code for code in NATIVE_REVIEW_REASONS}
++    if len(names) != len(NATIVE_REVIEW_REASONS):
++        return "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
++    reason = native_hold_reason({"format": record["format"], "warnings":
++                                [names.get(w, w) for w in record["warnings"]]})
++    return (reason if reason != "AUTO_SOURCE_HOLD"
++            else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
++
++
+ def scenario_for_edit(record):
+     """Explicit editor calculation, not evidence of an original slip match.
+ 
+@@ -214,7 +231,7 @@
+     warnings = record["warnings"]
+     if any(w.startswith(("INVALID_", "CONFLICT_", "AMBIGUOUS_",
+                          "UNSUPPORTED_", "YEAR_NOT_APPROVED")) for w in warnings):
+-        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
++        raise _FatalEditorSourceWarning("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+     taxable = max(0, fields["salary_reference"] -
+                   fields["deductions_reference"]) // 1000 * 1000
+     tax = progressive_income_tax(taxable)
+@@ -274,10 +291,14 @@
+         **{k: "" for k in REPORT_COLUMNS},
+     }
+     if total is not None:
++        source_warning_reason = None
+         try:
+             scenario = scenario_for_edit(record)
+             auto = make_automatic_reference(
+                 scenario, target, filing_trial_donation=record.get("filing_trial_donation"))
++        except _FatalEditorSourceWarning:
++            source_warning_reason = _source_warning_display(record)
++            auto = {"status": "HOLD"}
+         except (ValueError, TypeError, KeyError) as exc:
+             auto = {"status": "HOLD", "reason": str(exc)}
+         if auto["status"] == "AUTO_REFERENCE":
+@@ -302,7 +323,9 @@
+             specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "SALARY_ADJUSTMENT_FAMILY_REVIEW",
+                         "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
+-            if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
++            if source_warning_reason is not None:
++                row["REASON"] = source_warning_reason
++            elif (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
+                     and type(record["year"]) is int and type(target) is int
+                     and record["year"] == 2026 and target == 2025
+                     and year_order_diagnostic_warnings_clear(
+--- a/tools/test_batch_manual_edit.py
++++ b/tools/test_batch_manual_edit.py
+@@ -293,6 +293,55 @@
+         self.assertEqual(results[1]["REASON"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+         self.assertTrue(all(r["STATUS"] == "HOLD" and r["REFERENCE_LIMIT"] == "" for r in results))
+ 
++    def test_cli_keeps_native_pdf_hold_diagnostics_on_editor_roundtrip(self):
++        """Recalculate actual wire, including unrelated eligible siblings."""
++        import subprocess
++        import sys
++        from bulk_salary_only import REPORT_COLUMNS, EDIT_COLUMNS
++        cases = (
++            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW"], "PDF_WIDOW_MARK_REVIEW"),
++            ("PDF_PAGE_SELECTED", ["MULTIPAGE_SELECTED_PAGE_REVIEW","UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"],
++             "PDF_SINGLE_PARENT_MARK_REVIEW"),
++            ("PDF_TEXT", ["INVALID_LABELLED_basic_reference"], "PDF_G46_AMOUNT_REVIEW"),
++            ("PDF_TEXT", ["INVALID_MULTIFORM_income_adjustment"], "PDF_G47_AMOUNT_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_G26_UNPARSED_AMOUNT"], "PDF_G26_INCLUDED_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE"], "PDF_REMARKS_TEXT_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW","UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"],
++             "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_G46_UNPARSED_AMOUNT","UNSUPPORTED_G47_UNPARSED_AMOUNT"],
++             "PDF_MULTIPLE_SOURCE_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW","UNSUPPORTED_UNKNOWN"], "PDF_MULTIPLE_SOURCE_REVIEW"),
++            ("PDF_TEXT", ["UNSUPPORTED_WIDOW_MARK_REVIEW_X"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
++            ("STRUCTURED_JSON", ["UNSUPPORTED_WIDOW_MARK_REVIEW"], "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
++        )
++        rows = []
++        for i,(fmt,warnings,_) in enumerate(cases,1):
++            rows.append(data_row(i, dict(source(), format=fmt, warnings=warnings)))
++        rows.append(data_row(len(rows)+1, source()))
++        def actual_run(rows):
++            inp,out = self.make_files(rows)
++            run = subprocess.run([sys.executable, str(Path(__file__).with_name("withholding_reader.py")),
++                                  "--input", str(inp), "--output", str(out), "--batch-recalculate"],
++                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15)
++            self.assertEqual(run.returncode, 0, run.stderr)
++            with out.open(encoding="ascii", newline="") as handle:
++                return list(csv.DictReader(handle, delimiter="\t"))
++        result = actual_run(rows)
++        self.assertEqual(len(result), len(rows))
++        sibling = actual_run([data_row(1, source())])[0]
++        for row, orig, (_, _, reason) in zip(result, rows, cases):
++            with self.subTest(reason=reason, source=orig["EDIT_WARNINGS"]):
++                self.assertEqual((row["STATUS"],row["REASON"]), ("HOLD", reason))
++                self.assertTrue(all(row[k] == "" for k in ("REFERENCE_LIMIT","FILING_LIMIT",
++                                "FILING_TRIAL_DONATION","FILING_TRIAL_BURDEN", *REPORT_COLUMNS)))
++                self.assertEqual({k: row[k] for k in EDIT_COLUMNS},
++                                 {k: str(orig[k]) for k in EDIT_COLUMNS})
++        self.assertEqual(result[-1]["STATUS"],"PROVISIONAL")
++        self.assertEqual({k: v for k,v in result[-1].items() if k not in ("PAGE","RECIPIENT_NAME_HEX")},
++                         {k: v for k,v in sibling.items() if k not in ("PAGE","RECIPIENT_NAME_HEX")})
++        again = actual_run([{k: row[k] for k in INPUT_COLUMNS} for row in result])
++        self.assertEqual(result, again)
++
+     def test_reader_warning_bridge_preserves_fatal_codes_and_rejects_overflow(self):
+         from bulk_salary_only import editor_warning_codes
+         self.assertEqual(editor_warning_codes(["INVALID_MULTIFORM_mortgage_claim_count",

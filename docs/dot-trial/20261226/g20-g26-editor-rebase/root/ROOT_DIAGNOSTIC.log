@@ -1,0 +1,8 @@
+test_mixed_recalculation (test_g26_diagnostic_roundtrip.G26Diagnostic.test_mixed_recalculation) ... ok
+test_native_specific_and_unknown (test_g26_diagnostic_roundtrip.G26Diagnostic.test_native_specific_and_unknown) ... ok
+test_native_public_batch (test_two_up_g26_lower_fragments.LowerG26.test_native_public_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.112s
+
+OK

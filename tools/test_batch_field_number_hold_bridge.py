@@ -46,8 +46,11 @@ class FieldNumberHoldBridge(unittest.TestCase):
                 return list(table)
 
     def test_mixed_pdf_cli(self):
+        # The two-up form carries both exact social-insurance and deduction
+        # warnings; display both rather than conflating them with unknown errors.
+        # Status, blank monetary fields and unaffected sibling assertions remain.
         for spread, expected_reason in ((False, "PDF_G26_INCLUDED_REVIEW"),
-                                        (True, "PDF_MULTIPLE_SOURCE_REVIEW")):
+                                        (True, "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW")):
             normal = self.mixed_case(spread, None)
             for affected in (0, 1):
                 with self.subTest(spread=spread, affected=affected):

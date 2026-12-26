@@ -1,0 +1,16 @@
+{
+  "official_tree": "5ec2667b3dfd2d6fd423937fe6c49e13079c0109",
+  "candidate_tree": "cf6f4e2615c3f190071c0ce4fc85109e74bb63d2",
+  "official_blobs": 384,
+  "candidate_blobs": 393,
+  "files_exact_forward_reverse": 25,
+  "previous_outputs_exact": 16,
+  "com_cleanup_bytes": 6120,
+  "native_helper_sha256": "e6c54dca4e59a160bcef9cc330bc2fd7dccd9745d7b6fe54becebb84cf8395f2",
+  "shared_runner_contract": "ef67b4a433bfbd4ba2068b5e1fba9072411d4c61",
+  "unchanged_workflows": {
+    ".github/workflows/r2-linux-regression.yml": "a8bee7ebee3b4b4ea4a1f6db9ef4f0be92449ea3",
+    ".github/workflows/release-v4.18.2.yml": "9eb882e9fd879c679294e5297f8fd29a12249a87",
+    ".github/workflows/workbook.yml": "e9660d55cb80751c3922b53cb51fa67f0fbde074"
+  }
+}

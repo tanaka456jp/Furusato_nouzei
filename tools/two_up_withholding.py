@@ -1115,6 +1115,14 @@ def extract_regions(items, shift, *, digit_spaces=(), g46_run_marks=(), g47_run_
             elif key == "under16_count":
                 fields[key] = 0
             continue
+        # The lower printed G26 total must itself be coherent, even when
+        # the upper "included" field is blank. Never form an amount across
+        # a printed separator or a geometrically disconnected digit run.
+        if key == "social_insurance" and (
+                region_glyphs(digit_spaces, shift, box)
+                or g26_strict_amount(region_glyphs(items, shift, box)) is None):
+            flags.append("INVALID_MULTIFORM_social_insurance")
+            continue
         if key in ("basic_reference", "income_adjustment"):
             basic = key == "basic_reference"
             ink = region_glyphs(items, shift, box)

@@ -678,6 +678,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "摘要欄の印字を読取できません。文字を埋め込んだ原票PDFを確認"
         Case "PDF_G26_INCLUDED_REVIEW"
             BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
+        Case "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
+            BatchReasonLabel = "社会保険料等の合計額・内書きと所得控除合計の内訳が未確認。原票を確認"
         Case "PDF_G46_AMOUNT_REVIEW"
             BatchReasonLabel = "基礎控除額の印字または符号に不確実性。原票を確認"
         Case "PDF_G47_AMOUNT_REVIEW"

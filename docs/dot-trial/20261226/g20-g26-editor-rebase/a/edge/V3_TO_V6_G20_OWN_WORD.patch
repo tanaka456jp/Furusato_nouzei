@@ -1,0 +1,167 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -406,6 +406,26 @@
+     short = [w for w in words if _orphan_count_ink(w[4])]
+     if not short:
+         return False
++    g20 = [a for a in anchors if a[4] == "G20" or _fused_g20_token(a[4])]
++    if g20:
++        if len(g20) != 1 or g20[0][4] != "G20":
++            return False  # Existing strict G20 validation rejects these.
++        code = g20[0]
++        count, error = _native_bounded_amount(code, words, anchors,
++                unparsed=G20_UNPARSED, unit="人", bare_unit_blank=True,
++                value_parser=_native_count)
++        if error or (count is not None and count > 30):
++            return False  # Do not replace the original G20 error.
++        if count is not None:
++            # A unique bounded G20 reading owns its actual numeric token
++            # only. A blank label, or even an explicit count elsewhere on
++            # the page, cannot own a second unexplained numeric token.
++            # Preserve genuinely observed values on a nonstandard column.
++            own_word = next((w for w in short if _native_count(w[4]) == count
++                             and _in_code_value_region(code, w, anchors)), None)
++            short = [w for w in short if w is not own_word]
++            if not short:
++                return False
+     numbers = [w for w in words if number(w[4]) is not None]
+     witnesses = []
+     for tag in sorted(scalar):
+@@ -434,7 +454,7 @@
+             if max(xs) - min(xs) <= tol:
+                 pitch = min(p, q)
+                 strips.append((edge, median(xs), ys[0]-2*pitch-tol,
+-                               ys[2]+2*pitch+tol, tol))
++                               ys[2]+2*pitch+tol, tol, median(a[0] for a in labels)))
+     if not strips:
+         return False
+ 
+@@ -446,14 +466,22 @@
+     for w in short:
+         x0, x1 = digit_box(w)
+         observed_edges = {0: (w[0], x0), 2: (w[2], x1)}
+-        if not any(
+-                lo <= cy(w) <= hi and min(abs(p-x) for p in observed_edges[edge]) <= tol
+-                for edge, x, lo, hi, tol in strips):
++        matching_strips = [(tol, label_x) for edge, x, lo, hi, tol, label_x in strips
++                           if lo <= cy(w) <= hi
++                           and min(abs(p-x) for p in observed_edges[edge]) <= tol]
++        if not matching_strips:
+             continue
+         rowowners = [a for a in owners if a[0] <= w[0] and abs(cy(a) - cy(w)) <= 9]
+         if rowowners:
+             a = max(rowowners, key=lambda entry: entry[0])
+-            if _in_code_value_region(a, w, owners):
++            # An unrelated field farther left can have a generic scalar
++            # span reaching across into this unlabelled column. Mere
++            # proximity is not confirmation of that field's ownership.
++            # Require the owner to share a matching strip's observed
++            # label column as well as its uniquely attributed value.
++            if (_in_code_value_region(a, w, owners)
++                    and any(abs(a[0]-label_x) <= tol
++                            for tol, label_x in matching_strips)):
+                 nearest = [n for n in numeric_evidence if _in_code_value_region(a, n, owners)]
+                 if len(nearest) == 1 and not may_be_obscured([a, w]):
+                     continue
+@@ -1081,10 +1109,9 @@
+                         codes = _native_code_anchors(words, fused_g26_boundary=True,
+                             strict_native_g46=True, strict_native_g47=True, strict_native_g20=True,
+                             native_g47_ink_rows=native_g47_ink_rows)
+-                        if (not any(a[4] == "G20" or _fused_g20_token(a[4]) for a in codes)
+-                                and _has_orphan_count_in_native_column(words, codes,
+-                                    lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
+-                                    lambda w: _orphan_digit_box(text_page, w, count_word_indices))):
++                        if _has_orphan_count_in_native_column(words, codes,
++                                lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
++                                lambda w: _orphan_digit_box(text_page, w, count_word_indices)):
+                             flags.append(UNASSIGNED_NATIVE_COUNT)
+                         width, height = page.get_size()
+                         remark_spaces = []
+--- a/tools/test_native_unassigned_count.py
++++ b/tools/test_native_unassigned_count.py
+@@ -151,6 +151,85 @@
+             self.assertNotIn("under16_count",e["fields"])
+             self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
+ 
++    def test_ambiguous_owner_from_dislocated_column(self):
++        from test_native_personal_relief import NativePersonalReliefMarks as F
++        # All six independent table witnesses have label x64 and value x128.
++        # Moving an apparent owner off that label column does not confirm
++        # its span across another cell, even if the generic G-code lookup
++        # can still reach the orphan glyph.
++        for owner,x,expect in (
++            ("G21",64,7000),("N18",64,7000),("E12",64,7000),
++            ("G21",30,None),("N18",18,None),("G99",2,None),
++            ("G21",68,7000),
++        ):
++            with self.subTest(owner=owner,x=x), TemporaryDirectory() as d,new_doc() as doc:
++                page=doc.new_page(width=595.28,height=841.89)
++                F._put(page,42,31,"令和８年分 給与所得の源泉徴収票",11)
++                for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
++                                            ("G08","0"),("G26","0"),("G46","1040000"))):
++                    F._put(page,64,76+i*25,tag,11,"helv")
++                    F._put(page,128,76+i*25,v,11,"helv")
++                F._put(page,x,239,owner,9,"helv")
++                F._put(page,128,239,"1人",9)
++                path=Path(d)/"synthetic.pdf";path.write_bytes(doc.tobytes())
++                e=extract(path);r=make_automatic_reference(e,2026)
++                self.assertNotIn("under16_count",e["fields"])
++                self.assertEqual(WARNING in e["warnings"],expect is None)
++                self.assertEqual((r["status"],r.get("limit")),
++                                 ("HOLD",None) if expect is None else ("AUTO_REFERENCE",expect))
++
++    def test_blank_g20_elsewhere_does_not_own_orphan_count(self):
++        remote = [(420,790,"G20")]
++        owner = [(50,225,"G21"),(110,225,"1")]
++        for name, tokens, status, limit, count in (
++            ("bare orphan plus remote blank", [(110,225,"1")]+remote, "HOLD",None,None),
++            ("printed zero orphan plus remote blank", [(110,225,"0")]+remote, "HOLD",None,None),
++            ("blank G20 on separated table row", [(110,225,"1"),(50,202,"G20")], "HOLD",None,None),
++            ("remote blank without orphan", remote, "AUTO_REFERENCE",7000,None),
++            ("owned unrelated count plus remote blank", owner+remote, "AUTO_REFERENCE",7000,None),
++            ("explicit local zero", [(50,225,"G20"),(110,225,"0")], "AUTO_REFERENCE",7000,0),
++            ("explicit local one", [(50,225,"G20"),(110,225,"1")], "AUTO_REFERENCE",0,1),
++            ("blank local G20 and no orphan", [(50,225,"G20")], "AUTO_REFERENCE",7000,None),
++            ("duplicate G20 remains rejected", [(50,225,"G20"),(110,225,"0")]+remote,"HOLD",None,None),
++        ):
++            with self.subTest(name=name), TemporaryDirectory() as d, new_doc() as doc:
++                add_page(doc, tokens)
++                path=Path(d)/"synthetic.pdf"; path.write_bytes(doc.tobytes())
++                result=extract(path); ref=make_automatic_reference(result,2026)
++                self.assertEqual((ref["status"], ref.get("limit"),result["fields"].get("under16_count")),
++                                 (status,limit,count))
++                if name in {"bare orphan plus remote blank","printed zero orphan plus remote blank",
++                            "blank G20 on separated table row"}:
++                    self.assertIn(WARNING, result["warnings"])
++                if name=="duplicate G20 remains rejected":
++                    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT",result["warnings"])
++
++    def test_observed_g20_owns_its_own_number_only(self):
++        # Identical numbers on different rows are not interchangeable.
++        remote_zero = [(420,790,"G20"),(470,790,"0")]
++        remote_one = [(420,790,"G20"),(470,790,"1")]
++        off_column_one = [(18,225,"G20"),(110,225,"1")]
++        cases = (
++            ("remote zero; orphan one", remote_zero+[(110,225,"1")],None,None),
++            ("remote zero; orphan same zero", remote_zero+[(110,225,"0")],None,None),
++            ("remote one; orphan same one", remote_one+[(110,225,"1")],None,None),
++            ("remote one; orphan zero", remote_one+[(110,225,"0")],None,None),
++            ("nonstandard genuine one; orphan same one", off_column_one+[(110,201,"1")],None,None),
++            ("remote zero only", remote_zero,7000,0),
++            ("remote one only", remote_one,0,1),
++            ("remote zero; unrelated local count labelled",remote_zero+[(50,225,"E12"),(110,225,"1")],7000,0),
++            ("nonstandard genuine labelled one",off_column_one,0,1),
++            ("real local zero; unconnected margin one",[(50,225,"G20"),(110,225,"0"),(485,740,"1")],7000,0),
++        )
++        for name, tokens, limit, count in cases:
++            with self.subTest(name=name), TemporaryDirectory() as d, new_doc() as doc:
++                add_page(doc,tokens)
++                path=Path(d)/"synthetic.pdf"; path.write_bytes(doc.tobytes())
++                result=extract(path); ref=make_automatic_reference(result,2026)
++                self.assertEqual(WARNING in result["warnings"],limit is None)
++                self.assertEqual((ref["status"],ref.get("limit"),result["fields"].get("under16_count")),
++                                 ("HOLD" if limit is None else "AUTO_REFERENCE",limit,count))
++
+     def test_batch_local_hold(self):
+         with TemporaryDirectory() as d, new_doc() as doc:
+             for tokens in ([(50,225,"G20"),(110,225,"0")],[(110,225,"1")],

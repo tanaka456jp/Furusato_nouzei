@@ -1,0 +1,36 @@
+{
+  "original": [
+    [
+      "HOLD",
+      "PDF_WIDOW_MARK_REVIEW"
+    ],
+    [
+      "PROVISIONAL",
+      "AUTO_SOURCE_ASSUMPTION"
+    ],
+    [
+      "HOLD",
+      "PDF_SINGLE_PARENT_MARK_REVIEW"
+    ]
+  ],
+  "recalculated": [
+    [
+      "HOLD",
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+    ],
+    [
+      "PROVISIONAL",
+      "EDIT_SCENARIO"
+    ],
+    [
+      "HOLD",
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+    ]
+  ],
+  "recalculated_row_digest_without_reason": [
+    "525d38e9e003cb67914255bc77a6b4ecc69098e6f7e443f892d8fcfff0792978",
+    "6c1dce193fd4e40d9b30cf4ab1d7d096c55c6139fc0e8a62929eb7b067eb9293",
+    "f0d6dc93a0a199e972a1464117bb0a2abd3966aeef3c100aeb95289ddce7b89d"
+  ],
+  "all_hold_limits_blank": true
+}

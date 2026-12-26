@@ -1,0 +1,97 @@
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -220,6 +220,7 @@
+     "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED": "PDF_G26_INCLUDED_REVIEW",
+     "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW": "PDF_G26_INCLUDED_REVIEW",
+     "UNSUPPORTED_G26_UNPARSED_AMOUNT": "PDF_G26_INCLUDED_REVIEW",
++    "INVALID_MULTIFORM_social_insurance": "PDF_G26_INCLUDED_REVIEW",
+     "UNSUPPORTED_G46_UNPARSED_AMOUNT": "PDF_G46_AMOUNT_REVIEW",
+     "UNSUPPORTED_G46_UNOBSERVED_AMOUNT": "PDF_G46_AMOUNT_REVIEW",
+     "UNSUPPORTED_G47_UNPARSED_AMOUNT": "PDF_G47_AMOUNT_REVIEW",
+@@ -251,6 +252,8 @@
+             return "PDF_WIDOW_AND_DEDUCTIONS_REVIEW"
+         if known == {"PDF_SINGLE_PARENT_MARK_REVIEW"}:
+             return "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW"
++        if known == {"PDF_G26_INCLUDED_REVIEW"}:
++            return "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
+     if unknown or len(known) > 1:
+         return "PDF_MULTIPLE_SOURCE_REVIEW"
+     return next(iter(known))
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -290,6 +290,18 @@
+         "FILING_TRIAL_DONATION": "", "FILING_TRIAL_BURDEN": "",
+         **{k: "" for k in REPORT_COLUMNS},
+     }
++    # If a known malformed G26 left only social insurance unreadable,
++    # keep that source diagnostic through the missing-field gate as well.
++    # Other missing required fields, invalid provenance or unrelated reasons
++    # remain under the existing input/error policy.
++    if (total is None and reason == "EDIT_REQUIRED_FIELDS_MISSING"
++            and record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
++            and "INVALID_MULTIFORM_SOCIAL_INSURANCE" in record["warnings"]
++            and record.get("source_deduction_guard") is None
++            and all(type(fields.get(k)) is int for k in
++                    ("salary_gross", "salary_reference", "income_tax_withheld"))
++            and "social_insurance" not in fields):
++        row["REASON"] = _source_warning_display(record)
+     if total is not None:
+         source_warning_reason = None
+         try:
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -678,6 +678,8 @@
+             BatchReasonLabel = "摘要欄の印字を読取できません。文字を埋め込んだ原票PDFを確認"
+         Case "PDF_G26_INCLUDED_REVIEW"
+             BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
++        Case "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
++            BatchReasonLabel = "社会保険料等の合計額・内書きと所得控除合計の内訳が未確認。原票を確認"
+         Case "PDF_G46_AMOUNT_REVIEW"
+             BatchReasonLabel = "基礎控除額の印字または符号に不確実性。原票を確認"
+         Case "PDF_G47_AMOUNT_REVIEW"
+--- /dev/null
++++ b/tools/test_g26_diagnostic_roundtrip.py
+@@ -0,0 +1,28 @@
++"""Synthetic two-up public PDF path + actual manual editor wire."""
++import csv,tempfile,unittest
++from pathlib import Path
++from test_two_up_g26_lower_fragments import LowerG26
++from bulk_salary_only import write_batch_bridge, REPORT_COLUMNS, native_hold_reason
++from batch_manual_edit import INPUT_COLUMNS,recalculate_file
++class G26Diagnostic(unittest.TestCase):
++ def test_mixed_recalculation(self):
++  fixture=LowerG26();fixture.setUpClass()
++  for side in (0,1):
++   for kind in ('fragments','space'):
++    with self.subTest(side=side,kind=kind), tempfile.TemporaryDirectory() as d:
++     rows=fixture.read(kind,side)
++     self.assertEqual(rows[side]['REASON'],'PDF_SOCIAL_AND_DEDUCTIONS_REVIEW')
++     with open(Path(d)/'in.tsv','w',encoding='ascii',newline='') as f:
++      w=csv.DictWriter(f,fieldnames=INPUT_COLUMNS,delimiter='\t',lineterminator='\n')
++      w.writeheader();w.writerows([{k:r[k] for k in INPUT_COLUMNS} for r in rows])
++     recalculate_file(Path(d)/'in.tsv',Path(d)/'out.tsv')
++     with open(Path(d)/'out.tsv',encoding='ascii',newline='') as f:r=list(csv.DictReader(f,delimiter='\t'))
++     self.assertEqual((r[side]['STATUS'],r[side]['REASON']),('HOLD','PDF_SOCIAL_AND_DEDUCTIONS_REVIEW'))
++     self.assertTrue(all(r[side][k]=='' for k in ['REFERENCE_LIMIT','FILING_LIMIT','SOCIAL_INSURANCE','EDIT_SOCIAL_INSURANCE',*REPORT_COLUMNS]))
++     self.assertEqual(r[1-side]['STATUS'],'PROVISIONAL')
++ def test_native_specific_and_unknown(self):
++  w='INVALID_MULTIFORM_social_insurance'
++  for extra,want in [([], 'PDF_G26_INCLUDED_REVIEW'),(['UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW'],'PDF_SOCIAL_AND_DEDUCTIONS_REVIEW'),(['UNSUPPORTED_OTHER'],'PDF_MULTIPLE_SOURCE_REVIEW')]:
++   self.assertEqual(native_hold_reason({'format':'PDF_TEXT','warnings':[w,*extra]}),want)
++  self.assertEqual(native_hold_reason({'format':'STRUCTURED_JSON','warnings':[w]}),'AUTO_SOURCE_HOLD')
++if __name__=='__main__':unittest.main()
+--- a/tools/test_batch_field_number_hold_bridge.py
++++ b/tools/test_batch_field_number_hold_bridge.py
+@@ -46,8 +46,11 @@
+                 return list(table)
+ 
+     def test_mixed_pdf_cli(self):
++        # The two-up form carries both exact social-insurance and deduction
++        # warnings; display both rather than conflating them with unknown errors.
++        # Status, blank monetary fields and unaffected sibling assertions remain.
+         for spread, expected_reason in ((False, "PDF_G26_INCLUDED_REVIEW"),
+-                                        (True, "PDF_MULTIPLE_SOURCE_REVIEW")):
++                                        (True, "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW")):
+             normal = self.mixed_case(spread, None)
+             for affected in (0, 1):
+                 with self.subTest(spread=spread, affected=affected):

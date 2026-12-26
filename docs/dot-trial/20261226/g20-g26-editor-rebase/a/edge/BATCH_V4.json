@@ -1,0 +1,50 @@
+[
+  {
+    "case": "owner-present",
+    "status": "PROVISIONAL",
+    "reference": 0,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "unassigned-plus-remote-unit",
+    "status": "PROVISIONAL",
+    "reference": 7000,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "true-blank-plus-remote-unit",
+    "status": "PROVISIONAL",
+    "reference": 7000,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "local-zero",
+    "status": "PROVISIONAL",
+    "reference": 7000,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "unassigned-zero-plus-remote-code",
+    "status": "PROVISIONAL",
+    "reference": 7000,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "unassigned-plus-malformed-label",
+    "status": "HOLD",
+    "reference": "",
+    "no_filing_or_report_values": true
+  },
+  {
+    "case": "owned-elsewhere-plus-remote-blank",
+    "status": "PROVISIONAL",
+    "reference": 7000,
+    "no_filing_or_report_values": null
+  },
+  {
+    "case": "uncertain-g20-value-guard",
+    "status": "HOLD",
+    "reference": "",
+    "no_filing_or_report_values": true
+  }
+]
