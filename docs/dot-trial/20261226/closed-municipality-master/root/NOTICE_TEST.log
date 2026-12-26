@@ -1,0 +1,10 @@
+test_actual_utf8_byte_limit_includes_public_attribution (test_collect_reader_notices.ReaderNoticeTest.test_actual_utf8_byte_limit_includes_public_attribution) ... ok
+test_missing_pdfium_build_license_does_not_create_output (test_collect_reader_notices.ReaderNoticeTest.test_missing_pdfium_build_license_does_not_create_output) ... ok
+test_missing_wheel_licenses_does_not_create_output (test_collect_reader_notices.ReaderNoticeTest.test_missing_wheel_licenses_does_not_create_output) ... ok
+test_prior_wheel_notices_and_public_source_terms_are_preserved (test_collect_reader_notices.ReaderNoticeTest.test_prior_wheel_notices_and_public_source_terms_are_preserved) ... ok
+test_refuses_overwrite_even_if_generation_would_be_valid (test_collect_reader_notices.ReaderNoticeTest.test_refuses_overwrite_even_if_generation_would_be_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.080s
+
+OK

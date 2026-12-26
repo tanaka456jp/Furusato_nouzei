@@ -1,0 +1,140 @@
+test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) ... 
+  test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡余市町') ... FAIL
+  test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡余市町') ... FAIL
+  test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='久世郡久御山町') ... FAIL
+  test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='北佐久郡軽井沢町') ... FAIL
+  test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡仁木町') ... FAIL
+test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) ... FAIL
+test_direct_bridge_never_emits_arbitrary_dictionary_values (test_municipality_closed_names.ClosedMunicipalNames.test_direct_bridge_never_emits_arbitrary_dictionary_values) ... FAIL
+test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) ... 
+  test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None) ... FAIL
+  test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None) ... FAIL
+  test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None) ... FAIL
+test_two_up_actual_sibling (test_municipality_closed_names.ClosedMunicipalNames.test_two_up_actual_sibling) ... FAIL
+test_unsupported_or_ambiguous_does_not_hide_second_address (test_municipality_closed_names.ClosedMunicipalNames.test_unsupported_or_ambiguous_does_not_hide_second_address) ... FAIL
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡余市町')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 98, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertEqual(municipality_from_address(addr),h)
+AssertionError: {'name': '余市', 'class': 'STANDARD'} != {'name': '余市郡余市町', 'class': 'STANDARD'}
+- {'class': 'STANDARD', 'name': '余市'}
++ {'class': 'STANDARD', 'name': '余市郡余市町'}
+?                                  ++++
+
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡余市町')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 98, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertEqual(municipality_from_address(addr),h)
+AssertionError: {'name': '余市', 'class': 'STANDARD'} != {'name': '余市郡余市町', 'class': 'STANDARD'}
+- {'class': 'STANDARD', 'name': '余市'}
++ {'class': 'STANDARD', 'name': '余市郡余市町'}
+?                                  ++++
+
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='久世郡久御山町')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 98, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertEqual(municipality_from_address(addr),h)
+AssertionError: {'name': '久御山町架空市', 'class': 'STANDARD'} != {'name': '久世郡久御山町', 'class': 'STANDARD'}
+- {'class': 'STANDARD', 'name': '久御山町架空市'}
+?                                    ---
+
++ {'class': 'STANDARD', 'name': '久世郡久御山町'}
+?                                +++
+
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='北佐久郡軽井沢町')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 98, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertEqual(municipality_from_address(addr),h)
+AssertionError: {'name': '軽井沢町架空市', 'class': 'STANDARD'} != {'name': '北佐久郡軽井沢町', 'class': 'STANDARD'}
+- {'class': 'STANDARD', 'name': '軽井沢町架空市'}
+?                                    ---
+
++ {'class': 'STANDARD', 'name': '北佐久郡軽井沢町'}
+?                                ++++
+
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) (name='余市郡仁木町')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 98, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertEqual(municipality_from_address(addr),h)
+AssertionError: {'name': '余市', 'class': 'STANDARD'} != {'name': '余市郡仁木町', 'class': 'STANDARD'}
+- {'class': 'STANDARD', 'name': '余市'}
++ {'class': 'STANDARD', 'name': '余市郡仁木町'}
+?                                  ++++
+
+
+======================================================================
+FAIL: test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 101, in test_county_qualified_bare_and_ambiguous_sources
+    self.assertIsNone(municipality_from_address(addr))
+AssertionError: {'name': '泊村', 'class': 'STANDARD'} is not None
+
+======================================================================
+FAIL: test_direct_bridge_never_emits_arbitrary_dictionary_values (test_municipality_closed_names.ClosedMunicipalNames.test_direct_bridge_never_emits_arbitrary_dictionary_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 119, in test_direct_bridge_never_emits_arbitrary_dictionary_values
+    self.assertNotIn('MUNI_',t.read_text())
+AssertionError: 'MUNI_' unexpectedly found in 'STATUS\tREQUIRES_REVIEW\nYEAR\t2026\nWARNINGS\tINCOMPLETE_OR_UNVERIFIED\nMUNI_CLASS\tSTANDARD\nMUNI_NAME_HEX\t67B67A7A65B05E02\n'
+
+======================================================================
+FAIL: test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 46, in test_native_json_tsv
+    self.assertNotIn('架空',raw); self.assertNotIn(_hex('架空'),t)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '架空' unexpectedly found in '{\n  "schema": "furusato-withholding-extract/v1",\n  "status": "REQUIRES_REVIEW",\n  "year": 2026,\n  "format": "PDF_TEXT",\n  "fields": {},\n  "warnings": [\n    "INCOMPLETE_OR_UNVERIFIED"\n  ],\n  "personal_identifiers": "NEVER_EXTRACTED",\n  "municipality_hint": {\n    "name": "架空新市",\n    "class": "STANDARD"\n  }\n}\n'
+
+======================================================================
+FAIL: test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 48, in test_native_json_tsv
+    self.assertNotIn('municipality_hint',parsed)
+AssertionError: 'municipality_hint' unexpectedly found in {'schema': 'furusato-withholding-extract/v1', 'status': 'REQUIRES_REVIEW', 'year': 2026, 'format': 'PDF_TEXT', 'fields': {}, 'warnings': ['INCOMPLETE_OR_UNVERIFIED'], 'personal_identifiers': 'NEVER_EXTRACTED', 'municipality_hint': {'name': '余市', 'class': 'STANDARD'}}
+
+======================================================================
+FAIL: test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) (expected=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 48, in test_native_json_tsv
+    self.assertNotIn('municipality_hint',parsed)
+AssertionError: 'municipality_hint' unexpectedly found in {'schema': 'furusato-withholding-extract/v1', 'status': 'REQUIRES_REVIEW', 'year': 2026, 'format': 'PDF_TEXT', 'fields': {}, 'warnings': ['INCOMPLETE_OR_UNVERIFIED'], 'personal_identifiers': 'NEVER_EXTRACTED', 'municipality_hint': {'name': '京都市', 'class': 'DESIGNATED'}}
+
+======================================================================
+FAIL: test_two_up_actual_sibling (test_municipality_closed_names.ClosedMunicipalNames.test_two_up_actual_sibling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 73, in test_two_up_actual_sibling
+    self.assertNotIn('municipality_hint',first)
+AssertionError: 'municipality_hint' unexpectedly found in {'schema': 'furusato-withholding-extract/v1', 'status': 'REQUIRES_REVIEW', 'year': 2026, 'format': 'PDF_PAGE_SELECTED', 'fields': {'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'under16_count': 0, 'basic_reference': 1040000}, 'warnings': ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW'], 'personal_identifiers': 'NEVER_EXTRACTED', 'municipality_hint': {'name': '余市', 'class': 'STANDARD'}}
+
+======================================================================
+FAIL: test_unsupported_or_ambiguous_does_not_hide_second_address (test_municipality_closed_names.ClosedMunicipalNames.test_unsupported_or_ambiguous_does_not_hide_second_address)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1335/b/comparison_old/tools/test_municipality_closed_names.py", line 81, in test_unsupported_or_ambiguous_does_not_hide_second_address
+    self.assertIsNone(municipality_from_address(unknown))
+AssertionError: {'name': '架空新市', 'class': 'STANDARD'} is not None
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.883s
+
+FAILED (failures=12)

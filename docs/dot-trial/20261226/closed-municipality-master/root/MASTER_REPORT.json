@@ -1,0 +1,38 @@
+{
+  "rows": 1919,
+  "prefectures": 47,
+  "distinct_estat_codes": 1918,
+  "mic_codes": 1918,
+  "abr_codes": 1918,
+  "hkd_county_rows": 150,
+  "abr_sha256": "fb009809271caf73af458fa2b34d220baba0fdd62e046d4e2c3d3250913046c9",
+  "dates_only_changes": 4,
+  "entries": 2841,
+  "canonical_names": 1745,
+  "alias_prefix_collisions": [],
+  "skipped": [
+    [
+      "13100",
+      "aggregate"
+    ],
+    [
+      "01403",
+      "ambiguous bare name 北海道泊村"
+    ],
+    [
+      "01696",
+      "ambiguous bare name 北海道泊村"
+    ]
+  ],
+  "long": [],
+  "known_spelling_difference": [
+    "39405",
+    "梼原町",
+    "檮原町"
+  ],
+  "source_sha256": {
+    "2026-01-01": "04a8276417ffba077065e75a9e3aae5b79327734adf0f7b4bec206468f3a73b2",
+    "2026-12-26": "815a12c3b6b713a3637355193c62b86001b9f394e06442d616d54008a575186a"
+  },
+  "master_sha256": "5c219027179d086dc4b6e1f5a969edb898222d7dcf1efc51b349b839d1c7fd1f"
+}

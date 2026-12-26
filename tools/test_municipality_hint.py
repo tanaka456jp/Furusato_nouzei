@@ -113,4 +113,10 @@ class MunicipalityCandidateTests(unittest.TestCase):
         self.assertIn('（将来のため見込み）', vba)
 
 if __name__ == "__main__":
+    # The existing workflow invokes this script directly. Keep these imports
+    # here so unittest discovery does not collect the same classes twice.
+    from test_municipality_mixed_tokens import MixedAddressTests
+    from test_municipality_closed_names import ClosedMunicipalNames
+    from test_collect_reader_notices import ReaderNoticeTest
+
     unittest.main(verbosity=2)

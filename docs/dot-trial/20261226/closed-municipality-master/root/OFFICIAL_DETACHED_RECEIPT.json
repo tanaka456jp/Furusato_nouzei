@@ -1,0 +1,203 @@
+{
+  "prior": "e877ee979a372e324cbdc4a24b69248cc35f49eb",
+  "prHead": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "detached": "b4c7ea20f2bde3f047fe71d00fa8dd213b122259",
+  "tree": "65b5ad6c21de36f8f387c4df5a09272fc1bd3078",
+  "count": 401,
+  "oldDiff": 31,
+  "newDiff": 37,
+  "paths": [
+    {
+      "path": "docs/user-guide.md",
+      "old": "ecbef11afe193737df7f9ce63e9bc71d55d50157",
+      "sha": "507a16f8421c9f59ee93a64dd5142ccf89b1f589"
+    },
+    {
+      "path": "tools/NativeSourceGuardQA.ps1",
+      "old": null,
+      "sha": "9ae09b98b3098216212c77e9873b2833f2a2cf1e"
+    },
+    {
+      "path": "tools/automatic_slip_reference.py",
+      "old": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "sha": "f2e7d171fbc527de88f0c2fc16788b0ca784ff05"
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "old": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "sha": "e3d4a5ea24f104749a287e71890909211377d2ac"
+    },
+    {
+      "path": "tools/batch_source_deductions.py",
+      "old": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "sha": "017fa067c136e53e6c445c63bc12b4c4b9cc0d92"
+    },
+    {
+      "path": "tools/build_workbook.py",
+      "old": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "sha": "d608e6a6b7f89d41ba2c780ede16f649624bbdc0"
+    },
+    {
+      "path": "tools/bulk_salary_only.py",
+      "old": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "sha": "f8a29d9597de0aca1caceb5a3b02eed8b2c87953"
+    },
+    {
+      "path": "tools/collect_reader_notices.py",
+      "old": "47741044b3ff9f587b579e184e635b2af01cc8cf",
+      "sha": "7ffcc3cbea84a36466993f748a40aa0cad03c8e7"
+    },
+    {
+      "path": "tools/make_native_source_guard_fixture.py",
+      "old": null,
+      "sha": "0d001e929dec6b64ca082fdd93483053312a035a"
+    },
+    {
+      "path": "tools/municipality_hint.py",
+      "old": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "sha": "dc48e995e0c22e8407e07b02dd42e354f8c7e1e3"
+    },
+    {
+      "path": "tools/municipality_names.py",
+      "old": null,
+      "sha": "f4f6a21e5d9d3f631f96714b0f0e3d4f4e666e61"
+    },
+    {
+      "path": "tools/test_automatic_slip_reference.py",
+      "old": "b15127a14f33e6f58da15b9bfb1c5c285cb3592c",
+      "sha": "a3052711e3948c1c9fe8039daf4ab7578f35bb69"
+    },
+    {
+      "path": "tools/test_batch_field_number_hold_bridge.py",
+      "old": "936ad87ce7c5ea656fdd961b443e59a44c01c57e",
+      "sha": "d36b1d09f415b169351443d0b9cd2566e5b0abdf"
+    },
+    {
+      "path": "tools/test_batch_manual_edit.py",
+      "old": "9f0f921655d2a04b8f979c75ff77914936608d8d",
+      "sha": "57c7ff9d4517175f97835446158b071ab59bd1aa"
+    },
+    {
+      "path": "tools/test_collect_reader_notices.py",
+      "old": null,
+      "sha": "b622481bbf14d385d7ea84c2a331fceeb14eeeac"
+    },
+    {
+      "path": "tools/test_g26_diagnostic_roundtrip.py",
+      "old": null,
+      "sha": "2674be8228ee074201af9bc07158af4a012dbd99"
+    },
+    {
+      "path": "tools/test_g47_family_reference.py",
+      "old": null,
+      "sha": "b6100bc000d0e1f190c80adc7e7405e818ff4cc9"
+    },
+    {
+      "path": "tools/test_municipality_closed_names.py",
+      "old": null,
+      "sha": "72b43140d88592821360a2393b03a5cc42ef532b"
+    },
+    {
+      "path": "tools/test_municipality_hint.py",
+      "old": "aee59e62114a6f41b97289bc64c18c3c8a9154c9",
+      "sha": "88c063d269c657aa0ed28944ff46712b4ae316f4"
+    },
+    {
+      "path": "tools/test_municipality_mixed_tokens.py",
+      "old": null,
+      "sha": "00c6bba808396f9f77dc60ad1c0159cdcab29c4d"
+    },
+    {
+      "path": "tools/test_native_g08_complete_amount.py",
+      "old": null,
+      "sha": "61caa967fd63ec854ba82e10c5478198e90bcd84"
+    },
+    {
+      "path": "tools/test_native_g20_count_boundary.py",
+      "old": null,
+      "sha": "ae569f0d1f82174b3573778278c77aad5c04f343"
+    },
+    {
+      "path": "tools/test_native_personal_relief.py",
+      "old": "910147a270d5165a0813fda7cd83c2bca74b304b",
+      "sha": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+    },
+    {
+      "path": "tools/test_native_unassigned_count.py",
+      "old": null,
+      "sha": "4f5a1c784b1fb037104eb4dd864e903b0249a456"
+    },
+    {
+      "path": "tools/test_pdf_count_hold_guidance.py",
+      "old": null,
+      "sha": "50e4591320d75b6e31df99121b891e16fd483f72"
+    },
+    {
+      "path": "tools/test_source_salary_high_adjustment.py",
+      "old": "060d35be9cd41173fde5472ed7a767965464bc1a",
+      "sha": "616079fbfb904d401de77930d63ce22129d1127e"
+    },
+    {
+      "path": "tools/test_source_tax_hold_guidance.py",
+      "old": null,
+      "sha": "edfbc31c4121806fd05a175a4d3804e9455187bc"
+    },
+    {
+      "path": "tools/test_two_up_g20_unassigned.py",
+      "old": null,
+      "sha": "bb657e90a16ea4239bf3b91fe6bdfc2817575f91"
+    },
+    {
+      "path": "tools/test_two_up_g20_visibility.py",
+      "old": null,
+      "sha": "b09e8e37fe6629d431e055043057dc7b8003e63a"
+    },
+    {
+      "path": "tools/test_two_up_g26_lower_fragments.py",
+      "old": null,
+      "sha": "edd8c1a0e2bc9ead6b78fa0366f177e1fc94d105"
+    },
+    {
+      "path": "tools/test_two_up_source_tax_paint.py",
+      "old": null,
+      "sha": "760b593eba13546818b535b43c49284307bbaef5"
+    },
+    {
+      "path": "tools/test_withholding_reader.py",
+      "old": "73fa76b90fa4059bdf97206d38e723dd3ebedcaa",
+      "sha": "6ab0e3140fa056233afba030ef0e30291ec331f8"
+    },
+    {
+      "path": "tools/test_workbook.py",
+      "old": "be3c7a3397b07f1f23012bbb07824ccc7b481a53",
+      "sha": "ee7384c564fe5e0ac8b5ff89327a88348ec981c9"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "old": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "sha": "5e7dead058ee74b12e39be45b26d6b5314940d81"
+    },
+    {
+      "path": "tools/verify_excel.ps1",
+      "old": "45ad4735a4e19cb2811540ecccf5502c4c8216c6",
+      "sha": "be563e6c32b4c5cb38bbb180aec7b98e27d980ce"
+    },
+    {
+      "path": "tools/withholding_reader.py",
+      "old": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "sha": "519770cccd98620103e079996625d1f3fb018d6f"
+    },
+    {
+      "path": "vba/TaxLawUpdater.bas",
+      "old": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "sha": "8447538aeee693a4dbe9917aaa71cc46efa7fff4"
+    }
+  ],
+  "workflowUnchanged": true,
+  "refUpdated": false,
+  "activePRUpdated": false,
+  "formalAcceptance": "NOT_RUN",
+  "broad": "PENDING_READBACK",
+  "supersededDetached": "3dcd62820695c1ef1cd29a952ac788c84de8bda5",
+  "coldReadback": 37
+}

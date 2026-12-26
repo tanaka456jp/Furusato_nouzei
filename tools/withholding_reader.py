@@ -13,7 +13,8 @@ import re
 import sys
 import tempfile
 import unicodedata
-from municipality_hint import recipient_municipality_hint, encode_municipality_name
+from municipality_hint import (recipient_municipality_hint, encode_municipality_name,
+                               canonical_municipality_hint)
 from recipient_name import from_e03, encode as encode_name
 
 SUPPORTED = {".pdf",".png",".jpg",".jpeg",".webp",".tif",".tiff",".bmp",
@@ -1486,9 +1487,8 @@ def _write_bridge_rows(result,writer):
             writer.writerow(["AUTO_WARNINGS", auto["reason"]])
         else:
             writer.writerow(["AUTO_STATUS", "HOLD"])
-    hint = result.get("municipality_hint")
-    if isinstance(hint, dict) and hint.get("class") in (
-            "STANDARD", "DESIGNATED", "SPECIAL"):
+    hint = canonical_municipality_hint(result.get("municipality_hint"))
+    if hint:
         writer.writerow(["MUNI_CLASS", hint["class"]])
         writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
     for key,val in sorted(result["fields"].items()):

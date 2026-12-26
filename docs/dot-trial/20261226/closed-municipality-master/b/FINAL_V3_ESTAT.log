@@ -1,0 +1,26 @@
+test_20_designated_city_master_complete (test_municipality_hint.MunicipalityCandidateTests.test_20_designated_city_master_complete) ... ok
+test_ambiguous_address_does_not_pick_first (test_municipality_hint.MunicipalityCandidateTests.test_ambiguous_address_does_not_pick_first) ... ok
+test_current_nta_e01_recipient_address_anchor (test_municipality_hint.MunicipalityCandidateTests.test_current_nta_e01_recipient_address_anchor) ... ok
+test_encodes_bmp_japanese_only (test_municipality_hint.MunicipalityCandidateTests.test_encodes_bmp_japanese_only) ... ok
+test_no_employer_fallback_or_nonlocal_source (test_municipality_hint.MunicipalityCandidateTests.test_no_employer_fallback_or_nonlocal_source) ... ok
+test_reader_bridge_only_exports_municipality_not_street (test_municipality_hint.MunicipalityCandidateTests.test_reader_bridge_only_exports_municipality_not_street) ... ok
+test_recipient_city_and_ward (test_municipality_hint.MunicipalityCandidateTests.test_recipient_city_and_ward) ... ok
+test_vba_explicit_confirmation_reset_and_fingerprint (test_municipality_hint.MunicipalityCandidateTests.test_vba_explicit_confirmation_reset_and_fingerprint) ... ok
+test_complete_plus_conflicting_split (test_municipality_mixed_tokens.MixedAddressTests.test_complete_plus_conflicting_split) ... ok
+test_known_privacy_risk_city_after_ward_or_county_town (test_municipality_mixed_tokens.MixedAddressTests.test_known_privacy_risk_city_after_ward_or_county_town) ... ok
+test_missing_anchor (test_municipality_mixed_tokens.MixedAddressTests.test_missing_anchor) ... ok
+test_pdfium_mixed_token_entry (test_municipality_mixed_tokens.MixedAddressTests.test_pdfium_mixed_token_entry) ... ok
+test_same_and_nonadjoining (test_municipality_mixed_tokens.MixedAddressTests.test_same_and_nonadjoining) ... ok
+test_short_city_prefix_is_superseded_only_within_same_start (test_municipality_mixed_tokens.MixedAddressTests.test_short_city_prefix_is_superseded_only_within_same_start) ... ok
+test_county_qualified_bare_and_ambiguous_sources (test_municipality_closed_names.ClosedMunicipalNames.test_county_qualified_bare_and_ambiguous_sources) ... ok
+test_direct_bridge_never_emits_arbitrary_dictionary_values (test_municipality_closed_names.ClosedMunicipalNames.test_direct_bridge_never_emits_arbitrary_dictionary_values) ... ok
+test_native_json_tsv (test_municipality_closed_names.ClosedMunicipalNames.test_native_json_tsv) ... ok
+test_same_name_in_two_prefectures_does_not_collapse (test_municipality_closed_names.ClosedMunicipalNames.test_same_name_in_two_prefectures_does_not_collapse) ... ok
+test_two_up_actual_sibling (test_municipality_closed_names.ClosedMunicipalNames.test_two_up_actual_sibling) ... ok
+test_two_up_disconnected_native_address_is_not_joined (test_municipality_closed_names.ClosedMunicipalNames.test_two_up_disconnected_native_address_is_not_joined) ... ok
+test_unsupported_or_ambiguous_does_not_hide_second_address (test_municipality_closed_names.ClosedMunicipalNames.test_unsupported_or_ambiguous_does_not_hide_second_address) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 16.011s
+
+OK

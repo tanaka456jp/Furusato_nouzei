@@ -9,6 +9,32 @@ RUNTIME_WHEELS = ("pypdfium2", "Pillow", "pytesseract", "packaging")
 NOTICE_NAME = "THIRD_PARTY_NOTICES.txt"
 NOTICE_LIMIT = 4_000_000
 
+# The bundled closed-name table is our transformed public-reference data;
+# no full address, recipient data, or runtime lookup is used as a source.
+MUNICIPALITY_DATA_NOTICE = """Municipality name reference data (modified by this project)
+
+出典：政府統計の総合窓口（e-Stat）「市区町村を探す」
+https://www.e-stat.go.jp/municipalities/cities/areacode
+Reference dates: 2026-01-01 and 2026-12-26; acquired 2026-12-26 JST.
+Terms: https://www.e-stat.go.jp/terms-of-use
+
+出典：総務省「全国地方公共団体コード」
+https://www.soumu.go.jp/denshijiti/code.html
+https://www.soumu.go.jp/main_content/000925835.xlsx
+Workbook reference date: 2024-01-01 (令和6年1月1日);
+acquired 2026-12-26 JST; used for code/name cross-check only.
+
+出典：デジタル庁「アドレス・ベース・レジストリ 市区町村マスター」
+https://dataset.address-br.digital.go.jp/
+https://data.address-br.digital.go.jp/mt_city/mt_city_all.csv.zip
+Edition: Last-Modified 2026-12-17 01:29:32 GMT; acquired 2026-12-26 JST.
+Terms: https://www.digital.go.jp/policies/base_registry_address_tos
+
+The bundled lookup table was extracted, cross-checked, and transformed by
+this project into a closed municipality-name mapping. The table is not an
+official government master, government endorsement, residence certification,
+or determination of tax eligibility. Only public municipality names are used."""
+
 
 def license_text(path):
     raw = path.read_bytes()
@@ -39,6 +65,7 @@ def build_notice(head, output):
             if path.is_file():
                 relative = "/".join(entry.parts[1:])
                 sections.append(f"--- {relative} ---\n" + license_text(path))
+    sections.append(MUNICIPALITY_DATA_NOTICE)
     payload = ("\n\n".join(sections) + "\n").encode("utf-8")
     if len(payload) > NOTICE_LIMIT:
         raise ValueError("READER_THIRD_PARTY_NOTICES_TOO_LARGE")

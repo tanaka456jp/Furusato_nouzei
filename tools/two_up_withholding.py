@@ -1541,5 +1541,14 @@ def extract(page, text_page, shift):
         fields.pop("social_insurance", None)
     # The recipient address is the upper-left row, never the employer row.
     # Only the existing municipality candidate escapes this function.
-    hint = municipality_from_address(region(items, shift, (68, 45, 229, 54)))
+    # Unlike numerical boxes, mere membership in a 161pt-wide address
+    # rectangle does not make two disjoint text runs a single locality.
+    # Withhold the *whole hint* rather than joining or picking a side.
+    address_glyphs = region_glyphs(items, shift, (68, 45, 229, 54))
+    hint = None
+    if (address_glyphs and
+            max(g[1] for g in address_glyphs) - min(g[1] for g in address_glyphs) <= 3 and
+            all(-1 <= right[3] - left[4] <= 5
+                for left, right in zip(address_glyphs, address_glyphs[1:]))):
+        hint = municipality_from_address(compact("".join(g[2] for g in address_glyphs)))
     return year, fields, name, flags, hint, g26_review

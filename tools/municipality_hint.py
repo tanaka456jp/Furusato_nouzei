@@ -6,6 +6,7 @@ the year after the selected income year. Excel requires explicit confirmation.
 Only native-text PDF G01 address fields are eligible; OCR never auto-selects.
 """
 import re
+from municipality_names import MUNICIPAL_ENTRIES
 
 PREFECTURES = (
     "北海道", "東京都", "京都府", "大阪府",
@@ -32,6 +33,33 @@ CITY = re.compile(rf"({CHARS}{{1,16}}?市)(?!市)")
 TOWN = re.compile(rf"((?:{CHARS}{{1,12}}郡)?{CHARS}{{1,12}}?[区町村])")
 
 
+# Closed, bundled public vocabulary. Never copy a substring from the PDF
+# to a municipal output field, and never look up a private address online.
+_PREFIXES = {pref: {} for pref in PREFECTURES}
+for _pref, _prefix, _canonical in MUNICIPAL_ENTRIES:
+    if (_pref not in _PREFIXES or not _prefix or not _canonical or
+            _prefix in _PREFIXES[_pref] and _PREFIXES[_pref][_prefix] != _canonical):
+        raise ValueError("INVALID_MUNICIPALITY_MASTER")
+    _PREFIXES[_pref][_prefix] = _canonical
+_KNOWN_NAMES = frozenset(v for mapping in _PREFIXES.values() for v in mapping.values())
+
+
+def _class(name):
+    if name in NONSTANDARD_CITIES:
+        return "SPECIAL"
+    return "DESIGNATED" if name in DESIGNATED_CITIES else "STANDARD"
+
+
+def canonical_municipality_hint(hint):
+    # Validate both fields before either one reaches the TSV.
+    if type(hint) is not dict:
+        return None
+    name = hint.get("name")
+    if type(name) is str and name in _KNOWN_NAMES and hint.get("class") == _class(name):
+        return {"name": name, "class": _class(name)}
+    return None
+
+
 def _ambiguous_city_prefix(text):
     """Reject two known privacy-risk shapes; not a municipal master."""
     compact = re.sub(r"[\s　]", "", text or "")
@@ -54,31 +82,18 @@ def municipality_from_address(text):
     if _ambiguous_city_prefix(text):
         return None
     compact = re.sub(r"[\s　]", "", text or "")
-    candidates = []
-    for pref in PREFECTURES:
+    for pref, mapping in _PREFIXES.items():
         if not compact.startswith(pref):
             continue
         rest = compact[len(pref):]
-        city = CITY.match(rest)
-        if city:
-            name = city.group(1)
-        else:
-            town = TOWN.match(rest)
-            name = town.group(1) if town else None
-        if name:
-            if name in NONSTANDARD_CITIES:
-                category = "SPECIAL"
-            elif name in DESIGNATED_CITIES:
-                category = "DESIGNATED"
-            else:
-                category = "STANDARD"
-            candidates.append((name, category))
-    if len(candidates) != 1:
-        return None
-    name, category = candidates[0]
-    if len(name) > 16:
-        return None
-    return {"name": name, "class": category}
+        if any(next_pref in rest for next_pref in PREFECTURES):
+            return None
+        possible = {name for prefix, name in mapping.items() if rest.startswith(prefix)}
+        if len(possible) == 1:
+            name = next(iter(possible))
+            return {"name": name, "class": _class(name)}
+        break
+    return None
 
 
 def recipient_municipality_hint(words):
@@ -108,62 +123,53 @@ def recipient_municipality_hint(words):
               and abs((w[1] + w[3]) / 2 - y_center) <= 9
               and "住所" not in w[4]]
     tokens.sort(key=lambda w: w[0])
-    # Reject conflicting locality strings; never choose one arbitrarily.
+    # Treat every adjacent possible prefecture start independently. An
+    # unrecognized address with place text vetoes a parallel known one.
+    # A detached prefecture alone is insufficient evidence of a locality.
+    direct_exists = any(municipality_from_address(w[4]) for w in tokens)
     guesses = set()
-    for token in tokens:
-        if _ambiguous_city_prefix(token[4]):
-            return None
-        candidate = municipality_from_address(token[4])
-        if candidate:
-            guesses.add((candidate["name"], candidate["class"]))
-    # Some PDF text layers split prefecture and city into adjacent words.
-    # Preserve the established split-only path. When a complete token is
-    # present, also consider independent incomplete starts; otherwise a
-    # complete token hides a competing fragmented address.
-    if not guesses:
-        for i in range(len(tokens)):
-            joined = tokens[i][4]
-            for j in range(i + 1, min(i + 4, len(tokens))):
-                if tokens[j][0] - tokens[j - 1][2] > 5:
+    for i, token in enumerate(tokens):
+        group = token[4]
+        candidates = set()
+        unresolved = False
+        partial_city = False
+        for j in range(i, min(i + 4, len(tokens))):
+            if j != i:
+                if (tokens[j][0] - tokens[j-1][2] > 5 or
+                        tokens[j][4].startswith(PREFECTURES)):
                     break
-                joined += tokens[j][4]
-                if _ambiguous_city_prefix(joined):
-                    return None
-                candidate = municipality_from_address(joined)
-                if candidate:
-                    guesses.add((candidate["name"], candidate["class"]))
-    else:
-        for i in range(len(tokens)):
-            joined = tokens[i][4]
-            if municipality_from_address(joined):
+                group += tokens[j][4]
+            compact = re.sub(r"[\s　]", "", group)
+            pref = next((p for p in PREFECTURES if compact.startswith(p)), None)
+            if pref is None:
                 continue
-            fragments = set()
-            for j in range(i + 1, min(i + 4, len(tokens))):
-                next_token = tokens[j][4]
-                if (tokens[j][0] - tokens[j - 1][2] > 5
-                        or next_token.startswith(PREFECTURES)):
-                    break
-                joined += next_token
-                if _ambiguous_city_prefix(joined):
-                    return None
-                candidate = municipality_from_address(joined)
-                if candidate:
-                    fragments.add((candidate["name"], candidate["class"]))
-            # A single incomplete start can briefly spell 四日市 and then
-            # resolve to 四日市市. Only supersede a strict prefix from that
-            # same start; never resolve different address starts this way.
-            guesses.update((name, category) for name, category in fragments
-                           if not any(other != name and other.startswith(name)
-                                      for other, _ in fragments))
+            rest = compact[len(pref):]
+            if _ambiguous_city_prefix(compact) or any(p in rest for p in PREFECTURES):
+                return None
+            candidate = municipality_from_address(compact)
+            if candidate:
+                # 同名の市町村が別都道府県に存在する。表示名・税率区分だけで
+                # 競合を同一票とみなさず、都道府県つきで照合する。
+                candidates.add((pref, candidate["name"], candidate["class"]))
+            elif rest:
+                unresolved = True
+                if CITY.fullmatch(rest):
+                    partial_city = True
+        if not candidates and unresolved:
+            return None
+        if not direct_exists and candidates and partial_city:
+            # Preserve ambiguity policy for split-only 四日市 + 市 etc.
+            return None
+        guesses.update(candidates)
     if len(guesses) != 1:
         return None
-    name, category = next(iter(guesses))
+    _, name, category = next(iter(guesses))
     return {"name": name, "class": category}
 
 
 def encode_municipality_name(name):
     """ASCII-only bridge encoding; source address must never cross."""
-    if not isinstance(name, str) or not 1 <= len(name) <= 16 or any(
+    if type(name) is not str or name not in _KNOWN_NAMES or not 1 <= len(name) <= 16 or any(
         ord(c) > 0xFFFF or ord(c) < 0x3000 for c in name
     ):
         raise ValueError("INVALID_MUNICIPALITY_NAME")

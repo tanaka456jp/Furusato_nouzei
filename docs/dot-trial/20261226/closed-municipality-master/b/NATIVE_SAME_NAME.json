@@ -1,0 +1,53 @@
+{
+  "syntheticNativePDFs": 8,
+  "rows": [
+    [
+      "東京都",
+      "東京都",
+      false,
+      "canonical"
+    ],
+    [
+      "東京都",
+      "東京都",
+      true,
+      "canonical"
+    ],
+    [
+      "東京都",
+      "広島県",
+      false,
+      "no-candidate"
+    ],
+    [
+      "東京都",
+      "広島県",
+      true,
+      "no-candidate"
+    ],
+    [
+      "広島県",
+      "東京都",
+      false,
+      "no-candidate"
+    ],
+    [
+      "広島県",
+      "東京都",
+      true,
+      "no-candidate"
+    ],
+    [
+      "広島県",
+      "広島県",
+      false,
+      "canonical"
+    ],
+    [
+      "広島県",
+      "広島県",
+      true,
+      "canonical"
+    ]
+  ]
+}
