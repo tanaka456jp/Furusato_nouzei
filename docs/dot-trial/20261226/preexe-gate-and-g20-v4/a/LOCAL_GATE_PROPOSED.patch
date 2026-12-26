@@ -1,0 +1,111 @@
+--- a/tools/pc1_reader_operator_gate.ps1
++++ b/tools/pc1_reader_operator_gate.ps1
+@@ -77,12 +77,71 @@
+     }
+     Add-Type -AssemblyName System.Windows.Forms
+     $title = 'Furusato PC1 - Reader EXE readiness'
+-    $caption = "PC1 reader EXE will start after 30 seconds only if you explicitly choose YES.`nRun: $runId (attempt $attempt)`nHEAD: $SourceHead`n`nKeep Apex One enabled. Examine any subsequent security prompt and approve only the expected reader EXE.`n`nThis does not approve a software release. Select NO to stop safely."
+-    $answer = [System.Windows.Forms.MessageBox]::Show(
+-        $caption, $title,
+-        [System.Windows.Forms.MessageBoxButtons]::YesNo,
+-        [System.Windows.Forms.MessageBoxIcon]::Warning,
+-        [System.Windows.Forms.MessageBoxDefaultButton]::Button2)
++    $caption = "PC1 reader EXE will start after 30 seconds only if you explicitly choose YES.`nRun: $runId (attempt $attempt)`nHEAD: $SourceHead`n`nKeep Apex One enabled. Examine any subsequent security prompt and approve only the expected reader EXE.`n`nThis does not approve a software release. Select NO to stop safely. No response within 10 minutes stops this run."
++    # Keep the dialog on the current interactive desktop, never another session.
++    $localLimitMs = 600000
++    $form = New-Object System.Windows.Forms.Form
++    $timer = $null
++    try {
++        $form.Text = $title
++        $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
++        $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Font
++        $form.AutoSize = $true
++        $form.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
++        $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
++        $form.MaximizeBox = $false
++        $form.MinimizeBox = $false
++        $panel = New-Object System.Windows.Forms.FlowLayoutPanel
++        $panel.AutoSize = $true
++        $panel.FlowDirection = [System.Windows.Forms.FlowDirection]::TopDown
++        $panel.WrapContents = $false
++        $panel.Padding = New-Object System.Windows.Forms.Padding -ArgumentList 12
++        $form.Controls.Add($panel)
++        $label = New-Object System.Windows.Forms.Label
++        $label.AutoSize = $true
++        $label.MaximumSize = New-Object System.Drawing.Size -ArgumentList 450,0
++        $label.UseMnemonic = $false
++        $label.Text = $caption
++        $panel.Controls.Add($label)
++        $buttons = New-Object System.Windows.Forms.FlowLayoutPanel
++        $buttons.AutoSize = $true
++        $buttons.WrapContents = $false
++        $panel.Controls.Add($buttons)
++        $no = New-Object System.Windows.Forms.Button
++        $no.AutoSize = $true
++        $no.Text = 'No (stop)'
++        $no.TabIndex = 0
++        $no.DialogResult = [System.Windows.Forms.DialogResult]::No
++        $buttons.Controls.Add($no)
++        $yes = New-Object System.Windows.Forms.Button
++        $yes.AutoSize = $true
++        $yes.Text = 'Yes (ready at PC1)'
++        $yes.TabIndex = 1
++        $yes.DialogResult = [System.Windows.Forms.DialogResult]::Yes
++        $buttons.Controls.Add($yes)
++        $form.AcceptButton = $no
++        $form.CancelButton = $no
++        $form.Add_Shown({ [void]$no.Focus() })
++        $form.Icon = [System.Drawing.SystemIcons]::Warning
++        $timer = New-Object System.Windows.Forms.Timer
++        $timer.Interval = 500
++        $watch = [System.Diagnostics.Stopwatch]::StartNew()
++        $timer.Add_Tick({
++            if ($watch.ElapsedMilliseconds -ge $localLimitMs) {
++                $form.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
++            }
++        })
++        $timer.Start()
++        $answer = $form.ShowDialog()
++        # Queued YES events and a late timer can race if the UI thread stalls.
++        # A timer tick is not proof of a hard watchdog: ALWAYS check after return.
++        if ($watch.ElapsedMilliseconds -ge $localLimitMs) {
++            throw 'PC1_LOCAL_OPERATOR_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD'
++        }
++    } finally {
++        if ($null -ne $timer) { $timer.Stop(); $timer.Dispose() }
++        $form.Dispose()
++    }
+     if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) {
+         throw 'PC1_OPERATOR_DECLINED_NO_EXE_EXECUTION_RELEASE_HOLD'
+     }
+--- a/tools/test_pc1_reader_operator_gate.py
++++ b/tools/test_pc1_reader_operator_gate.py
+@@ -106,8 +106,26 @@
+         self.assertIn("[Environment]::UserInteractive", self.gate)
+         self.assertIn("$currentSession -eq 0", self.gate)
+         self.assertIn("PC1_OPERATOR_DIALOG_UNAVAILABLE_NO_EXE_EXECUTION_RELEASE_HOLD", self.gate)
+-        self.assertIn("[System.Windows.Forms.MessageBox]::Show", self.gate)
+-        self.assertIn("[System.Windows.Forms.MessageBoxDefaultButton]::Button2", self.gate)
++        self.assertIn("$answer = $form.ShowDialog()", self.gate)
++        for token in ("$form.AcceptButton = $no", "$form.CancelButton = $no",
++                      "$form.Add_Shown({ [void]$no.Focus() })",
++                      "$no.DialogResult = [System.Windows.Forms.DialogResult]::No",
++                      "$yes.DialogResult = [System.Windows.Forms.DialogResult]::Yes"):
++            self.assertIn(token, self.gate)
++        block = self.gate.split("$answer = $form.ShowDialog()", 1)[1].split("$afterId =", 1)[0]
++        expected = ("if ($watch.ElapsedMilliseconds -ge $localLimitMs)",
++                    "PC1_LOCAL_OPERATOR_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD",
++                    "if ($answer -ne [System.Windows.Forms.DialogResult]::Yes)",
++                    "PC1_OPERATOR_DECLINED_NO_EXE_EXECUTION_RELEASE_HOLD",
++                    "Assert-PRHead", "Start-Sleep -Seconds 30", "Assert-PRHead",
++                    "PC1_LOCAL_OPERATOR_DIALOG_PASS_NEXT_STEP_MAY_START_READER_EXE", "return")
++        for token in expected:
++            self.assertIn(token, block)
++            block = block.split(token, 1)[1]
++        self.assertIn("$localLimitMs = 600000", self.gate)
++        self.assertIn("$watch = [System.Diagnostics.Stopwatch]::StartNew()", self.gate)
++        self.assertIn("$form.DialogResult = [System.Windows.Forms.DialogResult]::Cancel", self.gate)
++        self.assertNotIn("MessageBox]::Show", self.gate)
+         self.assertIn("$answer -ne [System.Windows.Forms.DialogResult]::Yes", self.gate)
+         self.assertIn("PC1_OPERATOR_DECLINED_NO_EXE_EXECUTION_RELEASE_HOLD", self.gate)
+         self.assertIn("Start-Sleep -Seconds 30", self.gate)

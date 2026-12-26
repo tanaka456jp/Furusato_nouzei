@@ -1,0 +1,60 @@
+{
+  "commit": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "scope": "whole fixed-source Python GateContractTest against injected exact in-memory file bytes; no Windows or PS execution",
+  "blobs": [
+    "e9660d55cb80751c3922b53cb51fa67f0fbde074",
+    "4d5ae5b2a828dcbf9d8342b4003af66581d9939c",
+    "93966737d0f8fd8dafe5de9058821998a39f5582",
+    "9d141f3ecf1e21515d3e218d85451b869e5d9ffa",
+    "cabc0b0c2afd11744cc54ba6504b6c0725a702a3",
+    "5e9f23ad331b785d8daf0eb9b851dd96a88dd79c",
+    "04609857c5c3ae9a8cafd3339a5aa9799a5fc7f0"
+  ],
+  "results": {
+    "base_old_contract": {
+      "run": 9,
+      "pass_count": 9,
+      "errors": 0,
+      "failures": 0
+    },
+    "candidate_new_contract": {
+      "run": 9,
+      "pass_count": 9,
+      "errors": 0,
+      "failures": 0
+    },
+    "unbounded_baseline": {
+      "run": 9,
+      "pass_count": 8,
+      "errors": 0,
+      "failures": 1
+    },
+    "default_yes": {
+      "run": 9,
+      "pass_count": 8,
+      "errors": 0,
+      "failures": 1
+    },
+    "late_yes_allowed": {
+      "run": 9,
+      "pass_count": 8,
+      "errors": 0,
+      "failures": 1
+    },
+    "local_no_head_recheck": {
+      "run": 9,
+      "pass_count": 8,
+      "errors": 0,
+      "failures": 1
+    },
+    "no_session_check": {
+      "run": 9,
+      "pass_count": 8,
+      "errors": 0,
+      "failures": 1
+    }
+  },
+  "remote_path_equal": true,
+  "pre_fallback_caption_equal": true,
+  "windows": "NOT_RUN"
+}

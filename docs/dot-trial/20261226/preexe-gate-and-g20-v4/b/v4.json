@@ -1,0 +1,93 @@
+{
+  "reader": "9d1287c6278584489af9dbc1b047fbe165267100",
+  "pdf_sha256": "2c27396c9cc9aa776e71e14db8b003537312a22d85638aade5a027c9081e105e",
+  "pdfium": "5.13.0",
+  "case_count": 7,
+  "pass_count": 7,
+  "results": [
+    {
+      "case": "left-shifted N18",
+      "actual": [
+        "HOLD",
+        ""
+      ],
+      "expected": [
+        "HOLD",
+        ""
+      ],
+      "ok": true
+    },
+    {
+      "case": "aligned E12",
+      "actual": [
+        "PROVISIONAL",
+        7000
+      ],
+      "expected": [
+        "PROVISIONAL",
+        7000
+      ],
+      "ok": true
+    },
+    {
+      "case": "right-shifted G21",
+      "actual": [
+        "HOLD",
+        ""
+      ],
+      "expected": [
+        "HOLD",
+        ""
+      ],
+      "ok": true
+    },
+    {
+      "case": "minor offset N18",
+      "actual": [
+        "PROVISIONAL",
+        7000
+      ],
+      "expected": [
+        "PROVISIONAL",
+        7000
+      ],
+      "ok": true
+    },
+    {
+      "case": "blank row",
+      "actual": [
+        "PROVISIONAL",
+        7000
+      ],
+      "expected": [
+        "PROVISIONAL",
+        7000
+      ],
+      "ok": true
+    },
+    {
+      "case": "positive labelled G20",
+      "actual": [
+        "PROVISIONAL",
+        0
+      ],
+      "expected": [
+        "PROVISIONAL",
+        0
+      ],
+      "ok": true
+    },
+    {
+      "case": "orphan only",
+      "actual": [
+        "HOLD",
+        ""
+      ],
+      "expected": [
+        "HOLD",
+        ""
+      ],
+      "ok": true
+    }
+  ]
+}

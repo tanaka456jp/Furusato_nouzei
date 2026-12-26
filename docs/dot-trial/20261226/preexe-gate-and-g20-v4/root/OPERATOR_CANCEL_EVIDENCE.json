@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "runId": 51796014172,
+  "attempt": 1,
+  "jobId": 160129750718,
+  "runnerName": "PC1-Furusato-Excel",
+  "event": "workflow_dispatch",
+  "jobStarted": "2026-12-25T14:02:39Z",
+  "jobCompleted": "2026-12-25T15:33:26Z",
+  "runConclusion": "cancelled",
+  "jobConclusion": "cancelled",
+  "steps": [
+    {
+      "number": 5,
+      "name": "Build, install and verify stale-results safety (isolated Excel)",
+      "conclusion": "success",
+      "started": "2026-12-25T14:04:56Z",
+      "completed": "2026-12-25T14:07:40Z"
+    },
+    {
+      "number": 7,
+      "name": "Independent PC1 source-only full Excel acceptance (HOLD)",
+      "conclusion": "success",
+      "started": "2026-12-25T14:07:40Z",
+      "completed": "2026-12-25T14:12:12Z"
+    },
+    {
+      "number": 12,
+      "name": "Independent VBAUpdater sandbox project push (HOLD diagnostic)",
+      "conclusion": "success",
+      "started": "2026-12-25T14:12:12Z",
+      "completed": "2026-12-25T14:19:22Z"
+    },
+    {
+      "number": 14,
+      "name": "Compare independent 41 Excel / GAS synthetic cases (HOLD diagnostic)",
+      "conclusion": "success",
+      "started": "2026-12-25T14:19:54Z",
+      "completed": "2026-12-25T14:20:26Z"
+    },
+    {
+      "number": 15,
+      "name": "Apex One operator confirmation gate (reader EXE not started)",
+      "conclusion": "success",
+      "started": "2026-12-25T14:20:26Z",
+      "completed": "2026-12-25T14:20:28Z"
+    },
+    {
+      "number": 16,
+      "name": "Notify PC1 operator and require fresh pre-EXE readiness acknowledgment",
+      "conclusion": "cancelled",
+      "started": "2026-12-25T14:20:28Z",
+      "completed": "2026-12-25T15:32:50Z"
+    },
+    {
+      "number": 17,
+      "name": "Complete Excel functional and tax update acceptance",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:50Z",
+      "completed": "2026-12-25T15:32:50Z"
+    },
+    {
+      "number": 18,
+      "name": "Capture isolated desktop Excel window and observed DPI",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:50Z",
+      "completed": "2026-12-25T15:32:50Z"
+    },
+    {
+      "number": 19,
+      "name": "Upload isolated Excel display evidence",
+      "conclusion": "success",
+      "started": "2026-12-25T15:32:50Z",
+      "completed": "2026-12-25T15:32:52Z"
+    },
+    {
+      "number": 20,
+      "name": "Verify synthetic Excel PDF layout and render evidence",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:52Z",
+      "completed": "2026-12-25T15:32:52Z"
+    },
+    {
+      "number": 21,
+      "name": "Upload synthetic PDF visual evidence",
+      "conclusion": "success",
+      "started": "2026-12-25T15:32:52Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 22,
+      "name": "VBAUpdater isolated read-only preflight and diff",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 23,
+      "name": "VBAUpdater staged project-push (mandatory acceptance)",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 24,
+      "name": "Report mandatory VBAUpdater staging failure",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 25,
+      "name": "Compare 41 synthetic cases in actual Excel vs pinned GAS engine",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 26,
+      "name": "Upload verified review XLSM",
+      "conclusion": "skipped",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:53Z"
+    },
+    {
+      "number": 27,
+      "name": "Upload setup diagnostics",
+      "conclusion": "success",
+      "started": "2026-12-25T15:32:53Z",
+      "completed": "2026-12-25T15:32:56Z"
+    },
+    {
+      "number": 28,
+      "name": "Clean temporary acceptance data",
+      "conclusion": "success",
+      "started": "2026-12-25T15:32:56Z",
+      "completed": "2026-12-25T15:32:58Z"
+    }
+  ],
+  "logMarkers": [
+    [
+      "2026-12-25T14:12:10.4441852Z",
+      "QA_SOURCE_ONLY_FULL_SYNTHETIC_SUITE_PASS_RELEASE_STILL_HOLD"
+    ],
+    [
+      "2026-12-25T14:20:23.0343552Z",
+      "EXCEL_GAS_41_OBSERVED: cases=41; globalPending=0; release=HOLD"
+    ],
+    [
+      "2026-12-25T14:20:30.9969999Z",
+      "PC1_GITHUB_PR_COMMENT_REJECTED_USING_LOCAL_OPERATOR_DIALOG"
+    ],
+    [
+      "2026-12-25T15:32:50.4936459Z",
+      "The operation was canceled."
+    ]
+  ],
+  "localGateSourceBlob": "5e9f23ad331b785d8daf0eb9b851dd96a88dd79c",
+  "workflowBlob": "e9660d55cb80751c3922b53cb51fa67f0fbde074",
+  "jobBudgetMinutes": 90,
+  "step16Seconds": 4342,
+  "cancellationAtJobSeconds": 5411,
+  "classification": "SOURCE_ONLY_AND_41_CASE_DIAGNOSTIC_PASS; OPERATOR_READINESS_CANCELLED; READER_EXE_NOT_RUN; RELEASE_HOLD",
+  "cancellationActor": "UNCONFIRMED",
+  "prCommentRejectionHttpStatus": "UNCONFIRMED",
+  "operatorDialogVisibility": "UNCONFIRMED",
+  "operatorAck": "NOT_OBSERVED",
+  "readerLaunched": false,
+  "releaseAuthorized": false
+}
