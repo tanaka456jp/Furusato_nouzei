@@ -1,0 +1,14 @@
+{
+  "candidate": "2d0fb2b492a63fb755d3ab872a348b7fe3c043e3",
+  "tree": "52cc29b56b7f6b8b7f9bac13a91505e5eab88d0c",
+  "parent": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "paths": 31,
+  "previous": "6e7dc774344a72b21e611aabfc57c3c94210e268",
+  "cold_check": 31,
+  "active_ref_created": false,
+  "windows": "NOT_RUN",
+  "real_11": "NOT_RUN",
+  "privacy_full": "HOLD",
+  "release": "HOLD",
+  "combined_regression": "IN_PROGRESS"
+}

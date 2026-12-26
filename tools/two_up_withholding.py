@@ -45,8 +45,37 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
+def _g08_can_paint(text_page, index, raw):
+    """Does this selected source glyph have any effective painting channel?
+
+    This is a veto for nonpainting native G08 text, not an assertion of
+    final rendered visibility (e.g. clipping, overpaint or background).
+    In a fill+stroke mode, either actual paint channel can carry the ink.
+    """
+    from ctypes import byref, c_uint
+    try:
+        obj = raw.FPDFText_GetTextObject(text_page, index)
+        if not obj:
+            return False
+        mode = raw.FPDFTextObj_GetTextRenderMode(obj)
+        channels = []
+        if mode in (raw.FPDF_TEXTRENDERMODE_FILL, raw.FPDF_TEXTRENDERMODE_FILL_STROKE,
+                    raw.FPDF_TEXTRENDERMODE_FILL_CLIP, raw.FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP):
+            channels.append(raw.FPDFPageObj_GetFillColor)
+        if mode in (raw.FPDF_TEXTRENDERMODE_STROKE, raw.FPDF_TEXTRENDERMODE_FILL_STROKE,
+                    raw.FPDF_TEXTRENDERMODE_STROKE_CLIP, raw.FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP):
+            channels.append(raw.FPDFPageObj_GetStrokeColor)
+        for get_color in channels:
+            rgba = [c_uint() for _ in range(4)]
+            if get_color(obj, *(byref(c) for c in rgba)) and rgba[-1].value > 0:
+                return True
+        return False
+    except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+        return False
+
+
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
-           g47_run_marks=None):
+           g47_run_marks=None, g08_paint_check=None):
     import pypdfium2.raw as raw
     keep_runs = g46_run_marks is not None or g47_run_marks is not None
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
@@ -88,6 +117,15 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
         pending_space = False
         item = ((left+right)/2, center_y, char, left, right)
         result.append(item)
+        if g08_paint_check is not None:
+            shift, failed = g08_paint_check
+            x0, y0, x1, y1 = REGIONS["income_tax_withheld"]
+            # Use precisely the numerical region's glyph admission and NFKC
+            # normalization (including a source glyph normalized to >1 digit).
+            if (not failed and x0 + shift <= item[0] < x1 + shift and y0 <= center_y < y1
+                    and re.fullmatch(r"[0-9,]+", compact(char))
+                    and not _g08_can_paint(text_page, index, raw)):
+                failed.append(True)
         marked_basic = (g46_run_marks is not None and char in _G46_RUN_SYMBOLS
                         and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3])
         marked_adjustment = (g47_run_marks is not None and char in _G47_RUN_SYMBOLS
@@ -1464,12 +1502,17 @@ def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
     remark_spaces = []
-    g46_run_marks, g47_run_marks = [], []
+    g46_run_marks, g47_run_marks, g08_nonpainting = [], [], []
     items = glyphs(text_page, height, remark_spaces=remark_spaces,
-                   g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
+                   g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks,
+                   g08_paint_check=(shift, g08_nonpainting))
     year, fields, name, flags = extract_regions(
         items, shift, digit_spaces=remark_spaces,
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
+    if g08_nonpainting:
+        fields.pop("income_tax_withheld", None)  # Never substitute zero.
+        if "INVALID_MULTIFORM_income_tax_withheld" not in flags:
+            flags.append("INVALID_MULTIFORM_income_tax_withheld")
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
     if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):

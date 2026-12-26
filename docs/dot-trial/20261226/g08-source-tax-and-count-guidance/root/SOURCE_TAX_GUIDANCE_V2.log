@@ -1,0 +1,10 @@
+test_pdf_entry_and_editor (test_source_tax_hold_guidance.SourceTaxGuidance.test_pdf_entry_and_editor) ... ok
+test_precise_enum_and_hold_only (test_source_tax_hold_guidance.SourceTaxGuidance.test_precise_enum_and_hold_only) ... ok
+test_vba_gate_static (test_source_tax_hold_guidance.SourceTaxGuidance.test_vba_gate_static) ... ok
+test_each_amount_and_neighbour (test_two_up_source_tax_paint.NativeG08Paint.test_each_amount_and_neighbour) ... ok
+test_real_batch_cli (test_two_up_source_tax_paint.NativeG08Paint.test_real_batch_cli) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 26.091s
+
+OK

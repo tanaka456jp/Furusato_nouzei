@@ -1,0 +1,73 @@
+{
+  "dedicated_base": "76fce3b3d3fc6671951fd29a2cdafbdbb1e06b6f",
+  "prior_official_review": "6e7dc774344a72b21e611aabfc57c3c94210e268",
+  "official_base": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "paths": [
+    {
+      "path": "tools/withholding_reader.py",
+      "old": "676e89907da611c8e311267e925513e00b5960cb",
+      "prior_official": "676e89907da611c8e311267e925513e00b5960cb",
+      "new": "2b1115f7d8ca87210a628dfd663e7ce842aa20dd"
+    },
+    {
+      "path": "tools/test_native_g08_complete_amount.py",
+      "old": null,
+      "prior_official": null,
+      "new": "61caa967fd63ec854ba82e10c5478198e90bcd84"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "old": "c7f2cd97c92492eeae515c195fa8723a3a08fd51",
+      "prior_official": "c7f2cd97c92492eeae515c195fa8723a3a08fd51",
+      "new": "54d9ee4f62c774a33296da1c738f76c4d796fef0"
+    },
+    {
+      "path": "tools/test_two_up_source_tax_paint.py",
+      "old": null,
+      "prior_official": null,
+      "new": "760b593eba13546818b535b43c49284307bbaef5"
+    },
+    {
+      "path": "tools/bulk_salary_only.py",
+      "old": "16f9842ac7ecac173c2cdcf04ebc01b904a9ec11",
+      "prior_official": "16f9842ac7ecac173c2cdcf04ebc01b904a9ec11",
+      "new": "064860f78960fe183ecb7dbcb3deaa88240dbe4e"
+    },
+    {
+      "path": "vba/TaxLawUpdater.bas",
+      "old": "1822c65c43fd7e8fc1401bcdf2743e821b9a5351",
+      "prior_official": "1822c65c43fd7e8fc1401bcdf2743e821b9a5351",
+      "new": "8447538aeee693a4dbe9917aaa71cc46efa7fff4"
+    },
+    {
+      "path": "tools/test_pdf_count_hold_guidance.py",
+      "old": null,
+      "prior_official": null,
+      "new": "50e4591320d75b6e31df99121b891e16fd483f72"
+    },
+    {
+      "path": "tools/municipality_hint.py",
+      "old": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "prior_official": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "new": "8b06f072c26f7abd060ceb2a52fe5bca5a304d13"
+    },
+    {
+      "path": "tools/test_municipality_mixed_tokens.py",
+      "old": null,
+      "prior_official": null,
+      "new": "00c6bba808396f9f77dc60ad1c0159cdcab29c4d"
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "old": "b0929126ad225f7273361c0b229ea73bfd5b5862",
+      "prior_official": "b0929126ad225f7273361c0b229ea73bfd5b5862",
+      "new": "57ca6a8b2884fdea2f834f6584f6c8f3288d793d"
+    },
+    {
+      "path": "tools/test_source_tax_hold_guidance.py",
+      "old": null,
+      "prior_official": null,
+      "new": "0316781e6043cd6f507aeeaa1e2b8bd1dbbd73f8"
+    }
+  ]
+}

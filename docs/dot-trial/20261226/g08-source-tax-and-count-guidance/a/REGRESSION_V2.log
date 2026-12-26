@@ -1,0 +1,10 @@
+test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) ... ok
+test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) ... ok
+test_batch_bad_row_does_not_stop_valid_row (test_zero_source_tax_readiness.ReconciledSourceTax.test_batch_bad_row_does_not_stop_valid_row) ... ok
+test_mismatching_zero_or_nonzero_has_no_automatic_number (test_zero_source_tax_readiness.ReconciledSourceTax.test_mismatching_zero_or_nonzero_has_no_automatic_number) ... ok
+test_zero_can_have_positive_provisional_resident_cap (test_zero_source_tax_readiness.ReconciledSourceTax.test_zero_can_have_positive_provisional_resident_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.503s
+
+OK

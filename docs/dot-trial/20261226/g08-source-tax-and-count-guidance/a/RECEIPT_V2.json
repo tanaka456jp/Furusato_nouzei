@@ -1,0 +1,47 @@
+{
+  "scope": "V2 native single-reader G08 whole-cell numeric-token provenance; non-tax-law-change",
+  "source_commit": "76fce3b3d3fc6671951fd29a2cdafbdbb1e06b6f",
+  "source_old": "676e89907da611c8e311267e925513e00b5960cb",
+  "source_new": "2b1115f7d8ca87210a628dfd663e7ce842aa20dd",
+  "new_test": "61caa967fd63ec854ba82e10c5478198e90bcd84",
+  "patch_blob": "8667606f004b249411794d86b382f0b1582db6e8",
+  "patch_sha256": "29c37a070c61b1495da1bbf3d52a9f2536a331540cae87d4a94e7fc2f38a6f64",
+  "fixture": "synthetic PyMuPDF writer with bundled embedded CJK; actual PDFium reader and batch path; 17 portrait slips in one 17-page document",
+  "baseline": {
+    "cases": 34,
+    "passed": 15,
+    "failed": 19,
+    "unsafe_row_false_provisional": 9,
+    "missing_diagnostic_already_held": 1
+  },
+  "candidate": {
+    "cases": 34,
+    "passed": 34,
+    "failed": 0,
+    "newly_held_rows": 9
+  },
+  "compatible_source_tax_tests": {
+    "passed": 3,
+    "total": 3
+  },
+  "not_tested": [
+    "tax-law correctness",
+    "customer PDFs",
+    "OCR",
+    "landscape two-up",
+    "Windows Excel and GAS",
+    "hidden/occluded/colored/non-text G08 ink",
+    "interactive re-edit provenance",
+    "PC1 and Runner"
+  ],
+  "changed_remote": false,
+  "next": "Independent D re-review on exact V2; no acceptance outside examined native profile.",
+  "v1_pin": "5d813cabb9ef13596c6e79e649c1bd13b15990ab",
+  "v1_against_v2": {
+    "cases": 34,
+    "passed": 28,
+    "failed": 6,
+    "unsafe_row_false_provisional": 3
+  },
+  "v2_independent_counterexample": "Independent D supplied G08O/G08X/G08I with 9900; V2 classifies as damaged tag while preserving G08NAME longer name control."
+}

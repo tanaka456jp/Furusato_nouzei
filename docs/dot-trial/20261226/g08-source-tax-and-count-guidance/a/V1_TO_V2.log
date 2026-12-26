@@ -1,0 +1,70 @@
+test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) ... 
+  test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-O') ... FAIL
+  test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-X') ... FAIL
+  test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-I') ... FAIL
+test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) ... 
+  test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-O') ... FAIL
+  test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-X') ... FAIL
+  test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-I') ... FAIL
+
+======================================================================
+FAIL: test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-O')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 116, in test_batch_preserves_other_taxpayers_and_order
+    self.assertEqual(row["STATUS"], "HOLD" if limit is None else "PROVISIONAL")
+AssertionError: 'PROVISIONAL' != 'HOLD'
+- PROVISIONAL
++ HOLD
+
+
+======================================================================
+FAIL: test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-X')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 116, in test_batch_preserves_other_taxpayers_and_order
+    self.assertEqual(row["STATUS"], "HOLD" if limit is None else "PROVISIONAL")
+AssertionError: 'PROVISIONAL' != 'HOLD'
+- PROVISIONAL
++ HOLD
+
+
+======================================================================
+FAIL: test_batch_preserves_other_taxpayers_and_order (test_native_g08_complete_amount.G08NativeCompleteAmount.test_batch_preserves_other_taxpayers_and_order) (case='duplicate-letter-I')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 116, in test_batch_preserves_other_taxpayers_and_order
+    self.assertEqual(row["STATUS"], "HOLD" if limit is None else "PROVISIONAL")
+AssertionError: 'PROVISIONAL' != 'HOLD'
+- PROVISIONAL
++ HOLD
+
+
+======================================================================
+FAIL: test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-O')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 104, in test_page_scoped_source_amount_and_reference
+    self.assertEqual(report["fields"].get("income_tax_withheld"), tax)
+AssertionError: 0 != None
+
+======================================================================
+FAIL: test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-X')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 104, in test_page_scoped_source_amount_and_reference
+    self.assertEqual(report["fields"].get("income_tax_withheld"), tax)
+AssertionError: 0 != None
+
+======================================================================
+FAIL: test_page_scoped_source_amount_and_reference (test_native_g08_complete_amount.G08NativeCompleteAmount.test_page_scoped_source_amount_and_reference) (case='duplicate-letter-I')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1235/a/stage/tools/test_native_g08_complete_amount.py", line 104, in test_page_scoped_source_amount_and_reference
+    self.assertEqual(report["fields"].get("income_tax_withheld"), tax)
+AssertionError: 0 != None
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.442s
+
+FAILED (failures=6)

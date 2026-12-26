@@ -1,0 +1,21 @@
+test_batch_diagnostic_preserves_every_other_cell_and_normal_page (test_native_hold_reason_labels.NativeHoldReasonLabels.test_batch_diagnostic_preserves_every_other_cell_and_normal_page) ... ok
+test_exact_allowlist_and_fallback (test_native_hold_reason_labels.NativeHoldReasonLabels.test_exact_allowlist_and_fallback) ... ok
+test_multiple_categories_order_independent (test_native_hold_reason_labels.NativeHoldReasonLabels.test_multiple_categories_order_independent) ... ok
+test_vba_static_has_display_label_for_every_emitted_enum (test_native_hold_reason_labels.NativeHoldReasonLabels.test_vba_static_has_display_label_for_every_emitted_enum) ... ok
+test_pdf_entry_and_editor (test_source_tax_hold_guidance.SourceTaxGuidance.test_pdf_entry_and_editor) ... ok
+test_precise_enum_and_hold_only (test_source_tax_hold_guidance.SourceTaxGuidance.test_precise_enum_and_hold_only) ... ok
+test_vba_gate_static (test_source_tax_hold_guidance.SourceTaxGuidance.test_vba_gate_static) ... ok
+test_distinct_uncertainties_not_suppressed_or_exposed (test_pdf_count_hold_guidance.CountHoldGuidance.test_distinct_uncertainties_not_suppressed_or_exposed) ... ok
+test_landscape_multiple_people_and_missing_print (test_pdf_count_hold_guidance.CountHoldGuidance.test_landscape_multiple_people_and_missing_print) ... ok
+test_mismarked_reason_cannot_publish_reference_or_overwrite_previous_output (test_pdf_count_hold_guidance.CountHoldGuidance.test_mismarked_reason_cannot_publish_reference_or_overwrite_previous_output) ... ok
+test_single_unassigned_is_not_attributed_to_child_and_zero_is_not_assumed (test_pdf_count_hold_guidance.CountHoldGuidance.test_single_unassigned_is_not_attributed_to_child_and_zero_is_not_assumed) ... ok
+test_vba_display_and_hold_gate_static_not_excel (test_pdf_count_hold_guidance.CountHoldGuidance.test_vba_display_and_hold_gate_static_not_excel) ... ok
+test_mixed_recalculation (test_g26_diagnostic_roundtrip.G26Diagnostic.test_mixed_recalculation) ... ok
+test_native_specific_and_unknown (test_g26_diagnostic_roundtrip.G26Diagnostic.test_native_specific_and_unknown) ... ok
+test_native_public_batch (test_two_up_g26_lower_fragments.LowerG26.test_native_public_batch) ... ok
+test_mixed_pdf_cli (test_batch_field_number_hold_bridge.FieldNumberHoldBridge.test_mixed_pdf_cli) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 34.919s
+
+OK

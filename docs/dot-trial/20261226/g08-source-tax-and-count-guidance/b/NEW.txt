@@ -1,0 +1,7 @@
+test_each_amount_and_neighbour (test_two_up_source_tax_paint.NativeG08Paint.test_each_amount_and_neighbour) ... ok
+test_real_batch_cli (test_two_up_source_tax_paint.NativeG08Paint.test_real_batch_cli) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 43.113s
+
+OK

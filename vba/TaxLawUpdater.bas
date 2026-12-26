@@ -620,10 +620,12 @@ Rejected:
     TryLoadBatchFromTsvForTest = False
 End Function
 
-' Existing ASCII reason grammar; four field-number codes are display-only HOLDs.
+' Existing ASCII reason grammar; field-number codes are display-only HOLDs.
 ' Never treat a numeric field identifier as authority for a provisional result.
 Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As String) As Boolean
     If Len(code) = 0 Or Len(code) > 64 Then Exit Function
+    If code = "PDF_COUNT_BOX_REVIEW" And status <> "HOLD" Then Exit Function
+    If code = "PDF_SOURCE_TAX_REVIEW" And status <> "HOLD" Then Exit Function
     If Not (code Like "*[!A-Z_]*") Then
         BatchWireReasonAllowed = True
         Exit Function
@@ -631,7 +633,7 @@ Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As St
     If StrComp(status, "HOLD", vbBinaryCompare) <> 0 Then Exit Function
     Select Case code
         Case "PDF_G26_INCLUDED_REVIEW", "PDF_G46_AMOUNT_REVIEW", _
-             "PDF_G47_AMOUNT_REVIEW", "UNDER16_REVIEW_REQUIRED"
+             "PDF_G47_AMOUNT_REVIEW", "PDF_G20_COUNT_REVIEW", "UNDER16_REVIEW_REQUIRED"
             BatchWireReasonAllowed = True
     End Select
 End Function
@@ -676,6 +678,12 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "寡婦・ひとり親等の印字を読取できません。原票の該当欄を確認"
         Case "PDF_REMARKS_TEXT_REVIEW"
             BatchReasonLabel = "摘要欄の印字を読取できません。文字を埋め込んだ原票PDFを確認"
+        Case "PDF_COUNT_BOX_REVIEW"
+            BatchReasonLabel = "人数らしい数字の所属欄が不明。原票で見出しと数字の位置を照合。判別できない場合は個別確認"
+        Case "PDF_G20_COUNT_REVIEW"
+            BatchReasonLabel = "原票の「16歳未満の扶養親族の数」欄を確認。空欄を0人と決めず、印字が明瞭なPDFを再取込するか個別確認"
+        Case "PDF_SOURCE_TAX_REVIEW"
+            BatchReasonLabel = "原票の源泉徴収税額欄を確認。0円の印字・欠落・重複を区別し、明瞭なPDFを再取込するか個別確認"
         Case "PDF_G26_INCLUDED_REVIEW"
             BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
         Case "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"

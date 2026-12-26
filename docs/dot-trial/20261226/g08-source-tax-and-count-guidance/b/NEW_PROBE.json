@@ -1,0 +1,93 @@
+[
+  {
+    "kind": "visible",
+    "zero": true,
+    "dark_g08_pixels": 63,
+    "value": 0,
+    "editor": 0,
+    "limit": 15000,
+    "status": "PROVISIONAL",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "invisible",
+    "zero": true,
+    "dark_g08_pixels": 0,
+    "value": "",
+    "editor": "",
+    "limit": "",
+    "status": "HOLD",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "clip_only",
+    "zero": false,
+    "dark_g08_pixels": 0,
+    "value": "",
+    "editor": "",
+    "limit": "",
+    "status": "HOLD",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "fill_alpha0",
+    "zero": true,
+    "dark_g08_pixels": 0,
+    "value": "",
+    "editor": "",
+    "limit": "",
+    "status": "HOLD",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "partial",
+    "zero": false,
+    "dark_g08_pixels": 97,
+    "value": "",
+    "editor": "",
+    "limit": "",
+    "status": "HOLD",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "visible_stroke",
+    "zero": true,
+    "dark_g08_pixels": 84,
+    "value": 0,
+    "editor": 0,
+    "limit": 15000,
+    "status": "PROVISIONAL",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  },
+  {
+    "kind": "paint_one",
+    "zero": false,
+    "dark_g08_pixels": 378,
+    "value": 41300,
+    "editor": 41300,
+    "limit": 34000,
+    "status": "PROVISIONAL",
+    "neighbour": [
+      "PROVISIONAL",
+      34000
+    ]
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "municipality": {
+    "different_from_v1": 24,
+    "enumerated": 13824,
+    "v1_regressions_recovered": 4,
+    "withheld_vs_old": 1800
+  },
+  "single_g08_before_after": {
+    "valid_unchanged": 4,
+    "prior_holds_preserved": 8,
+    "unsafe_before_held_now": 8
+  },
+  "a_v1_to_v2_single_latin": {
+    "G08O": {
+      "before": "AUTO_REFERENCE",
+      "after": "HOLD"
+    },
+    "G08X": {
+      "before": "AUTO_REFERENCE",
+      "after": "HOLD"
+    },
+    "G08I": {
+      "before": "AUTO_REFERENCE",
+      "after": "HOLD"
+    },
+    "G08?": {
+      "before": "HOLD",
+      "after": "HOLD"
+    },
+    "G08": {
+      "before": "HOLD",
+      "after": "HOLD"
+    },
+    "G080": {
+      "before": "HOLD",
+      "after": "HOLD"
+    },
+    "G08NAME": {
+      "before": "AUTO_REFERENCE",
+      "after": "AUTO_REFERENCE"
+    }
+  },
+  "two_up_g08": {
+    "unaffected_neighbor": 28,
+    "nonpaint_old_provisional_new_hold": 14,
+    "visible_retained": 14
+  },
+  "c_diagnostics": {
+    "writer_state_cases": 8,
+    "warning_tuple_cases": 500,
+    "unaffected_observations": 30,
+    "affected_hold_observations": 30
+  },
+  "privacy_prior_and_v2": true
+}

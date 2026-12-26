@@ -302,6 +302,18 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
                     ("salary_gross", "salary_reference", "income_tax_withheld"))
             and "social_insurance" not in fields):
         row["REASON"] = _source_warning_display(record)
+    # Preserve the analogous source-tax diagnostic when only G08 is absent.
+    # A different missing required field or an earlier source deduction guard
+    # must retain the preexisting error priority. This does not restore G08.
+    if (total is None and reason == "EDIT_REQUIRED_FIELDS_MISSING"
+            and record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
+            and set(record["warnings"]) & {"UNSUPPORTED_G08_UNPARSED_AMOUNT",
+                                           "INVALID_MULTIFORM_INCOME_TAX_WITHHELD"}
+            and record.get("source_deduction_guard") is None
+            and all(type(fields.get(k)) is int for k in
+                    ("salary_gross", "salary_reference", "social_insurance"))
+            and "income_tax_withheld" not in fields):
+        row["REASON"] = _source_warning_display(record)
     if total is not None:
         source_warning_reason = None
         try:

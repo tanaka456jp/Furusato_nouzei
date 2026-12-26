@@ -340,6 +340,28 @@ def _native_bounded_amount(code, words, anchors, *, unparsed, empty=None,
     return (None, unparsed) if value is None else (value, None)
 
 
+G08_UNPARSED = "UNSUPPORTED_G08_UNPARSED_AMOUNT"
+
+
+def _native_g08_amount_veto(words, ink_rows, proposed):
+    """Veto an incomplete native G08; never supply an inferred source tax."""
+    # One attached Latin letter may be a damaged amount/tag, not ordinary
+    # identifier text. Longer alphabetic names are deliberately not codes.
+    g08 = [w for w in words if w[4] == "G08"
+           or re.fullmatch(r"G08(?:[^A-Za-z].*|[A-Za-z])", w[4])]
+    if not g08:
+        return False
+    if len(g08) != 1 or g08[0][4] != "G08":
+        return True
+    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                   strict_native_g20=True)
+    # N/E/L codes belong to other boxes; never borrow their numeric payload.
+    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    amount, flag = _native_bounded_amount(g08[0], words, anchors, unparsed=G08_UNPARSED)
+    return flag is not None or (proposed is not None and amount != proposed)
+
+
 def _in_code_value_region(code, word, anchors):
     if not code[2]+1 <= word[0] <= code[2]+_NATIVE_VALUE_SPAN:
         return False
@@ -1389,6 +1411,10 @@ def extract(path,page_number=None,include_recipient_name=False):
         flags.extend(relevant)
         if relevant or G47_UNPARSED in flags:
             vals.pop(adjustment, None)
+    if native_pdf and _native_g08_amount_veto(words, native_g47_ink_rows,
+                                               vals.get("income_tax_withheld")):
+        flags.append(G08_UNPARSED)
+        vals.pop("income_tax_withheld", None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

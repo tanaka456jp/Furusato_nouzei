@@ -1,0 +1,15 @@
+{
+  "candidate": "e877ee979a372e324cbdc4a24b69248cc35f49eb",
+  "tree": "b73dd1987cb0830e2bf916dc487fecc2b5edee72",
+  "parent": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "paths": 31,
+  "superseded": "2d0fb2b492a63fb755d3ab872a348b7fe3c043e3",
+  "cold_check": 31,
+  "active_ref_created": false,
+  "windows": "NOT_RUN",
+  "real_11": "NOT_RUN",
+  "privacy_full": "HOLD",
+  "release": "HOLD",
+  "focused": "16/16 PASS",
+  "remaining_and_broad": "IN_PROGRESS"
+}

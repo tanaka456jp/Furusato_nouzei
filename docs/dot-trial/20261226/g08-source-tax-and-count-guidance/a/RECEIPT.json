@@ -1,0 +1,39 @@
+{
+  "scope": "native single-reader exact G08 whole-cell numeric-token provenance; non-tax-law-change",
+  "source_commit": "76fce3b3d3fc6671951fd29a2cdafbdbb1e06b6f",
+  "source_old": "676e89907da611c8e311267e925513e00b5960cb",
+  "source_new": "5d813cabb9ef13596c6e79e649c1bd13b15990ab",
+  "new_test": "6ec6ddbdacacdf967c6dd15ebd556169c3297601",
+  "patch_blob": "96ba75792f9f798ab87be081ba9c9b056e8c92af",
+  "patch_sha256": "a1ef97fa3be7e8a7e6ef6ed1fff7b0c85a4359e07c5274ced310703001dbfded",
+  "fixture": "synthetic independent PyMuPDF writer with bundled embedded CJK; actual PDFium reader and batch path; 13 portrait slips in one 13-page document",
+  "baseline": {
+    "cases": 26,
+    "passed": 13,
+    "failed": 13,
+    "unsafe_row_false_provisional": 6,
+    "missing_diagnostic_already_held": 1
+  },
+  "candidate": {
+    "cases": 26,
+    "passed": 26,
+    "failed": 0,
+    "newly_held_rows": 6
+  },
+  "compatible_source_tax_tests": {
+    "passed": 3,
+    "total": 3
+  },
+  "not_tested": [
+    "tax-law correctness",
+    "customer PDFs",
+    "OCR",
+    "landscape two-up",
+    "Windows Excel and GAS",
+    "hidden/occluded/colored/non-text G08 ink",
+    "interactive re-edit provenance",
+    "PC1 and Runner"
+  ],
+  "changed_remote": false,
+  "next": "independent D native fixture review; root merge/pin when reviewed; Windows/actual slips not certified"
+}

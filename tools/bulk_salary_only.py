@@ -210,6 +210,12 @@ def _life_deductions(fields: dict, *, year=2025, eligible_under23=False) -> tupl
 # Diagnostic display only, never admission or tax calculation. Explicit
 # known reader enums only: an unknown/free-text value is not shown verbatim.
 NATIVE_REVIEW_REASONS = {
+    # A number near a box is not proof that it belongs to that box.
+    "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT": "PDF_COUNT_BOX_REVIEW",
+    "UNSUPPORTED_G20_UNPARSED_COUNT": "PDF_G20_COUNT_REVIEW",
+    "INVALID_MULTIFORM_under16_count": "PDF_G20_COUNT_REVIEW",
+    "UNSUPPORTED_G08_UNPARSED_AMOUNT": "PDF_SOURCE_TAX_REVIEW",
+    "INVALID_MULTIFORM_income_tax_withheld": "PDF_SOURCE_TAX_REVIEW",
     "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE": "PDF_RELIEF_TEXT_REVIEW",
     "UNSUPPORTED_WIDOW_MARK_REVIEW": "PDF_WIDOW_MARK_REVIEW",
     "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW": "PDF_SINGLE_PARENT_MARK_REVIEW",
@@ -254,6 +260,12 @@ def native_hold_reason(evidence: dict) -> str:
             return "PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW"
         if known == {"PDF_G26_INCLUDED_REVIEW"}:
             return "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
+    # The existing two-up source-tax consistency warning alone retains the
+    # established SOURCE_TAX_NOT_RECONCILED priority. Only alongside a
+    # specific unreadable G08 enum is it supporting context, not a new reason.
+    if (unknown == {"UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW"}
+            and known == {"PDF_SOURCE_TAX_REVIEW"}):
+        return "PDF_SOURCE_TAX_REVIEW"
     if unknown or len(known) > 1:
         return "PDF_MULTIPLE_SOURCE_REVIEW"
     return next(iter(known))
@@ -524,6 +536,10 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
             status = row.get("STATUS")
             if status not in ("HOLD", "PROVISIONAL"):
                 raise ValueError("INVALID_BATCH_STATUS")
+            if row.get("REASON") in ("PDF_G20_COUNT_REVIEW", "PDF_COUNT_BOX_REVIEW") and status != "HOLD":
+                raise ValueError("COUNT_DIAGNOSTIC_REQUIRES_HOLD")
+            if row.get("REASON") == "PDF_SOURCE_TAX_REVIEW" and status != "HOLD":
+                raise ValueError("SOURCE_TAX_DIAGNOSTIC_REQUIRES_HOLD")
             if status == "HOLD" and row.get("REFERENCE_LIMIT") not in ("", None):
                 raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
             if row.get("REASON") == "EDIT_SOURCE_YEAR_AFTER_TARGET" and (

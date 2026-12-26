@@ -1,0 +1,8 @@
+test_batch_bad_row_does_not_stop_valid_row (test_zero_source_tax_readiness.ReconciledSourceTax.test_batch_bad_row_does_not_stop_valid_row) ... ok
+test_mismatching_zero_or_nonzero_has_no_automatic_number (test_zero_source_tax_readiness.ReconciledSourceTax.test_mismatching_zero_or_nonzero_has_no_automatic_number) ... ok
+test_zero_can_have_positive_provisional_resident_cap (test_zero_source_tax_readiness.ReconciledSourceTax.test_zero_can_have_positive_provisional_resident_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.081s
+
+OK

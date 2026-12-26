@@ -1,0 +1,42 @@
+{
+  "import": {
+    "persons": 13,
+    "cells": 715,
+    "changed_reason_only": {
+      "AUTO_SOURCE_HOLD->PDF_COUNT_BOX_REVIEW": 2,
+      "AUTO_SOURCE_HOLD->PDF_G20_COUNT_REVIEW": 4
+    },
+    "HOLD": 6,
+    "provisional": 7
+  },
+  "recalculation": {
+    "persons": 13,
+    "cells": 715,
+    "changed_reason_only": {
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_COUNT_BOX_REVIEW": 2,
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_G20_COUNT_REVIEW": 4
+    },
+    "HOLD": 6,
+    "provisional": 7
+  },
+  "edit0": {
+    "persons": 13,
+    "cells": 715,
+    "changed_reason_only": {
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_COUNT_BOX_REVIEW": 2,
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_G20_COUNT_REVIEW": 4
+    },
+    "HOLD": 6,
+    "provisional": 7
+  },
+  "edit1": {
+    "persons": 13,
+    "cells": 715,
+    "changed_reason_only": {
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_COUNT_BOX_REVIEW": 2,
+      "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW->PDF_G20_COUNT_REVIEW": 4
+    },
+    "HOLD": 6,
+    "provisional": 7
+  }
+}

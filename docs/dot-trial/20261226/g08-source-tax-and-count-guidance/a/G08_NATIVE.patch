@@ -1,0 +1,157 @@
+diff --git a/tools/withholding_reader.py b/tools/withholding_reader.py
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -338,6 +338,25 @@
+         entries.pop()
+     value = value_parser(entries[0][4]) if len(entries) == 1 else None
+     return (None, unparsed) if value is None else (value, None)
++
++
++G08_UNPARSED = "UNSUPPORTED_G08_UNPARSED_AMOUNT"
++
++
++def _native_g08_amount_veto(words, ink_rows, proposed):
++    """Veto an incomplete native G08; never supply an inferred source tax."""
++    g08 = [w for w in words if w[4] == "G08" or re.fullmatch(r"G08[^A-Za-z].*", w[4])]
++    if not g08:
++        return False
++    if len(g08) != 1 or g08[0][4] != "G08":
++        return True
++    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
++                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
++                                   strict_native_g20=True)
++    # N/E/L codes belong to other boxes; never borrow their numeric payload.
++    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
++    amount, flag = _native_bounded_amount(g08[0], words, anchors, unparsed=G08_UNPARSED)
++    return flag is not None or (proposed is not None and amount != proposed)
+ 
+ 
+ def _in_code_value_region(code, word, anchors):
+@@ -1389,6 +1408,10 @@
+         flags.extend(relevant)
+         if relevant or G47_UNPARSED in flags:
+             vals.pop(adjustment, None)
++    if native_pdf and _native_g08_amount_veto(words, native_g47_ink_rows,
++                                               vals.get("income_tax_withheld")):
++        flags.append(G08_UNPARSED)
++        vals.pop("income_tax_withheld", None)
+     # A labelled source tax is independent evidence, not a way to fill a
+     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
+     if native_pdf and from_codes and any(w[4] == "G08" for w in words):
+diff --git a/tools/test_native_g08_complete_amount.py b/tools/test_native_g08_complete_amount.py
+new file mode 100644
+--- /dev/null
++++ b/tools/test_native_g08_complete_amount.py
+@@ -0,0 +1,112 @@
++"""Synthetic native R8 slips: a numeric fragment is not evidence of withholding tax."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from automatic_slip_reference import make_automatic_reference
++from bulk_salary_only import all_page_rows
++from withholding_reader import extract
++
++try:
++    import fitz
++    import pypdfium2
++except ImportError:
++    fitz = None
++
++
++CASES = (
++    # case, literal expected source tax, batch provisional limit, G08 warning
++    ("zero", 0, 7000, False),
++    ("suffix-question", None, None, True),
++    ("comma", 41300, 34000, False),
++    ("prefix-minus", None, None, True),
++    ("unit", 0, 7000, False),
++    ("duplicate-equal", None, None, True),
++    ("next-field", 0, 7000, False),
++    ("borrowed-E", None, None, True),
++    ("unit-plus-garbage", None, None, True),
++    ("missing", None, None, False),
++    ("fused-damage", None, None, True),
++    ("duplicate-fused", None, None, True),
++    ("final-zero", 0, 7000, False),
++)
++FLAG = "UNSUPPORTED_G08_UNPARSED_AMOUNT"
++
++
++def write_slips(path):
++    from test_native_personal_relief import NativePersonalReliefMarks
++    put = NativePersonalReliefMarks._put
++    with fitz.open() as doc:
++        for kind, *_ in CASES:
++            page = doc.new_page(width=595.28, height=841.89)
++            put(page, 50, 25, "令和８年分 給与所得の源泉徴収票", 11)
++            fields = (("G04", "1440000"), ("G05", "700000"), ("G06", "1040000"),
++                      ("G08", "0"), ("G26", "0"), ("G46", "1040000"))
++            if kind == "comma":
++                fields = tuple(zip((k for k, _ in fields),
++                               ("3200000","2160000","1350000","41,300","310000","1040000")))
++            for i, (key, value) in enumerate(fields):
++                y = 50 + i * 25
++                put(page, 50, y, key, 11, "helv")
++                if key != "G08":
++                    put(page, 110, y, value, 11, "helv")
++                    continue
++                if kind == "missing":
++                    continue
++                if kind == "borrowed-E":
++                    put(page, 91, y, "E02", 11, "helv")
++                    put(page, 134, y, "0", 11, "helv")
++                    continue
++                put(page, 110, y, "0?" if kind == "fused-damage" else value, 11, "helv")
++                if kind == "suffix-question":
++                    put(page, 134, y, "?", 11, "helv")
++                if kind == "prefix-minus":
++                    put(page, 91, y, "-", 11, "helv")
++                if kind in ("unit", "unit-plus-garbage"):
++                    put(page, 134, y, "円", 11)
++                if kind == "unit-plus-garbage":
++                    put(page, 158, y, "?", 11, "helv")
++                if kind == "duplicate-equal":
++                    put(page, 230, y, "G08", 11, "helv")
++                    put(page, 285, y, "0", 11, "helv")
++                if kind == "duplicate-fused":
++                    put(page, 230, y, "G08?", 11, "helv")
++                if kind == "next-field":
++                    put(page, 134, y, "G35", 11, "helv")
++                    put(page, 180, y, "0", 11, "helv")
++        doc.save(str(path), garbage=4, deflate=True)
++
++
++@unittest.skipIf(fitz is None, "requires actual PDFium and independent PyMuPDF fixture writer")
++class G08NativeCompleteAmount(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.tmp = TemporaryDirectory()
++        cls.addClassCleanup(cls.tmp.cleanup)
++        cls.path = Path(cls.tmp.name) / "fabricated.pdf"
++        write_slips(cls.path)
++
++    def test_page_scoped_source_amount_and_reference(self):
++        for idx, (case, tax, limit, warned) in enumerate(CASES, 1):
++            with self.subTest(case=case):
++                report = extract(self.path, page_number=idx)
++                self.assertEqual(report["format"], "PDF_PAGE_SELECTED")
++                self.assertEqual(report["fields"].get("income_tax_withheld"), tax)
++                self.assertEqual(FLAG in report["warnings"], warned)
++                ref = make_automatic_reference(report, 2026)
++                self.assertEqual(ref["status"], "HOLD" if limit is None else "AUTO_REFERENCE")
++                self.assertEqual(ref.get("limit"), limit)
++
++    def test_batch_preserves_other_taxpayers_and_order(self):
++        rows = all_page_rows(self.path, target_year=2026)
++        self.assertEqual(len(rows), len(CASES))
++        for idx, ((case, _, limit, _), row) in enumerate(zip(CASES, rows), 1):
++            with self.subTest(case=case):
++                self.assertEqual(row["PAGE"], idx)
++                self.assertEqual(row["STATUS"], "HOLD" if limit is None else "PROVISIONAL")
++                self.assertEqual(row["REFERENCE_LIMIT"], "" if limit is None else limit)
++                self.assertNotEqual(row["REASON"], "PAGE_READ_ERROR")
++
++
++if __name__ == "__main__":
++    unittest.main()

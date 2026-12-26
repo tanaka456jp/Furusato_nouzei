@@ -1,0 +1,62 @@
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -214,6 +214,9 @@
+     "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT": "PDF_COUNT_BOX_REVIEW",
+     "UNSUPPORTED_G20_UNPARSED_COUNT": "PDF_G20_COUNT_REVIEW",
+     "INVALID_MULTIFORM_under16_count": "PDF_G20_COUNT_REVIEW",
++    "UNSUPPORTED_G08_UNPARSED_AMOUNT": "PDF_SOURCE_TAX_REVIEW",
++    "INVALID_MULTIFORM_income_tax_withheld": "PDF_SOURCE_TAX_REVIEW",
++    "UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW": "PDF_SOURCE_TAX_REVIEW",
+     "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE": "PDF_RELIEF_TEXT_REVIEW",
+     "UNSUPPORTED_WIDOW_MARK_REVIEW": "PDF_WIDOW_MARK_REVIEW",
+     "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW": "PDF_SINGLE_PARENT_MARK_REVIEW",
+@@ -530,6 +533,8 @@
+                 raise ValueError("INVALID_BATCH_STATUS")
+             if row.get("REASON") in ("PDF_G20_COUNT_REVIEW", "PDF_COUNT_BOX_REVIEW") and status != "HOLD":
+                 raise ValueError("COUNT_DIAGNOSTIC_REQUIRES_HOLD")
++            if row.get("REASON") == "PDF_SOURCE_TAX_REVIEW" and status != "HOLD":
++                raise ValueError("SOURCE_TAX_DIAGNOSTIC_REQUIRES_HOLD")
+             if status == "HOLD" and row.get("REFERENCE_LIMIT") not in ("", None):
+                 raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
+             if row.get("REASON") == "EDIT_SOURCE_YEAR_AFTER_TARGET" and (
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -625,6 +625,7 @@
+ Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As String) As Boolean
+     If Len(code) = 0 Or Len(code) > 64 Then Exit Function
+     If code = "PDF_COUNT_BOX_REVIEW" And status <> "HOLD" Then Exit Function
++    If code = "PDF_SOURCE_TAX_REVIEW" And status <> "HOLD" Then Exit Function
+     If Not (code Like "*[!A-Z_]*") Then
+         BatchWireReasonAllowed = True
+         Exit Function
+@@ -681,6 +682,8 @@
+             BatchReasonLabel = "人数らしい数字の所属欄が不明。原票で見出しと数字の位置を照合。判別できない場合は個別確認"
+         Case "PDF_G20_COUNT_REVIEW"
+             BatchReasonLabel = "原票の「16歳未満の扶養親族の数」欄を確認。空欄を0人と決めず、印字が明瞭なPDFを再取込するか個別確認"
++        Case "PDF_SOURCE_TAX_REVIEW"
++            BatchReasonLabel = "原票の源泉徴収税額欄を確認。0円の印字・欠落・重複を区別し、明瞭なPDFを再取込するか個別確認"
+         Case "PDF_G26_INCLUDED_REVIEW"
+             BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
+         Case "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -302,6 +302,19 @@
+                     ("salary_gross", "salary_reference", "income_tax_withheld"))
+             and "social_insurance" not in fields):
+         row["REASON"] = _source_warning_display(record)
++    # Preserve the analogous source-tax diagnostic when only G08 is absent.
++    # A different missing required field or an earlier source deduction guard
++    # must retain the preexisting error priority. This does not restore G08.
++    if (total is None and reason == "EDIT_REQUIRED_FIELDS_MISSING"
++            and record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
++            and set(record["warnings"]) & {"UNSUPPORTED_G08_UNPARSED_AMOUNT",
++                                           "INVALID_MULTIFORM_INCOME_TAX_WITHHELD",
++                                           "UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW"}
++            and record.get("source_deduction_guard") is None
++            and all(type(fields.get(k)) is int for k in
++                    ("salary_gross", "salary_reference", "social_insurance"))
++            and "income_tax_withheld" not in fields):
++        row["REASON"] = _source_warning_display(record)
+     if total is not None:
+         source_warning_reason = None
+         try:
