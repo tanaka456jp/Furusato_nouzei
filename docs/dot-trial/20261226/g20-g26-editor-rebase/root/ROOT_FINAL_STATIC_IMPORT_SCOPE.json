@@ -1,0 +1,34 @@
+{
+  "roots": [
+    "test_withholding_reader",
+    "test_zero_national_filing_reference"
+  ],
+  "local_static_import_closure": [
+    "audit_insurance_deductions",
+    "audit_mortgage_filing",
+    "audit_salary_donation_limit",
+    "audit_salary_filing",
+    "audit_withholding_reconciliation",
+    "automatic_slip_reference",
+    "batch_manual_edit",
+    "batch_mortgage_one_stop",
+    "batch_source_deductions",
+    "bulk_salary_only",
+    "municipality_hint",
+    "recipient_name",
+    "test_native_font_profile",
+    "test_native_form_frontiers",
+    "test_native_g26_included",
+    "test_native_personal_relief",
+    "test_native_personal_relief_unavailable",
+    "test_native_withholding_remarks",
+    "test_terminal_single_spread",
+    "test_withholding_reader",
+    "test_zero_national_filing_reference",
+    "two_up_withholding",
+    "withholding_reader"
+  ],
+  "mismatched_local_imports": [],
+  "extra_local_imports": [],
+  "qualification": "Static AST imports only; no runtime trace. Explicit product/test pins listed separately. Workbook build, PowerShell and optional guard sources not exercised in this Python run."
+}

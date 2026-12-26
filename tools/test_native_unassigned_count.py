@@ -151,6 +151,85 @@ class NativeUnassignedCount(unittest.TestCase):
             self.assertNotIn("under16_count",e["fields"])
             self.assertEqual(make_automatic_reference(e,2026)["status"],"HOLD")
 
+    def test_ambiguous_owner_from_dislocated_column(self):
+        from test_native_personal_relief import NativePersonalReliefMarks as F
+        # All six independent table witnesses have label x64 and value x128.
+        # Moving an apparent owner off that label column does not confirm
+        # its span across another cell, even if the generic G-code lookup
+        # can still reach the orphan glyph.
+        for owner,x,expect in (
+            ("G21",64,7000),("N18",64,7000),("E12",64,7000),
+            ("G21",30,None),("N18",18,None),("G99",2,None),
+            ("G21",68,7000),
+        ):
+            with self.subTest(owner=owner,x=x), TemporaryDirectory() as d,new_doc() as doc:
+                page=doc.new_page(width=595.28,height=841.89)
+                F._put(page,42,31,"令和８年分 給与所得の源泉徴収票",11)
+                for i,(tag,v) in enumerate((("G04","1440000"),("G05","700000"),("G06","1040000"),
+                                            ("G08","0"),("G26","0"),("G46","1040000"))):
+                    F._put(page,64,76+i*25,tag,11,"helv")
+                    F._put(page,128,76+i*25,v,11,"helv")
+                F._put(page,x,239,owner,9,"helv")
+                F._put(page,128,239,"1人",9)
+                path=Path(d)/"synthetic.pdf";path.write_bytes(doc.tobytes())
+                e=extract(path);r=make_automatic_reference(e,2026)
+                self.assertNotIn("under16_count",e["fields"])
+                self.assertEqual(WARNING in e["warnings"],expect is None)
+                self.assertEqual((r["status"],r.get("limit")),
+                                 ("HOLD",None) if expect is None else ("AUTO_REFERENCE",expect))
+
+    def test_blank_g20_elsewhere_does_not_own_orphan_count(self):
+        remote = [(420,790,"G20")]
+        owner = [(50,225,"G21"),(110,225,"1")]
+        for name, tokens, status, limit, count in (
+            ("bare orphan plus remote blank", [(110,225,"1")]+remote, "HOLD",None,None),
+            ("printed zero orphan plus remote blank", [(110,225,"0")]+remote, "HOLD",None,None),
+            ("blank G20 on separated table row", [(110,225,"1"),(50,202,"G20")], "HOLD",None,None),
+            ("remote blank without orphan", remote, "AUTO_REFERENCE",7000,None),
+            ("owned unrelated count plus remote blank", owner+remote, "AUTO_REFERENCE",7000,None),
+            ("explicit local zero", [(50,225,"G20"),(110,225,"0")], "AUTO_REFERENCE",7000,0),
+            ("explicit local one", [(50,225,"G20"),(110,225,"1")], "AUTO_REFERENCE",0,1),
+            ("blank local G20 and no orphan", [(50,225,"G20")], "AUTO_REFERENCE",7000,None),
+            ("duplicate G20 remains rejected", [(50,225,"G20"),(110,225,"0")]+remote,"HOLD",None,None),
+        ):
+            with self.subTest(name=name), TemporaryDirectory() as d, new_doc() as doc:
+                add_page(doc, tokens)
+                path=Path(d)/"synthetic.pdf"; path.write_bytes(doc.tobytes())
+                result=extract(path); ref=make_automatic_reference(result,2026)
+                self.assertEqual((ref["status"], ref.get("limit"),result["fields"].get("under16_count")),
+                                 (status,limit,count))
+                if name in {"bare orphan plus remote blank","printed zero orphan plus remote blank",
+                            "blank G20 on separated table row"}:
+                    self.assertIn(WARNING, result["warnings"])
+                if name=="duplicate G20 remains rejected":
+                    self.assertIn("UNSUPPORTED_G20_UNPARSED_COUNT",result["warnings"])
+
+    def test_observed_g20_owns_its_own_number_only(self):
+        # Identical numbers on different rows are not interchangeable.
+        remote_zero = [(420,790,"G20"),(470,790,"0")]
+        remote_one = [(420,790,"G20"),(470,790,"1")]
+        off_column_one = [(18,225,"G20"),(110,225,"1")]
+        cases = (
+            ("remote zero; orphan one", remote_zero+[(110,225,"1")],None,None),
+            ("remote zero; orphan same zero", remote_zero+[(110,225,"0")],None,None),
+            ("remote one; orphan same one", remote_one+[(110,225,"1")],None,None),
+            ("remote one; orphan zero", remote_one+[(110,225,"0")],None,None),
+            ("nonstandard genuine one; orphan same one", off_column_one+[(110,201,"1")],None,None),
+            ("remote zero only", remote_zero,7000,0),
+            ("remote one only", remote_one,0,1),
+            ("remote zero; unrelated local count labelled",remote_zero+[(50,225,"E12"),(110,225,"1")],7000,0),
+            ("nonstandard genuine labelled one",off_column_one,0,1),
+            ("real local zero; unconnected margin one",[(50,225,"G20"),(110,225,"0"),(485,740,"1")],7000,0),
+        )
+        for name, tokens, limit, count in cases:
+            with self.subTest(name=name), TemporaryDirectory() as d, new_doc() as doc:
+                add_page(doc,tokens)
+                path=Path(d)/"synthetic.pdf"; path.write_bytes(doc.tobytes())
+                result=extract(path); ref=make_automatic_reference(result,2026)
+                self.assertEqual(WARNING in result["warnings"],limit is None)
+                self.assertEqual((ref["status"],ref.get("limit"),result["fields"].get("under16_count")),
+                                 ("HOLD" if limit is None else "AUTO_REFERENCE",limit,count))
+
     def test_batch_local_hold(self):
         with TemporaryDirectory() as d, new_doc() as doc:
             for tokens in ([(50,225,"G20"),(110,225,"0")],[(110,225,"1")],

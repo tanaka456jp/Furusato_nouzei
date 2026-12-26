@@ -406,6 +406,26 @@ def _has_orphan_count_in_native_column(words, anchors, may_be_obscured, digit_bo
     short = [w for w in words if _orphan_count_ink(w[4])]
     if not short:
         return False
+    g20 = [a for a in anchors if a[4] == "G20" or _fused_g20_token(a[4])]
+    if g20:
+        if len(g20) != 1 or g20[0][4] != "G20":
+            return False  # Existing strict G20 validation rejects these.
+        code = g20[0]
+        count, error = _native_bounded_amount(code, words, anchors,
+                unparsed=G20_UNPARSED, unit="人", bare_unit_blank=True,
+                value_parser=_native_count)
+        if error or (count is not None and count > 30):
+            return False  # Do not replace the original G20 error.
+        if count is not None:
+            # A unique bounded G20 reading owns its actual numeric token
+            # only. A blank label, or even an explicit count elsewhere on
+            # the page, cannot own a second unexplained numeric token.
+            # Preserve genuinely observed values on a nonstandard column.
+            own_word = next((w for w in short if _native_count(w[4]) == count
+                             and _in_code_value_region(code, w, anchors)), None)
+            short = [w for w in short if w is not own_word]
+            if not short:
+                return False
     numbers = [w for w in words if number(w[4]) is not None]
     witnesses = []
     for tag in sorted(scalar):
@@ -434,7 +454,7 @@ def _has_orphan_count_in_native_column(words, anchors, may_be_obscured, digit_bo
             if max(xs) - min(xs) <= tol:
                 pitch = min(p, q)
                 strips.append((edge, median(xs), ys[0]-2*pitch-tol,
-                               ys[2]+2*pitch+tol, tol))
+                               ys[2]+2*pitch+tol, tol, median(a[0] for a in labels)))
     if not strips:
         return False
 
@@ -446,14 +466,22 @@ def _has_orphan_count_in_native_column(words, anchors, may_be_obscured, digit_bo
     for w in short:
         x0, x1 = digit_box(w)
         observed_edges = {0: (w[0], x0), 2: (w[2], x1)}
-        if not any(
-                lo <= cy(w) <= hi and min(abs(p-x) for p in observed_edges[edge]) <= tol
-                for edge, x, lo, hi, tol in strips):
+        matching_strips = [(tol, label_x) for edge, x, lo, hi, tol, label_x in strips
+                           if lo <= cy(w) <= hi
+                           and min(abs(p-x) for p in observed_edges[edge]) <= tol]
+        if not matching_strips:
             continue
         rowowners = [a for a in owners if a[0] <= w[0] and abs(cy(a) - cy(w)) <= 9]
         if rowowners:
             a = max(rowowners, key=lambda entry: entry[0])
-            if _in_code_value_region(a, w, owners):
+            # An unrelated field farther left can have a generic scalar
+            # span reaching across into this unlabelled column. Mere
+            # proximity is not confirmation of that field's ownership.
+            # Require the owner to share a matching strip's observed
+            # label column as well as its uniquely attributed value.
+            if (_in_code_value_region(a, w, owners)
+                    and any(abs(a[0]-label_x) <= tol
+                            for tol, label_x in matching_strips)):
                 nearest = [n for n in numeric_evidence if _in_code_value_region(a, n, owners)]
                 if len(nearest) == 1 and not may_be_obscured([a, w]):
                     continue
@@ -1081,10 +1109,9 @@ def pdf_content(path, page_number):
                         codes = _native_code_anchors(words, fused_g26_boundary=True,
                             strict_native_g46=True, strict_native_g47=True, strict_native_g20=True,
                             native_g47_ink_rows=native_g47_ink_rows)
-                        if (not any(a[4] == "G20" or _fused_g20_token(a[4]) for a in codes)
-                                and _has_orphan_count_in_native_column(words, codes,
-                                    lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
-                                    lambda w: _orphan_digit_box(text_page, w, count_word_indices))):
+                        if _has_orphan_count_in_native_column(words, codes,
+                                lambda group: _native_word_paint_veto(text_page, group, count_word_indices),
+                                lambda w: _orphan_digit_box(text_page, w, count_word_indices)):
                             flags.append(UNASSIGNED_NATIVE_COUNT)
                         width, height = page.get_size()
                         remark_spaces = []
