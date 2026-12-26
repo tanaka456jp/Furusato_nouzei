@@ -45,10 +45,10 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def _g08_can_paint(text_page, index, raw):
+def _amount_glyph_can_paint(text_page, index, raw):
     """Does this selected source glyph have any effective painting channel?
 
-    This is a veto for nonpainting native G08 text, not an assertion of
+    This is a veto for nonpainting native numeric text, not an assertion of
     final rendered visibility (e.g. clipping, overpaint or background).
     In a fill+stroke mode, either actual paint channel can carry the ink.
     """
@@ -75,7 +75,7 @@ def _g08_can_paint(text_page, index, raw):
 
 
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
-           g47_run_marks=None, g08_paint_check=None):
+           g47_run_marks=None, amount_paint_check=None):
     import pypdfium2.raw as raw
     keep_runs = g46_run_marks is not None or g47_run_marks is not None
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
@@ -117,15 +117,15 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
         pending_space = False
         item = ((left+right)/2, center_y, char, left, right)
         result.append(item)
-        if g08_paint_check is not None:
-            shift, failed = g08_paint_check
-            x0, y0, x1, y1 = REGIONS["income_tax_withheld"]
-            # Use precisely the numerical region's glyph admission and NFKC
-            # normalization (including a source glyph normalized to >1 digit).
-            if (not failed and x0 + shift <= item[0] < x1 + shift and y0 <= center_y < y1
-                    and re.fullmatch(r"[0-9,]+", compact(char))
-                    and not _g08_can_paint(text_page, index, raw)):
-                failed.append(True)
+        if amount_paint_check is not None:
+            boxes, failed = amount_paint_check
+            for key, left_x, top_y, right_x, bottom_y in boxes:
+                if (top_y <= center_y < bottom_y and left_x <= item[0] < right_x
+                        and key not in failed and re.fullmatch(r"[0-9,]+", compact(char))
+                        and not _amount_glyph_can_paint(text_page, index, raw)):
+                    # One non-painting digit or grouping mark invalidates this
+                    # cell only; it cannot stand for zero, absence or a suffix.
+                    failed.add(key)
         marked_basic = (g46_run_marks is not None and char in _G46_RUN_SYMBOLS
                         and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3])
         marked_adjustment = (g47_run_marks is not None and char in _G47_RUN_SYMBOLS
@@ -1502,17 +1502,20 @@ def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
     remark_spaces = []
-    g46_run_marks, g47_run_marks, g08_nonpainting = [], [], []
+    g46_run_marks, g47_run_marks, nonpainting = [], [], set()
+    paint_boxes = tuple((key, shift + x, y, shift + right, bottom)
+                        for key in ("income_tax_withheld", "basic_reference", "income_adjustment")
+                        for x, y, right, bottom in (REGIONS[key],))
     items = glyphs(text_page, height, remark_spaces=remark_spaces,
                    g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks,
-                   g08_paint_check=(shift, g08_nonpainting))
+                   amount_paint_check=(paint_boxes, nonpainting))
     year, fields, name, flags = extract_regions(
         items, shift, digit_spaces=remark_spaces,
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
-    if g08_nonpainting:
-        fields.pop("income_tax_withheld", None)  # Never substitute zero.
-        if "INVALID_MULTIFORM_income_tax_withheld" not in flags:
-            flags.append("INVALID_MULTIFORM_income_tax_withheld")
+    for key in sorted(nonpainting):
+        fields.pop(key, None)  # Never substitute zero.
+        if "INVALID_MULTIFORM_" + key not in flags:
+            flags.append("INVALID_MULTIFORM_" + key)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
     if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):

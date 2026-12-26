@@ -1,0 +1,124 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -363,6 +363,35 @@
+     return flag is not None or (proposed is not None and amount != proposed)
+ 
+ 
++_LIFE_BOX = re.compile(r"(G27|G3[0-4])(?:[^A-Za-z].*|[A-Za-z])?")
++
++
++def _native_life_amount_veto(words, ink_rows, fields):
++    """Review-only: never infer a premium from a printed fragment or an adjacent box."""
++    groups = {}
++    for word in words:
++        match = _LIFE_BOX.fullmatch(word[4])
++        if match:
++            groups.setdefault(match[1], []).append(word)
++    if not groups:
++        return
++    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
++                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
++                                   strict_native_g20=True)
++    # Include non-amount form codes and damaged insurance tags as boundaries.
++    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
++    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
++    for tag, hits in groups.items():
++        field, flag = CODE_MAP[tag], "UNSUPPORTED_" + tag + "_UNPARSED_AMOUNT"
++        if len(hits) != 1 or hits[0][4] != tag:
++            yield field, flag
++            continue
++        value, warning = _native_bounded_amount(hits[0], words, anchors,
++                                                unparsed=flag, bare_unit_blank=True)
++        if warning or value != fields.get(field):
++            yield field, flag
++
++
+ def _in_code_value_region(code, word, anchors):
+     if not code[2]+1 <= word[0] <= code[2]+_NATIVE_VALUE_SPAN:
+         return False
+@@ -1363,6 +1392,10 @@
+         flags.extend(label_flags)
+     if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
+         vals.pop("under16_count", None)
++    if native_pdf:
++        for field, warning in _native_life_amount_veto(words, native_g47_ink_rows, vals):
++            flags.append(warning)
++            vals.pop(field, None)
+     field = "social_insurance"
+     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+     fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
+--- /dev/null
++++ b/tools/test_native_life_box_integrity.py
+@@ -0,0 +1,72 @@
++"""Single native, synthetic money boxes only: compare parsed fields and batch status."""
++from unittest import TestCase
++import test_native_personal_relief as fixture
++from withholding_reader import extract
++from bulk_salary_only import all_page_rows
++
++FIELDS = {"G27":"life_deduction_reference", "G30":"life_new", "G31":"life_old",
++          "G32":"medical_care", "G33":"annuity_new", "G34":"annuity_old"}
++
++
++class NativeLifeBoxIntegrity(TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.f = fixture.NativePersonalReliefMarks()
++        cls.f.setUpClass()
++
++    def read(self, tag, pieces, extra=()):
++        with self.f.fitz.open() as doc:
++            page = doc.new_page(width=595, height=842)
++            self.f._single(page)
++            for x, y, text in [(50, 210, tag)] + [(x, 210, t) for x, t in pieces] + list(extra):
++                self.f._put(page, x, y, text, 10, "helv" if text.isascii() else "japan")
++            with self.f._contents(doc) as path:
++                return extract(path), all_page_rows(path, target_year=2026)[0]
++
++    def test_unreadable_and_fragmented_not_promoted(self):
++        for tag, field in FIELDS.items():
++            for pieces in (((110,"BAD"),), ((110,"-"),(131,"12345")), ((105,"12345"),(147,"?")),
++                           ((105,"12345"),(148,"7")), ((105,"12,34"),), ((110,"?"),)):
++                with self.subTest(tag=tag,pieces=pieces):
++                    report,row = self.read(tag,pieces)
++                    self.assertNotIn(field,report["fields"])
++                    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
++                    self.assertEqual(report["status"],"REQUIRES_REVIEW")
++                    self.assertEqual((row["STATUS"],row["REFERENCE_LIMIT"]),("HOLD",""))
++
++    def test_preserves_valid_and_blank(self):
++        for tag,field in FIELDS.items():
++            for pieces,expected in (((),None),(((110,"円"),),None),(((110,"12,345"),),12345),
++                                    (((110,"0"),),0),(((105,"12345"),(151,"円")),12345)):
++                with self.subTest(tag=tag,pieces=pieces):
++                    report,row=self.read(tag,pieces)
++                    self.assertEqual(report["fields"].get(field),expected)
++                    self.assertFalse(any("UNPARSED_AMOUNT" in w for w in report["warnings"]))
++                    self.assertEqual(report["status"],"READY_FOR_EXCEL_CROSSCHECK")
++                    if expected is None:
++                        self.assertEqual((row["STATUS"],row["REFERENCE_LIMIT"]),("PROVISIONAL",34000))
++
++    def test_cells_do_not_borrow(self):
++        for tag,field in FIELDS.items():
++            for adjacent in ("E03","N01","L03"):
++                with self.subTest(tag=tag,adjacent=adjacent):
++                    report,row=self.read(tag,[(100,adjacent),(150,"15000")])
++                    self.assertNotIn(field,report["fields"])
++                    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
++                    self.assertEqual((row["STATUS"],row["REFERENCE_LIMIT"]),("HOLD",""))
++
++    def test_identity_ambiguity_and_siblings(self):
++        for tag,field in FIELDS.items():
++            for malformed in (tag+"?",tag+"-0"):
++                with self.subTest(malformed=malformed):
++                    r,_=self.read(malformed,[(110,"0")])
++                    self.assertNotIn(field,r["fields"])
++                    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
++            with self.subTest(tag=tag):
++                r,_=self.read(tag,[(110,"121")],[(50,250,tag),(110,250,"121")])
++                self.assertNotIn(field,r["fields"])
++                self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
++        r,_=self.read("G30",[(110,"0"),(159,"G31"),(198,"10000")])
++        self.assertEqual((r["fields"].get("life_new"),r["fields"].get("life_old")),(0,10000))
++        r,_=self.read("G30",[(110,"BAD"),(159,"G31"),(198,"10000")])
++        self.assertNotIn("life_new",r["fields"]); self.assertEqual(r["fields"].get("life_old"),10000)

@@ -277,25 +277,36 @@ def validate_github(run, jobs, head, run_id):
                 and (pr.get("head") or {}).get("ref") == BRANCH
                 and ((pr.get("head") or {}).get("repo") or {}).get("name") == "Furusato_nouzei"
                 for pr in run.get("pull_requests", [])), "GITHUB_RUN_NOT_FROM_PR5")
-    require(len(jobs) == len(RELEASE_JOBS)
+    require(isinstance(jobs, list) and len(jobs) == len(RELEASE_JOBS)
+            and all(isinstance(job, dict) for job in jobs)
             and {job.get("name") for job in jobs} == set(RELEASE_JOBS)
-            and type(run.get("run_attempt")) is int
-            and all(job.get("run_id") == run_id and job.get("head_sha") == head
-                    and job.get("run_attempt") == run["run_attempt"]
-                    and job.get("conclusion") == "success" for job in jobs),
+            and type(run.get("run_attempt")) is int and run["run_attempt"] > 0
+            and all(type(job.get("id")) is int and job["id"] > 0
+                    and type(job.get("run_id")) is int and job["run_id"] == run_id
+                    and job.get("head_sha") == head
+                    and type(job.get("run_attempt")) is int and job["run_attempt"] == run["run_attempt"]
+                    and job.get("status") == "completed"
+                    and job.get("conclusion") == "success" for job in jobs)
+            and len({job["id"] for job in jobs}) == len(RELEASE_JOBS),
             "GITHUB_REQUIRED_FIVE_JOBS_NOT_SUCCESSFUL")
     excel = next(job for job in jobs if job["name"] == "excel")
     require(excel.get("runner_name") == PC1
             and set(excel.get("labels", ())) == {"self-hosted", "Windows", "furusato-excel"},
             "GITHUB_EXCEL_JOB_NOT_ON_PC1")
     steps = excel.get("steps")
-    require(isinstance(steps, list) and
-            all(sum(step.get("name") == name and
-                    step.get("status") == "completed" and
-                    step.get("conclusion") == "success"
-                    for step in steps if isinstance(step, dict)) == 1
-                for name in EXCEL_RELEASE_STEPS),
+    # A failed or skipped duplicate must not be hidden by one success with
+    # the same name. Bind each mandatory step to one unique physical step ID.
+    require(isinstance(steps, list)
+            and all(isinstance(step, dict) and type(step.get("number")) is int
+                    and step["number"] > 0 and isinstance(step.get("name"), str)
+                    for step in steps)
+            and len({step["number"] for step in steps}) == len(steps),
             "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE")
+    for name in EXCEL_RELEASE_STEPS:
+        exact = [step for step in steps if step["name"] == name]
+        require(len(exact) == 1 and exact[0].get("status") == "completed"
+                and exact[0].get("conclusion") == "success",
+                "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE")
     return {job: "success" for job in RELEASE_JOBS}
 
 def read_evidence(path):

@@ -1,0 +1,149 @@
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G27', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G27', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G27', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G30', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G30', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G30', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G31', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G31', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G31', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G32', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G32', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G32', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G33', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G33', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G33', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G34', suffix='AB')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G34', suffix='ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_damaged_alpha_suffix_is_not_blank_or_a_new_field (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_damaged_alpha_suffix_is_not_blank_or_a_new_field) (tag='G34', suffix='Ax')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-20261226-1435/a/candidate/tools/test_native_life_box_integrity.py", line 80, in test_damaged_alpha_suffix_is_not_blank_or_a_new_field
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+----------------------------------------------------------------------
+Ran 1 test in 14.487s
+
+FAILED (failures=18)
+expected sensitivity verified

@@ -363,6 +363,39 @@ def _native_g08_amount_veto(words, ink_rows, proposed):
     return flag is not None or (proposed is not None and amount != proposed)
 
 
+# Exact printed two-digit codes are the only admitted identities. Short
+# attached alphabetic fragments (e.g. a broken "G30AB") are veto evidence,
+# not fields. Numeric continuations are ambiguous and never supply a
+# premium; longer alphabetic names are outside this identifier grammar.
+_LIFE_BOX = re.compile(r"(G27|G3[0-4])(?:[^A-Za-z].*|[A-Za-z]{1,2})?")
+
+
+def _native_life_amount_veto(words, ink_rows, fields):
+    """Review-only: never infer a premium from a printed fragment or an adjacent box."""
+    groups = {}
+    for word in words:
+        match = _LIFE_BOX.fullmatch(word[4])
+        if match:
+            groups.setdefault(match[1], []).append(word)
+    if not groups:
+        return
+    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                   strict_native_g20=True)
+    # Include non-amount form codes and damaged insurance tags as boundaries.
+    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
+    for tag, hits in groups.items():
+        field, flag = CODE_MAP[tag], "UNSUPPORTED_" + tag + "_UNPARSED_AMOUNT"
+        if len(hits) != 1 or hits[0][4] != tag:
+            yield field, flag
+            continue
+        value, warning = _native_bounded_amount(hits[0], words, anchors,
+                                                unparsed=flag, bare_unit_blank=True)
+        if warning or value != fields.get(field):
+            yield field, flag
+
+
 def _in_code_value_region(code, word, anchors):
     if not code[2]+1 <= word[0] <= code[2]+_NATIVE_VALUE_SPAN:
         return False
@@ -1363,6 +1396,10 @@ def extract(path,page_number=None,include_recipient_name=False):
         flags.extend(label_flags)
     if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
         vals.pop("under16_count", None)
+    if native_pdf:
+        for field, warning in _native_life_amount_veto(words, native_g47_ink_rows, vals):
+            flags.append(warning)
+            vals.pop(field, None)
     field = "social_insurance"
     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
     fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)

@@ -1,0 +1,13 @@
+synthetic pages 4 import [('PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION'), ('HOLD', 'PAGE_READ_ERROR'), ('HOLD', 'MORTGAGE_LIFE_PREMIUM_REVIEW'), ('PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION')]
+Traceback (most recent call last):
+  File "<synthetic-workspace>/c/check_actual_synthetic_pdf.py", line 25, in <module>
+    count=recalculate_file(root/f'edit{n}',root/f'out{n}')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<synthetic-workspace>/c/base/batch_manual_edit.py", line 404, in recalculate_file
+    evidence, target_year = evidence_from_edit(record)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<synthetic-workspace>/c/base/batch_manual_edit.py", line 113, in evidence_from_edit
+    fail("EDIT_YEAR_INVALID")
+  File "<synthetic-workspace>/c/base/batch_manual_edit.py", line 37, in fail
+    raise ValueError(code)
+ValueError: EDIT_YEAR_INVALID

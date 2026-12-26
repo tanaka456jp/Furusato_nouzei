@@ -1,0 +1,4 @@
+synthetic pages 4 import [('PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION'), ('HOLD', 'PAGE_READ_ERROR'), ('HOLD', 'MORTGAGE_LIFE_PREMIUM_REVIEW'), ('PROVISIONAL', 'AUTO_SOURCE_ASSUMPTION')]
+recalc 1 rows 4 column counts [55, 55, 55, 55] statuses [('PROVISIONAL', 'EDIT_SCENARIO'), ('HOLD', 'EDIT_INPUT_REVIEW_REQUIRED'), ('HOLD', 'MORTGAGE_LIFE_PREMIUM_REVIEW'), ('PROVISIONAL', 'EDIT_SCENARIO')]
+recalc 2 rows 4 column counts [55, 55, 55, 55] statuses [('PROVISIONAL', 'EDIT_SCENARIO'), ('HOLD', 'EDIT_INPUT_REVIEW_REQUIRED'), ('HOLD', 'MORTGAGE_LIFE_PREMIUM_REVIEW'), ('PROVISIONAL', 'EDIT_SCENARIO')]
+PASS: actual generated PDFium batch reader and no-op edits; Excel and private cards NOT_RUN.

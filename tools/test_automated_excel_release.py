@@ -10,11 +10,11 @@ from zipfile import ZipFile, ZipInfo
 from publish_excel_release import (
     PublisherApproval, apply_private_display_and_scope,
     authenticate_private_publisher, inspect_draft_assets, publish,
-    release_body, publication_blockers, require_publication_clearance,
+    release_body, publication_blockers, require_publication_clearance, pull_verified_candidate,
 )
 from record_ci_acceptance import digest_file
 from release_readiness import (
-    BRANCH, PC1, RELEASE_JOBS, RELEASE_ZIP, REPOSITORY, VERSION, EXCEL_RELEASE_STEPS,
+    BRANCH, PC1, RELEASE_ARTIFACT, RELEASE_JOBS, RELEASE_ZIP, REPOSITORY, VERSION, EXCEL_RELEASE_STEPS,
     validate_github, validate_runner,
 )
 from verify_excel_release_candidate import verify_distribution
@@ -73,14 +73,15 @@ class ReleaseAutomationTest(unittest.TestCase):
                                "head": {"ref": BRANCH, "repo": {"name": "Furusato_nouzei"}}}],
         }
         jobs = [
-            {"name": name, "run_id": RUN_ID, "run_attempt": 1, "head_sha": HEAD, "conclusion": "success"}
-            for name in RELEASE_JOBS
+            {"id": 100+i, "name": name, "run_id": RUN_ID, "run_attempt": 1,
+             "head_sha": HEAD, "status": "completed", "conclusion": "success"}
+            for i, name in enumerate(RELEASE_JOBS)
         ]
         excel = next(job for job in jobs if job["name"] == "excel")
         excel.update(
             runner_name=PC1, labels=["Windows", "furusato-excel", "self-hosted"],
-            steps=[{"name": name, "status": "completed", "conclusion": "success"}
-                   for name in EXCEL_RELEASE_STEPS])
+            steps=[{"number": 2*i+1, "name": name, "status": "completed", "conclusion": "success"}
+                   for i, name in enumerate(EXCEL_RELEASE_STEPS)])
         self.assertEqual(len(validate_github(run, jobs, HEAD, RUN_ID)), 5)
         with self.assertRaisesRegex(ValueError, "MANUAL_DISPATCH"):
             validate_github({**run, "event": "pull_request"}, jobs, HEAD, RUN_ID)
@@ -113,9 +114,75 @@ class ReleaseAutomationTest(unittest.TestCase):
             validate_github(run, jobs[:-1], HEAD, RUN_ID)
         with self.assertRaisesRegex(ValueError, "EXACT_HEAD"):
             validate_github({**run, "head_sha": "c" * 40}, jobs, HEAD, RUN_ID)
+        # Each mandatory name must be unique even if its duplicate failed,
+        # skipped or was cancelled; unrelated nonmandatory names may repeat.
+        for name in EXCEL_RELEASE_STEPS:
+            for status, conclusion in (("completed","failure"), ("completed","skipped"),
+                                       ("completed","cancelled"), ("completed","success"),
+                                       ("in_progress",None)):
+                with self.subTest(name=name,status=status,conclusion=conclusion):
+                    cloned=copy.deepcopy(jobs)
+                    gate=next(x for x in cloned if x["name"]=="excel")
+                    gate["steps"].append({"name":name,"number":999,"status":status,"conclusion":conclusion})
+                    with self.assertRaisesRegex(ValueError,"MANDATORY_STEP"):
+                        validate_github(run,cloned,HEAD,RUN_ID)
+        for key,replacement in (("number",1),("number",True),("number",0),("number",None)):
+            cloned=copy.deepcopy(jobs)
+            gate=next(x for x in cloned if x["name"]=="excel")
+            gate["steps"][1][key]=replacement
+            with self.assertRaisesRegex(ValueError,"MANDATORY_STEP"):
+                validate_github(run,cloned,HEAD,RUN_ID)
+        for key,replacement in (("id",jobs[0]["id"]),("id",0),("id",True),
+                                ("status","in_progress"),("run_attempt",True)):
+            cloned=copy.deepcopy(jobs)
+            cloned[-1][key]=replacement
+            with self.assertRaisesRegex(ValueError,"FIVE_JOBS"):
+                validate_github(run,cloned,HEAD,RUN_ID)
+        extra=copy.deepcopy(jobs)
+        gate=next(x for x in extra if x["name"]=="excel")
+        gate["steps"] += [{"name":"Post optional","number":999,"status":"completed","conclusion":"skipped"},
+                          {"name":"Post optional","number":1000,"status":"completed","conclusion":"success"}]
+        self.assertEqual(len(validate_github(run,extra,HEAD,RUN_ID)),5)
         excel["runner_name"] = "PC2"
         with self.assertRaisesRegex(ValueError, "NOT_ON_PC1"):
             validate_github(run, jobs, HEAD, RUN_ID)
+
+    def test_incomplete_jobs_page_blocks_before_artifact_lookup(self):
+        for page in ({"total_count":6,"jobs":[{}]*5},
+                     {"total_count":5,"jobs":[{}]*4},
+                     {"total_count":True,"jobs":[{}]*5},
+                     {"jobs":[{}]*5}):
+            with self.subTest(page=page), patch("publish_excel_release.approved_head"), \
+                    patch("publish_excel_release.api",side_effect=[{"run_attempt":1},page]) as api, \
+                    patch("publish_excel_release.gh") as gh, tempfile.TemporaryDirectory() as temp:
+                with self.assertRaisesRegex(ValueError,"FIVE_JOBS_PAGE_INCOMPLETE"):
+                    pull_verified_candidate(RUN_ID,HEAD,Path(temp)/"never-created")
+                self.assertEqual(api.call_count,2)
+                gh.assert_not_called()
+                self.assertEqual(list(Path(temp).iterdir()),[])
+
+    def test_artifact_page_and_run_binding_blocks_before_download(self):
+        valid={"name":f"{RELEASE_ARTIFACT}_{RUN_ID}-1","expired":False,
+               "workflow_run":{"id":RUN_ID,"head_sha":HEAD,"head_branch":BRANCH}}
+        for artifacts,code in (
+            ({"total_count":2,"artifacts":[valid]},"ARTIFACT_PAGE_INCOMPLETE"),
+            ({"total_count":True,"artifacts":[valid]},"ARTIFACT_PAGE_INCOMPLETE"),
+            ({"artifacts":[valid]},"ARTIFACT_PAGE_INCOMPLETE"),
+            ({"total_count":2,"artifacts":[valid,valid]},"ARTIFACT_MISSING_OR_UNBOUND"),
+            ({"total_count":1,"artifacts":[dict(valid,workflow_run={"id":11,"head_sha":HEAD,"head_branch":BRANCH})]},
+             "ARTIFACT_MISSING_OR_UNBOUND"),
+            ({"total_count":1,"artifacts":[dict(valid,workflow_run={"id":RUN_ID,"head_sha":HEAD,"head_branch":"another"})]},
+             "ARTIFACT_MISSING_OR_UNBOUND")):
+            with self.subTest(code=code,artifacts=artifacts), patch("publish_excel_release.approved_head"), \
+                    patch("publish_excel_release.validate_github",return_value={}), \
+                    patch("publish_excel_release.api",side_effect=[
+                        {"run_attempt":1},{"total_count":5,"jobs":[{}]*5},artifacts]) as api, \
+                    patch("publish_excel_release.gh") as gh, tempfile.TemporaryDirectory() as temp:
+                with self.assertRaisesRegex(ValueError,code):
+                    pull_verified_candidate(RUN_ID,HEAD,Path(temp)/"never-created")
+                self.assertEqual(api.call_count,3)
+                gh.assert_not_called()
+                self.assertEqual(list(Path(temp).iterdir()),[])
 
     def test_real_runner_records_and_fail_closed(self):
         records = runner_records()

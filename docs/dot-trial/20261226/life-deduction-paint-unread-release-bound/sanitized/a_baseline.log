@@ -1,0 +1,580 @@
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G27', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G27', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G27', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G30', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G30', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G30', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G31', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G31', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G31', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G32', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G32', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G32', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G33', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G33', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G33', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G34', adjacent='E03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G34', adjacent='N01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 15000}
+
+======================================================================
+FAIL: test_cells_do_not_borrow (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_cells_do_not_borrow) (tag='G34', adjacent='L03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 54, in test_cells_do_not_borrow
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 15000}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G27?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G27-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G27')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 121}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G30?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G30-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G30')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 121}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G31?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G31-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G31')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 121}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G32?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G32-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G32')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 121}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G33?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G33-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G33')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 121}
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G34?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (malformed='G34-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 64, in test_identity_ambiguity_and_siblings
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",r["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['INCOMPLETE_OR_UNVERIFIED', 'UNSUPPORTED_NATIVE_UNASSIGNED_COUNT']
+
+======================================================================
+FAIL: test_identity_ambiguity_and_siblings (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_identity_ambiguity_and_siblings) (tag='G34')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 67, in test_identity_ambiguity_and_siblings
+    self.assertNotIn(field,r["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 121}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_deduction_reference' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_deduction_reference': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_life_deduction_reference', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G27', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G27_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_new': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_life_new', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G30', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G30_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'life_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'life_old': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_life_old', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G31', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G31_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'medical_care' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'medical_care': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_medical_care', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G32', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G32_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_new' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_new': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_annuity_new', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G33', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G33_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((110, 'BAD'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((110, '-'), (131, '12345')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((105, '12345'), (147, '?')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 32, in test_unreadable_and_fragmented_not_promoted
+    self.assertNotIn(field,report["fields"])
+AssertionError: 'annuity_old' unexpectedly found in {'basic_reference': 1040000, 'salary_gross': 3200000, 'salary_reference': 2160000, 'deductions_reference': 1350000, 'income_tax_withheld': 41300, 'social_insurance': 310000, 'annuity_old': 12345}
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((105, '12345'), (148, '7')))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in ['AMBIGUOUS_annuity_old', 'INCOMPLETE_OR_UNVERIFIED']
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((105, '12,34'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in []
+
+======================================================================
+FAIL: test_unreadable_and_fragmented_not_promoted (test_native_life_box_integrity.NativeLifeBoxIntegrity.test_unreadable_and_fragmented_not_promoted) (tag='G34', pieces=((110, '?'),))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/a/candidate/tools/test_native_life_box_integrity.py", line 33, in test_unreadable_and_fragmented_not_promoted
+    self.assertIn("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT",report["warnings"])
+AssertionError: 'UNSUPPORTED_G34_UNPARSED_AMOUNT' not found in []
+
+----------------------------------------------------------------------
+Ran 4 tests in 35.463s
+
+FAILED (failures=72)

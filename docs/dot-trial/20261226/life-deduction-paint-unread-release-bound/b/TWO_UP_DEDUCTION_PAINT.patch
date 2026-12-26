@@ -1,0 +1,153 @@
+--- a/tools/two_up_withholding.py
++++ b/tools/two_up_withholding.py
+@@ -45,10 +45,10 @@
+     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
+ 
+ 
+-def _g08_can_paint(text_page, index, raw):
++def _amount_glyph_can_paint(text_page, index, raw):
+     """Does this selected source glyph have any effective painting channel?
+ 
+-    This is a veto for nonpainting native G08 text, not an assertion of
++    This is a veto for nonpainting native numeric text, not an assertion of
+     final rendered visibility (e.g. clipping, overpaint or background).
+     In a fill+stroke mode, either actual paint channel can carry the ink.
+     """
+@@ -75,7 +75,7 @@
+ 
+ 
+ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
+-           g47_run_marks=None, g08_paint_check=None):
++           g47_run_marks=None, amount_paint_check=None):
+     import pypdfium2.raw as raw
+     keep_runs = g46_run_marks is not None or g47_run_marks is not None
+     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
+@@ -117,15 +117,15 @@
+         pending_space = False
+         item = ((left+right)/2, center_y, char, left, right)
+         result.append(item)
+-        if g08_paint_check is not None:
+-            shift, failed = g08_paint_check
+-            x0, y0, x1, y1 = REGIONS["income_tax_withheld"]
+-            # Use precisely the numerical region's glyph admission and NFKC
+-            # normalization (including a source glyph normalized to >1 digit).
+-            if (not failed and x0 + shift <= item[0] < x1 + shift and y0 <= center_y < y1
+-                    and re.fullmatch(r"[0-9,]+", compact(char))
+-                    and not _g08_can_paint(text_page, index, raw)):
+-                failed.append(True)
++        if amount_paint_check is not None:
++            boxes, failed = amount_paint_check
++            for key, left_x, top_y, right_x, bottom_y in boxes:
++                if (top_y <= center_y < bottom_y and left_x <= item[0] < right_x
++                        and key not in failed and re.fullmatch(r"[0-9,]+", compact(char))
++                        and not _amount_glyph_can_paint(text_page, index, raw)):
++                    # One non-painting digit or grouping mark invalidates this
++                    # cell only; it cannot stand for zero, absence or a suffix.
++                    failed.add(key)
+         marked_basic = (g46_run_marks is not None and char in _G46_RUN_SYMBOLS
+                         and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3])
+         marked_adjustment = (g47_run_marks is not None and char in _G47_RUN_SYMBOLS
+@@ -1502,17 +1502,20 @@
+     from municipality_hint import municipality_from_address
+     width, height = page.get_size()
+     remark_spaces = []
+-    g46_run_marks, g47_run_marks, g08_nonpainting = [], [], []
++    g46_run_marks, g47_run_marks, nonpainting = [], [], set()
++    paint_boxes = tuple((key, shift + x, y, shift + right, bottom)
++                        for key in ("income_tax_withheld", "basic_reference", "income_adjustment")
++                        for x, y, right, bottom in (REGIONS[key],))
+     items = glyphs(text_page, height, remark_spaces=remark_spaces,
+                    g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks,
+-                   g08_paint_check=(shift, g08_nonpainting))
++                   amount_paint_check=(paint_boxes, nonpainting))
+     year, fields, name, flags = extract_regions(
+         items, shift, digit_spaces=remark_spaces,
+         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
+-    if g08_nonpainting:
+-        fields.pop("income_tax_withheld", None)  # Never substitute zero.
+-        if "INVALID_MULTIFORM_income_tax_withheld" not in flags:
+-            flags.append("INVALID_MULTIFORM_income_tax_withheld")
++    for key in sorted(nonpainting):
++        fields.pop(key, None)  # Never substitute zero.
++        if "INVALID_MULTIFORM_" + key not in flags:
++            flags.append("INVALID_MULTIFORM_" + key)
+     middle = width / 2
+     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+     if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):
+--- /dev/null
++++ b/tools/test_two_up_deduction_paint.py
+@@ -0,0 +1,74 @@
++"""Two-up native G46/G47: an unpainted deduction amount is not evidence."""
++import unittest
++from unittest.mock import patch
++
++import test_native_personal_relief as fixtures
++from bulk_salary_only import all_page_rows
++from withholding_reader import extract
++
++
++class DeductionPaint(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.fixture = fixtures.NativePersonalReliefMarks()
++        cls.fixture.setUpClass()
++
++    def read(self, key, side, style):
++        f = self.fixture
++        with f.fitz.open() as doc:
++            page = doc.new_page(width=841.89, height=595.28)
++            for i, shift in enumerate((0., 418.1)):
++                original = f._put
++
++                def put(pg, x, y, value, size, font):
++                    if i != side or (x, y) != (shift + (299 if key == 'basic_reference' else 372), 328):
++                        return original(pg, x, y, value, size, font)
++                    if style == 'absent':
++                        return
++                    if style == 'hidden_tail':
++                        # The final digit alone is non-painting. Keep the
++                        # native amount identical to the ordinary control.
++                        prefix, value = value[:-1], value[-1]
++                        if prefix:
++                            original(pg, x, y, prefix, size, font)
++                            x += f.fitz.get_text_length(prefix, fontname=font, fontsize=size)
++                    mode, fill, stroke = {
++                        'visible': (0, 1, 1), 'invisible': (3, 1, 1), 'clip_only': (7, 1, 1),
++                        'transparent': (0, 0, 1), 'hidden_tail': (3, 1, 1),
++                        'stroke_only': (1, 0, 1), 'either': (2, 0, 1)
++                    }[style]
++                    pg.insert_text((x, y), value, fontsize=size, fontname=font, render_mode=mode,
++                                   fill_opacity=fill, stroke_opacity=stroke)
++
++                with patch.object(f, '_put', side_effect=put):
++                    f._grid(page, shift, '架空甲' if not i else '架空乙')
++                    f._put(page, shift + 372, 328, '0', 9, 'helv')
++            with f._contents(doc) as path:
++                return extract(path, page_number=1+side), all_page_rows(path, target_year=2026)
++
++    def test_both_deductions_and_both_slips(self):
++        for key in ('basic_reference', 'income_adjustment'):
++            for side in (0, 1):
++                base, normal_rows = self.read(key, side, 'visible')
++                self.assertEqual(normal_rows[side]['STATUS'], 'PROVISIONAL')
++                self.assertEqual(normal_rows[side]['REFERENCE_LIMIT'], 34000)
++                self.assertEqual(base['fields'][key], 1040000 if key == 'basic_reference' else 0)
++                for style in ('invisible', 'clip_only', 'transparent', 'hidden_tail',
++                              'stroke_only', 'either', 'absent'):
++                    with self.subTest(key=key, side=side, style=style):
++                        actual, rows = self.read(key, side, style)
++                        self.assertEqual(rows[1-side], normal_rows[1-side])
++                        row = rows[side]
++                        self.assertEqual({k:v for k,v in actual['fields'].items() if k != key},
++                                         {k:v for k,v in base['fields'].items() if k != key})
++                        if style in ('stroke_only', 'either'):
++                            self.assertEqual(row, normal_rows[side])
++                            self.assertEqual(actual['fields'], base['fields'])
++                        elif style == 'absent':
++                            self.assertNotIn('INVALID_MULTIFORM_' + key, actual['warnings'])
++                            self.assertNotIn(key, actual['fields'])
++                            self.assertEqual(row['STATUS'], 'HOLD' if key == 'basic_reference' else 'PROVISIONAL')
++                        else:
++                            self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
++                            self.assertNotIn(key, actual['fields'])
++                            self.assertEqual((row['STATUS'], row['REFERENCE_LIMIT']), ('HOLD',''))

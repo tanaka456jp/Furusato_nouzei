@@ -1,0 +1,133 @@
+FFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=0, style='invisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=0, style='clip_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=0, style='transparent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=0, style='hidden_tail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=1, style='invisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=1, style='clip_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=1, style='transparent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='basic_reference', side=1, style='hidden_tail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_basic_reference' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=0, style='invisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=0, style='clip_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=0, style='transparent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=0, style='hidden_tail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=1, style='invisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=1, style='clip_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=1, style='transparent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+======================================================================
+FAIL: test_both_deductions_and_both_slips (test_two_up_deduction_paint.DeductionPaint.test_both_deductions_and_both_slips) (key='income_adjustment', side=1, style='hidden_tail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic-workspace>/b/tools/test_two_up_deduction_paint.py", line 72, in test_both_deductions_and_both_slips
+    self.assertIn('INVALID_MULTIFORM_' + key, actual['warnings'])
+AssertionError: 'INVALID_MULTIFORM_income_adjustment' not found in ['INCOMPLETE_OR_UNVERIFIED', 'MULTIPAGE_SELECTED_PAGE_REVIEW']
+
+----------------------------------------------------------------------
+Ran 1 test in 14.924s
+
+FAILED (failures=16)

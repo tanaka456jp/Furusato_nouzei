@@ -1,0 +1,44 @@
+{
+  "dedicated_source": "1e7e18c67b07b337bc297bafc5c9bb44c91fcbff",
+  "base_reader_blob": "5e7dead058ee74b12e39be45b26d6b5314940d81",
+  "candidate_reader_blob": "5a238cdbca43ad35f725d38b40de8f0eb16f7ef2",
+  "new_test_blob": "eac578a9976e30bc937e2d4b636a33d695ea2363",
+  "patch_sha256": "e60b6d95f0496c4240487a4ea55e1b39f01fc5a231623b5001c61d980c6fa82e",
+  "synthetic_only": true,
+  "pypdfium2": "5.13.0",
+  "pymupdf": "1.26.6",
+  "scope": "native two-up G46/G47 monetary text render mode or channel alpha; no final raster-visibility inference",
+  "baseline": {
+    "new_method": 1,
+    "incorrect_subtests": 16,
+    "hidden_basic": 1040000,
+    "hidden_adjustment": 0,
+    "affected_status": "PROVISIONAL",
+    "affected_reference": 34000
+  },
+  "candidate": {
+    "new_method": 1,
+    "controlled_pdf_cases": 32,
+    "incorrect_subtests": 0,
+    "affected_status": "HOLD",
+    "affected_reference": "",
+    "unaffected_full_batch_row_equals_visible_control": true,
+    "existing_g08_methods_pass": 2,
+    "existing_g46_two_up_methods_pass": 7,
+    "existing_g47_two_up_methods_pass": 4,
+    "focused_methods_total": 14
+  },
+  "commands": [
+    "cd tools && python -m unittest test_two_up_deduction_paint test_two_up_source_tax_paint",
+    "cd tools && python -m unittest discover -p 'test_native_*amount.py' -k two_up",
+    "cd tools && python -m unittest discover -p 'test_native_income_adjustment.py' -k two_up"
+  ],
+  "not_run": [
+    "Windows",
+    "Excel",
+    "private eleven-person acceptance",
+    "final tax-value verification",
+    "unrelated full test suite"
+  ],
+  "actions_started": 0
+}

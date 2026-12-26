@@ -401,6 +401,13 @@ def recalculate_file(source: Path, destination: Path):
                 fail("EDIT_NAME_TOO_LONG")
             if hex_name:
                 decode_name(hex_name)
+            # Import can emit an unread page with no name and no editor data.
+            # The edit wire does not retain its original reason. Preserve only
+            # the row and a generic HOLD; never infer identity, year or amounts.
+            # Nonempty or partial metadata still goes through full validation.
+            if not hex_name and all(record[key] == "" for key in EDIT_COLUMNS):
+                results.append(evaluated_row(page, "", None, None, None))
+                continue
             evidence, target_year = evidence_from_edit(record)
             total = None
             reason = "EDIT_INPUT_REVIEW_REQUIRED"

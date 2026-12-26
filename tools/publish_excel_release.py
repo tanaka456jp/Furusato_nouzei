@@ -11,7 +11,7 @@ from pathlib import Path
 from collect_reader_notices import NOTICE_LIMIT, NOTICE_NAME
 from record_ci_acceptance import digest_file
 from release_readiness import (
-    BRANCH, RELEASE_ARTIFACT, RELEASE_PR, RELEASE_ZIP, REPOSITORY, VERSION,
+    BRANCH, RELEASE_ARTIFACT, RELEASE_PR, RELEASE_ZIP, RELEASE_JOBS, REPOSITORY, VERSION,
     REQUIRED, SCHEMA, evaluate, read_evidence, require,
     validate_candidate_report, validate_github, valid_sha,
 )
@@ -134,12 +134,26 @@ def pull_verified_candidate(run_id, head, out):
     attempt = run.get("run_attempt")
     require(type(attempt) is int and attempt > 0, "INVALID_GITHUB_RUN_ATTEMPT")
     jobs = api(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+    require(isinstance(jobs, dict) and type(jobs.get("total_count")) is int
+            and jobs["total_count"] == len(RELEASE_JOBS)
+            and isinstance(jobs.get("jobs"), list)
+            and len(jobs["jobs"]) == jobs["total_count"],
+            "GITHUB_REQUIRED_FIVE_JOBS_PAGE_INCOMPLETE")
     success = validate_github(run, jobs["jobs"], head, run_id)
     name = f"{RELEASE_ARTIFACT}_{run_id}-{attempt}"
     artifacts = api(f"actions/runs/{run_id}/artifacts?per_page=100")
+    require(isinstance(artifacts, dict) and type(artifacts.get("total_count")) is int
+            and isinstance(artifacts.get("artifacts"), list)
+            and len(artifacts["artifacts"]) == artifacts["total_count"]
+            and all(isinstance(item, dict) for item in artifacts["artifacts"]),
+            "GITHUB_RUN_CANDIDATE_ARTIFACT_PAGE_INCOMPLETE")
     matches = [item for item in artifacts["artifacts"] if item.get("name") == name]
     require(len(matches) == 1 and matches[0].get("expired") is False
-            and (matches[0].get("workflow_run") or {}).get("head_sha") == head,
+            and isinstance(matches[0].get("workflow_run"), dict)
+            and type(matches[0]["workflow_run"].get("id")) is int
+            and matches[0]["workflow_run"]["id"] == run_id
+            and matches[0]["workflow_run"].get("head_sha") == head
+            and matches[0]["workflow_run"].get("head_branch") == BRANCH,
             "GITHUB_RUN_CANDIDATE_ARTIFACT_MISSING_OR_UNBOUND")
     require(not out.exists(), "RELEASE_OUTPUT_ALREADY_EXISTS")
     gh("run", "download", run_id, "--repo", REPOSITORY, "--name", name, "--dir", out)

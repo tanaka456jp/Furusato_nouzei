@@ -1,0 +1,19 @@
+{
+  "official_base": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "previous_detached": "b4c7ea20f2bde3f047fe71d00fa8dd213b122259",
+  "candidate": "fc26f05a695d243d57afef1617ba6769af5bf531",
+  "tree": "a1db065b1b2e67d752afe6c347aced638f16ba30",
+  "products": {
+    "tools/withholding_reader.py": "7ae65367d40878bdec951ddcb7e4b72793349b72",
+    "tools/test_native_life_box_integrity.py": "d0c82cb7f803b38221d5bdebfd09a05dbf6a92ba",
+    "tools/two_up_withholding.py": "5a238cdbca43ad35f725d38b40de8f0eb16f7ef2",
+    "tools/test_two_up_deduction_paint.py": "eac578a9976e30bc937e2d4b636a33d695ea2363",
+    "tools/batch_manual_edit.py": "c89338b3e24c23698d1efafcfc1123e506f439b4",
+    "tools/test_batch_unread_edit_placeholder.py": "1016a3f13abd0c85c6f78ba6a4c7dd9792f918fa",
+    "tools/release_readiness.py": "2d10ed2617283ad3f66911ef90a5b1ea9c5ba407",
+    "tools/publish_excel_release.py": "2dec1221429822627b1026099aca90ea61ecb06a",
+    "tools/test_automated_excel_release.py": "304a98d58564bdb378a575cbd643d0c8b647ca62"
+  },
+  "activation": false,
+  "regression": "RUNNING_NOT_YET_PASS"
+}
