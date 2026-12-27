@@ -1,0 +1,31 @@
+{
+  "scope": "offline optional paper evidence on synthetic files; publication never authorized",
+  "formal_sha": "df0bc065a0cbd90eeafa9fbc066583bf6b6eef85",
+  "dedicated_input_sha": "fd0551056cb1cf411bc920611f8b829ba6e51be7",
+  "paths": {
+    "prepare_official_excel_release.py": {
+      "base": "8946d23ac03fad91b4c0800418dcd31c9138c5f9",
+      "candidate": "150e2685a40ff7f22d6871abba991dab0cdc93ac"
+    },
+    "test_prepare_official_excel_release.py": {
+      "base": "d92edd82daa3fd07c4b47c61e3eb89d1265ab828",
+      "candidate": "a7cc78e8c3ace514ec66063020326e806c6d5f5b"
+    }
+  },
+  "results": {
+    "baseline_original": "6/6",
+    "baseline_with_regression": "3 subtest failures in 1 method of 8; 2 actual mismatched hashes when original valid replaced; original invalid refused but unnecessary second read",
+    "candidate": "8/8 (3 replacement subcases plus size 0,1,2,511999,512000,512001)",
+    "release_decision": "HOLD",
+    "real_printing": "NOT_RUN",
+    "excel_and_windows": "NOT_RUN",
+    "publication": "NOT_RUN",
+    "independent_review": "PENDING"
+  },
+  "limits": [
+    "Original signed authorship/identity not established.",
+    "No claim of atomic concurrent in-place writes or independent custody; only byte binding.",
+    "Verify and staging mocked in replacement test; existing stage test uses a temporary synthetic fixture.",
+    "Automated packaging route unaffected."
+  ]
+}

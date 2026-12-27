@@ -1,0 +1,11 @@
+test_failed_final_replace_preserves_preexisting_target_and_no_scratch (__main__.AtomicBridge.test_failed_final_replace_preserves_preexisting_target_and_no_scratch) ... ok
+test_incomplete_municipality_hint_is_omitted_without_leaking_raw_data (__main__.AtomicBridge.test_incomplete_municipality_hint_is_omitted_without_leaking_raw_data) ... ok
+test_invalid_automatic_reference_leaves_absent_target_absent (__main__.AtomicBridge.test_invalid_automatic_reference_leaves_absent_target_absent) ... ok
+test_late_metadata_failure_preserves_preexisting_target_and_no_scratch (__main__.AtomicBridge.test_late_metadata_failure_preserves_preexisting_target_and_no_scratch) ... ok
+test_success_retains_tsv_contract_and_replaces_target (__main__.AtomicBridge.test_success_retains_tsv_contract_and_replaces_target) ... ok
+test_sync_failure_does_not_publish_or_leave_staging_file (__main__.AtomicBridge.test_sync_failure_does_not_publish_or_leave_staging_file) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.012s
+
+OK

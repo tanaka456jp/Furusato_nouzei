@@ -66,3 +66,7 @@ class BatchFilingNote(unittest.TestCase):
                 r=csv.DictReader(t,delimiter="\t");actual=list(r)
                 self.assertFalse(any("FILING_REASON" in s or "FILING_NOTE" in s for s in r.fieldnames))
                 self.assertEqual([x["REASON"] for x in actual],["SOURCE_TAX_NOT_RECONCILED","AUTO_SOURCE_ASSUMPTION","AUTO_SOURCE_ASSUMPTION"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

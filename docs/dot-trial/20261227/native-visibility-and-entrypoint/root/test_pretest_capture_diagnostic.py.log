@@ -1,0 +1,11 @@
+test_cli_opt_in_and_default_exit_diverge (__main__.CaptureOnly.test_cli_opt_in_and_default_exit_diverge) ... ok
+test_completed_prechecks_not_a_report_or_acceptance (__main__.CaptureOnly.test_completed_prechecks_not_a_report_or_acceptance) ... ok
+test_observation_is_still_bound (__main__.CaptureOnly.test_observation_is_still_bound) ... ok
+test_readback_failure_can_report_upload_but_never_parity_witness (__main__.CaptureOnly.test_readback_failure_can_report_upload_but_never_parity_witness) ... ok
+test_rejects_downstream_started_with_missing_success (__main__.CaptureOnly.test_rejects_downstream_started_with_missing_success) ... ok
+test_requires_exact_unique_ordered_steps_and_pairs (__main__.CaptureOnly.test_requires_exact_unique_ordered_steps_and_pairs) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.154s
+
+OK

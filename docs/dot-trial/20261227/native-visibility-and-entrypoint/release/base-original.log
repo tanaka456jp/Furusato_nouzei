@@ -1,0 +1,11 @@
+test_bad_paper_rejected (__main__.OfficialStagingTest.test_bad_paper_rejected) ... ok
+test_claim_remains_hold (__main__.OfficialStagingTest.test_claim_remains_hold) ... ok
+test_paper_is_optional_for_offline_staging (__main__.OfficialStagingTest.test_paper_is_optional_for_offline_staging) ... ok
+test_private_staging_evidence_rejects_conflicting_json_keys (__main__.OfficialStagingTest.test_private_staging_evidence_rejects_conflicting_json_keys) ... ok
+test_staging_is_exact_and_cannot_publish (__main__.OfficialStagingTest.test_staging_is_exact_and_cannot_publish) ... ok
+test_unsigned_stage_uses_versioned_generic_paper_receipt (__main__.OfficialStagingTest.test_unsigned_stage_uses_versioned_generic_paper_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK

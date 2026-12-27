@@ -1,0 +1,7 @@
+test_no_new_high_income_or_r9_source_year_acceptance (__main__.ResidentBasicTierTests.test_no_new_high_income_or_r9_source_year_acceptance) ... ok
+test_resident_and_national_are_separate_at_each_inclusive_boundary (__main__.ResidentBasicTierTests.test_resident_and_national_are_separate_at_each_inclusive_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

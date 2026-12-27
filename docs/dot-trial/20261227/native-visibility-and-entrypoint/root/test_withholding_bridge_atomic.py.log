@@ -1,0 +1,19 @@
+test_failed_final_replace_preserves_preexisting_target_and_no_scratch (__main__.AtomicBridge.test_failed_final_replace_preserves_preexisting_target_and_no_scratch) ... ok
+test_invalid_automatic_reference_leaves_absent_target_absent (__main__.AtomicBridge.test_invalid_automatic_reference_leaves_absent_target_absent) ... ok
+test_late_metadata_failure_preserves_preexisting_target_and_no_scratch (__main__.AtomicBridge.test_late_metadata_failure_preserves_preexisting_target_and_no_scratch) ... FAIL
+test_success_retains_tsv_contract_and_replaces_target (__main__.AtomicBridge.test_success_retains_tsv_contract_and_replaces_target) ... ok
+test_sync_failure_does_not_publish_or_leave_staging_file (__main__.AtomicBridge.test_sync_failure_does_not_publish_or_leave_staging_file) ... ok
+
+======================================================================
+FAIL: test_late_metadata_failure_preserves_preexisting_target_and_no_scratch (__main__.AtomicBridge.test_late_metadata_failure_preserves_preexisting_target_and_no_scratch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[isolated-workspace]/furu-27-1235-root/candidate/tools/test_withholding_bridge_atomic.py", line 27, in test_late_metadata_failure_preserves_preexisting_target_and_no_scratch
+    with self.assertRaises(KeyError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: KeyError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+FAILED (failures=1)

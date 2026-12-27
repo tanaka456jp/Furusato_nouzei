@@ -97,3 +97,7 @@ class AtomicCliOutput(unittest.TestCase):
         self.assertTrue(out.startswith("READER_"))
         self.assertEqual(json.loads(self.output.read_text(encoding="utf-8"))["fields"]["salary_gross"], 5000000)
         self.assert_clean()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

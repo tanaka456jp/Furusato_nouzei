@@ -26,11 +26,18 @@ def digest(path):
             h.update(block)
     return h.hexdigest()
 
-def read_private(path):
+def read_private_bytes(path):
     path = Path(path)
-    if not path.is_file() or not 0 < path.stat().st_size <= 512000:
+    if not path.is_file():
         raise ValueError("INVALID_LOCAL_REVIEW_EVIDENCE")
-    return parse_evidence_json(path.read_text(encoding="utf-8-sig"))
+    with path.open("rb") as stream:
+        raw = stream.read(512000 + 1)
+    if not 0 < len(raw) <= 512000:
+        raise ValueError("INVALID_LOCAL_REVIEW_EVIDENCE")
+    return raw
+
+def read_private(path):
+    return parse_evidence_json(read_private_bytes(path).decode("utf-8-sig"))
 
 def check_paper(record, archive_sha, workbook_sha):
     if not isinstance(record, dict) or set(record) != PRINT_FIELDS:
@@ -132,13 +139,18 @@ def main():
     parser.add_argument("--run-id", required=True, type=int)
     a = parser.parse_args()
     try:
-        paper_file = Path(a.physical_paper_review) if a.physical_paper_review else None
+        # Verify and fingerprint the exact same bytes, even if the review is
+        # edited or replaced before staging. Never reopen the review for its hash.
+        paper = paper_digest = None
+        if a.physical_paper_review:
+            raw = read_private_bytes(a.physical_paper_review)
+            paper = parse_evidence_json(raw.decode("utf-8-sig"))
+            paper_digest = hashlib.sha256(raw).hexdigest()
         report = check_stage(
             a.head, a.run_id, a.version, Path(a.candidate), a.expected_sha256,
             read_private(a.ci_receipt), read_private(a.private_manifest),
             read_private(a.signature_evidence) if a.signature_evidence else None,
-            read_private(paper_file) if paper_file else None,
-            digest(paper_file) if paper_file else None,
+            paper, paper_digest,
         )
         stage(a.candidate, a.output_folder, a.version, report)
     except (ValueError, OSError, KeyError, json.JSONDecodeError) as error:

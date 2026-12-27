@@ -35,3 +35,7 @@ class ResidentBasicTierTests(unittest.TestCase):
             (dict(year=2027, salary_income=24_000_001), "UNAPPROVED_YEAR")):
             with self.assertRaisesRegex(ValueError, reason):
                 verified_family_deductions(social_insurance=0, **params)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

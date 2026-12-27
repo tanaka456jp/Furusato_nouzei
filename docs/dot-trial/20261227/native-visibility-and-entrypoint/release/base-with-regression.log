@@ -1,0 +1,46 @@
+test_bad_paper_rejected (__main__.OfficialStagingTest.test_bad_paper_rejected) ... ok
+test_claim_remains_hold (__main__.OfficialStagingTest.test_claim_remains_hold) ... ok
+test_paper_is_optional_for_offline_staging (__main__.OfficialStagingTest.test_paper_is_optional_for_offline_staging) ... ok
+test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) ... 
+  test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=True, next_ok=True) ... FAIL
+  test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=True, next_ok=False) ... FAIL
+  test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=False, next_ok=True) ... FAIL
+test_private_review_snapshot_size_limits (__main__.OfficialStagingTest.test_private_review_snapshot_size_limits) ... ok
+test_private_staging_evidence_rejects_conflicting_json_keys (__main__.OfficialStagingTest.test_private_staging_evidence_rejects_conflicting_json_keys) ... ok
+test_staging_is_exact_and_cannot_publish (__main__.OfficialStagingTest.test_staging_is_exact_and_cannot_publish) ... ok
+test_unsigned_stage_uses_versioned_generic_paper_receipt (__main__.OfficialStagingTest.test_unsigned_stage_uses_versioned_generic_paper_receipt) ... ok
+
+======================================================================
+FAIL: test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=True, next_ok=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[isolated-workspace]/furu-27-1235-c/base/tools/test_prepare_official_excel_release.py", line 153, in test_paper_record_hash_is_bound_to_bytes_actually_checked
+    self.assertEqual(report["print_report_sha256"],
+AssertionError: '74a5cb2fa79ee9c817c74979da57fe6a6a3d1edff7e06f3fc7a769b22319ff22' != '8e28afb0b467571d74c3b7b6fe51ef1cb00b9679e1035606a360a0af490d6858'
+- 74a5cb2fa79ee9c817c74979da57fe6a6a3d1edff7e06f3fc7a769b22319ff22
++ 8e28afb0b467571d74c3b7b6fe51ef1cb00b9679e1035606a360a0af490d6858
+
+
+======================================================================
+FAIL: test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=True, next_ok=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[isolated-workspace]/furu-27-1235-c/base/tools/test_prepare_official_excel_release.py", line 153, in test_paper_record_hash_is_bound_to_bytes_actually_checked
+    self.assertEqual(report["print_report_sha256"],
+AssertionError: 'e5c918e76cfac96cdae0cb18abefd4cd952b4a0e33dbe5b744495f28c6444a6c' != '8e28afb0b467571d74c3b7b6fe51ef1cb00b9679e1035606a360a0af490d6858'
+- e5c918e76cfac96cdae0cb18abefd4cd952b4a0e33dbe5b744495f28c6444a6c
++ 8e28afb0b467571d74c3b7b6fe51ef1cb00b9679e1035606a360a0af490d6858
+
+
+======================================================================
+FAIL: test_paper_record_hash_is_bound_to_bytes_actually_checked (__main__.OfficialStagingTest.test_paper_record_hash_is_bound_to_bytes_actually_checked) (original_ok=False, next_ok=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[isolated-workspace]/furu-27-1235-c/base/tools/test_prepare_official_excel_release.py", line 159, in test_paper_record_hash_is_bound_to_bytes_actually_checked
+    self.assertEqual(len(reads), 1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.016s
+
+FAILED (failures=3)

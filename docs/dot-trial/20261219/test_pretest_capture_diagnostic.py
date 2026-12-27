@@ -76,3 +76,7 @@ class CaptureOnly(unittest.TestCase):
             self.assertEqual((default.returncode,default.stdout),(2,""))
             self.assertEqual((diagnostic.returncode,diagnostic.stderr),(0,""))
             self.assertEqual(json.loads(diagnostic.stdout)["classification"],"CAPTURE_STEP_DIAGNOSTIC_ONLY")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

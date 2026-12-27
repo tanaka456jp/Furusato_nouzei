@@ -93,6 +93,88 @@ class OfficialStagingTest(unittest.TestCase):
                 check_stage("a" * 40, 123, "v4.18.36", Path("synthetic.zip"),
                             "a" * 64, {}, {}, None, paper=make_paper(), paper_digest="bad")
 
+    def test_paper_record_hash_is_bound_to_bytes_actually_checked(self):
+        import contextlib
+        import io
+        import json
+        import sys
+        from prepare_official_excel_release import main
+
+        preflight = {"candidate_archive_sha256": "a" * 64,
+                     "candidate_workbook_sha256": "b" * 64,
+                     "candidate_reader_sha256": "c" * 64, "private_review_records": 5}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            paper = root / "paper.json"
+            other = root / "synthetic.json"
+            other.write_text("{}", encoding="utf-8")
+            argv = ["stage", "--head", "a" * 40, "--version", "v4.18.36",
+                    "--run-id", "123", "--expected-sha256", "a" * 64,
+                    "--candidate", str(root / "synthetic.zip"),
+                    "--ci-receipt", str(other), "--private-manifest", str(other),
+                    "--output-folder", str(root / "never-created"),
+                    "--physical-paper-review", str(paper)]
+            for original_ok, next_ok in ((True, True), (True, False), (False, True)):
+                with self.subTest(original_ok=original_ok, next_ok=next_ok):
+                    initial = dict(make_paper(), paper_physically_observed=original_ok)
+                    # Hash the actual representation, not a JSON reserialization.
+                    first_bytes = (json.dumps(initial, indent=2).replace("\n", "\r\n")
+                                   + "\r\n").encode("utf-8-sig")
+                    paper.write_bytes(first_bytes)
+                    replacement = root / "next-review.json"
+                    replacement.write_text(json.dumps(dict(make_paper(),
+                        paper_physically_observed=next_ok)), encoding="utf-8")
+                    ordinary_open = Path.open
+                    reads = []
+
+                    def marked_open(path, *args, **kwargs):
+                        stream = ordinary_open(path, *args, **kwargs)
+                        if path != paper:
+                            return stream
+                        reads.append(path)
+                        if len(reads) != 1:
+                            return stream
+
+                        @contextlib.contextmanager
+                        def save_other_revision_after_read():
+                            with stream as opened:
+                                yield opened
+                            replacement.replace(paper)
+                        return save_other_revision_after_read()
+
+                    with patch.object(Path, "open", marked_open), patch.object(sys, "argv", argv), \
+                         patch("prepare_official_excel_release.verify", return_value=preflight), \
+                         patch("prepare_official_excel_release.stage") as staging, \
+                         contextlib.redirect_stdout(io.StringIO()):
+                        rc = main()
+                    if original_ok:
+                        self.assertEqual(rc, 0)
+                        report = staging.call_args.args[-1]
+                        self.assertEqual(report["print_report_sha256"],
+                                         hashlib.sha256(first_bytes).hexdigest())
+                        self.assertEqual(report["release_decision"], "HOLD")
+                    else:
+                        self.assertEqual(rc, 2)
+                        staging.assert_not_called()
+                    self.assertEqual(len(reads), 1)
+                    self.assertNotEqual(paper.read_bytes(), first_bytes)
+                    self.assertFalse((root / "never-created").exists())
+
+    def test_private_review_snapshot_size_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "synthetic-review.json"
+            for size in (0, 1, 2, 511999, 512000, 512001):
+                with self.subTest(size=size):
+                    source.write_bytes(b"{}"[:size] + b" " * max(0, size-2))
+                    if size == 0 or size > 512000:
+                        with self.assertRaisesRegex(ValueError, "INVALID_LOCAL_REVIEW_EVIDENCE"):
+                            read_private(source)
+                    elif size == 1:
+                        with self.assertRaises(ValueError):
+                            read_private(source)
+                    else:
+                        self.assertEqual(read_private(source), {})
+
     def test_staging_is_exact_and_cannot_publish(self):
         with tempfile.TemporaryDirectory() as d:
             original = Path(d) / "sample.bin"
