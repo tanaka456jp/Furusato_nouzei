@@ -1,0 +1,135 @@
+{
+ "G46/0/ordinary": [
+  1040000,
+  1040000,
+  17
+ ],
+ "G46/0/partial_text": [
+  null,
+  1040000,
+  1
+ ],
+ "G46/0/partial_rect": [
+  null,
+  1040000,
+  10
+ ],
+ "G46/0/clip_text": [
+  null,
+  1040000,
+  0
+ ],
+ "G46/1/ordinary": [
+  1040000,
+  1040000,
+  16
+ ],
+ "G46/1/partial_text": [
+  null,
+  1040000,
+  0
+ ],
+ "G46/1/partial_rect": [
+  null,
+  1040000,
+  7
+ ],
+ "G46/1/clip_text": [
+  null,
+  1040000,
+  0
+ ],
+ "G47/0/ordinary": [
+  0,
+  0,
+  9
+ ],
+ "G47/0/partial_text": [
+  null,
+  0,
+  2
+ ],
+ "G47/0/partial_rect": [
+  null,
+  0,
+  9
+ ],
+ "G47/0/clip_text": [
+  null,
+  0,
+  0
+ ],
+ "G47/1/ordinary": [
+  0,
+  0,
+  11
+ ],
+ "G47/1/partial_text": [
+  null,
+  0,
+  2
+ ],
+ "G47/1/partial_rect": [
+  null,
+  0,
+  11
+ ],
+ "G47/1/clip_text": [
+  null,
+  0,
+  0
+ ],
+ "G08/0/ordinary": [
+  41300,
+  41300,
+  27
+ ],
+ "G08/0/partial_text": [
+  null,
+  41300,
+  3
+ ],
+ "G08/0/partial_rect": [
+  null,
+  41300,
+  18
+ ],
+ "G08/0/clip_text": [
+  null,
+  41300,
+  0
+ ],
+ "G08/1/ordinary": [
+  41300,
+  41300,
+  25
+ ],
+ "G08/1/partial_text": [
+  null,
+  41300,
+  3
+ ],
+ "G08/1/partial_rect": [
+  null,
+  41300,
+  16
+ ],
+ "G08/1/clip_text": [
+  null,
+  41300,
+  0
+ ],
+ "FAULT=disable_denied": [
+  null,
+  null,
+  17
+ ],
+ "FAULT=restore_denied": "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+ "FAULT=stale_restore_returned_ok": "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+ "FAULT=restore_raises": "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+ "FAULT=exception_during_render": [
+  1040000,
+  1040000,
+  17
+ ]
+}

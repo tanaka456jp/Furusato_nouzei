@@ -1,0 +1,8 @@
+{
+ "expectation": "missing-owner requires unique plain black source; native reflects the unchanged source-paint-only prior behavior, not rendered visibility",
+ "by_mode": {
+  "missing": 114,
+  "native": 30
+ },
+ "deviations": []
+}

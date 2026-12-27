@@ -1,0 +1,61 @@
+"""Independent native PDF source tests. All fabricated, no customer input. Usage: PYTHONPATH=<candidate/tools> python review.py."""
+from unittest.mock import patch
+from contextlib import nullcontext
+import fitz,pypdfium2 as pi,pypdfium2.raw as raw
+from test_native_personal_relief import NativePersonalReliefMarks
+from withholding_reader import extract
+import json,collections,sys
+f=NativePersonalReliefMarks()
+f.setUpClass()
+fields={'G46':('basic_reference',299,328,'1040000'), 'G47':('income_adjustment',372,328,'0'), 'G08':('income_tax_withheld',355,121,'41300')}
+conditions=['ordinary','invisible','clip_only','alpha_zero','gray','stroke_only','fillstroke','double','other_value','hidden_with_near_amount','sibling_only','two_sources','fullwidth','overlap_path','clip_rect','clip_text','annot','mark','edge']
+def analyze(g,side,style,missing):
+    name,x,y,v=fields[g]
+    with fitz.open() as doc:
+        p=doc.new_page(width=841.89,height=595.28)
+        for i,s in enumerate((0.,418.145)):
+            put=f._put
+            def intercept(page,xx,yy,value,sz,fn):
+                if i!=side or (xx,yy)!=(x+s,y):
+                    return put(page,xx,yy,value,sz,fn)
+                def add(val=value,dx=0,dy=0,**kwargs):
+                    p.insert_text((xx+dx,yy+dy),val,fontsize=sz,fontname='helv',**kwargs)
+                if style=='ordinary': add()
+                elif style=='invisible': add(render_mode=3)
+                elif style=='clip_only': add(render_mode=7)
+                elif style=='alpha_zero': add(fill_opacity=0)
+                elif style=='gray': add(fill=(0.8,))
+                elif style=='stroke_only': add(render_mode=1)
+                elif style=='fillstroke': add(render_mode=2)
+                elif style=='double': add();add(render_mode=3)
+                elif style=='other_value': add();add('3',dx=.6,render_mode=3)
+                elif style=='hidden_with_near_amount': add(render_mode=3);add(dx=0,dy=13)
+                elif style=='sibling_only': add(render_mode=3)
+                elif style=='two_sources': add(val=value[:1]);add(val=value[1:],dx=fitz.get_text_length(value[:1],fontname='helv',fontsize=sz)) if len(value)>1 else add(val='0',dx=7)
+                elif style=='fullwidth': put(page,xx,yy,''.join(chr(ord(c)+0xfee0) for c in value),sz,'japan')
+                elif style=='overlap_path': add();p.draw_rect(fitz.Rect(xx,yy-sz,xx+sz,yy), color=None,fill=(1,))
+                elif style=='clip_rect':
+                    add(); ref=p.get_contents()[-1]; stream=doc.xref_stream(ref);doc.update_stream(ref,b'q 5 5 5 5 re W n\n'+stream+b'\nQ\n')
+                elif style=='clip_text':
+                    add();ref=p.get_contents()[-1];st=doc.xref_stream(ref);doc.update_stream(ref,b'q BT /helv 6 Tf 1 0 0 1 23 30 Tm 7 Tr (Z) Tj ET\n'+st.replace(b'BT',b'BT 0 Tr',1)+b'\nQ\n')
+                elif style=='annot': add();p.add_rect_annot(fitz.Rect(xx,yy-sz,xx+5,yy))
+                elif style=='mark': add();ref=p.get_contents()[-1];st=doc.xref_stream(ref);doc.update_stream(ref,b'/Tag BMC\n'+st+b'\nEMC')
+                elif style=='edge': add(dx=-11 if g=='G46' else -85)
+            with patch.object(f,'_put',side_effect=intercept):
+                f._grid(p,s,'架空甲' if i==0 else '架空乙')
+                f._put(p,s+372,328,'0',9,'helv')
+        with patch.object(raw,'FPDFText_GetTextObject',None) if missing else nullcontext():
+            with f._contents(doc) as path:
+                rs=[extract(path,page_number=i+1) for i in (0,1)]
+            # count actual visual dark pixels in target neighborhood only; independent renderer.
+            xx=x+(418.145 if side else 0.); pix=p.get_pixmap(clip=fitz.Rect(xx,y-8,xx+12,y+.1),colorspace=fitz.csGRAY,alpha=False)
+            dark=sum(c<128 for c in pix.samples)
+            return [rs[side]['fields'].get(name),rs[1-side]['fields'].get(name),dark]
+if __name__=='__main__':
+    data={}
+    for g in fields:
+        for side in (0,1):
+            for style in conditions:
+                for missing in ([True,False] if style in ('ordinary','invisible','clip_rect','clip_text','stroke_only') else [True]):
+                    data[f'{g}:{side}:{style}:{"missing" if missing else "native"}']=analyze(g,side,style,missing)
+    print(json.dumps(data,ensure_ascii=False,indent=1))

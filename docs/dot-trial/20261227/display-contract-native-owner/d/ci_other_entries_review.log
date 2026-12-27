@@ -1,0 +1,6 @@
+test_native_income_adjustment old d2e09305fe7b3776a980d6fa1c076d78cc161c81 new b10d5b8ac739413ccf338d01b547c44a1014dca8 original lines 323 unchanged bytes 18983 normal 19 direct 19 unique 19
+test_source_basic_reference old f5dd676a15a58393e9c7890030419b3120b0f5e6 new 25de2c75a840eb9ff6c08835adf5bb80dcd2cdf9 original lines 119 unchanged bytes 7338 normal 6 direct 6 unique 6
+test_native_amount_unavailable old 0239051a89d95e9518bb1aee5ef92d2fd0a7a038 new 6012a83ad4a71355e037cb5e4f2f15a6f8bedfc4 original lines 139 unchanged bytes 7238 normal 7 direct 7 unique 7
+newly reviewed 32 original test IDs: 32
+including previously reviewed direct 19 original +4 new: 55
+this collector did not run test methods

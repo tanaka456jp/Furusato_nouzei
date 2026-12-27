@@ -1,0 +1,6 @@
+previous full 321 lines byte-identical: 18400
+normal import existing test methods: 19
+normal import additional separate test methods: 4
+direct unittest.main collects: 23
+unique direct IDs: 23
+test execution by this collector: NONE

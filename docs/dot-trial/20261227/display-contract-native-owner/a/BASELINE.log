@@ -1,0 +1,14 @@
+test_missing_native_identity_holds_only_adjacent_ambiguous_boundary (test_native_basic_amount.NativeBasicAmount.test_missing_native_identity_holds_only_adjacent_ambiguous_boundary) ... FAIL
+
+======================================================================
+FAIL: test_missing_native_identity_holds_only_adjacent_ambiguous_boundary (test_native_basic_amount.NativeBasicAmount.test_missing_native_identity_holds_only_adjacent_ambiguous_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<workspace>/furu-20261227-1135/a/tools/test_native_basic_amount.py", line 294, in test_missing_native_identity_holds_only_adjacent_ambiguous_boundary
+    self.assertEqual(rs[1]["fields"].get("basic_reference"),1040000)
+AssertionError: None != 1040000
+
+----------------------------------------------------------------------
+Ran 1 test in 0.630s
+
+FAILED (failures=1)

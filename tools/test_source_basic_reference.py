@@ -117,3 +117,9 @@ class BasicReferenceTests(unittest.TestCase):
                     else:
                         self.assertEqual(actual["status"], "AUTO_REFERENCE")
                         self.assertEqual(actual["report_trace"]["R_SOURCE_BASIC"], expected)
+
+
+if __name__ == "__main__":
+    import unittest
+
+    unittest.main()

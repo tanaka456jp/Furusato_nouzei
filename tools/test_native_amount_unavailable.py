@@ -137,3 +137,9 @@ class NativeMissingAmountGlyph(unittest.TestCase):
             self.normal(pairs[1-side])
             for result in self.spread(side, (299, 340), size=8, form_scale=0.5):
                 self.normal(result)
+
+
+if __name__ == "__main__":
+    import unittest
+
+    unittest.main()

@@ -1,0 +1,54 @@
+"""Two synthetic slips only. Run with tools on PYTHONPATH, on Linux.
+Source target uses normal black type; standard text clipping state makes ink disappear.
+The opposite person's independently visible single black object remains unaffected.
+"""
+from unittest import TestCase,main
+from unittest.mock import patch
+import fitz, pypdfium2 as pdfium,pypdfium2.raw as raw
+from withholding_reader import extract
+from bulk_salary_only import all_page_rows
+import test_native_personal_relief as native_fixtures
+class IndependentTextClip(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.f=native_fixtures.NativePersonalReliefMarks(); cls.f.setUpClass()
+
+    def evidence(self,side,clip):
+        f=self.f
+        with fitz.open() as doc:
+            page=doc.new_page(width=841.89,height=595.28)
+            for person,shift in enumerate((0.,418.145)):
+                ordinary=f._put
+                def writer(pg,x,y,text,size,font):
+                    ordinary(pg,x,y,text,size,font)
+                    if not clip or person!=side or (x,y)!=(299+shift,328): return
+                    ref=pg.get_contents()[-1]; st=doc.xref_stream(ref)
+                    self.assertEqual(st.count(b'BT'),1)
+                    doc.update_stream(ref,b'q BT /helv 6 Tf 1 0 0 1 23 30 Tm 7 Tr (Z) Tj ET\n'+st.replace(b'BT',b'BT 0 Tr',1)+b'\nQ\n')
+                with patch.object(f,'_put',side_effect=writer):
+                    f._grid(page,shift,'架空甲' if person==0 else '架空乙');f._put(page,372+shift,328,'0',9,'helv')
+            shift=(0.,418.145)[side]
+            region=fitz.Rect(299+shift,320,334+shift,329)
+            image=page.get_pixmap(clip=region,matrix=fitz.Matrix(3,3),colorspace=fitz.csGRAY,alpha=False)
+            n_mupdf=sum(c<128 for c in image.samples)
+            with pdfium.PdfDocument(doc.tobytes()) as d:
+                p=d[0]; bmp=p.render(scale=3)
+                try:
+                    with bmp.to_pil() as im, im.crop(tuple(round(v*3) for v in region)) as roi, roi.convert('L') as gray:
+                        n_pdfium=sum(gray.histogram()[:128])
+                finally: bmp.close();p.close()
+            with patch.object(raw,'FPDFText_GetTextObject',None), f._contents(doc) as path:
+                r=[extract(path,page_number=i+1) for i in (0,1)]; b=all_page_rows(path,target_year=2026)
+            return n_mupdf,n_pdfium,r,b
+
+    def test_missing_owner_two_up_text_clip(self):
+        for side in (0,1):
+            for clip in (False,True):
+                with self.subTest(side=side,clip=clip):
+                    mu,pdf,r,b=self.evidence(side,clip)
+                    self.assertEqual((mu==0,pdf==0),(clip,clip))
+                    self.assertEqual(r[1-side]['fields'].get('basic_reference'),1040000)
+                    self.assertEqual((b[1-side]['STATUS'],b[1-side]['REFERENCE_LIMIT']),('PROVISIONAL',34000))
+                    self.assertEqual(r[side]['fields'].get('basic_reference'),None if clip else 1040000)
+                    self.assertEqual((b[side]['STATUS'],b[side]['REFERENCE_LIMIT']),('HOLD','') if clip else ('PROVISIONAL',34000))
+if __name__=='__main__': main()

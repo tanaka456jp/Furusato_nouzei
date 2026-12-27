@@ -321,3 +321,9 @@ class NativeIncomeAdjustment(TestCase):
                 self.assert_healthy(reports[1-i],rows[1-i],0)
         self.assert_healthy(*self.single(remarks=((50,222,"（摘要）"),
                              (50,239,"公的年金等に係る雑所得：０．００万円。"))))
+
+
+if __name__ == "__main__":
+    import unittest
+
+    unittest.main()

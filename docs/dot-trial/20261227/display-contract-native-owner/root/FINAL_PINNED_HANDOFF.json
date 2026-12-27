@@ -1,0 +1,73 @@
+{
+  "fixed": "df0bc065a0cbd90eeafa9fbc066583bf6b6eef85",
+  "tree": "c3a1e7af25166c61531e40d517e588daea566520",
+  "prior": "5387a3109f7b405e2ab501fa09e9c866c947f178",
+  "minimal_display": "fc943792f47fbb4c7a668682133383ac152d11f3",
+  "new_paths": [
+    {
+      "path": "tools/probe_display_layout.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7205249262dc5d7e0220b7a81b0b09b435bd334d"
+    },
+    {
+      "path": "tools/verify_release_display_matrix.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69e35fece159ee2a7ba2556d5056f3ea1d1cef8d"
+    },
+    {
+      "path": "tools/test_release_display_matrix.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d4d47e82ac832c8ca13bd530f0cfaf5394fb345"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66ca64e5aa703f098db954010c9f094f401ee038"
+    },
+    {
+      "path": "tools/test_two_up_amount_owner_fallback.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61e170db7a8021976bcb8eb4daa543452c870fdd"
+    },
+    {
+      "path": "tools/test_native_basic_amount.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e0bacd89a1c1934b3b74decb85c9c9369f83e9e"
+    },
+    {
+      "path": "tools/test_native_income_adjustment.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b10d5b8ac739413ccf338d01b547c44a1014dca8"
+    },
+    {
+      "path": "tools/test_source_basic_reference.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25de2c75a840eb9ff6c08835adf5bb80dcd2cdf9"
+    },
+    {
+      "path": "tools/test_native_amount_unavailable.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6012a83ad4a71355e037cb5e4f2f15a6f8bedfc4"
+    }
+  ],
+  "direct_linux": {
+    "methods": 55,
+    "passed": 55,
+    "commands": 4,
+    "all_exit": 0
+  },
+  "independent": "LIMITED_REVIEWED",
+  "actual_native_windows": "NOT_RUN",
+  "actual_11": "NOT_RUN",
+  "release": "HOLD",
+  "authority": "NONE"
+}

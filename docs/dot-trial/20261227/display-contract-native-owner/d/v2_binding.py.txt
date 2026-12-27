@@ -1,0 +1,55 @@
+"""Unmocked actual on-disk synthetic PDF, missing char identity API only. Audit exact fallback ROI, switches, each condition; reopened file remains bitwise identical."""
+import json,hashlib,tempfile
+from pathlib import Path
+from ctypes import cast,c_void_p
+from unittest.mock import patch
+from contextlib import ExitStack
+from collections import Counter,defaultdict
+import fitz,pypdfium2 as pi,pypdfium2.raw as raw
+import test_native_personal_relief as nf, two_up_withholding as t
+from withholding_reader import extract
+def run():
+ f=nf.NativePersonalReliefMarks(); f.setUpClass()
+ res={}
+ with tempfile.TemporaryDirectory() as td:
+  path=Path(td)/'only-fabricated.pdf'
+  with fitz.open() as doc:
+   p=doc.new_page(width=841.89,height=595.28)
+   for i,s in enumerate((0,418.145)):
+    f._grid(p,s,'架空甲' if i==0 else '架空乙')
+    f._put(p,s+372,328,'0',9,'helv')
+   doc.save(path)
+  initial=hashlib.sha256(path.read_bytes()).hexdigest()
+  for mode in ('healthy','off_render_exception','on_restore_exception','on_restore_false','after_restore_different_pixels'):
+   records=[]; log=[None]; outputs=[]
+   rend=pi.PdfPage.render; setter=raw.FPDFPageObj_SetIsActive; witness=t._actual_amount_ink
+   def render(*a,**k):
+    if log[0] is None:return rend(*a,**k)
+    stage=len(log[0]['renders'])+1
+    if mode=='off_render_exception' and stage==2 and len(records)==1:raise RuntimeError('D_OFF_RENDER')
+    bmp=rend(*a,**k);log[0]['renders'].append((bmp.width,bmp.height))
+    if mode=='after_restore_different_pixels' and len(records)==1 and stage==3:
+     bmp.fill_rect(0xffffffff,0,0,bmp.width,bmp.height)
+    return bmp
+   def change(ob,val):
+    assert log[0] is not None;log[0]['switch'].append(val)
+    if val and len(records)==1 and mode=='on_restore_exception': raise RuntimeError('D_RESTORE')
+    if val and len(records)==1 and mode=='on_restore_false': return 0
+    return setter(ob,val)
+   def inside(page,ob,boxes,r):
+    row={'switch':[],'renders':[]};records.append(row);log[0]=row
+    try:return witness(page,ob,boxes,r)
+    finally:log[0]=None
+   with ExitStack() as stack:
+    stack.enter_context(patch.object(t,'_actual_amount_ink',inside));stack.enter_context(patch.object(raw,'FPDFText_GetTextObject',None));stack.enter_context(patch.object(pi.PdfPage,'render',render));stack.enter_context(patch.object(raw,'FPDFPageObj_SetIsActive',change))
+    for i in (1,2):
+     try:
+      a=extract(path,page_number=i)['fields'];outputs.append({k:a.get(k) for k in ['basic_reference','income_adjustment','income_tax_withheld']})
+     except Exception as e:outputs.append(f'{type(e).__name__}:{str(e)}')
+   sizes=[size for row in records for size in row['renders']]
+   assert all(w<=360 and h<=64 for w,h in sizes)
+   res[mode]={'rows':outputs,'renders':len(sizes),'extents':sorted(set(sizes)),'switches':[row['switch'] for row in records],'source_bytes_unchanged':hashlib.sha256(path.read_bytes()).hexdigest()==initial}
+   assert res[mode]['source_bytes_unchanged']
+   res[mode]['source_sha256']=initial
+ return res
+print(json.dumps(run(),indent=1))

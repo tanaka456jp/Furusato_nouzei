@@ -1,0 +1,46 @@
+"""Supplemental partially clipped real PDF and transient in-memory write/restore boundaries."""
+import inspect, json
+from unittest.mock import patch
+import review
+from pypdfium2 import raw
+src=inspect.getsource(review.analyze)
+src=src.replace("elif style=='clip_text':",'''elif style=='partial_text':
+                    add();ref=p.get_contents()[-1]; st=doc.xref_stream(ref)
+                    # Small number of printed pixels should remain (H spans first digits only).
+                    q=('q BT /helv 13 Tf 1 0 0 1 '+str(xx)+' '+str(page.rect.height-yy-1)+' Tm 7 Tr (H) Tj ET\\n').encode('ascii')
+                    doc.update_stream(ref,q+st.replace(b'BT',b'BT 0 Tr',1)+b'\\nQ\\n')
+                elif style=='partial_rect':
+                    add();ref=p.get_contents()[-1]; st=doc.xref_stream(ref)
+                    q=('q '+str(xx)+' '+str(page.rect.height-yy)+' 7 9 re W n\\n').encode('ascii')
+                    doc.update_stream(ref,q+st+b'\\nQ\\n')
+                elif style=='clip_text':''').replace("page.rect.height-yy","p.rect.height-yy")
+ns=dict(vars(review));exec(src,ns)
+obs={}
+for g in ['G46','G47','G08']:
+ for side in (0,1):
+  for mode in ('ordinary','partial_text','partial_rect','clip_text'):
+   obs[f'{g}/{side}/{mode}']=ns['analyze'](g,side,mode,True)
+for outcome in ['disable_denied','restore_denied','stale_restore_returned_ok','restore_raises','exception_during_render']:
+ real=raw.FPDFPageObj_SetIsActive
+ def setter(obj,state):
+  if outcome=='disable_denied' and not state: return False
+  if outcome=='restore_denied' and state: return False
+  if outcome=='restore_raises' and state: raise RuntimeError('SYNTHETIC_RESTORE_EXCEPTION')
+  if outcome=='stale_restore_returned_ok' and state: return True
+  return real(obj,state)
+ try:
+  if outcome=='exception_during_render':
+   ori=review.pi.PdfPage.render
+   n=[0]
+   def renderer(*a,**kw):
+    n[0]+=1
+    if n[0]==2: raise ValueError('SYNTHETIC_CONTROL')
+    return ori(*a,**kw)
+   with patch.object(review.pi.PdfPage,'render',renderer):
+    o=ns['analyze']('G46',0,'ordinary',True)
+  else:
+   with patch.object(raw,'FPDFPageObj_SetIsActive',setter):
+    o=ns['analyze']('G46',0,'ordinary',True)
+ except Exception as e: o=f'{type(e).__name__}:{e}'
+ obs['FAULT='+outcome]=o
+print(json.dumps(obs,indent=1))

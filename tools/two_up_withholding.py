@@ -74,11 +74,137 @@ def _amount_glyph_can_paint(text_page, index, raw):
         return False
 
 
+class _WitnessRestoreError(ValueError):
+    """Discard this in-memory page rather than reading from a failed knockout."""
+
+
+def _actual_amount_ink(page, owner, boxes, raw):
+    """Bounded, same-page glyph contribution; never save the temporary PDF state."""
+    from ctypes import byref, c_int
+    scale = 4
+    w, h = page.get_size()
+    if (not (abs(w-841.89) <= 2 and abs(h-595.28) <= 2) or page.get_rotation() != 0
+            or any(abs(a-b) > .01 for a,b in zip(page.get_bbox(), (0,0,w,h)))):
+        return False
+    W, H = math.ceil(w*scale), math.ceil(h*scale)
+    rects = [(math.floor(l*W/w), math.floor((h-t)*H/h),
+              math.ceil(r*W/w), math.ceil((h-b)*H/h)) for l,b,r,t in boxes]
+    x0, y0 = min(b[0] for b in rects)-1, min(b[1] for b in rects)-1
+    x1, y1 = max(b[2] for b in rects)+1, max(b[3] for b in rects)+1
+    if (not 0 <= x0 < x1 <= W or not 0 <= y0 < y1 <= H
+            or x1-x0 > 360 or y1-y0 > 64):
+        return False
+    def render():
+        bmp = page.render(scale=scale, crop=(x0/scale,(H-y1)/scale,(W-x1)/scale,y0/scale),
+                          grayscale=True, may_draw_forms=False)
+        try:
+            if (bmp.width,bmp.height)!=(x1-x0,y1-y0):
+                raise ValueError("UNEXPECTED_AMOUNT_CROP")
+            with bmp.to_pil() as image:
+                if image.mode != "L":
+                    raise ValueError("UNEXPECTED_AMOUNT_BITMAP")
+                return image.tobytes()
+        finally:
+            bmp.close()
+    def state(wanted):
+        v = c_int()
+        return bool(raw.FPDFPageObj_GetIsActive(owner, byref(v))) and bool(v.value) == wanted
+    if not state(True):
+        return False
+    on = render()
+    try:
+        if not raw.FPDFPageObj_SetIsActive(owner, False) or not state(False):
+            return False
+        off = render()
+    finally:
+        try:
+            restored = raw.FPDFPageObj_SetIsActive(owner, True) and state(True) and render() == on
+        except Exception as exc:
+            raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED") from exc
+        if not restored:
+            raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED")
+    # Unique source, paint state, complete text and bounds are checked first.
+    # Here each glyph must make dark ink of its own, on a clear background;
+    # neighbours, a few isolated specks or an all-white render cannot qualify.
+    for left,top,right,bottom in rects:
+        xs, ys = [], []
+        for y in range(top,bottom):
+            for x in range(left,right):
+                i = (y-y0)*(x1-x0)+(x-x0)
+                if off[i] < 245:
+                    return False
+                if on[i] < 60 and off[i]-on[i] >= 180:
+                    xs.append(x); ys.append(y)
+        if (len(xs)<3 or (max(xs)-min(xs)+1)<.6*(right-left)
+                or (max(ys)-min(ys)+1)<.6*(bottom-top)):
+            return False
+    return True
+
+
+def _plain_amount_without_char_owner(tp, glyphs, x0, x1, raw):
+    """Compatibility path for PDFium without the char-to-object API.
+
+    Accept only a whole ASCII amount, independently matched to one plain
+    top-level black text object by *both* native text and its entire ink
+    envelope. Never synthesize an owner for cross-boundary run detection.
+    This is a source paint check, not proof of final rendered appearance.
+    """
+    from ctypes import byref, c_int, c_uint
+    try:
+        if not 1 <= len(glyphs) <= 16:
+            return False
+        token = "".join(char for char, _ in glyphs)
+        if not re.fullmatch(r"[0-9,]+", token):
+            return False
+        boxes = [box for _, box in glyphs]
+        extent = (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                  max(b[2] for b in boxes), max(b[3] for b in boxes))
+        if not x0 < extent[0] < extent[2] < x1:
+            return False
+        page = tp.page
+        if not 1 <= raw.FPDFPage_CountObjects(page) <= 4096 or raw.FPDFPage_GetAnnotCount(page) != 0:
+            return False
+        owner = None
+        for obj in page.get_objects(max_depth=1, textpage=tp):
+            if obj.type == raw.FPDF_PAGEOBJ_FORM:
+                return False  # Do not infer a nested/transformed owner.
+            bounds = obj.get_bounds()
+            if not all(map(math.isfinite, bounds)) or bounds[0] > bounds[2] or bounds[1] > bounds[3]:
+                return False
+            if not _intersects(extent, bounds):
+                continue
+            if (owner is not None or obj.type != raw.FPDF_PAGEOBJ_TEXT
+                    or any(abs(a-b) > 0.01 for a,b in zip(extent, bounds))
+                    or not 2 < raw.FPDFTextObj_GetText(obj, tp, None, 0) <= 40
+                    or obj.extract().strip(" ") != token):
+                return False
+            owner = obj
+        if owner is None:
+            return False
+        active, rgba = c_int(), [c_uint() for _ in range(4)]
+        clip = raw.FPDFPageObj_GetClipPath(owner)
+        return bool(raw.FPDFPageObj_GetIsActive(owner, byref(active)) and active.value
+                    and raw.FPDFTextObj_GetTextRenderMode(owner) == raw.FPDF_TEXTRENDERMODE_FILL
+                    and raw.FPDFPageObj_CountMarks(owner) == 0 and not raw.FPDFPageObj_HasTransparency(owner)
+                    # 0 paths can be a text clipping mask, not an empty clip.
+                    # A negative count alone does not prove appearance.
+                    and not (clip and raw.FPDFClipPath_CountPaths(clip) >= 0)
+                    and raw.FPDFPageObj_GetFillColor(owner, *(byref(c) for c in rgba))
+                    and [c.value for c in rgba] == [0, 0, 0, 255]
+                    and _actual_amount_ink(page, owner, boxes, raw))
+    except _WitnessRestoreError:
+        raise
+    except (AttributeError, ImportError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+        return False
+
+
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
            g47_run_marks=None, amount_paint_check=None):
     import pypdfium2.raw as raw
     keep_runs = g46_run_marks is not None or g47_run_marks is not None
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
+    fallback_ink = {} if amount_paint_check is not None and not callable(
+        getattr(raw, "FPDFText_GetTextObject", None)) else None
     count = text_page.count_chars()
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
@@ -121,8 +247,14 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
             boxes, failed = amount_paint_check
             for key, left_x, top_y, right_x, bottom_y in boxes:
                 if (top_y <= center_y < bottom_y and left_x <= item[0] < right_x
-                        and key not in failed and re.fullmatch(r"[0-9,]+", compact(char))
-                        and not _amount_glyph_can_paint(text_page, index, raw)):
+                        and key not in failed and re.fullmatch(r"[0-9,]+", compact(char))):
+                    if fallback_ink is not None:
+                        cell = fallback_ink.setdefault(key, [])
+                        if len(cell) < 17:
+                            cell.append((char, (left, bottom, right, top)))
+                        continue
+                    if _amount_glyph_can_paint(text_page, index, raw):
+                        continue
                     # One non-painting digit or grouping mark invalidates this
                     # cell only; it cannot stand for zero, absence or a suffix.
                     failed.add(key)
@@ -139,6 +271,12 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
                 g46_run_marks.append(marking)
             if marked_adjustment:
                 g47_run_marks.append(marking)
+    if fallback_ink:
+        boxes, failed = amount_paint_check
+        for key, left_x, _, right_x, _ in boxes:
+            if key in fallback_ink and not _plain_amount_without_char_owner(
+                    text_page, fallback_ink[key], left_x, right_x, raw):
+                failed.add(key)
     return result
 
 

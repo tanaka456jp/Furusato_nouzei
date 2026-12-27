@@ -1,0 +1,43 @@
+"""Verify three entry-only diffs and collect genuine unittest.main IDs, without executing tests."""
+import contextlib,sys,unittest,runpy,hashlib
+from pathlib import Path
+from unittest.mock import patch
+base=Path(__file__).resolve().parents[1]
+prior=base.parent/'furu-20261227-1035/root/final/tools'
+root=base/'root/tools'
+sys.path.insert(0,str(root))
+git_blob=lambda data:hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+entries={
+ 'test_native_income_adjustment':(19,'d2e09305fe7b3776a980d6fa1c076d78cc161c81','b10d5b8ac739413ccf338d01b547c44a1014dca8'),
+ 'test_source_basic_reference':(6,'f5dd676a','25de2c75a840eb9ff6c08835adf5bb80dcd2cdf9'),
+ 'test_native_amount_unavailable':(7,'0239051a89d95e9518bb1aee5ef92d2fd0a7a038','6012a83ad4a71355e037cb5e4f2f15a6f8bedfc4')
+}
+suffix=b'\n\nif __name__ == "__main__":\n    import unittest\n\n    unittest.main()\n'
+def ids(suite):
+ for v in suite:
+  if isinstance(v,unittest.TestSuite):yield from ids(v)
+  else:yield v.id()
+captured={}
+class Capture:
+ def __init__(self,*a,**kw): pass
+ def run(self,suite):
+  captured['direct']=list(ids(suite))
+  return unittest.TestResult()
+class Program(unittest.TestProgram):
+ def __init__(self,*a,**kw):
+  kw.update(testRunner=Capture,exit=False)
+  super().__init__(*a,**kw)
+total=0
+for n,(count,old_sha,new_sha) in entries.items():
+ a=(prior/(n+'.py')).read_bytes(); path=root/(n+'.py'); b=path.read_bytes()
+ assert git_blob(a).startswith(old_sha) and git_blob(b)==new_sha
+ assert a+suffix==b,(len(a),len(b),b[len(a):])
+ mod=__import__(n); normal=list(ids(unittest.defaultTestLoader.loadTestsFromModule(mod)))
+ with patch.object(unittest,'main',Program),patch.object(sys,'argv',[str(path)]):runpy.run_path(str(path),run_name='__main__')
+ direct=captured['direct']; assert len(set(normal))==len(normal)==len(set(direct))==len(direct)==count
+ assert sorted(x.replace(n+'.','__main__.',1) for x in normal)==sorted(direct)
+ print(n,'old',git_blob(a),'new',git_blob(b),'original lines',len(a.splitlines()),'unchanged bytes',len(a),'normal',len(normal),'direct',len(direct),'unique',len(set(direct)))
+ total+=count
+print('newly reviewed 32 original test IDs:',total)
+print('including previously reviewed direct 19 original +4 new:',total+19+4)
+print('this collector did not run test methods')

@@ -1,0 +1,48 @@
+"""Collect tests only; no test method or test fixture is run. Compare exact prior bytes."""
+import runpy
+from pathlib import Path
+import sys,unittest,subprocess,hashlib
+from io import StringIO
+from unittest.mock import patch
+root=Path(__file__).resolve().parents[1]
+prior=root.parent/'furu-20261227-1035/root/final/tools/test_native_basic_amount.py'
+current=root/'root/tools/test_native_basic_amount.py'
+expected=prior.read_bytes()
+new=current.read_bytes()
+assert new.startswith(expected)
+assert len(expected.splitlines())==321
+sys.path.insert(0,str(current.parent))
+old_import=__import__('test_native_basic_amount') # current ordinary import
+new_import=__import__('test_two_up_amount_owner_fallback')
+ordinary=unittest.defaultTestLoader.loadTestsFromModule(old_import)
+newtests=unittest.defaultTestLoader.loadTestsFromModule(new_import)
+def ids(s):
+ for v in s:
+  if isinstance(v,unittest.TestSuite): yield from ids(v)
+  else: yield v.id()
+collected={}
+class CaptureRunner:
+ def __init__(self,*args,**kwargs):pass
+ def run(self, suite):
+  collected['direct']=list(ids(suite))
+  return unittest.TestResult() # intentionally no execution
+class CapturingTestProgram(unittest.TestProgram):
+ def __init__(self,*args,**kwargs):
+  # Preserve unittest.main genuine collection semantics; only intercept runner.
+  kwargs['testRunner']=CaptureRunner
+  kwargs['exit']=False
+  super().__init__(*args,**kwargs)
+with patch.object(unittest,'main',CapturingTestProgram), patch.object(sys,'argv',[str(current)]):
+ runpy.run_path(str(current),run_name='__main__')
+actual=collected['direct']
+orig_ids=list(ids(ordinary)); added_ids=list(ids(newtests))
+assert len(orig_ids)==19 and len(added_ids)==4
+as_direct=lambda k:k.replace('test_native_basic_amount.','__main__.',1)
+assert sorted(actual)==sorted([as_direct(k) for k in orig_ids]+added_ids)
+assert len(set(actual))==23
+print('previous full 321 lines byte-identical:',len(expected))
+print('normal import existing test methods:',len(orig_ids))
+print('normal import additional separate test methods:',len(added_ids))
+print('direct unittest.main collects:',len(actual))
+print('unique direct IDs:',len(set(actual)))
+print('test execution by this collector: NONE')

@@ -1,0 +1,722 @@
+{
+ "G46:0:ordinary:missing": [
+  1040000,
+  1040000,
+  17
+ ],
+ "G46:0:ordinary:native": [
+  1040000,
+  1040000,
+  17
+ ],
+ "G46:0:invisible:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:invisible:native": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:clip_only:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:alpha_zero:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:gray:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:stroke_only:missing": [
+  null,
+  1040000,
+  12
+ ],
+ "G46:0:stroke_only:native": [
+  1040000,
+  1040000,
+  12
+ ],
+ "G46:0:fillstroke:missing": [
+  null,
+  1040000,
+  38
+ ],
+ "G46:0:double:missing": [
+  null,
+  1040000,
+  17
+ ],
+ "G46:0:other_value:missing": [
+  null,
+  1040000,
+  17
+ ],
+ "G46:0:hidden_with_near_amount:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:sibling_only:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:two_sources:missing": [
+  null,
+  1040000,
+  17
+ ],
+ "G46:0:fullwidth:missing": [
+  null,
+  1040000,
+  3
+ ],
+ "G46:0:overlap_path:missing": [
+  null,
+  1040000,
+  4
+ ],
+ "G46:0:clip_rect:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:clip_rect:native": [
+  1040000,
+  1040000,
+  0
+ ],
+ "G46:0:clip_text:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:0:clip_text:native": [
+  1040000,
+  1040000,
+  0
+ ],
+ "G46:0:annot:missing": [
+  null,
+  null,
+  17
+ ],
+ "G46:0:mark:missing": [
+  null,
+  1040000,
+  17
+ ],
+ "G46:0:edge:missing": [
+  null,
+  1040000,
+  23
+ ],
+ "G46:1:ordinary:missing": [
+  1040000,
+  1040000,
+  16
+ ],
+ "G46:1:ordinary:native": [
+  1040000,
+  1040000,
+  16
+ ],
+ "G46:1:invisible:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:invisible:native": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:clip_only:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:alpha_zero:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:gray:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:stroke_only:missing": [
+  null,
+  1040000,
+  13
+ ],
+ "G46:1:stroke_only:native": [
+  1040000,
+  1040000,
+  13
+ ],
+ "G46:1:fillstroke:missing": [
+  null,
+  1040000,
+  44
+ ],
+ "G46:1:double:missing": [
+  null,
+  1040000,
+  16
+ ],
+ "G46:1:other_value:missing": [
+  null,
+  1040000,
+  16
+ ],
+ "G46:1:hidden_with_near_amount:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:sibling_only:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:two_sources:missing": [
+  null,
+  1040000,
+  16
+ ],
+ "G46:1:fullwidth:missing": [
+  null,
+  1040000,
+  12
+ ],
+ "G46:1:overlap_path:missing": [
+  null,
+  1040000,
+  7
+ ],
+ "G46:1:clip_rect:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:clip_rect:native": [
+  1040000,
+  1040000,
+  0
+ ],
+ "G46:1:clip_text:missing": [
+  null,
+  1040000,
+  0
+ ],
+ "G46:1:clip_text:native": [
+  1040000,
+  1040000,
+  0
+ ],
+ "G46:1:annot:missing": [
+  null,
+  null,
+  16
+ ],
+ "G46:1:mark:missing": [
+  null,
+  1040000,
+  16
+ ],
+ "G46:1:edge:missing": [
+  null,
+  1040000,
+  27
+ ],
+ "G47:0:ordinary:missing": [
+  0,
+  0,
+  9
+ ],
+ "G47:0:ordinary:native": [
+  0,
+  0,
+  9
+ ],
+ "G47:0:invisible:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:invisible:native": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:clip_only:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:alpha_zero:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:gray:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:stroke_only:missing": [
+  null,
+  0,
+  5
+ ],
+ "G47:0:stroke_only:native": [
+  0,
+  0,
+  5
+ ],
+ "G47:0:fillstroke:missing": [
+  null,
+  0,
+  23
+ ],
+ "G47:0:double:missing": [
+  null,
+  0,
+  9
+ ],
+ "G47:0:other_value:missing": [
+  null,
+  0,
+  9
+ ],
+ "G47:0:hidden_with_near_amount:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:sibling_only:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:two_sources:missing": [
+  null,
+  0,
+  18
+ ],
+ "G47:0:fullwidth:missing": [
+  null,
+  0,
+  9
+ ],
+ "G47:0:overlap_path:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:clip_rect:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:clip_rect:native": [
+  0,
+  0,
+  0
+ ],
+ "G47:0:clip_text:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:0:clip_text:native": [
+  0,
+  0,
+  0
+ ],
+ "G47:0:annot:missing": [
+  null,
+  null,
+  9
+ ],
+ "G47:0:mark:missing": [
+  null,
+  0,
+  9
+ ],
+ "G47:0:edge:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:ordinary:missing": [
+  0,
+  0,
+  11
+ ],
+ "G47:1:ordinary:native": [
+  0,
+  0,
+  11
+ ],
+ "G47:1:invisible:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:invisible:native": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:clip_only:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:alpha_zero:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:gray:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:stroke_only:missing": [
+  null,
+  0,
+  9
+ ],
+ "G47:1:stroke_only:native": [
+  0,
+  0,
+  9
+ ],
+ "G47:1:fillstroke:missing": [
+  null,
+  0,
+  21
+ ],
+ "G47:1:double:missing": [
+  null,
+  0,
+  11
+ ],
+ "G47:1:other_value:missing": [
+  null,
+  0,
+  11
+ ],
+ "G47:1:hidden_with_near_amount:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:sibling_only:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:two_sources:missing": [
+  null,
+  0,
+  22
+ ],
+ "G47:1:fullwidth:missing": [
+  null,
+  0,
+  12
+ ],
+ "G47:1:overlap_path:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:clip_rect:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:clip_rect:native": [
+  0,
+  0,
+  0
+ ],
+ "G47:1:clip_text:missing": [
+  null,
+  0,
+  0
+ ],
+ "G47:1:clip_text:native": [
+  0,
+  0,
+  0
+ ],
+ "G47:1:annot:missing": [
+  null,
+  null,
+  11
+ ],
+ "G47:1:mark:missing": [
+  null,
+  0,
+  11
+ ],
+ "G47:1:edge:missing": [
+  null,
+  0,
+  0
+ ],
+ "G08:0:ordinary:missing": [
+  41300,
+  41300,
+  27
+ ],
+ "G08:0:ordinary:native": [
+  41300,
+  41300,
+  27
+ ],
+ "G08:0:invisible:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:invisible:native": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:clip_only:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:alpha_zero:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:gray:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:stroke_only:missing": [
+  null,
+  41300,
+  32
+ ],
+ "G08:0:stroke_only:native": [
+  41300,
+  41300,
+  32
+ ],
+ "G08:0:fillstroke:missing": [
+  null,
+  41300,
+  43
+ ],
+ "G08:0:double:missing": [
+  null,
+  41300,
+  27
+ ],
+ "G08:0:other_value:missing": [
+  null,
+  41300,
+  27
+ ],
+ "G08:0:hidden_with_near_amount:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:sibling_only:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:two_sources:missing": [
+  null,
+  41300,
+  27
+ ],
+ "G08:0:fullwidth:missing": [
+  null,
+  41300,
+  15
+ ],
+ "G08:0:overlap_path:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:clip_rect:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:clip_rect:native": [
+  41300,
+  41300,
+  0
+ ],
+ "G08:0:clip_text:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:0:clip_text:native": [
+  41300,
+  41300,
+  0
+ ],
+ "G08:0:annot:missing": [
+  null,
+  null,
+  27
+ ],
+ "G08:0:mark:missing": [
+  null,
+  41300,
+  27
+ ],
+ "G08:0:edge:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:ordinary:missing": [
+  41300,
+  41300,
+  25
+ ],
+ "G08:1:ordinary:native": [
+  41300,
+  41300,
+  25
+ ],
+ "G08:1:invisible:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:invisible:native": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:clip_only:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:alpha_zero:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:gray:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:stroke_only:missing": [
+  null,
+  41300,
+  29
+ ],
+ "G08:1:stroke_only:native": [
+  41300,
+  41300,
+  29
+ ],
+ "G08:1:fillstroke:missing": [
+  null,
+  41300,
+  36
+ ],
+ "G08:1:double:missing": [
+  null,
+  41300,
+  25
+ ],
+ "G08:1:other_value:missing": [
+  null,
+  41300,
+  25
+ ],
+ "G08:1:hidden_with_near_amount:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:sibling_only:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:two_sources:missing": [
+  null,
+  41300,
+  25
+ ],
+ "G08:1:fullwidth:missing": [
+  null,
+  41300,
+  15
+ ],
+ "G08:1:overlap_path:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:clip_rect:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:clip_rect:native": [
+  41300,
+  41300,
+  0
+ ],
+ "G08:1:clip_text:missing": [
+  null,
+  41300,
+  0
+ ],
+ "G08:1:clip_text:native": [
+  41300,
+  41300,
+  0
+ ],
+ "G08:1:annot:missing": [
+  null,
+  null,
+  25
+ ],
+ "G08:1:mark:missing": [
+  null,
+  41300,
+  25
+ ],
+ "G08:1:edge:missing": [
+  null,
+  41300,
+  0
+ ]
+}

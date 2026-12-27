@@ -1,0 +1,239 @@
+{
+ "healthy": {
+  "rows": [
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   },
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   }
+  ],
+  "renders": 18,
+  "extents": [
+   [
+    20,
+    29
+   ],
+   [
+    122,
+    34
+   ],
+   [
+    138,
+    29
+   ]
+  ],
+  "switches": [
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "source_bytes_unchanged": true,
+  "source_sha256": "c98fd0e332441fa52f682567edcec3bcb3c7cec4bdb72418f0553a064c0c7254"
+ },
+ "off_render_exception": {
+  "rows": [
+   "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   }
+  ],
+  "renders": 10,
+  "extents": [
+   [
+    20,
+    29
+   ],
+   [
+    122,
+    34
+   ],
+   [
+    138,
+    29
+   ]
+  ],
+  "switches": [
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "source_bytes_unchanged": true,
+  "source_sha256": "c98fd0e332441fa52f682567edcec3bcb3c7cec4bdb72418f0553a064c0c7254"
+ },
+ "on_restore_exception": {
+  "rows": [
+   "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   }
+  ],
+  "renders": 11,
+  "extents": [
+   [
+    20,
+    29
+   ],
+   [
+    122,
+    34
+   ],
+   [
+    138,
+    29
+   ]
+  ],
+  "switches": [
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "source_bytes_unchanged": true,
+  "source_sha256": "c98fd0e332441fa52f682567edcec3bcb3c7cec4bdb72418f0553a064c0c7254"
+ },
+ "on_restore_false": {
+  "rows": [
+   "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   }
+  ],
+  "renders": 11,
+  "extents": [
+   [
+    20,
+    29
+   ],
+   [
+    122,
+    34
+   ],
+   [
+    138,
+    29
+   ]
+  ],
+  "switches": [
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "source_bytes_unchanged": true,
+  "source_sha256": "c98fd0e332441fa52f682567edcec3bcb3c7cec4bdb72418f0553a064c0c7254"
+ },
+ "after_restore_different_pixels": {
+  "rows": [
+   "_WitnessRestoreError:AMOUNT_WITNESS_PAGE_RESTORE_FAILED",
+   {
+    "basic_reference": 1040000,
+    "income_adjustment": 0,
+    "income_tax_withheld": 41300
+   }
+  ],
+  "renders": 12,
+  "extents": [
+   [
+    20,
+    29
+   ],
+   [
+    122,
+    34
+   ],
+   [
+    138,
+    29
+   ]
+  ],
+  "switches": [
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "source_bytes_unchanged": true,
+  "source_sha256": "c98fd0e332441fa52f682567edcec3bcb3c7cec4bdb72418f0553a064c0c7254"
+ }
+}

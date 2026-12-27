@@ -1,0 +1,16 @@
+# PDFium: G08/G46/G47 on A4 two-up slips, when raw char-owner lookup is missing
+
+Dedicated base commit: 48fcc4bdf5f0324e7013e163eb6f9f72bd60481f.
+Unmodified single-up reader blob: 7ae65367d40878bdec951ddcb7e4b72793349b72.
+Actual two-up reader base blob: 5a238cdbca43ad35f725d38b40de8f0eb16f7ef2.
+Unmodified original test blob: b26cbf08339f9e208a0240e9d51f4a3ff94efa58.
+No customer input, network, Windows, Excel, paid calls, or production Runner.
+
+The fixture produces a real two-person PDF. In the broken scenario it is only the optional PDFium character-to-object function that is disabled. Existing numeric-run boundary logic already distinguishes the one ambiguously truncated figure. An additional paint gate failed for *every* digit because it required the same unavailable function. Both people's G08, G46 and G47 were then removed; the normal neighbour lost its independent 1,040,000 reference and its provisional synthetic limit.
+
+V1 8c6dc025f1744dba74a9da69017ebc029e66cc22 is **rejected**. The independent reviewer supplied a genuine PDF text clipping mask that made the local glyphs invisible even though the source object was black, active, and its envelope and native text agreed. This branch must not be promoted merely because its original and new baseline checks passed.
+
+Frozen V2: two_up_withholding.py 66ca64e5aa703f098db954010c9f094f401ee038; test_two_up_amount_owner_fallback.py 61e170db7a8021976bcb8eb4daa543452c870fdd.
+V2 binds only a plain complete ASCII native amount and unique top-level black, opaque fill object. For a supported unrotated landscape A4 rectangle, before recovering, it requires no positively identified path or text clip plus actual local visual contribution of each digit/comma, by disabling only that object in the in-memory page, checking state, rendering at a fixed scale into a bounded ROI, re-enabling it in a finally clause and confirming both state and the original pixels. Failure to restore discards the opened page. Multiple owners, uncertain sources, missing per-glyph evidence, insufficient contrast, clipping, and non-ordinary cases are not used to infer a value. No edited PDF is saved. The normal successful char-owner path is unchanged; endpoint-present-but-null is not treated as availability proof. This is a narrow compatibility path, not OCR, a legal calculation, a universal guarantee about printed appearance, or proof every historical PDFium build supports the secondary APIs.
+
+The native documents are generated with PyMuPDF 1.26.6 and processed by pypdfium2 5.13.0. Approved legacy tests are unmodified. Evidence is local synthetic Linux only. Original repro on unchanged base = failure. 27 and 28 related methods were run on V1 (not a claim made twice for V2); V2 changes only the new fallback. The V2 test run includes the original reproducer plus both sides, all three amounts, true missing vs present-null API, whole and partial invisible glyphs, alpha zero, text/rect clipping, owner ambiguity, injected restoration failures, an unchanged source-byte check and a fresh read after fault. D maintains independent evidence; do not treat the contributor's own tests or the investigation's reproduced D fixture as independent acceptance.

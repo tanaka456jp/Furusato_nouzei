@@ -319,3 +319,12 @@ class NativeBasicAmount(TestCase):
                                         neighbor=True,batch=True)
                     self.assertEqual(rs[slot]["fields"].get("basic_reference"),1040000)
                     self.assertEqual(rows[slot]["STATUS"],"PROVISIONAL")
+
+
+if __name__ == "__main__":
+    # Existing workbook CI invokes this module directly. Both classes are
+    # executed there; ordinary unittest discovery still finds each file once.
+    import unittest
+    from test_two_up_amount_owner_fallback import MissingCharOwner
+
+    unittest.main()

@@ -1,0 +1,51 @@
+--- a/tools/test_native_basic_amount.py
++++ b/tools/test_native_basic_amount.py
+@@ -319,3 +319,12 @@
+                                         neighbor=True,batch=True)
+                     self.assertEqual(rs[slot]["fields"].get("basic_reference"),1040000)
+                     self.assertEqual(rows[slot]["STATUS"],"PROVISIONAL")
++
++
++if __name__ == "__main__":
++    # Existing workbook CI invokes this module directly. Both classes are
++    # executed there; ordinary unittest discovery still finds each file once.
++    import unittest
++    from test_two_up_amount_owner_fallback import MissingCharOwner
++
++    unittest.main()
+--- a/tools/test_native_income_adjustment.py
++++ b/tools/test_native_income_adjustment.py
+@@ -321,3 +321,9 @@
+                 self.assert_healthy(reports[1-i],rows[1-i],0)
+         self.assert_healthy(*self.single(remarks=((50,222,"（摘要）"),
+                              (50,239,"公的年金等に係る雑所得：０．００万円。"))))
++
++
++if __name__ == "__main__":
++    import unittest
++
++    unittest.main()
+--- a/tools/test_source_basic_reference.py
++++ b/tools/test_source_basic_reference.py
+@@ -117,3 +117,9 @@
+                     else:
+                         self.assertEqual(actual["status"], "AUTO_REFERENCE")
+                         self.assertEqual(actual["report_trace"]["R_SOURCE_BASIC"], expected)
++
++
++if __name__ == "__main__":
++    import unittest
++
++    unittest.main()
+--- a/tools/test_native_amount_unavailable.py
++++ b/tools/test_native_amount_unavailable.py
+@@ -137,3 +137,9 @@
+             self.normal(pairs[1-side])
+             for result in self.spread(side, (299, 340), size=8, form_scale=0.5):
+                 self.normal(result)
++
++
++if __name__ == "__main__":
++    import unittest
++
++    unittest.main()
