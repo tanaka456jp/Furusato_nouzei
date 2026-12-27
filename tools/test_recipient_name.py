@@ -25,6 +25,33 @@ class NameTests(unittest.TestCase):
         words.insert(4,(122,153,144,160,"太郎"))
         self.assertEqual(from_e03(words),"山田 太郎")
 
+    def test_name_lane_rejects_overlapping_or_crossing_words(self):
+        # Two individually plausible words may be independent overlay objects.
+        base = synthetic()
+        for fragment in ((92,153,170,160,"別名"),(167,153,200,160,"別名"),
+                         (310,153,331,160,"別名"),(169,153,169,160,"別名"),
+                         (169,155,180,155,"別名"),
+                         (87,153,140,160,"別名"),(170,120,200,158,"別名"),
+                         (170,153,200,160,"氏名")):
+            self.assertIsNone(from_e03(base+[fragment]))
+        shifted=synthetic()
+        shifted[3]=(89,161,168,166,"山田 太郎")
+        shifted.append((92,162,170,180,"別名"))
+        self.assertIsNone(from_e03(shifted))
+        # Slight coordinate inflation between native word boxes is not a large overlap.
+        words = synthetic()
+        words[3]=(89,153,111,160,"山田")
+        words.insert(4,(110.75,153,145,160,"太郎"))
+        self.assertEqual(from_e03(words),"山田太郎")
+
+    def test_edge_whitespace_is_not_silently_erased(self):
+        for ch in ("\n","\r","\t","\v","\f","\u0085","\u00a0","\u2028","\u2029"):
+            for value in (ch+"山田 太郎","山田 太郎"+ch):
+                self.assertIsNone(validate_name(value))
+                with self.assertRaises(ValueError):
+                    encode(value)
+        self.assertEqual(validate_name("  \u3000山田 太郎\u3000 "),"山田 太郎")
+
     def test_formula_and_address_injection_rejected(self):
         for s in ("=HYPERLINK(1)", "+cmd", "@HACK", "123456789",
                   "山田\n太郎", "山田\t太郎", "A1/B2", "", UNREADABLE):

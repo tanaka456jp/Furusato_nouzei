@@ -1,0 +1,64 @@
+{
+  "scope": "actual POSIX filesystem create-only edit vs ordinary import; mixed ordering forced using actual fsync, no native Windows; mocked staging cleanup denial only",
+  "evidence": {
+    "edit": {
+      "edit": [
+        "SUCCESS",
+        1
+      ],
+      "import": [
+        "SUCCESS",
+        null
+      ],
+      "winner": "IMPORT",
+      "no_staging_files": true
+    },
+    "import": {
+      "edit": [
+        "ValueError",
+        "EDIT_FILES_INVALID"
+      ],
+      "import": [
+        "SUCCESS",
+        null
+      ],
+      "winner": "IMPORT",
+      "no_staging_files": true
+    },
+    "two_edit_writers_first_a": {
+      "a": [
+        "SUCCESS",
+        1
+      ],
+      "b": [
+        "ValueError",
+        "EDIT_FILES_INVALID"
+      ]
+    },
+    "two_edit_writers_first_b": {
+      "a": [
+        "ValueError",
+        "EDIT_FILES_INVALID"
+      ],
+      "b": [
+        "SUCCESS",
+        1
+      ]
+    },
+    "dangling_output_symlink": [
+      "ValueError",
+      "EDIT_FILES_INVALID"
+    ],
+    "source_hardlink_as_output": [
+      "ValueError",
+      "EDIT_FILES_INVALID"
+    ],
+    "known_cleanup_error_after_successful_link": [
+      "PermissionError",
+      "simulated staging removal denial"
+    ],
+    "known_cleanup_error_after_successful_link_destination_present": true,
+    "mode_after_publication": "0o600",
+    "source_files_unchanged": true
+  }
+}

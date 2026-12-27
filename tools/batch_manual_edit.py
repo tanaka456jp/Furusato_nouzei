@@ -2,7 +2,7 @@
 
 The source withholding total is intentionally *not* an editable input.
 An edited source is ALWAYS a provisional assumption, never a tax decision.
-All rows are validated before any output is written (atomic replace).
+All rows are validated before any output is written (atomic create; never overwrite an existing result).
 """
 from __future__ import annotations
 import csv
@@ -436,5 +436,8 @@ def recalculate_file(source: Path, destination: Path):
                                           target_year, total, reason))
     if not results:
         fail("EDIT_EMPTY")
-    write_batch_bridge(results, destination)
+    try:
+        write_batch_bridge(results, destination, create_only=True)
+    except FileExistsError:
+        fail("EDIT_FILES_INVALID")
     return len(results)

@@ -491,7 +491,7 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
     return rows
 
 
-def write_batch_bridge(rows: list[dict], output: Path) -> None:
+def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = False) -> None:
     """Fixed ASCII TSV v1/v2 schema; excludes identities, paths and source text.
 
     v2 is emitted only if ALL page records carry an explicit report schema.
@@ -631,7 +631,15 @@ def write_batch_bridge(rows: list[dict], output: Path) -> None:
             stream.write(serialized)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, output)
+        if create_only:
+            # Edit requests promise a fresh output. Decide at publication,
+            # never with another exists() check. Keep ordinary import replace.
+            if os.name == "nt":
+                os.rename(temporary, output)  # Windows refuses existing targets.
+            else:
+                os.link(temporary, output)  # Same-directory link; no fallback.
+        else:
+            os.replace(temporary, output)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

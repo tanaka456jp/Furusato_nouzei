@@ -1,0 +1,74 @@
+{
+  "scope": "Linux filesystem, synthetic concurrent recalculation only; no customer data or official operations",
+  "source_commit": "e2ca3a866bb073cd700db289dbb03bd1c1ec8e07",
+  "baseline_product_blobs": {
+    "tools/batch_manual_edit.py": "09e29f69ac238edbf39242616dec38294377187f",
+    "tools/bulk_salary_only.py": "f8a29d9597de0aca1caceb5a3b02eed8b2c87953"
+  },
+  "candidate_blobs": {
+    "tools/batch_manual_edit.py": "fc86e496d5ee79d1f3fd5bd56ea96e388022e033",
+    "tools/bulk_salary_only.py": "0ef5c3363e3fa3fcb24e5e52d82ed4c37bf64dbb",
+    "tools/test_batch_recalculate_create_only.py": "10b2f3314fc65b82ad9c311ac3c11a1af1f58377"
+  },
+  "patch_sha256": "d4fd191f5420054fdbba8585ccef6564b35dc2f18b6eb5469f02829aa7ee5940",
+  "tests": {
+    "new_methods": {
+      "baseline": "3/5; two writers both successful; errno-injection method not applicable to old replace",
+      "candidate": "5/5"
+    },
+    "new_plus_preexisting_neighbors": "62/62 (5 new + 57 existing); synthetic CPython on Linux",
+    "process_probe": [
+      {
+        "variant": "base",
+        "processes": 2,
+        "returns": [
+          [
+            0,
+            "BATCH_RECALCULATED_PROVISIONAL",
+            ""
+          ],
+          [
+            0,
+            "BATCH_RECALCULATED_PROVISIONAL",
+            ""
+          ]
+        ],
+        "stored_payload_identical_to_serial_winner": true,
+        "number_of_successes": 2,
+        "staging_files": 0
+      },
+      {
+        "variant": "candidate",
+        "processes": 2,
+        "returns": [
+          [
+            0,
+            "BATCH_RECALCULATED_PROVISIONAL",
+            ""
+          ],
+          [
+            2,
+            "",
+            "READ_ERROR_ValueError"
+          ]
+        ],
+        "stored_payload_identical_to_serial_winner": true,
+        "number_of_successes": 1,
+        "staging_files": 0
+      }
+    ]
+  },
+  "unchanged": "Default batch-import still replaces old complete output only after full validation. Tax model, inputs, diagnostics, G46, workbook and output format unchanged.",
+  "not_run": [
+    "Windows os.rename/native Excel",
+    "SMB/network shares",
+    "real 11 slips",
+    "tax acceptance",
+    "release integration"
+  ],
+  "boundaries": [
+    "Distinct non-colliding edits may use distinct output names, or one caller must choose a new name after collision; no merge/retry performed.",
+    "The POSIX branch requires same-directory hard-link support, otherwise publication fails without an overwrite fallback.",
+    "Addresses cooperating simultaneous writers to the same stable destination directory; not an identity, durability-on-power-loss or distributed transaction guarantee."
+  ]
+}

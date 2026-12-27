@@ -4,6 +4,7 @@ Names never appear in console/logs, GitHub artifacts or TSV plaintext.
 TSV name field is fixed-width uppercase UTF16 codepoint hex (ASCII).
 The single-case reader never opts into names.
 """
+import math
 import re
 import unicodedata
 MAX_CHARS = 40
@@ -12,7 +13,11 @@ UNREADABLE = "氏名未判読"
 def validate_name(value):
     if not isinstance(value, str):
         return None
-    value = re.sub(r"[ \u3000]+", " ", unicodedata.normalize("NFC", value)).strip()
+    # Do not erase a line break, tab or other non-name whitespace at either edge.
+    # Only the two documented ordinary space types may be normalized.
+    if any(ch.isspace() and ch not in (" ", "\u3000") for ch in value):
+        return None
+    value = re.sub(r"[ \u3000]+", " ", unicodedata.normalize("NFC", value)).strip(" ")
     if not 1 <= len(value) <= MAX_CHARS or value.startswith("-") or value in (
             "氏名", "支払を受ける者", "支払者", UNREADABLE):
         return None
@@ -46,12 +51,31 @@ def from_e03(words):
                   and w[4] not in ("氏名", "E03")], key=lambda w: w[0])
     if not 1 <= len(row) <= 8:
         return None
+    # A word starting inside the lane does not prove its entire bounding box
+    # belongs to E03. Overprinted/overlapping words are not two name fragments.
+    left, bound = anchor[2] + 1, min(320, anchor[2] + 230)
+    # Do not silently drop a word which crosses into the value lane from
+    # the left or overlaps the anchor's vertical band with an off-row centre.
+    # A mere geometry conflict gives no authority to assign that name.
+    for w in words:
+        if w is anchor or w in row:
+            continue
+        intersects_anchor = (w[2] > left and w[0] < bound
+                             and min(w[3], anchor[3]) - max(w[1], anchor[1]) > 0.5)
+        intersects_name = any(min(w[2], item[2]) - max(w[0], item[0]) > 0.5
+                              and min(w[3], item[3]) - max(w[1], item[1]) > 0.5
+                              for item in row)
+        if intersects_anchor or intersects_name:
+            return None
     chars, right = [], anchor[2]
     for w in row:
+        if (not all(math.isfinite(v) for v in w[:4]) or not w[0] < w[2] <= bound
+                or not w[1] < w[3] or (chars and w[0] < right - 0.5)):
+            return None
         if chars and w[0] - right > 6:
             chars.append(" ")
         chars.append(w[4])
-        right = w[2]
+        right = max(right, w[2])
     return validate_name("".join(chars))
 
 def encode(value):

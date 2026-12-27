@@ -636,4 +636,5 @@ class BatchManualEditTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from test_batch_recalculate_create_only import BatchEditPublishTests
     unittest.main(verbosity=2)
