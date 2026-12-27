@@ -1,0 +1,7 @@
+none Normal 0 255 255 HOLD  None
+none Multiply 1 0 255 HOLD  None
+none Overlay 1 0 255 HOLD  None
+none Darken 1 0 255 HOLD  None
+none Screen 1 255 255 HOLD  None
+black Normal 0 255 255 PROVISIONAL 34000 1040000
+white Normal 0 255 255 PROVISIONAL 34000 1040000

@@ -1,0 +1,39 @@
+"""Synthetic G46, one viewer vs present candidate. Never reads external input."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from ctypes import byref, c_int
+import fitz
+import pypdfium2 as pdfium
+import pypdfium2.raw as raw
+from test_native_personal_relief import NativePersonalReliefMarks as Slip
+from withholding_reader import extract
+from bulk_salary_only import all_page_rows
+
+cases=[('none','Normal'),('none','Multiply'),('none','Overlay'),('none','Darken'),('none','Screen'),
+       ('black','Normal'),('white','Normal')]
+with fitz.open() as gen, TemporaryDirectory() as td:
+    path=Path(td)/'single-fully-synthetic.pdf'
+    for stroke,blend in cases:
+        pg=gen.new_page(); Slip()._single(pg)
+        pg.draw_rect(fitz.Rect(108,163,157,178),color={'none':None,'black':(0,0,0),'white':(1,1,1)}[stroke],
+                     fill=(1,1,1))
+        # Set an actual PDF blend state on the covering path, not just metadata.
+        content=pg.get_contents()[-1]; stream=gen.xref_stream(content)
+        state=gen.get_new_xref(); gen.update_object(state,f'<< /Type /ExtGState /BM /{blend} >>')
+        resources=int(gen.xref_get_key(pg.xref,'Resources')[1].split()[0])
+        gen.xref_set_key(resources,'ExtGState/BlendFixture',f'{state} 0 R')
+        gen.update_stream(content,stream.replace(b'q\n',b'q\n/BlendFixture gs\n',1))
+    gen.save(path)
+    rows=all_page_rows(path,target_year=2026)
+    rd=pdfium.PdfDocument(path)
+    try:
+        for i,(stroke,blend) in enumerate(cases):
+            g=gen[i]; px=g.get_pixmap(matrix=fitz.Matrix(3,3),clip=fitz.Rect(110,166,149,175))
+            page=rd[i]
+            try:
+                path_obj=list(page.get_objects(max_depth=1))[-1]
+                tr=raw.FPDFPageObj_HasTransparency(path_obj)
+            finally: page.close()
+            print(stroke,blend,tr,min(px.samples),max(px.samples),rows[i]['STATUS'],
+                  rows[i]['REFERENCE_LIMIT'],extract(path,i+1)['fields'].get('basic_reference'))
+    finally: rd.close()

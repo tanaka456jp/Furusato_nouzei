@@ -1,0 +1,71 @@
+"""Actual PDFium + independently written synthetic single-slip evidence. No private inputs."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import fitz
+import pypdfium2
+from bulk_salary_only import all_page_rows
+import test_native_personal_relief as slips
+from withholding_reader import extract
+
+CASES = [(tag, style) for tag in ("G46", "G47") for style in (
+    "control", "before", "after_amount", "after_label", "outside", "outline", "after_digit", "triangle")]
+FIELDS = {"G46":"basic_reference", "G47":"income_adjustment"}
+COVER = {"after_amount", "after_label", "after_digit"}
+
+
+def write(path):
+    put = slips.NativePersonalReliefMarks._put
+    with fitz.open() as doc:
+        for tag, style in CASES:
+            p=doc.new_page(width=595.28,height=841.89)
+            y=175 if tag=="G46" else 200
+            rect=fitz.Rect(108,y-12,157,y+3)
+            if style=="after_label": rect=fitz.Rect(49,y-12,73,y+3)
+            if style=="after_digit": rect=fitz.Rect(109.8,y-12,116.1,y+3)
+            if style=="outside": rect=fitz.Rect(177,y-12,196,y+3)
+            dx=200 if tag=="G47" else 0
+            rect+=fitz.Rect(dx,0,dx,0)
+            if style=="before": p.draw_rect(rect,color=None,fill=(1,1,1))
+            slips.NativePersonalReliefMarks()._single(p)
+            put(p,250,200,"G47",11,"helv")
+            put(p,310,200,"0",11,"helv")
+            if style in COVER or style=="outside": p.draw_rect(rect,color=None,fill=(1,1,1))
+            if style=="outline": p.draw_rect(fitz.Rect(108+dx,y-14,258+dx,y+14),color=(0,0,0),fill=None)
+            if style=="triangle":
+                # Bounds overlap the numbers; no glyph is covered by this small triangle.
+                p.draw_polyline([(109+dx,y-12),(156+dx,y-12),(156+dx,y-10)],color=None,fill=(1,1,1))
+        doc.save(str(path),garbage=4,deflate=True)
+
+
+class NativeDeductionOverprint(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.p=Path(cls.tmp.name)/"synthetic.pdf"
+        write(cls.p)
+    def test_independent_raster_controls(self):
+        with fitz.open(self.p) as doc:
+            for i,(tag,style) in enumerate(CASES):
+                if style not in ("control","before","after_amount","after_label"): continue
+                y=175 if tag=="G46" else 200
+                x0,x1=(49,73) if style=="after_label" else (108,157)
+                if tag=="G47": x0+=200; x1+=200
+                pixels=doc[i].get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(x0,y-12,x1,y+3),alpha=False)
+                self.assertEqual(min(pixels.samples)<220,style not in COVER)
+    def test_fields_and_person_isolation(self):
+        rows=all_page_rows(self.p,target_year=2026)
+        self.assertEqual(len(rows),len(CASES))
+        for i,((tag,style),row) in enumerate(zip(CASES,rows),1):
+            with self.subTest(tag=tag,style=style):
+                report=extract(self.p,i)
+                self.assertEqual(report["format"],"PDF_PAGE_SELECTED")
+                held=style in COVER
+                self.assertEqual(("UNSUPPORTED_"+tag+"_UNPARSED_AMOUNT") in report["warnings"],held)
+                self.assertEqual(report["fields"].get(FIELDS[tag]),None if held else (1040000 if tag=="G46" else 0))
+                other= "G47" if tag=="G46" else "G46"
+                self.assertEqual(report["fields"][FIELDS[other]],0 if tag=="G46" else 1040000)
+                self.assertEqual((row["PAGE"],row["STATUS"],row["REFERENCE_LIMIT"]),
+                                 (i,"HOLD","") if held else (i,"PROVISIONAL",34000))

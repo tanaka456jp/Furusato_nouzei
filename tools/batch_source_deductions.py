@@ -195,6 +195,13 @@ def reconcile_mortgage_deductions(fields, source_year, target_year,
     spouse_inferred = False
     spouse_amount = fields.get("spouse_deduction_reference")
     spouse_income = fields.get("spouse_income_reference")
+    # A positive G09 with both detail boxes absent is not evidence for a
+    # zero spouse deduction. Nor is any non-binary value an eligibility flag.
+    # Keep the existing, narrower G09/G43/G06 inference when G43 is present.
+    flag = fields.get("spouse_eligibility_flag", 0)
+    if (type(flag) is not int or flag not in (0, 1) or
+            (flag == 1 and spouse_amount is None and spouse_income is None)):
+        raise MortgageDeductionError("MORTGAGE_SPOUSE_DEDUCTION_REVIEW")
     # Batch editor faithfully stores explicit zeros for empty source boxes.
     # (deduction=0, income=0, eligibility=0) means NO spouse deduction,
     # not an invalid claim to a 380,000-yen ordinary-spouse deduction.

@@ -83,6 +83,13 @@ def compare_mortgage_modes(*, evidence, source_year, target_year,
             occupancy == source_year and not first_year):
         raise MortgageBatchScopeError("MORTGAGE_OCCUPANCY_OR_CLASS_UNVERIFIED")
     used = fields.get("mortgage_credit")
+    # An earlier occupancy year identifies the home, not a current-year
+    # allowable amount. Keep this a HOLD and direct the reviewer to that
+    # missing field rather than silently dropping the housing scenario.
+    if (occupancy < source_year and "mortgage_possible_credit" not in fields
+            and ("mortgage_credit" not in fields or
+                 (type(used) is int and used == 0))):
+        raise MortgageBatchScopeError("MORTGAGE_POSSIBLE_CREDIT_REQUIRED")
     possible = fields.get("mortgage_possible_credit", used)
     if (type(used) is not int or type(possible) is not int or
             possible <= 0 or used < 0 or used > possible):

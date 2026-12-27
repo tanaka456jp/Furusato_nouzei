@@ -1,0 +1,358 @@
+{
+  "checkedAt": "2026-12-27T01:35:00Z",
+  "prior": {
+    "run": 51959017136,
+    "attempt": 2,
+    "head": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+    "failedJob": 160879093635,
+    "failedStep": 3,
+    "expectedArtifact": "Furusato_DocumentReader_Windows_EXE_51959017136-2",
+    "actualArtifacts": [
+      {
+        "id": 17930888609,
+        "name": "furusato-windows-logs-51959017136-1",
+        "expired": false,
+        "digest": "sha256:a68cb1281b31b54e26ec3a7af8b7d10273c41c5b744a89bc854898be507f84f9"
+      },
+      {
+        "id": 17916950158,
+        "name": "Furusato_nouzei_v4_REVIEW_51959017136-1",
+        "expired": false,
+        "digest": "sha256:50973b7b5c38a0bc96847e5e938ab99e25ae9568e74f0826d9e071271192ad1e"
+      },
+      {
+        "id": 17916362972,
+        "name": "Furusato_DocumentReader_Windows_EXE_51959017136-1",
+        "expired": false,
+        "digest": "sha256:68c6c4a4d9344081710a42ec9ef7148a832abfebdd69c1eed81ebe6c4c7bb139"
+      },
+      {
+        "id": 17916362943,
+        "name": "Furusato_DISTRIBUTION_INTEGRITY_HOLD_51959017136-1",
+        "expired": false,
+        "digest": "sha256:413ebace6d1ff68cee0c0a4b0722a459d4960f67d78ad3e6abc0bb97cf28e59f"
+      },
+      {
+        "id": 17915799238,
+        "name": "Furusato_nouzei_ExcelOpen_PROBES_51959017136-1",
+        "expired": false,
+        "digest": "sha256:caa8733df12992d20238b51472c920e3a7976b4d95e4ad1f9a84a37157911a45"
+      },
+      {
+        "id": 17915664786,
+        "name": "Furusato_nouzei_Windows_REVIEW_51959017136-1",
+        "expired": false,
+        "digest": "sha256:942bef0c9287f21421e30dcc96e63e0adf382f1cec3f32408bdeb5539cded740"
+      }
+    ],
+    "attempt1": [
+      {
+        "id": 160647784219,
+        "name": "static",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647784529,
+        "name": "document_reader",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647784583,
+        "name": "windows_compat",
+        "conclusion": "success"
+      },
+      {
+        "id": 160649418200,
+        "name": "excel",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 160767771913,
+        "name": "ready_to_use_review",
+        "conclusion": "skipped"
+      }
+    ],
+    "attempt2": [
+      {
+        "id": 160879093635,
+        "name": "excel",
+        "conclusion": "failure",
+        "started_at": "2026-12-27T00:28:39Z"
+      },
+      {
+        "id": 160879093655,
+        "name": "document_reader",
+        "conclusion": "success",
+        "started_at": "2026-12-26T14:09:17Z"
+      },
+      {
+        "id": 160879094495,
+        "name": "windows_compat",
+        "conclusion": "success",
+        "started_at": "2026-12-26T14:09:16Z"
+      },
+      {
+        "id": 160879134854,
+        "name": "static",
+        "conclusion": "success",
+        "started_at": "2026-12-26T14:09:20Z"
+      },
+      {
+        "id": 160879577508,
+        "name": "ready_to_use_review",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T00:30:00Z"
+      }
+    ]
+  },
+  "current": {
+    "run": 52035047993,
+    "head": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+    "job": 160891481849,
+    "runner": "PC1-Furusato-Excel",
+    "status": "in_progress",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:03:18Z",
+        "completed_at": "2026-12-27T01:03:35Z"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:03:35Z",
+        "completed_at": "2026-12-27T01:04:10Z"
+      },
+      {
+        "number": 3,
+        "name": "Download exact-run offline reader for batch correction Excel test",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:04:10Z",
+        "completed_at": "2026-12-27T01:05:03Z"
+      },
+      {
+        "number": 4,
+        "name": "Resolve existing Python and create isolated job environment",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:05:03Z",
+        "completed_at": "2026-12-27T01:05:39Z"
+      },
+      {
+        "number": 5,
+        "name": "Build, install and verify stale-results safety (isolated Excel)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:05:39Z",
+        "completed_at": "2026-12-27T01:08:24Z"
+      },
+      {
+        "number": 6,
+        "name": "Compile the source project and select a verified VBA signing route",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T01:08:24Z",
+        "completed_at": "2026-12-27T01:08:24Z"
+      },
+      {
+        "number": 7,
+        "name": "Independent PC1 source-only full Excel acceptance (HOLD)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:08:24Z",
+        "completed_at": "2026-12-27T01:13:06Z"
+      },
+      {
+        "number": 8,
+        "name": "Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T01:13:06Z",
+        "completed_at": "2026-12-27T01:13:06Z"
+      },
+      {
+        "number": 9,
+        "name": "Preserve integrated pre-parity receipt before Excel comparison (REVIEW HOLD only)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T01:13:06Z",
+        "completed_at": "2026-12-27T01:13:06Z"
+      },
+      {
+        "number": 10,
+        "name": "Read back preserved pre-parity receipt (REVIEW HOLD only)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T01:13:06Z",
+        "completed_at": "2026-12-27T01:13:06Z"
+      },
+      {
+        "number": 11,
+        "name": "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-27T01:13:06Z",
+        "completed_at": "2026-12-27T01:13:06Z"
+      },
+      {
+        "number": 12,
+        "name": "Independent VBAUpdater sandbox project push (HOLD diagnostic)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:13:06Z",
+        "completed_at": "2026-12-27T01:19:09Z"
+      },
+      {
+        "number": 13,
+        "name": "Checkout exact pinned GAS PR",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:19:09Z",
+        "completed_at": "2026-12-27T01:19:35Z"
+      },
+      {
+        "number": 14,
+        "name": "Compare independent 41 Excel / GAS synthetic cases (HOLD diagnostic)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:19:35Z",
+        "completed_at": "2026-12-27T01:19:59Z"
+      },
+      {
+        "number": 15,
+        "name": "Apex One operator confirmation gate (reader EXE not started)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-27T01:19:59Z",
+        "completed_at": "2026-12-27T01:20:00Z"
+      },
+      {
+        "number": 16,
+        "name": "Notify PC1 operator and require fresh pre-EXE readiness acknowledgment",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-27T01:20:00Z",
+        "completed_at": null
+      },
+      {
+        "number": 17,
+        "name": "Complete Excel functional and tax update acceptance",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 18,
+        "name": "Capture isolated desktop Excel window and observed DPI",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 19,
+        "name": "Upload isolated Excel display evidence",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 20,
+        "name": "Verify synthetic Excel PDF layout and render evidence",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 21,
+        "name": "Upload synthetic PDF visual evidence",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 22,
+        "name": "VBAUpdater isolated read-only preflight and diff",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 23,
+        "name": "VBAUpdater staged project-push (mandatory acceptance)",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 24,
+        "name": "Report mandatory VBAUpdater staging failure",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 25,
+        "name": "Compare 41 synthetic cases in actual Excel vs pinned GAS engine",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 26,
+        "name": "Upload verified review XLSM",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 27,
+        "name": "Upload setup diagnostics",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 28,
+        "name": "Clean temporary acceptance data",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 55,
+        "name": "Post Checkout exact pinned GAS PR",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "number": 56,
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null,
+        "started_at": null,
+        "completed_at": null
+      }
+    ],
+    "operatorChatAcknowledgment": "new manual run confirmed user 01:00:24 UTC; actual dialog visibility unknown"
+  }
+}

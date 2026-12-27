@@ -1,0 +1,19 @@
+test_actual_static_guards_against_independent_visibility_table (test_batch_zero_filing_note.BatchFilingNote.test_actual_static_guards_against_independent_visibility_table) ... FAIL
+test_transport_has_no_new_column_reason_or_amount (test_batch_zero_filing_note.BatchFilingNote.test_transport_has_no_new_column_reason_or_amount) ... ok
+
+======================================================================
+FAIL: test_actual_static_guards_against_independent_visibility_table (test_batch_zero_filing_note.BatchFilingNote.test_actual_static_guards_against_independent_visibility_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<workspace>/furu-20261226-1435/root/combined/tools/test_batch_zero_filing_note.py", line 34, in test_actual_static_guards_against_independent_visibility_table
+    code=label_predicate()
+         ^^^^^^^^^^^^^^^^^
+  File "<workspace>/furu-20261226-1435/root/combined/tools/test_batch_zero_filing_note.py", line 22, in label_predicate
+    assert len(guards)==2 and "record(11) = CStr(record(11))" in excerpt
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+FAILED (failures=1)

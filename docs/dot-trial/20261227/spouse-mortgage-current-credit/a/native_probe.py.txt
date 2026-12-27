@@ -1,0 +1,19 @@
+import sys, os, hashlib
+from pathlib import Path
+sys.path.insert(0,"tools")
+old = os.environ.get("ORIGINAL") == "1"
+if old: sys.path.insert(0,"orig")
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+from bulk_salary_only import all_page_rows
+from withholding_reader import extract
+pdfmetrics.registerFont(UnicodeCIDFont("HeiseiKakuGo-W5"))
+for g29 in (False,True):
+ f=Path("fake-{}.pdf".format(g29))
+ c=Canvas(str(f),invariant=1); c.setFont("HeiseiKakuGo-W5",12)
+ rows=["令和8年分 給与所得の源泉徴収票", "支払金額:7000000","給与所得控除後の金額:5200000","所得控除の額の合計額:1670000","社会保険料等の金額:1000000","基礎控除の額:670000","源泉徴収税額:284300","住宅借入金等特別控除適用数:1","住宅借入金等特別控除居住開始年:2024"]
+ if g29:rows.append("住宅借入金等特別控除の額:0")
+ for i,v in enumerate(rows):c.drawString(30,760-32*i,v)
+ c.showPage();c.save()
+ out=extract(f); r=all_page_rows(f,2026)[0]; print(g29,out["format"],out["year"],out["fields"],out["warnings"]); print(r["STATUS"],r["REASON"],repr(r["REFERENCE_LIMIT"]),repr(r["FILING_LIMIT"]),hashlib.sha256(f.read_bytes()).hexdigest()); assert r["STATUS"]=="HOLD" and r["REFERENCE_LIMIT"]==r["FILING_LIMIT"]=="" and r["REASON"] == ("MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW" if old else "MORTGAGE_POSSIBLE_AMOUNT_MISSING")

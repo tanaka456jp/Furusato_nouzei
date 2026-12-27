@@ -1,0 +1,4 @@
+False PDF_TEXT 2026 {'salary_gross': 7000000, 'salary_reference': 5200000, 'deductions_reference': 1670000, 'social_insurance': 1000000, 'basic_reference': 670000, 'income_tax_withheld': 284300, 'mortgage_claim_count': 1, 'mortgage_occupancy_year': 2024} []
+HOLD MORTGAGE_POSSIBLE_AMOUNT_MISSING '' '' ed9bddb9ccb0c52e71bba1df2db09461a57cc25917a313042a2addbcce1808e4
+True PDF_TEXT 2026 {'salary_gross': 7000000, 'salary_reference': 5200000, 'deductions_reference': 1670000, 'social_insurance': 1000000, 'basic_reference': 670000, 'income_tax_withheld': 284300, 'mortgage_claim_count': 1, 'mortgage_occupancy_year': 2024, 'mortgage_credit': 0} []
+HOLD MORTGAGE_POSSIBLE_AMOUNT_MISSING '' '' dd03dd7b4776e8635a0dbb1a7a850f21d71430ac4867dac9c2432efb002b8afd

@@ -1,0 +1,18 @@
+from pathlib import Path
+import subprocess,os,sys
+d=Path(__file__).parent.resolve()
+a=(d/'../root/final/vba/TaxLawUpdater.bas').read_text()
+start=a.index("' Append guidance to K only."); stop=a.index("' Old EXE / older complete TSV",start)
+orig=a[start:stop]; tgt=d/'mut/vba/TaxLawUpdater.bas'
+cases=dict(unchanged=orig,
+ wrongstatus=orig.replace('status = "PROVISIONAL"','status = "HOLD"',1),
+ boundary=orig.replace('CDbl(record(6)) > CDbl(record(5))','CDbl(record(6)) >= CDbl(record(5))',1),
+ wrongcolumn=orig.replace('record(11) = CStr(record(11))','record(10) = CStr(record(11))',1),
+ extra_amount_write=orig.replace('                End If','                    record(20) = 99999\n                End If',1),
+ drop_end=orig.replace('                End If\n','',1))
+for k,s in cases.items():
+ if k!='unchanged':assert s!=orig
+ tgt.write_text(a[:start]+s+a[stop:])
+ p=subprocess.run([sys.executable,'-m','unittest','test_batch_zero_filing_note.BatchFilingNote.test_actual_static_guards_against_independent_visibility_table'],cwd=d/'mut/tools',env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(d/'../root/final/tools')),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ print(k,p.returncode,next((x for x in p.stdout.splitlines() if x.startswith(('AssertionError','FAILED','OK'))),''))
+ assert (p.returncode==0)==(k=='unchanged')

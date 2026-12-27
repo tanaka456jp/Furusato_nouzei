@@ -16,7 +16,12 @@ def label_predicate():
     # Both guards are inside the already parsed editor-enabled block.
     assert "If withEdit Then" in vba[vba.index("record(20) = filingLimit"):start]
     assert "Next col" in vba[start-40:start]
-    excerpt=vba[start:vba.index('        If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY"',start)]
+    # Stop at the next independent block (legacy-source reimport marker).
+    # The K-only guidance is already closed before that block; do not count
+    # its separate safety condition as a third visibility guard.
+    stop=vba.index("        ' Old EXE / older complete TSV",start)
+    excerpt=vba[start:stop]
+    assert re.search(r"End If\s+End If\s+End If\s*\Z",excerpt)
     lines=excerpt.replace(" _\n"," ").splitlines()
     guards=[x.strip()[3:-5] for x in lines if x.strip().startswith("If ") and x.strip().endswith(" Then")]
     assert len(guards)==2 and "record(11) = CStr(record(11))" in excerpt

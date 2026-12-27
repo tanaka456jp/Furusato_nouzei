@@ -200,7 +200,11 @@ def reconstruct_total(record, target):
         return reconcile_mortgage_deductions(
             fields, source_year, target, basic, salary_income,
             target_salary)["target_national"]
-    except (MortgageDeductionError, TypeError, ValueError):
+    except MortgageDeductionError as exc:
+        if str(exc) == "MORTGAGE_SPOUSE_DEDUCTION_REVIEW":
+            fail("EDIT_SPOUSE_DEDUCTION_REVIEW")
+        fail("EDIT_DEDUCTIONS_NOT_RECONCILED")
+    except (TypeError, ValueError):
         fail("EDIT_DEDUCTIONS_NOT_RECONCILED")
 
 

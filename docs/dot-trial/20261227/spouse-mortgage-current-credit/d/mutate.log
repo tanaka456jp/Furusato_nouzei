@@ -1,0 +1,6 @@
+unchanged 0 OK
+wrongstatus 1 AssertionError: True != False
+boundary 1 AssertionError: True != False
+wrongcolumn 1 AssertionError
+extra_amount_write 1 AssertionError
+drop_end 1 AssertionError
