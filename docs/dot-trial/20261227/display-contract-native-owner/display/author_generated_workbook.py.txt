@@ -1,0 +1,30 @@
+"""Statically verify the internal menu on the freshly built public QA XLSX."""
+from pathlib import Path
+from openpyxl import load_workbook
+from collections import Counter
+import re, sys
+r=Path(__file__).resolve().parents[1]
+book=load_workbook(r/'qa/generated.xlsx'); h=book.worksheets[0]
+assert h.title == '操作画面'
+for address, target in [('A2','A95'),('A97','A10'),('A99',None),
+                        ('A101','A42'),('A103',None),('A105','A1')]:
+    link=h[address].hyperlink
+    assert (link is None if target is None else
+            link and not link.target and link.location == f"'操作画面'!{target}")
+print('GENERATED_SYNTHETIC_XLSX_SIX_MENU_LINKS_OK; not Excel COM or rendered visual proof')
+role=('sheet','details','advanced','batch','editor')
+display=('操作画面','計算根拠','例外・分離課税','一括計算一覧','一括入力修正')
+for subdir in ('base','candidate'):
+ s=(r/subdir/'tools/setup.ps1').read_text(encoding='utf-8-sig')
+ v=(r/subdir/'tools/probe_display_layout.ps1').read_text(encoding='utf-8-sig')
+ adds=re.findall(r"^\s*Add-WorkbookButton \$(\w+) '([A-Z]+\d+)' '[^']+' '(\w+)'",s,re.M)
+ measures=re.findall(r"@\{ Sheet = (\d); Cell = '([A-Z]+\d+)'; Macro = '(\w+)' \}",v)
+ prod={(role.index(w)+1,proc):anchor for w,anchor,proc in adds}
+ test={(int(w),proc):anchor for w,anchor,proc in measures}
+ print(f'{subdir}: installer={len(prod)} probe={len(test)} missing={len(set(prod)-set(test))} wrong_anchor={sum(prod[k]!=test[k] for k in set(prod)&set(test))}')
+ if subdir=='base': assert len(set(prod)-set(test))==3 and sum(prod[k]!=test[k] for k in set(prod)&set(test))==3
+ else: assert prod==test
+ for (i,macro),anchor in prod.items():
+  w=book[display[i-1]]
+  assert not any(anchor in ran and anchor!=ran.start_cell.coordinate for ran in w.merged_cells.ranges)
+print('Installed-geometry declarations checked on 5 worksheets; button instances are Windows-created and NOT inspected on Linux.')

@@ -1,0 +1,28 @@
+"""Independent runner for explicit outdated/colliding/cross-mode receipt rejection, not a desktop test."""
+from pathlib import Path
+import sys, importlib.util, copy, json
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'candidate/tools'))
+from test_release_display_matrix import DisplayMatrixContract, SHA, HEAD
+from verify_release_display_matrix import inspect_display_matrix, _measurements_pass, MODES
+case=DisplayMatrixContract(); case.setUp()
+try:
+ f=case.folders[1]; p=f/'display_review.json'; data=json.loads(p.read_text())
+ def reject(label, mutate, reason):
+  sample=copy.deepcopy(data); mutate(sample); p.write_text(json.dumps(sample))
+  try: inspect_display_matrix([f],SHA,HEAD,[MODES[1]])
+  except ValueError as ex: assert str(ex)==reason, (label,ex,reason)
+  else: raise AssertionError(label)
+  print(label, reason)
+ def duplicate(d):
+  ls=d['commands']; ix=[i for i,x in enumerate(ls) if x['command']=='SimulateSelectedBatchPerson'];ls[ix[1]]=copy.deepcopy(ls[ix[0]])
+ def cross(d):
+  ls=[x for x in d['commands'] if x['command']=='SimulateSelectedBatchPerson'];ls[0]['worksheet'],ls[1]['worksheet']=ls[1]['worksheet'],ls[0]['worksheet']
+ reject('old15', lambda d:d.update(commands=d['commands'][:15]), 'INCOMPLETE_COMMAND_SET')
+ reject('same_pair',duplicate,'INVALID_COMMAND_MEASUREMENT')
+ reject('swapped_batch_editor_identity',cross,'INVALID_COMMAND_MEASUREMENT')
+ reject('legacy_anchor',lambda d:next(x for x in d['commands'] if x['command']=='ReturnHome').update(anchor='A17'),'INVALID_COMMAND_MEASUREMENT')
+ reject('125_required_with_100_dpi',lambda d:d['display_observation'].update(excel_window_dpi=96),'DPI_MODE_CONTRADICTION')
+ reject('wrong_resolution',lambda d:d['display_observation'].update(current_mode_pixels=[1366,768]),'DPI_MODE_CONTRADICTION')
+ reject('legacy_link',lambda d:d.update(inside_workbook_link='A2->A42'),'UNVERIFIED_DISPLAY_OR_WRONG_BUILD')
+ reject('half_link',lambda d:d.update(inside_workbook_link='A2->A95'),'UNVERIFIED_DISPLAY_OR_WRONG_BUILD')
+finally: case.doCleanups()

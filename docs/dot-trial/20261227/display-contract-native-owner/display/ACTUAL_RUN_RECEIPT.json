@@ -1,0 +1,39 @@
+{
+  "run": 52035047993,
+  "attempt": 1,
+  "job": 160891481849,
+  "formal_sha": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "conclusion": "failure",
+  "successful_steps": {
+    "static": "SUCCESS",
+    "windows_compat": "SUCCESS",
+    "document_reader": "SUCCESS",
+    "operator_gate": 16,
+    "excel_functional_tax_acceptance": 17
+  },
+  "logged": {
+    "gate": "PC1_LOCAL_OPERATOR_DIALOG_PASS_NEXT_STEP_MAY_START_READER_EXE",
+    "gateUtc": "2026-12-27T02:09:41.4733777Z",
+    "functional": "PASS: Windows Excel 52 fixtures",
+    "statutory_split": "EXCEL_STATUTORY_SPLIT_70_CASES_PASS",
+    "batch_exe": "QA_STAGE 02:11:28 batch-exe-scenario-and-hold-pass",
+    "functionalCompletedUtc": "2026-12-27T02:15:38.4771365Z",
+    "displayStatus": "DISPLAY_REVIEW_UNVERIFIED",
+    "displayFailure": "UNEXPECTED_WORKSHEET_COMMAND_COUNT",
+    "displayFailedUtc": "2026-12-27T02:15:55.6725988Z",
+    "displayArtifactId": 17949117149,
+    "displayArtifactBytes": 692,
+    "artifactContentRead": false
+  },
+  "skipped": [
+    20,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "ready_to_use_review": "SKIPPED",
+  "real11": "NOT_RUN",
+  "actual_display": "NOT_MEASURED"
+}

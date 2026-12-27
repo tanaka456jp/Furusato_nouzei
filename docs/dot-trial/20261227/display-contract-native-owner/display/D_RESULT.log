@@ -1,0 +1,4 @@
+FIXED_SOURCE {'probe_display_layout.ps1': '7205249262dc5d7e0220b7a81b0b09b435bd334d', 'verify_release_display_matrix.py': '69e35fece159ee2a7ba2556d5056f3ea1d1cef8d', 'test_release_display_matrix.py': '7d4d47e82ac832c8ca13bd530f0cfaf5394fb345'} installer 93966737d0f8fd8dafe5de9058821998a39f5582
+Independent exact installer/probe/verifier 18/18, 5 worksheets, 2 distinct SimulateSelectedBatchPerson anchors; 6 generated XLSX menu choices
+Independent parser full missing/duplicate controls, each sheet substitution, anchor/metric perturbations: 612 rejected; 16 valid permutations accepted.
+Integrated synthetic matrix 1 single-mode positive; 35 negative; 2 modes remain unobserved. Real native COM, rendered display, tax accuracy and release NOT_RUN.

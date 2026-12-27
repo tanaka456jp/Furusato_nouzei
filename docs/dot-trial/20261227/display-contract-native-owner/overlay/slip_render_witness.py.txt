@@ -1,0 +1,80 @@
+"""Actual public synthetic fixture only; visual witness of one object, NOT a product.
+Run with PYTHONPATH pointing at the repository's tools with test_native_personal_relief."""
+import ctypes
+import math
+import fitz
+import pypdfium2 as pp
+import pypdfium2.raw as raw
+from test_native_personal_relief import NativePersonalReliefMarks as Slip
+from visible_contribution_probe import flip
+
+def draw(kind,tag):
+    doc=fitz.open();pg=doc.new_page(width=595,height=842);Slip()._single(pg)
+    Slip._put(pg,250,200,'G47',11,'helv');Slip._put(pg,310,200,'0',11,'helv')
+    x,y=(110,175) if tag=='G46' else (310,200)
+    rect=fitz.Rect(x-2,y-12,x+47,y+3)
+    if kind=='black_in_zero': 
+        # At the white interior of the last zero (Helvetica 11pt); glyph still contributes.
+        dx=6*6.116 if tag=='G46' else 0
+        pg.draw_rect(fitz.Rect(x+dx+2.6,y-4.8,x+dx+3.6,y-3.3),color=None,fill=(0,0,0))
+    elif kind in ('black_frame','white_frame','Normal','Screen','Multiply','Overlay','Darken'):
+        stroke={'black_frame':(0,0,0),'white_frame':(1,1,1)}.get(kind)
+        pg.draw_rect(rect,color=stroke,fill=(1,1,1))
+        if kind not in ('black_frame','white_frame','Normal'):
+            state=doc.get_new_xref();doc.update_object(state,f'<< /Type /ExtGState /BM /{kind} >>')
+            res=int(doc.xref_get_key(pg.xref,'Resources')[1].split()[0])
+            doc.xref_set_key(res,'ExtGState/SyntheticBM',f'{state} 0 R')
+            cx=pg.get_contents()[-1];doc.update_stream(cx,doc.xref_stream(cx).replace(b'q\n',b'q\n/SyntheticBM gs\n',1))
+    pdf=doc.tobytes(garbage=4,deflate=True);doc.close();return pdf,x,y
+
+def native_addr(o):return ctypes.cast(o.raw,ctypes.c_void_p).value
+def native_roi(page,scale,b):
+    l,bb,r,t=b
+    # Use integer point crop at a fixed integer zoom; PDFium crop margins L,B,R,T.
+    region=(math.floor(l)-1, math.floor(bb)-1, math.floor(595-r)-1, math.floor(842-t)-1)
+    bm=page.render(scale=scale,crop=region); im=bm.to_pil().convert('L'); bm.close()
+    return im.tobytes()
+def inspect(kind,tag,scale):
+    pdf,x,y=draw(kind,tag)
+    with pp.PdfDocument(pdf) as doc:
+        pg=doc[0]; tp=pg.get_textpage()
+        # Match by unique native object at coordinate and by every actual bound character. No OCR.
+        obj=list(pg.get_objects(max_depth=1))
+        matches=[(i,o) for i,o in enumerate(obj) if o.type==raw.FPDF_PAGEOBJ_TEXT and
+                 abs(o.get_bounds()[0]-x)<3 and abs((842-o.get_bounds()[1])-y)<3]
+        assert len(matches)==1
+        ti,target=matches[0];tg=native_addr(target)
+        chars=[i for i in range(tp.count_chars()) if (g:=tp.get_textobj(i)) and native_addr(g)==tg]
+        assert ''.join(chr(raw.FPDFText_GetUnicode(tp,i)) for i in chars)==('1040000' if tag=='G46' else '0')
+        chars_bounds=[tp.get_charbox(i) for i in chars];tp.close()
+        later=[o for o in obj[ti+1:] if o.type==raw.FPDF_PAGEOBJ_PATH]
+        assert len(later)==(0 if kind=='clean' else 1) # our fixture only
+        def render(): return [native_roi(pg,scale,b) for b in chars_bounds]
+        on=render();flip(target,False);off=render()
+        for o in later:flip(o,False)
+        ref_off=render();flip(target,True);ref=render()
+        for o in later:flip(o,True)
+        assert render()==on
+    regions=[]
+    for a,z,ra,rz in zip(on,off,ref,ref_off):
+        core=[i for i in range(len(ra)) if ra[i]<=30 and rz[i]>=250]; assert core
+        if any(ra[i]>=250 and a[i]<=55 for i in range(len(a))): flags='UNEXPLAINED_NEW_INK'
+        elif all(a[i]<=55 and z[i]-a[i]>=175 for i in core):flags='PRESERVED_CORE'
+        elif all(z[i]==a[i] for i in core):flags='NO_CONTRIBUTION'
+        else:flags='CHANGED'
+        regions.append(flags)
+    return set(regions)
+if __name__=='__main__':
+    print('synthetic field,style,scales 3x and 4x,per-digit class set')
+    count=0
+    for tag in ['G46','G47']:
+        for kind in ['clean','black_frame','white_frame','Normal','Multiply','Overlay','Darken','Screen','black_in_zero']:
+            classes=[inspect(kind,tag,k) for k in [3,4]]
+            print(tag,kind,classes,flush=True)
+            for c in classes:
+                if kind=='black_in_zero':assert 'UNEXPLAINED_NEW_INK' in c
+                elif kind in ('Normal','Screen','white_frame'):assert c=={'NO_CONTRIBUTION'}
+                elif kind=='black_frame':assert 'PRESERVED_CORE' not in c
+                else:assert c=={'PRESERVED_CORE'}
+            count+=2
+    print('observed_assertions',count)

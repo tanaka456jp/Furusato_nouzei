@@ -1,0 +1,97 @@
+"""Research only: actual entirely synthetic PDFs. No input paths, persistence or customer files.
+The removable objects are identified by construction, not by a production parser.
+A draw knockout is an in-memory counterfactual; the observed full render is unmodified.
+"""
+import math
+from collections import Counter
+import fitz
+import pypdfium2 as pp
+import pypdfium2.raw as raw
+from PIL import Image
+
+S=4; W,H=180,86
+R=fitz.Rect(43,30,99,48)
+def mk(style,text,blend):
+    doc=fitz.open(); pg=doc.new_page(width=W,height=H)
+    def target(): pg.insert_text((45,45),text,fontsize=11,fontname='helv',color=(0,0,0))
+    if style=='under':pg.draw_rect(R,color=None,fill=(1,1,1))
+    target()
+    if style=='duplicate': target()
+    elif style not in ('clean','under'):
+        rect=fitz.Rect(R)
+        if style=='one-digit':rect.x1=51.1
+        if style=='narrow-strip':rect.x1=48.8
+        if style=='nearby':rect+=fitz.Rect(0,20,0,20)
+        stroke={'black-frame':(0,0,0),'white-frame':(1,1,1),'outline':(0,0,0)}.get(style)
+        fill=(0,0,0) if style=='black-cover' else ((.5,.5,.5) if style=='gray-cover' else (1,1,1))
+        if style=='outline':fill=None
+        pg.draw_rect(rect, color=stroke, fill=fill, fill_opacity=(0.25 if style=='alpha25' else 1.0))
+        cx=pg.get_contents()[-1]; content=doc.xref_stream(cx)
+        if blend!='Normal':
+            state=doc.get_new_xref();doc.update_object(state,f'<< /Type /ExtGState /BM /{blend} >>')
+            res=int(doc.xref_get_key(pg.xref,'Resources')[1].split()[0])
+            doc.xref_set_key(res,'ExtGState/SyntheticBlend',f'{state} 0 R')
+            doc.update_stream(cx,content.replace(b'q\n',b'q\n/SyntheticBlend gs\n',1))
+    pdf=doc.tobytes();doc.close();return pdf
+
+def getpix_pdfium(pg, region):
+    bm=pg.render(scale=S); im=bm.to_pil().convert('L').crop(region); bm.close();return im.tobytes()
+def getpix_mupdf(pdf,region):
+    with fitz.open(stream=pdf,filetype='pdf') as d:
+        pix=d[0].get_pixmap(matrix=fitz.Matrix(S,S),colorspace=fitz.csGRAY,alpha=False)
+        return Image.frombytes('L',(pix.width,pix.height),pix.samples).crop(region).tobytes()
+def region_for(bounds):
+    l,b,r,t=bounds
+    return (math.floor(l*S)-2,math.floor((H-t)*S)-2,math.ceil(r*S)+2,math.ceil((H-b)*S)+2)
+def flip(obj,active):
+    if not raw.FPDFPageObj_SetIsActive(obj,active): raise RuntimeError('knockout unsupported')
+def probe(style,text,blend):
+    pdf=mk(style,text,blend)
+    with pp.PdfDocument(pdf) as d:
+        pg=d[0]; obj=list(pg.get_objects(max_depth=1))
+        ix=1 if style=='under' else 0; txt=obj[ix]
+        region=region_for(txt.get_bounds())
+        full=getpix_pdfium(pg,region); flip(txt,False); off=getpix_pdfium(pg,region)
+        after=obj[ix+1:]
+        for o in after: flip(o,False)
+        ref_off=getpix_pdfium(pg,region);flip(txt,True);ref=getpix_pdfium(pg,region)
+        for o in after: flip(o,True)
+        assert getpix_pdfium(pg,region)==full # proof no stale cached result
+    core=[i for i in range(len(ref)) if ref_off[i]>=250 and ref[i]<=30]  # reference dark interiors on white
+    assert len(core)>=3
+    visible=sum(full[i]<=55 and (off[i]-full[i])>=175 for i in core)
+    nodiff=sum(full[i]==off[i] for i in core)
+    if style=='duplicate': result='AMBIGUOUS_OWNERSHIP' # deliberate: zero contribution is not proof of invisibility
+    elif visible==len(core): result='CORE_PRESERVED'
+    elif nodiff==len(core): result='NO_MEASURED_CONTRIBUTION'
+    else:result='CHANGED_OR_PARTIAL'
+    mu=getpix_mupdf(pdf,region);mu_ref=getpix_mupdf(mk('clean',text,'Normal'),region)
+    mu_core=[i for i,x in enumerate(mu_ref) if x<=30]; assert len(mu_core)>=3
+    # Independent viewer raster: rendered appearance only, not source ownership or OCR.
+    mu_dark=sum(mu[i]<=55 for i in mu_core);mu_white=sum(mu[i]>=250 for i in mu_core)
+    return result,len(core),visible,nodiff,len(mu_core),mu_dark,mu_white
+EXPECT={
+ ('clean','Normal'):'CORE_PRESERVED',('under','Normal'):'CORE_PRESERVED',('nearby','Normal'):'CORE_PRESERVED',
+ ('outline','Normal'):'CORE_PRESERVED',('fill','Normal'):'NO_MEASURED_CONTRIBUTION',
+ ('black-frame','Normal'):'NO_MEASURED_CONTRIBUTION',('white-frame','Normal'):'NO_MEASURED_CONTRIBUTION',
+ ('fill','Multiply'):'CORE_PRESERVED',('fill','Overlay'):'CORE_PRESERVED',('fill','Darken'):'CORE_PRESERVED',
+ ('fill','Screen'):'NO_MEASURED_CONTRIBUTION',('black-cover','Normal'):'NO_MEASURED_CONTRIBUTION',
+ ('gray-cover','Normal'):'NO_MEASURED_CONTRIBUTION',('alpha25','Normal'):'CHANGED_OR_PARTIAL',
+ ('duplicate','Normal'):'AMBIGUOUS_OWNERSHIP',
+ ('one-digit','Normal'):'CHANGED_OR_PARTIAL',('narrow-strip','Normal'):'CHANGED_OR_PARTIAL',
+}
+if __name__=='__main__':
+    print('field,style,blend,class,PDFium_core,retained,unchanged_on_knockout,MuPDF_core,dark,white')
+    n=0
+    for (style,blend),exp in EXPECT.items():
+        for tag,txt in [('G46','1,040,000'),('G47','0')]:
+            res,*q=probe(style,txt,blend)
+            if style=='one-digit' and txt=='0':exp='NO_MEASURED_CONTRIBUTION'
+            print(','.join(map(str,[tag,style,blend,res,*q])))
+            assert res==exp,(style,txt,res,q,exp)
+            if style in ('clean','under','nearby','outline') or blend in ('Multiply','Overlay','Darken'):
+                assert q[4]==q[3],(tag,style,blend,q)
+            if style in ('fill','black-frame','white-frame') and blend in ('Normal','Screen'):
+                assert q[5]==q[3],(tag,style,blend,q)
+            n+=1
+    print('observed_assertions',n)
