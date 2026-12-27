@@ -63,3 +63,13 @@ for token in (
 ):
     assert token in workflow, f"Display CI hook missing: {token}"
 print("DISPLAY_EVIDENCE_CONTRACT_PASS (not real-display release acceptance)")
+
+# Keep the measured four-sheet command inventory aligned with setup.
+import re
+from verify_release_display_matrix import COMMANDS
+setup = (root / "tools/setup.ps1").read_text(encoding="utf-8-sig")
+actual = {(cell, macro) for target, cell, macro in re.findall(r"Add-WorkbookButton \$(sheet|details|advanced|batch) '([^']+)' '[^']+' '([^']+)'", setup)}
+measured = set(re.findall(r"Cell = '([^']+)'; Macro = '([^']+)'", ps))
+assert len(actual) == len(measured) == len(COMMANDS) == 16
+assert actual == measured == {(cell, macro) for macro, cell in COMMANDS.items()}
+assert "A2->A95" in ps

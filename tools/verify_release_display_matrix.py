@@ -19,9 +19,9 @@ COMMANDS = {
     "ShowDetails": "C7", "RecalculateCase": "D7", "ShowAdvanced": "B5",
     "ImportWithholding": "B3", "ReviewWithholding": "C3",
     "ImportWithholdingBatch": "D3",
-    "ReturnHome": "A17", "PrintDetails": "B17", "ExportDetails": "C17",
+    "ReturnHome": "A4", "PrintDetails": "B4", "ExportDetails": "C4",
     "ReturnFromAdvanced": "B2", "ClearBatchOverviewWithConfirm": "B4",
-    "ExportAllBatchReferencePDFs": "K4",
+    "ExportAllBatchReferencePDFs": "K4", "SimulateSelectedBatchPerson": "J4",
 }
 VIEWPORTS = ((1, 12, "B4"), (12, 24, "B12"), (24, 39, "D33"), (42, 51, "D51"))
 CHECKS = [
@@ -141,7 +141,7 @@ def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
                 data.get("source_head") != source_head or
                 data.get("workbook_sha256") != workbook_sha256 or
                 data.get("excel_zoom_percent") != 85 or
-                data.get("inside_workbook_link") != "A2->A42" or
+                data.get("inside_workbook_link") != "A2->A95" or
                 data.get("failure_category") != ""):
             raise ValueError("UNVERIFIED_DISPLAY_OR_WRONG_BUILD")
         obs = data.get("display_observation")

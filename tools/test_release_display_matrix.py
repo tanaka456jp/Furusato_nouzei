@@ -47,7 +47,7 @@ class DisplayMatrixContract(unittest.TestCase):
                 "source_head": HEAD,
                 "workbook_sha256": SHA,
                 "mode": mode,
-                "inside_workbook_link": "A2->A42",
+                "inside_workbook_link": "A2->A95",
                 "excel_zoom_percent": 85,
                 "failure_category": "",
                 "display_observation": {
