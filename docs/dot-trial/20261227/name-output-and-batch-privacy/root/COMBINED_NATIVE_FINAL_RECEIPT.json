@@ -1,0 +1,25 @@
+{
+  "run": "combined native direct entry",
+  "linux": true,
+  "started": "2026-12-27T04:41:17Z",
+  "ended": "2026-12-27T04:44:42Z",
+  "elapsedSeconds": 204.406,
+  "exit": 0,
+  "tests": 31,
+  "pass": 31,
+  "newMethods": 3,
+  "oldMethods": 28,
+  "duplicateCounted": false,
+  "sourcePins": {
+    "two_up_withholding.py": "04817b70ce2a9c579234a1c46db214d39e430f67",
+    "test_two_up_native_partial_mask.py": "373c6b23c0e46ba91b657c1d51257e329d52e5ed",
+    "test_native_basic_amount.py": "8ebac35210f706f6186b4cf1dce74eb8d128f51a",
+    "bulk_salary_only.py": "0ef5c3363e3fa3fcb24e5e52d82ed4c37bf64dbb",
+    "batch_manual_edit.py": "fc86e496d5ee79d1f3fd5bd56ea96e388022e033",
+    "recipient_name.py": "fb0c753408d6503914ecb0b83b02414b47d7a95e"
+  },
+  "windows": "NOT_RUN",
+  "actual11": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "release": "HOLD"
+}

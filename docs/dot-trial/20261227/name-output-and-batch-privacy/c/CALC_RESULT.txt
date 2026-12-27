@@ -1,0 +1,17 @@
+clean 0 0
+overview-page 1 1
+overview-name 0 1
+overview-zero 0 1
+overview-trace 0 1
+editor-name 0 1
+editor-zero 0 1
+editor-last-col 0 1
+editor-hidden 0 1
+report-identity 0 1
+report-merged-last 0 1
+editor-empty-formula 0 1
+editor-error 0 1
+editor-false 0 1
+overview-err 0 1
+report-zero 0 1
+Calc recalculated 16/16 matched; old false-allow=14, new=0 within named person-data regions; no Excel VBA or Windows.
