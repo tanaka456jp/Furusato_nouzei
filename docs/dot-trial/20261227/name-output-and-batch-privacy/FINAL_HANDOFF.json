@@ -1,0 +1,106 @@
+{
+  "dedicatedProduct": "4a610a0cb577f76e117ffb7fd9f21eb99073b1e3",
+  "formalPrevious": "2d5f3b85d07b3b74d67c2d0ab84be42a79cd8a39",
+  "formalCandidate": "42cc5d74ac6afc839cc68a695d1490f4ebe41d2c",
+  "formalTree": "01504e7b4ce0342b4f2a52de3ad187dcbc0fcbad",
+  "officialRef": "feature/excel-simulation-ux-20261215",
+  "officialRefSha": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "formalFiles": [
+    408,
+    411
+  ],
+  "formalChanged": [
+    {
+      "path": "tools/bulk_salary_only.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ef5c3363e3fa3fcb24e5e52d82ed4c37bf64dbb"
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc86e496d5ee79d1f3fd5bd56ea96e388022e033"
+    },
+    {
+      "path": "tools/test_batch_recalculate_create_only.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10b2f3314fc65b82ad9c311ac3c11a1af1f58377"
+    },
+    {
+      "path": "tools/test_batch_manual_edit.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cb23f47c345e4a3f644a8b7362d800705e82245"
+    },
+    {
+      "path": "tools/recipient_name.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb0c753408d6503914ecb0b83b02414b47d7a95e"
+    },
+    {
+      "path": "tools/test_recipient_name.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bce7155758cf14c51961f72d407974f8f7307d31"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04817b70ce2a9c579234a1c46db214d39e430f67"
+    },
+    {
+      "path": "tools/test_two_up_native_partial_mask.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "373c6b23c0e46ba91b657c1d51257e329d52e5ed"
+    },
+    {
+      "path": "tools/test_native_basic_amount.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ebac35210f706f6186b4cf1dce74eb8d128f51a"
+    },
+    {
+      "path": "vba/TaxLawUpdater.bas",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ad0c6f8c8dd28764db8d11d6e44902e63b6bc9a"
+    },
+    {
+      "path": "tools/test_batch_case_privacy.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "882c3eb9687b807ff0936da8eaf86e2ab73da06b"
+    },
+    {
+      "path": "tools/test_workbook.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ce02a7a5a05fc2f696b22de6329319832f5762f"
+    },
+    {
+      "path": "tools/verify_excel.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e19c092e328cca8d1c16de49bdd69f4f2271cf6b"
+    }
+  ],
+  "exactReadback": true,
+  "workflowChanged": false,
+  "officialRefChanged": false,
+  "actionsStarted": false,
+  "authority": "NONE",
+  "windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "actual11": "NOT_RUN",
+  "release": "HOLD",
+  "existingRun": {
+    "id": 52035047993,
+    "sha": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+    "result": "FAIL display"
+  }
+}
