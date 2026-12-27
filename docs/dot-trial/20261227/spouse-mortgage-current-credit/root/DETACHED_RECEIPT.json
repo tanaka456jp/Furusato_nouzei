@@ -1,0 +1,51 @@
+{
+  "reviewOnly": true,
+  "formalPR9Head": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "priorDetached": "fc26f05a695d243d57afef1617ba6769af5bf531",
+  "detachedCandidate": "5387a3109f7b405e2ab501fa09e9c866c947f178",
+  "detachedTree": "be1002f3c7d0152ff070b68523a497f065a1165d",
+  "activeFiles": [
+    {
+      "path": "tools/batch_mortgage_one_stop.py",
+      "sha": "31cdca4e34894ac5a049a863ec037018553f7805",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_prior_occupancy_without_annual_credit.py",
+      "sha": "8876c0a405eeb074f7366d89e0cb28c951d6fc7f",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/batch_manual_edit.py",
+      "sha": "09e29f69ac238edbf39242616dec38294377187f",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/batch_source_deductions.py",
+      "sha": "0f471bbe1844df2af74a85b7536f816f7f7135cd",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_batch_spouse_mark_completeness.py",
+      "sha": "73f533545d4dfdcef06c8b694015812103d8d909",
+      "type": "blob",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_batch_zero_filing_note.py",
+      "sha": "07aaf327e1813cc87d3156fab4d32db60362a9aa",
+      "type": "blob",
+      "mode": "100644"
+    }
+  ],
+  "unchangedWorkflowCount": 3,
+  "refCreated": false,
+  "prUpdated": false,
+  "actionsLaunched": false,
+  "formalAcceptance": "HOLD",
+  "scope": "98 Linux native methods on dedicated active exact files; old baseline G46 control remains failing; B not integrated; detached not executed"
+}
