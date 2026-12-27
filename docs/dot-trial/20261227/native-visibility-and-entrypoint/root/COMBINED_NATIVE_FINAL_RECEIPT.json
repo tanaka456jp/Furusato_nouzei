@@ -1,0 +1,22 @@
+{
+  "candidate": {
+    "sha": "2d5f3b85d07b3b74d67c2d0ab84be42a79cd8a39",
+    "tree": "21faf182f52bd7d8cef0493bc0446c89f573bd8b"
+  },
+  "dedicated_source": "350374bc1c9548c5fdc8e0dbcd66ab9c64cdb5e6",
+  "actual_command": "python tools/test_native_basic_amount.py",
+  "start_utc": "2026-12-27T03:41:12Z",
+  "end_utc": "2026-12-27T03:44:19Z",
+  "test_runtime_seconds": 186.276,
+  "tests_unique": 28,
+  "pass": 28,
+  "exit_code": 0,
+  "source_pins": {
+    "tools/two_up_withholding.py": "4c48bd2880f81906392dbf7e7cc6abb543b3049e",
+    "tools/test_two_up_native_owner_visibility.py": "4853038a47a60ccc0069030342ba43c12be10cc7",
+    "tools/test_native_basic_amount.py": "332e61e40e3bc5fa77fafda8c20f30eff7f7ad9d",
+    "tools/test_two_up_amount_owner_fallback.py": "61e170db7a8021976bcb8eb4daa543452c870fdd",
+    "tools/test_native_personal_relief.py": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+  },
+  "note": "Final local direct suite includes prior 19 and 4 plus 5 new methods, not added to author/D runs. No Windows, Excel or actual taxpayer data, no release. G46 review-only not installed; partial masked digits still not fully guaranteed."
+}
