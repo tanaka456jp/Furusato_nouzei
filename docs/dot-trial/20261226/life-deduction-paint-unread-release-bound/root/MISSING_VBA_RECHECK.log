@@ -1,0 +1,8 @@
+test_special_relative_vba_bridge_contract (test_withholding_reader.WithholdingTest.test_special_relative_vba_bridge_contract) ... ok
+test_vba_skips_warning_metadata_for_numeric_import (test_withholding_reader.WithholdingTest.test_vba_skips_warning_metadata_for_numeric_import) ... ok
+test_vba_has_fail_closed_label_and_checks_before_render (test_edit_year_order_diagnostic.EditYearDiagnosticTests.test_vba_has_fail_closed_label_and_checks_before_render) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.006s
+
+OK
