@@ -1,0 +1,6 @@
+test_g08_one_owner_two_overlapping_zeroes_do_not_count_twice (test_two_up_native_owner_visibility.NativeOwnerVisibility.test_g08_one_owner_two_overlapping_zeroes_do_not_count_twice) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 20.689s
+
+OK

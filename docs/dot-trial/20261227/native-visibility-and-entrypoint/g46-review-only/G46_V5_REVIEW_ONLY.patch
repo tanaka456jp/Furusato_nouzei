@@ -1,0 +1,387 @@
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -112,18 +112,41 @@
+ 
+ def source_deduction_guard_tags(evidence, source_reason):
+     """Store printed values as provenance, not as editable deductions."""
+-    if source_reason not in SOURCE_DEDUCTION_HOLDS:
++    if source_reason is None:
+         return []
+     fields = evidence.get("fields") or {}
++    year = evidence.get("year")
++    amount = _printed_amount_token(fields, "basic_reference")
++    if amount == "MISSING" and evidence.get("format") in ("STRUCTURED_JSON", "STRUCTURED_TEXT"):
++        # The original automatic route permits an explicitly labelled
++        # assumption for these formats only; do not infer this from an edit.
++        amount = "STRUCTURED_ABSENT"
++    basic_tag = SOURCE_GUARD_PREFIX + "G46V2_" + amount
++    original_year = SOURCE_GUARD_PREFIX + "YEAR_" + (
++        str(year) if type(year) is int and year in (2025, 2026) else "INVALID")
++    if source_reason not in SOURCE_DEDUCTION_HOLDS:
++        # Early gates can mask a printed G46 mismatch. Retain original source
++        # G46 for recoverable early comparisons, not for an accepted import.
++        # Unreliable reader warnings already remain immutable. No new field
++        # is added to the 35-column wire. Older readers reject these tags.
++        warning_list = evidence.get("warnings")
++        if (not isinstance(warning_list, list) or
++                not year_order_diagnostic_warnings_clear(editor_warning_codes(warning_list))):
++            # These immutable source warnings already force HOLD. Do not
++            # displace the existing reader's field-specific diagnostic.
++            return []
++        if source_reason not in {"MORTGAGE_BASIC_DEDUCTION_REVIEW",
++                "SOURCE_TARGET_UNAPPROVED", "SALARY_REFERENCE_NOT_RECONCILED",
++                "REQUIRED_FIELDS_MISSING", "INVALID_INCOME_OR_DEDUCTIONS",
++                "SALARY_ADJUSTMENT_FAMILY_REVIEW"}:
++            return []
++        return [SOURCE_GUARD_SENTINEL, SOURCE_GUARD_PREFIX + "BASIC_V2", original_year, basic_tag]
+     return [
+         SOURCE_GUARD_SENTINEL,  # older editor executables must fail closed
+-        SOURCE_GUARD_PREFIX + "V1",
+-        SOURCE_GUARD_PREFIX + "YEAR_" + (
+-            str(evidence["year"]) if type(evidence.get("year")) is int
+-            and evidence["year"] in (2025, 2026) else "INVALID"),
++        SOURCE_GUARD_PREFIX + "V1", original_year,
+         SOURCE_GUARD_PREFIX + "G06_" + _printed_amount_token(fields, "deductions_reference"),
+         SOURCE_GUARD_PREFIX + "G27_" + _printed_amount_token(fields, "life_deduction_reference"),
+-        SOURCE_GUARD_PREFIX + "REASON_" + source_reason,
++        SOURCE_GUARD_PREFIX + "REASON_" + source_reason, basic_tag,
+     ]
+ 
+ 
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -61,25 +61,39 @@
+     if not tags:
+         return actual, tags, None
+     pattern = r"(?:0|[1-9][0-9]{0,12}|MISSING|INVALID)"
+-    if (len(tags) != 6 or tags[0] != SOURCE_GUARD_SENTINEL or
+-            tags[1] != SOURCE_GUARD_PREFIX + "V1" or
+-            tags[2] not in (SOURCE_GUARD_PREFIX + "YEAR_2025", SOURCE_GUARD_PREFIX + "YEAR_2026") or
+-            not re.fullmatch(SOURCE_GUARD_PREFIX + "G06_" + pattern, tags[3]) or
+-            not re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + pattern, tags[4]) or
+-            not tags[5].startswith(SOURCE_GUARD_PREFIX + "REASON_") or
+-            tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):] not in SOURCE_DEDUCTION_HOLDS):
++    def invalid():
+         return actual + ["INVALID_EDITOR_SOURCE_METADATA"], tags, {"invalid": True}
++    if (len(tags) not in (4, 6, 7) or tags[0] != SOURCE_GUARD_SENTINEL or
++            tags[2] not in (SOURCE_GUARD_PREFIX + "YEAR_2025", SOURCE_GUARD_PREFIX + "YEAR_2026")):
++        return invalid()
++    guard = {"year": int(tags[2][-4:])}
++
+     def read(tag, key):
+         raw = tag[len(SOURCE_GUARD_PREFIX + key + "_"):]
+-        if raw in ("MISSING", "INVALID"):
++        if raw in ("MISSING", "INVALID", "STRUCTURED_ABSENT"):
+             return raw
+         value = int(raw)
+         return value if value <= 10**12 else "INVALID"
+-    return actual, tags, {
+-        "year": int(tags[2][-4:]),
+-        "G06": read(tags[3], "G06"), "G27": read(tags[4], "G27"),
+-        "reason": tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):],
+-    }
++
++    if len(tags) == 4:
++        if tags[1] != SOURCE_GUARD_PREFIX + "BASIC_V2":
++            return invalid()
++    else:
++        if (tags[1] != SOURCE_GUARD_PREFIX + "V1" or
++                not re.fullmatch(SOURCE_GUARD_PREFIX + "G06_" + pattern, tags[3]) or
++                not re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + pattern, tags[4]) or
++                not tags[5].startswith(SOURCE_GUARD_PREFIX + "REASON_") or
++                tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):] not in SOURCE_DEDUCTION_HOLDS):
++            return invalid()
++        guard.update(G06=read(tags[3], "G06"), G27=read(tags[4], "G27"),
++                     reason=tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):])
++        if len(tags) == 6:
++            # A genuine V1 guard has no original G46 observation.
++            return actual, tags, {**guard, "legacy": True}
++    if not re.fullmatch(SOURCE_GUARD_PREFIX + "G46V2_(?:" + pattern + "|STRUCTURED_ABSENT)", tags[-1]):
++        return invalid()
++    return actual, tags, {**guard, "G46": read(tags[-1], "G46V2")}
++
+ 
+ 
+ def source_deduction_hold(record):
+@@ -94,7 +108,17 @@
+         return None
+     if guard.get("invalid") or guard.get("year") != record["year"]:
+         return "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
++    if guard.get("legacy"):
++        return "EDIT_SOURCE_REIMPORT_REQUIRED"
+     f = record["fields"]
++    basic = guard["G46"]
++    if basic == "STRUCTURED_ABSENT":
++        if record["format"] not in ("STRUCTURED_JSON", "STRUCTURED_TEXT"):
++            return "MORTGAGE_BASIC_DEDUCTION_REVIEW"
++    elif type(basic) is not int or f.get("basic_reference") != basic:
++        return "MORTGAGE_BASIC_DEDUCTION_REVIEW"
++    if "G06" not in guard:
++        return None
+     life, printed_life = f.get("life_deduction_reference"), guard["G27"]
+     if (printed_life == "INVALID" or
+             (type(printed_life) is int and life != printed_life) or
+@@ -357,7 +381,7 @@
+                     and type(record["year"]) is int and type(target) is int
+                     and record["year"] == 2026 and target == 2025
+                     and year_order_diagnostic_warnings_clear(
+-                        editor_warning_codes(record.get("warnings")))):
++                        editor_warning_codes(record["warnings"] + record.get("source_guard_tags", [])))):
+                 row["REASON"] = "EDIT_SOURCE_YEAR_AFTER_TARGET"
+             else:
+                 row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -889,6 +889,19 @@
+     BatchLegacySourceWarning = warningText
+ End Function
+ 
++Private Function BatchNeedsLegacyBasicHold(ByVal overview As Worksheet, _
++        ByVal row As Long, ByVal original As String) As Boolean
++    If CStr(overview.Cells(row, 10).Value2) <> "HOLD／要確認" Then Exit Function
++    ' Nonempty original guards already have their own strict parser; a saved
++    ' legacy marker is already fatal. Only recognised, unmarked records migrate.
++    If InStr(1, "|" & original & "|", "|EDITOR_ORIG_", vbBinaryCompare) > 0 Or _
++       InStr(1, "|" & original & "|", "|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|", vbBinaryCompare) > 0 Then Exit Function
++    Dim reason As String
++    reason = CStr(overview.Cells(row, 11).Value2)
++    BatchNeedsLegacyBasicHold = (reason = BatchReasonLabel("MORTGAGE_BASIC_DEDUCTION_REVIEW") Or _
++                               reason = BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED"))
++End Function
++
+ Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
+         ByVal row As Long, ByVal warningText As String) As String
+     Dim snapshot As String, previousReason As String
+@@ -910,6 +923,8 @@
+             warningText = BatchLegacySourceWarning(warningText)
+         End If
+     End If
++    If BatchNeedsLegacyBasicHold(overview, row, warningText) Then _
++        warningText = BatchLegacySourceWarning(warningText)
+     BatchSourceMetadataForEdit = warningText
+ End Function
+ 
+@@ -1163,6 +1178,8 @@
+     Dim line As String, requiredHeader As String, status As String
+     Dim page As Long, col As Long, index As Long, oldData As Variant
+     Dim oldSourceMeta As Variant, snapshot As String
++    Dim originalWarning As String, expectedWarning As String
++    Dim keepLegacyBasic(1 To 100) As Boolean, legacyInput(1 To 100) As String
+     Dim oldHeights(6 To 105) As Double
+     Dim changed As Boolean, problem As String
+     Dim header As String, reportHeader As String, withReport As Boolean
+@@ -1391,7 +1408,7 @@
+         If expectedCount = 0 And withEdit And status = "HOLD" Then
+             Select Case CStr(pieces(9))
+                 Case "MORTGAGE_LIFE_PREMIUM_REVIEW", "MORTGAGE_DEDUCTION_DETAIL_REVIEW", _
+-                     "EDIT_SOURCE_REIMPORT_REQUIRED"
++                     "MORTGAGE_BASIC_DEDUCTION_REVIEW", "EDIT_SOURCE_REIMPORT_REQUIRED"
+                     If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) = 0 Then
+                         record(25) = BatchLegacySourceWarning(CStr(record(25)))
+                     End If
+@@ -1443,7 +1460,19 @@
+             If target.Cells(index + 5, 24).HasFormula Then _
+                 Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
+             snapshot = CStr(target.Cells(index + 5, 24).Value2)
+-            If Len(snapshot) > 0 Then
++            originalWarning = BatchEditedValue(editor.Cells(index + 5, 7), 5)
++            If BatchNeedsLegacyBasicHold(target, index + 5, originalWarning) Then
++                ' Validate the ORIGINAL editor metadata against the protected
++                ' snapshot, then require only the exact reimport refusal.
++                expectedWarning = BatchSourceMetadataForEdit(target, index + 5, originalWarning)
++                If StrComp(CStr(record(25)), expectedWarning, vbBinaryCompare) <> 0 Or _
++                   CStr(record(10)) <> "HOLD／要確認" Or _
++                   CStr(record(11)) <> BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED") Or _
++                   Len(CStr(record(6))) <> 0 Then _
++                    Err.Raise vbObjectError + 483, , "旧形式の基礎控除行は原票再取込待ちでなければなりません。"
++                keepLegacyBasic(index) = True
++                legacyInput(index) = originalWarning
++            ElseIf Len(snapshot) > 0 Then
+                 If Not withEdit Or StrComp(snapshot, "SRC1|" & CStr(record(25)), vbBinaryCompare) <> 0 Then _
+                     Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報が不一致です。"
+             ElseIf withEdit Then
+@@ -1474,6 +1503,9 @@
+             target.Cells(index + 5, 22).Value2 = record(55)
+         End If
+         If withEdit Then
++            ' The reimport refusal was transmitted for this request only;
++            ' never update X or substitute new provenance in the saved editor.
++            If keepLegacyBasic(index) Then record(25) = legacyInput(index)
+             If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = "SRC1|" & CStr(record(25))
+             editor.Cells(index + 5, 1).Value2 = record(1)
+             editor.Cells(index + 5, 2).Value2 = record(2)
+--- /dev/null
++++ b/tools/test_editor_source_basic_hold.py
+@@ -0,0 +1,172 @@
++"""G46 source mismatch must not turn into a number after no-op batch edits.
++
++Only invented numbers and independently generated PDF pages; no real tax or
++Excel acceptance claim. No case relies on the tax model to repair G46.
++"""
++import csv
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from batch_manual_edit import INPUT_COLUMNS, recalculate_file
++from bulk_salary_only import EDIT_COLUMNS, REPORT_COLUMNS, all_page_rows, write_batch_bridge
++import test_native_personal_relief as fixture
++
++
++class OriginalBasicHoldTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.f = fixture.NativePersonalReliefMarks()
++        cls.f.setUpClass()
++
++    def pdf(self, where, raw_values, *, salary=2160000, target=2026):
++        with self.f.fitz.open() as doc:
++            for raw in raw_values:
++                page = doc.new_page(width=595.28, height=841.89)
++                self.f._put(page, 50, 25, "令和８年分 給与所得の源泉徴収票", 11, "japan")
++                for i, (label, amount) in enumerate((
++                        ("G04", 3200000), ("G05", salary), ("G06", 1350000),
++                        ("G08", 41300), ("G26", 310000), ("G46", raw))):
++                    self.f._put(page, 50, 50 + i * 25, label, 11, "helv")
++                    self.f._put(page, 110, 50 + i * 25, str(amount), 11, "helv")
++            doc.save(where)
++        return all_page_rows(where, target)
++
++    @staticmethod
++    def read(path):
++        with path.open(encoding="ascii", newline="") as stream:
++            table = csv.DictReader(stream, delimiter="\t", strict=True)
++            assert len(table.fieldnames) == 55
++            return list(table)
++
++    def test_repairing_another_problem_does_not_erase_printed_basic(self):
++        for salary, target, first_reason in ((2160001, 2026, "SALARY_REFERENCE_NOT_RECONCILED"),
++                                             (2160000, 2025, "AUTO_SOURCE_HOLD")):
++            with TemporaryDirectory() as tmp:
++                root = Path(tmp)
++                raw = self.pdf(root / "dual.pdf", (0, 1040000), salary=salary, target=target)
++                self.assertEqual([r["REASON"] for r in raw], [first_reason, first_reason])
++                ip, op = root / "edit.in", root / "edit.out"
++                with ip.open("w", encoding="ascii", newline="") as stream:
++                    w = csv.DictWriter(stream, fieldnames=INPUT_COLUMNS, delimiter="\t",
++                                       extrasaction="ignore", lineterminator="\n")
++                    w.writeheader()
++                    w.writerows({**r, "EDIT_SALARY_REFERENCE": 2160000,
++                                 "EDIT_TARGET_YEAR": 2026} for r in raw)
++                recalculate_file(ip, op)
++                bad, good = self.read(op)
++                self.assertEqual((bad["REASON"], bad["STATUS"], bad["REFERENCE_LIMIT"]),
++                                 ("MORTGAGE_BASIC_DEDUCTION_REVIEW", "HOLD", ""))
++                self.assertEqual((good["STATUS"], good["REFERENCE_LIMIT"]),
++                                 ("PROVISIONAL", "34000"))
++
++    def test_legacy_and_damaged_guards_require_reimport_and_do_not_affect_neighbor(self):
++        with TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            healthy, bad = self.pdf(root / "source.pdf", (1040000, 0))
++            # A genuine V1 captured only G06/G27. Even if both printed values
++            # now match, do NOT infer that the original G46 had matched too.
++            v1 = ("INVALID_EDITOR_ORIG_GUARD_V1|EDITOR_ORIG_V1|EDITOR_ORIG_YEAR_2026|"
++                  "EDITOR_ORIG_G06_1350000|EDITOR_ORIG_G27_MISSING|"
++                  "EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW")
++            variants = [
++                (v1, "EDIT_SOURCE_REIMPORT_REQUIRED"),
++                (v1 + "|EDITOR_ORIG_G46V2_0", "MORTGAGE_BASIC_DEDUCTION_REVIEW"),
++                (v1 + "|EDITOR_ORIG_G46V2_MISSING", "MORTGAGE_BASIC_DEDUCTION_REVIEW"),
++                (v1 + "|EDITOR_ORIG_G46V2_000000", "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
++                (v1 + "|EDITOR_ORIG_G46V2_1040000|EDITOR_ORIG_G46V2_1040000",
++                 "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"),
++                # Fresh, reconciled printed observations: the original total
++                # and life checks still apply before granting a scenario.
++                (v1 + "|EDITOR_ORIG_G46V2_1040000", "EDIT_SCENARIO"),
++            ]
++            for i, (tags, reason) in enumerate(variants):
++                ip, op = root / f"v{i}.in", root / f"v{i}.out"
++                with ip.open("w", encoding="ascii", newline="") as stream:
++                    w = csv.DictWriter(stream, fieldnames=INPUT_COLUMNS, delimiter="\t",
++                                       lineterminator="\n", extrasaction="ignore")
++                    w.writeheader()
++                    w.writerows([healthy, {**bad, "EDIT_WARNINGS": tags}])
++                recalculate_file(ip, op)
++                ok, result = self.read(op)
++                self.assertEqual(ok["REFERENCE_LIMIT"], "34000")
++                self.assertEqual(result["REASON"], reason)
++                if reason == "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW":
++                    self.assertIn("INVALID_EDITOR_SOURCE_METADATA", result["EDIT_WARNINGS"].split("|"))
++                else:
++                    self.assertEqual(result["EDIT_WARNINGS"], tags)
++                if reason == "EDIT_SCENARIO":
++                    self.assertEqual((result["STATUS"], result["REFERENCE_LIMIT"]),
++                                     ("PROVISIONAL", "34000"))
++                else:
++                    self.assertEqual(result["STATUS"], "HOLD")
++                    for col in ("REFERENCE_LIMIT", "FILING_LIMIT", *REPORT_COLUMNS):
++                        self.assertEqual(result[col], "")
++
++    def test_legacy_basic_refusal_preserves_original_snapshot_and_other_rows(self):
++        # Source contract only; Office/VBA behavior must be exercised on PC1.
++        src = (Path(__file__).resolve().parents[1] / "vba" / "TaxLawUpdater.bas").read_text()
++        body = lambda name: src.split("Function " + name + "(", 1)[1].split("End Function", 1)[0]
++        selector = body("BatchNeedsLegacyBasicHold")
++        self.assertIn('"HOLD／要確認"', selector)
++        self.assertIn('"MORTGAGE_BASIC_DEDUCTION_REVIEW"', selector)
++        self.assertIn('"EDIT_SOURCE_REIMPORT_REQUIRED"', selector)
++        encode = body("BatchSourceMetadataForEdit")
++        self.assertLess(encode.index('StrComp(snapshot, "SRC1|"'), encode.index("If BatchNeedsLegacyBasicHold("))
++        self.assertIn("warningText = BatchLegacySourceWarning(warningText)", encode)
++        load = body("LoadBatchFromTsv")
++        guarded = load.split("If BatchNeedsLegacyBasicHold(target,", 1)[1].split("ElseIf Len(snapshot)", 1)[0]
++        for expected in ("expectedWarning = BatchSourceMetadataForEdit(",
++                         "StrComp(CStr(record(25)), expectedWarning, vbBinaryCompare)",
++                         'CStr(record(10)) <> "HOLD／要確認"',
++                         'CStr(record(11)) <> BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED")',
++                         "Len(CStr(record(6))) <> 0", "keepLegacyBasic(index) = True"):
++            self.assertIn(expected, guarded)
++        self.assertLess(load.index("keepLegacyBasic(index) = True"), load.index("target.Unprotect"))
++        self.assertIn("If keepLegacyBasic(index) Then record(25) = legacyInput(index)", load)
++        self.assertIn('If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = "SRC1|"', load)
++        self.assertIn('record(11) = BatchReasonLabel(CStr(pieces(9)))', load)
++
++    def test_three_page_pdf_original_survives_two_recalculations(self):
++        with TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            for affected in (0, 1, 2):
++                for raw in (0, 1039999, 1040001):
++                    case = root / f"{affected}-{raw}"
++                    case.mkdir()
++                    values = [1040000] * 3
++                    values[affected] = raw
++                    observed = self.pdf(case / "mixed.pdf", values)
++                    self.assertEqual(observed[affected]["REASON"], "MORTGAGE_BASIC_DEDUCTION_REVIEW")
++                    write_batch_bridge(observed, case / "initial.tsv")
++                    original = self.read(case / "initial.tsv")
++                    rows = original
++                    for i in (1, 2):
++                        ip, op = case / f"{i}.in", case / f"{i}.out"
++                        with ip.open("w", encoding="ascii", newline="") as wire:
++                            w = csv.DictWriter(wire, fieldnames=INPUT_COLUMNS, delimiter="\t",
++                                               extrasaction="ignore", lineterminator="\n")
++                            w.writeheader()
++                            w.writerows(rows)
++                        self.assertEqual(recalculate_file(ip, op), len(values))
++                        rows = self.read(op)
++                        for j, r in enumerate(rows):
++                            with self.subTest(affected=affected, raw=raw, cycle=i, index=j):
++                                self.assertEqual(r["PAGE"], str(j+1))
++                                if j == affected:
++                                    self.assertEqual((r["STATUS"], r["REASON"]),
++                                                     ("HOLD", "MORTGAGE_BASIC_DEDUCTION_REVIEW"))
++                                    for col in ("REFERENCE_LIMIT", "TOTAL_DEDUCTIONS",
++                                                "FILING_LIMIT", "FILING_TRIAL_DONATION",
++                                                "FILING_TRIAL_BURDEN", *REPORT_COLUMNS):
++                                        self.assertEqual(r[col], "")
++                                    self.assertEqual(r["EDIT_WARNINGS"], original[j]["EDIT_WARNINGS"])
++                                else:
++                                    self.assertEqual((r["STATUS"], r["REASON"], r["REFERENCE_LIMIT"]),
++                                                     ("PROVISIONAL", "EDIT_SCENARIO", "34000"))
++                                    for col in (*EDIT_COLUMNS, *REPORT_COLUMNS, "FILING_LIMIT"):
++                                        self.assertEqual(r[col], original[j][col])
++
++
++if __name__ == "__main__":
++    unittest.main()

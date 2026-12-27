@@ -1,0 +1,74 @@
+{
+  "format": "review-only/v1",
+  "dedicated_source_commit": "fd0551056cb1cf411bc920611f8b829ba6e51be7",
+  "formal_reference_commit": "df0bc065a0cbd90eeafa9fbc066583bf6b6eef85",
+  "candidate_blob_sha": {
+    "tools/bulk_salary_only.py": "627d55bad909bbb5ebe0e92c08c785908486346b",
+    "tools/batch_manual_edit.py": "4c11f37895102ccdb910fd31a54bc584a2a84bac",
+    "vba/TaxLawUpdater.bas": "a1bd6f3a45b2d95eb2370d01d5019866754238fb",
+    "tools/test_editor_source_basic_hold.py": "b89648aedc4cabd8b71a75756591434f28972f53"
+  },
+  "formal_exact_recipe": {
+    "tools/NativeSourceGuardQA.ps1": {
+      "prior": "9ae09b98b3098216212c77e9873b2833f2a2cf1e",
+      "proposed": "59a1f82eb30a69dcceccd56dbe2defa982911caa"
+    },
+    "tools/make_native_source_guard_fixture.py": {
+      "prior": "0d001e929dec6b64ca082fdd93483053312a035a",
+      "proposed": "75b393da2ec23add9f003d626722b601efb87787"
+    }
+  },
+  "observed_results": {
+    "native_pdf_data": "synthetic, single-person per page, 3 pages/fixture",
+    "baseline_affected_promoted": 18,
+    "candidate_affected_held": 18,
+    "unchanged_neighbor_checks": 36,
+    "extra_masked_gate_repaired_then_basic_checked": [
+      "source year order",
+      "G05 wrong"
+    ],
+    "QA_source_roundtrips": {
+      "reader": "Linux Python CLI",
+      "fixture_pages": 4,
+      "stages": [
+        "initial",
+        "unedited",
+        "repaired",
+        "reverted"
+      ],
+      "rows": 16,
+      "result": "PASS"
+    },
+    "targeted_v5_methods": 4,
+    "previous_broader_regressions": 73,
+    "v5_broad_regressions": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "wall_seconds": 72.174,
+      "host": "Linux",
+      "python": "3.12.16"
+    }
+  },
+  "not_run": [
+    "Windows",
+    "Office VBA",
+    "Excel runtime",
+    "EXE",
+    "real taxpayer documents",
+    "release"
+  ],
+  "migration_limitations": [
+    "Original older G46 HOLD without protected G46 token cannot establish G46. For protected recognized legacy G46-HOLD rows with no original tags, proposed Excel loader transmits a temporary per-row reimport refusal; immutable source warning is preserved. Excel behavior is source-reviewed only.",
+    "Prior bookkeeping/saved workbooks where another reason masked G46 or where the row was already marked PROVISIONAL cannot authenticate original G46 from old TSV alone. Require fresh import from original source; do not promote old history.",
+    "An edited cross-band/cross-year scenario reports modeled R_SOURCE_BASIC, not the original observed G46. This is not source acceptance.",
+    "No direct evidence of export tamper resistance with naked TSV; workbook shadow binding is not an authenticated private-source signature.",
+    "BASIC_V2-only guards verify G46, not the original G06/G27 hidden by a different initial gate. In a synthetic extracted record with G06=1350001, matching G46, and reversed donation year, fixing that year alone rebuilt G06=1350000 and returned an EDIT_SCENARIO. Such scenarios are not original-detail reconciliations; must remain review-only."
+  ],
+  "authorization": "NONE",
+  "writes_to_remote": 0,
+  "patch_replay": {
+    "git_apply_check": true,
+    "all_six_output_blob_hashes_exact": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "candidate": "c3523e7be8287ca49011508f16c3c7c96b56c98f",
+  "tree": "604c264f33d24559a0ef0f6d80b996c4ba0cd567",
+  "parent": "df0bc065a0cbd90eeafa9fbc066583bf6b6eef85",
+  "official_PR9": "49a491c4b9c7d5ed061ff6b0d5145b8b9fc47f90",
+  "paths": [
+    {
+      "path": "docs/dot-trial/20261219/test_pretest_capture_diagnostic.py",
+      "old": "5f1450db52e17425504f59fbca4f4f312bc9686f",
+      "new": "3f03d1613077f498c28c7fcc4194d5eacb05dc88"
+    },
+    {
+      "path": "tools/prepare_official_excel_release.py",
+      "old": "8946d23ac03fad91b4c0800418dcd31c9138c5f9",
+      "new": "150e2685a40ff7f22d6871abba991dab0cdc93ac"
+    },
+    {
+      "path": "tools/test_batch_zero_filing_note.py",
+      "old": "07aaf327e1813cc87d3156fab4d32db60362a9aa",
+      "new": "8a09de3b720c4135f665c9551559bf1cfa6c3426"
+    },
+    {
+      "path": "tools/test_oracle_resident_basic_tiers.py",
+      "old": "f4b7b68f974a4ff9891c34713a2ede3cb5b788b0",
+      "new": "dd4105f9f746915fc41ede1f8e2edbddd6aec4be"
+    },
+    {
+      "path": "tools/test_prepare_official_excel_release.py",
+      "old": "d92edd82daa3fd07c4b47c61e3eb89d1265ab828",
+      "new": "a7cc78e8c3ace514ec66063020326e806c6d5f5b"
+    },
+    {
+      "path": "tools/test_withholding_bridge_atomic.py",
+      "old": "a2d05d8ba4b0c1746fd92bab240af7896c2fc47a",
+      "new": "b36ead3eba44e85727adc48ddaa14a42e8910974"
+    },
+    {
+      "path": "tools/test_withholding_cli_atomic.py",
+      "old": "41c04b6317a382fcb44a7fb8b09077980b63cd51",
+      "new": "037319ef386887eb8db6696ff273e71a5936f3ce"
+    }
+  ],
+  "workflows_unchanged": true,
+  "refs_created": false,
+  "excel": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "real11": "NOT_RUN",
+  "release": "HOLD",
+  "entrypoint_tests": "22/22 across five distinct invocations",
+  "paper_optional_review": "LIMITED_REVIEWED"
+}

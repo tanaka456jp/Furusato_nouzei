@@ -1,0 +1,71 @@
+{
+  "candidate": "2d5f3b85d07b3b74d67c2d0ab84be42a79cd8a39",
+  "tree": "21faf182f52bd7d8cef0493bc0446c89f573bd8b",
+  "parent": "c3523e7be8287ca49011508f16c3c7c96b56c98f",
+  "official_base_candidate": "df0bc065a0cbd90eeafa9fbc066583bf6b6eef85",
+  "old_blobs": 407,
+  "new_blobs": 408,
+  "changes": [
+    {
+      "path": "docs/dot-trial/20261219/test_pretest_capture_diagnostic.py",
+      "old": "5f1450db52e17425504f59fbca4f4f312bc9686f",
+      "new": "3f03d1613077f498c28c7fcc4194d5eacb05dc88"
+    },
+    {
+      "path": "tools/prepare_official_excel_release.py",
+      "old": "8946d23ac03fad91b4c0800418dcd31c9138c5f9",
+      "new": "150e2685a40ff7f22d6871abba991dab0cdc93ac"
+    },
+    {
+      "path": "tools/test_batch_zero_filing_note.py",
+      "old": "07aaf327e1813cc87d3156fab4d32db60362a9aa",
+      "new": "8a09de3b720c4135f665c9551559bf1cfa6c3426"
+    },
+    {
+      "path": "tools/test_native_basic_amount.py",
+      "old": "3e0bacd89a1c1934b3b74decb85c9c9369f83e9e",
+      "new": "332e61e40e3bc5fa77fafda8c20f30eff7f7ad9d"
+    },
+    {
+      "path": "tools/test_oracle_resident_basic_tiers.py",
+      "old": "f4b7b68f974a4ff9891c34713a2ede3cb5b788b0",
+      "new": "dd4105f9f746915fc41ede1f8e2edbddd6aec4be"
+    },
+    {
+      "path": "tools/test_prepare_official_excel_release.py",
+      "old": "d92edd82daa3fd07c4b47c61e3eb89d1265ab828",
+      "new": "a7cc78e8c3ace514ec66063020326e806c6d5f5b"
+    },
+    {
+      "path": "tools/test_withholding_bridge_atomic.py",
+      "old": "a2d05d8ba4b0c1746fd92bab240af7896c2fc47a",
+      "new": "b36ead3eba44e85727adc48ddaa14a42e8910974"
+    },
+    {
+      "path": "tools/test_withholding_cli_atomic.py",
+      "old": "41c04b6317a382fcb44a7fb8b09077980b63cd51",
+      "new": "037319ef386887eb8db6696ff273e71a5936f3ce"
+    },
+    {
+      "path": "tools/two_up_withholding.py",
+      "old": "66ca64e5aa703f098db954010c9f094f401ee038",
+      "new": "4c48bd2880f81906392dbf7e7cc6abb543b3049e"
+    },
+    {
+      "path": "tools/test_two_up_native_owner_visibility.py",
+      "old": null,
+      "new": "4853038a47a60ccc0069030342ba43c12be10cc7"
+    }
+  ],
+  "workflows_unchanged": true,
+  "official_ref_changed": false,
+  "windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "real_slips": "NOT_RUN",
+  "release": "HOLD",
+  "entrypoints": "22/22",
+  "A_independent": "LIMITED_REVIEWED 77 comparisons",
+  "A_author": "5/5 direct",
+  "combined_28": "RUNNING at this receipt; later result controls",
+  "B_active": false
+}

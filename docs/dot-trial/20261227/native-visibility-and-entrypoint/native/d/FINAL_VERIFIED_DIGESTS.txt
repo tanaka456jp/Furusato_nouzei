@@ -1,0 +1,5 @@
+Native Linux independent behavioral comparisons: 33 30 12 2
+v4base/readout.log 185a03e3bc38221d8ce3664c4cf1f2c0f96157a8a73570ec59fa43ba3103cf85
+v4widget/readout.log 021166726f047e5f1e2a3945cba75fa40af678964a05aa81bebf9d8f4392ddc5
+v4kern/readout.log 0c63877c13f93850f9e23e301beb48d77b2d63edd8bb27eb74c475568c7442f9
+v4restore/readout.log 2a89251314c5b2e151c05f9edc84e7132891a9fe7fdee92b436f0ae30746c6cf

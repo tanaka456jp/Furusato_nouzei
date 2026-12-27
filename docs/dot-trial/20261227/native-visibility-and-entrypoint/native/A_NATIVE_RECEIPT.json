@@ -1,0 +1,81 @@
+{
+  "scope": "Linux synthetic two-up PDF G08/G46/G47 native-owner visual veto only",
+  "baseline_commit": "fd0551056cb1cf411bc920611f8b829ba6e51be7",
+  "baseline_product_blob": "66ca64e5aa703f098db954010c9f094f401ee038",
+  "source_blob": "4c48bd2880f81906392dbf7e7cc6abb543b3049e",
+  "test_blob": "4853038a47a60ccc0069030342ba43c12be10cc7",
+  "patch_sha256": "142e166bad272ca69dc5e0096f573191f4d18e043025be7331e28cb551bb2573",
+  "source_files": [
+    "tools/two_up_withholding.py",
+    "tools/test_two_up_native_owner_visibility.py"
+  ],
+  "patch_dry_run_and_applied_blobs_matched": true,
+  "platform": "Linux x86_64 / CPython 3.12.16 / pypdfium2 5.13.0 / PDFium 153.0.7999.0 / PyMuPDF 1.26.6",
+  "baseline_first_30": {
+    "structures_wrongly_present": 30,
+    "unreadable_target_provisional_34000": 30,
+    "opposite_provisional_34000": 30
+  },
+  "rejected_v2_widget": {
+    "opaque_widget_over_target": 6,
+    "no_visible_ink_yet_provisional_34000": 6
+  },
+  "rejected_v3_g08_kerning": {
+    "overlap_415_455_485_both_sides": 6,
+    "source_41300_and_provisional_34000": 6
+  },
+  "final_test_design": {
+    "three_fields_both_sides_native_pixels": 66,
+    "widget_over_beside_distant": 18,
+    "g08_kerning_both_sides": 14,
+    "total_scenario_checks": 98,
+    "expect_hold": 42,
+    "expect_keep": 56,
+    "restore_fault_exercise_additional": true,
+    "not_independent_trials": true
+  },
+  "missing_api_with_synthetic_acroform_widget": {
+    "checks": 2,
+    "target_hold": 2,
+    "sibling_hold_under_existing_whole_page_policy": 2
+  },
+  "v4_existing_g08": {
+    "unittest_methods": 2,
+    "passed": 2,
+    "test_log": "v4_g08_existing.log"
+  },
+  "independent_review": {
+    "decision": "LIMITED_REVIEWED",
+    "reported_synthetic_observations": 77,
+    "remaining_central_stripe_still_admitted": 3,
+    "central_stripe_cases": 6,
+    "not_full_legibility": true
+  },
+  "native_windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "real_eleven_slips": "NOT_RUN",
+  "customer_data_used": false,
+  "remote_writes_by_worker": false,
+  "runner_or_actions": "NOT_RUN",
+  "workflow_modified": false,
+  "independent_tax_acceptance": "NOT_RUN",
+  "actual_v4_normal_roi_budget": {
+    "one_synthetic_selected_extract_plus_two_slot_batch": {
+      "native_owner_groups": 9,
+      "onscreen_knockout_restore_renders": 27,
+      "max_observed_width_px": 138,
+      "max_observed_height_px": 34
+    },
+    "wall_time_per_real_slip": "unmeasured"
+  },
+  "v4_direct": {
+    "entrypoint": "python tools/test_two_up_native_owner_visibility.py",
+    "unittest_methods": 5,
+    "passed": 5,
+    "duration_seconds": 175.78,
+    "log": "v4_final_direct.log",
+    "98_semantic_comparisons": "PASS",
+    "restore_failure_check": "PASS",
+    "separate_runs_are_not_additive": true
+  }
+}

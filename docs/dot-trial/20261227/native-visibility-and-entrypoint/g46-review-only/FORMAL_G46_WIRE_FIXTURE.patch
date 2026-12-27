@@ -1,0 +1,26 @@
+--- a/tools/NativeSourceGuardQA.ps1
++++ b/tools/NativeSourceGuardQA.ps1
+@@ -57,9 +57,9 @@
+     $guard='|INVALID_EDITOR_ORIG_GUARD_V1|EDITOR_ORIG_V1|EDITOR_ORIG_YEAR_2026'
+     $warnings=@(
+         $warningPrefix,
+-        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1820000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW'),
+-        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_MISSING|EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW'),
+-        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW')
++        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1820000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW|EDITOR_ORIG_G46V2_620000'),
++        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_MISSING|EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW|EDITOR_ORIG_G46V2_620000'),
++        ($warningPrefix+$guard+'|EDITOR_ORIG_G06_1825000|EDITOR_ORIG_G27_5000|EDITOR_ORIG_REASON_MORTGAGE_LIFE_PREMIUM_REVIEW|EDITOR_ORIG_G46V2_620000')
+     )
+     function Assert-Exact($actual,$expected,[string]$label){
+         if($actual -cne $expected){throw ('GUARD_QA_ASSERT '+$label)}
+--- a/tools/make_native_source_guard_fixture.py
++++ b/tools/make_native_source_guard_fixture.py
+@@ -75,7 +75,7 @@
+         tokens=rows[i]["EDIT_WARNINGS"].split("|")
+         assert len(tokens)==len(set(tokens))
+         assert {"INVALID_EDITOR_ORIG_GUARD_V1","EDITOR_ORIG_V1","EDITOR_ORIG_YEAR_2026",
+-                f"EDITOR_ORIG_G06_{amount}",f"EDITOR_ORIG_G27_{life}"}.issubset(tokens)
++                f"EDITOR_ORIG_G06_{amount}",f"EDITOR_ORIG_G27_{life}","EDITOR_ORIG_G46V2_620000"}.issubset(tokens)
+     return [r["EDIT_WARNINGS"] for r in rows]
+ def verify_source(root, reader):
+     """Actual Python CLI, no mocks. All input/output stays in new synthetic directory."""

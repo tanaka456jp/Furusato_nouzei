@@ -1,0 +1,50 @@
+[
+  {
+    "slot": 1,
+    "field": "income_tax_withheld",
+    "visual_dark_pixels": 0,
+    "accepted_value": 41300,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  },
+  {
+    "slot": 2,
+    "field": "income_tax_withheld",
+    "visual_dark_pixels": 0,
+    "accepted_value": 41300,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  },
+  {
+    "slot": 1,
+    "field": "basic_reference",
+    "visual_dark_pixels": 0,
+    "accepted_value": 1040000,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  },
+  {
+    "slot": 2,
+    "field": "basic_reference",
+    "visual_dark_pixels": 0,
+    "accepted_value": 1040000,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  },
+  {
+    "slot": 1,
+    "field": "income_adjustment",
+    "visual_dark_pixels": 0,
+    "accepted_value": 0,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  },
+  {
+    "slot": 2,
+    "field": "income_adjustment",
+    "visual_dark_pixels": 0,
+    "accepted_value": 0,
+    "status": "PROVISIONAL",
+    "limit_yen": 34000
+  }
+]

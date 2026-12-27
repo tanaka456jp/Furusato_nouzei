@@ -1,0 +1,10 @@
+test_g08_one_owner_two_overlapping_zeroes_do_not_count_twice (__main__.NativeOwnerVisibility.test_g08_one_owner_two_overlapping_zeroes_do_not_count_twice) ... ok
+test_interactive_appearance_is_local_without_initializing_forms (__main__.NativeOwnerVisibility.test_interactive_appearance_is_local_without_initializing_forms) ... ok
+test_neighbouring_or_unrelated_ink_does_not_authenticate_hidden_digit (__main__.NativeOwnerVisibility.test_neighbouring_or_unrelated_ink_does_not_authenticate_hidden_digit) ... ok
+test_restore_failure_aborts_instead_of_reading_a_modified_page (__main__.NativeOwnerVisibility.test_restore_failure_aborts_instead_of_reading_a_modified_page) ... ok
+test_visible_and_nonvisible_amounts_both_slots (__main__.NativeOwnerVisibility.test_visible_and_nonvisible_amounts_both_slots) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 175.780s
+
+OK

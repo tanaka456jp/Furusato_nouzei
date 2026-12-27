@@ -326,5 +326,6 @@ if __name__ == "__main__":
     # executed there; ordinary unittest discovery still finds each file once.
     import unittest
     from test_two_up_amount_owner_fallback import MissingCharOwner
+    from test_two_up_native_owner_visibility import NativeOwnerVisibility
 
     unittest.main()

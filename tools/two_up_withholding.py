@@ -45,8 +45,8 @@ def compact(value):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
 
 
-def _amount_glyph_can_paint(text_page, index, raw):
-    """Does this selected source glyph have any effective painting channel?
+def _amount_paint_owner(text_page, index, raw):
+    """Return the borrowed owner only if the glyph has an effective painting channel.
 
     This is a veto for nonpainting native numeric text, not an assertion of
     final rendered visibility (e.g. clipping, overpaint or background).
@@ -56,7 +56,7 @@ def _amount_glyph_can_paint(text_page, index, raw):
     try:
         obj = raw.FPDFText_GetTextObject(text_page, index)
         if not obj:
-            return False
+            return None
         mode = raw.FPDFTextObj_GetTextRenderMode(obj)
         channels = []
         if mode in (raw.FPDF_TEXTRENDERMODE_FILL, raw.FPDF_TEXTRENDERMODE_FILL_STROKE,
@@ -68,17 +68,17 @@ def _amount_glyph_can_paint(text_page, index, raw):
         for get_color in channels:
             rgba = [c_uint() for _ in range(4)]
             if get_color(obj, *(byref(c) for c in rgba)) and rgba[-1].value > 0:
-                return True
-        return False
+                return obj
+        return None
     except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
-        return False
+        return None
 
 
 class _WitnessRestoreError(ValueError):
     """Discard this in-memory page rather than reading from a failed knockout."""
 
 
-def _actual_amount_ink(page, owner, boxes, raw):
+def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
     """Bounded, same-page glyph contribution; never save the temporary PDF state."""
     from ctypes import byref, c_int
     scale = 4
@@ -123,17 +123,20 @@ def _actual_amount_ink(page, owner, boxes, raw):
             raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED") from exc
         if not restored:
             raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED")
-    # Unique source, paint state, complete text and bounds are checked first.
-    # Here each glyph must make dark ink of its own, on a clear background;
-    # neighbours, a few isolated specks or an all-white render cannot qualify.
+    # Missing-owner evidence needs dark ink on a clear background; do not
+    # weaken that independent geometric match. With PDFium's direct owner,
+    # allow sufficient visible luminance contrast in either direction (e.g.
+    # gray or reverse print). This is a visibility veto, not OCR or proof
+    # that every stroke of a partially obscured glyph survived rendering.
     for left,top,right,bottom in rects:
         xs, ys = [], []
         for y in range(top,bottom):
             for x in range(left,right):
                 i = (y-y0)*(x1-x0)+(x-x0)
-                if off[i] < 245:
+                if not native_owner and off[i] < 245:
                     return False
-                if on[i] < 60 and off[i]-on[i] >= 180:
+                if (abs(on[i]-off[i]) >= 32 if native_owner
+                        else on[i] < 60 and off[i]-on[i] >= 180):
                     xs.append(x); ys.append(y)
         if (len(xs)<3 or (max(xs)-min(xs)+1)<.6*(right-left)
                 or (max(ys)-min(ys)+1)<.6*(bottom-top)):
@@ -198,6 +201,40 @@ def _plain_amount_without_char_owner(tp, glyphs, x0, x1, raw):
         return False
 
 
+def _annotation_over_amounts(page, height, fields, raw):
+    """Never initialize form actions to make a native-text amount readable.
+
+    The bounded renderer does not draw interactive form fields. Even a
+    blank-valued widget can paint an opaque appearance over the printed
+    amount. Any annotation intersecting a protected field makes that field
+    unverifiable; a resolved annotation elsewhere does not affect it.
+    """
+    from ctypes import byref
+    all_keys = {k for k, *_ in fields}
+    blocked = set()
+    try:
+        n = raw.FPDFPage_GetAnnotCount(page)
+        if not 0 <= n <= 4096:
+            return all_keys
+        for i in range(n):
+            annotation = raw.FPDFPage_GetAnnot(page, i)
+            if not annotation:
+                return all_keys
+            try:
+                rect = raw.FS_RECTF()
+                if not raw.FPDFAnnot_GetRect(annotation, byref(rect)):
+                    return all_keys
+                box = (rect.left, height-rect.top, rect.right, height-rect.bottom)
+                if (not all(map(math.isfinite,box)) or box[0] > box[2] or box[1] > box[3]):
+                    return all_keys
+                blocked.update(key for key, *field in fields if _intersects(box,field))
+            finally:
+                raw.FPDFPage_CloseAnnot(annotation)
+    except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+        return all_keys
+    return blocked
+
+
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
            g47_run_marks=None, amount_paint_check=None):
     import pypdfium2.raw as raw
@@ -205,6 +242,13 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
     fallback_ink = {} if amount_paint_check is not None and not callable(
         getattr(raw, "FPDFText_GetTextObject", None)) else None
+    # Bounding a group by field, and then by native owner, lets the final
+    # bitmap witness distinguish visible digits from text merely extractable
+    # behind another object. No PDF handles escape this page read.
+    native_ink = {} if amount_paint_check is not None and fallback_ink is None else None
+    if native_ink is not None:
+        fields, failed = amount_paint_check
+        failed.update(_annotation_over_amounts(text_page.page, height, fields, raw))
     count = text_page.count_chars()
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
@@ -253,11 +297,12 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
                         if len(cell) < 17:
                             cell.append((char, (left, bottom, right, top)))
                         continue
-                    if _amount_glyph_can_paint(text_page, index, raw):
-                        continue
-                    # One non-painting digit or grouping mark invalidates this
-                    # cell only; it cannot stand for zero, absence or a suffix.
-                    failed.add(key)
+                    owner = _amount_paint_owner(text_page, index, raw)
+                    cell = native_ink.setdefault(key, [])
+                    if owner is None or len(cell) >= 16:
+                        failed.add(key)
+                    else:
+                        cell.append((owner, (left, bottom, right, top)))
         marked_basic = (g46_run_marks is not None and char in _G46_RUN_SYMBOLS
                         and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3])
         marked_adjustment = (g47_run_marks is not None and char in _G47_RUN_SYMBOLS
@@ -271,6 +316,29 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
                 g46_run_marks.append(marking)
             if marked_adjustment:
                 g47_run_marks.append(marking)
+    if native_ink:
+        fields, failed = amount_paint_check
+        # Two shifted digits from the SAME text object can both be credited
+        # for one visible numeral by a per-owner knockout. Preserve the
+        # ordinary G08 reading, but never concatenate strongly overlapping
+        # digits, including duplicated zeroes in one source TJ sequence.
+        for key, *box in fields:
+            if key == "income_tax_withheld" and overlapping_amount_digits(result, 0, box):
+                failed.add(key)
+        for key, cell in native_ink.items():
+            if key in failed:
+                continue
+            by_owner = {}
+            for owner, box in cell:
+                by_owner.setdefault(cast(owner, c_void_p).value, (owner, []))[1].append(box)
+            try:
+                if not all(_actual_amount_ink(text_page.page, obj, boxes, raw, native_owner=True)
+                           for obj, boxes in by_owner.values()):
+                    failed.add(key)
+            except _WitnessRestoreError:
+                raise
+            except (AttributeError, ImportError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+                failed.add(key)
     if fallback_ink:
         boxes, failed = amount_paint_check
         for key, left_x, _, right_x, _ in boxes:

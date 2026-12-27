@@ -1,0 +1,9 @@
+test_legacy_and_damaged_guards_require_reimport_and_do_not_affect_neighbor (test_editor_source_basic_hold.OriginalBasicHoldTests.test_legacy_and_damaged_guards_require_reimport_and_do_not_affect_neighbor) ... ok
+test_old_visible_basic_hold_must_stop_serialization_before_file_creation (test_editor_source_basic_hold.OriginalBasicHoldTests.test_old_visible_basic_hold_must_stop_serialization_before_file_creation) ... ok
+test_repairing_another_problem_does_not_erase_printed_basic (test_editor_source_basic_hold.OriginalBasicHoldTests.test_repairing_another_problem_does_not_erase_printed_basic) ... ok
+test_three_page_pdf_original_survives_two_recalculations (test_editor_source_basic_hold.OriginalBasicHoldTests.test_three_page_pdf_original_survives_two_recalculations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.860s
+
+OK
