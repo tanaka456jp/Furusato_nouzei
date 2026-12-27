@@ -327,5 +327,6 @@ if __name__ == "__main__":
     import unittest
     from test_two_up_amount_owner_fallback import MissingCharOwner
     from test_two_up_native_owner_visibility import NativeOwnerVisibility
+    from test_two_up_native_partial_mask import TwoUpPartialMask
 
     unittest.main()

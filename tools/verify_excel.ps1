@@ -656,6 +656,25 @@ try {
     Assert-Value ([string]$batchSheet.Range('P6').Value2) '' 'Bulk wipe clears hidden levy trace'
     Assert-Value ([string]$reportSheet.Range('B7').Value2) '' 'Bulk wipe clears cached report salary'
     Assert-Value ([string]$homeSheet.Range('B12').Value2) '' 'Bulk wipe leaves single-case inputs unaffected'
+    # Real Excel negative cases for a whole-workbook SaveCopyAs with NO
+    # overview page ID. This function is already operating on a synthetic
+    # QA workbook in its own new temporary directory, never customer data.
+    # Do not change sheet/OS security settings for these probes.
+    $batchEditor.Range('H105').Value2 = 0.0
+    Assert-Value ([string]$batchSheet.Range('B105').Value2) '' 'No page for editor-only zero'
+    Assert-Value ([bool]($excel.Run('TaxLawUpdater.TrySaveCaseToFileForTest', $leakTarget))) $false 'Editor-only zero blocks private case copy'
+    if (Test-Path -LiteralPath $leakTarget) { throw 'EDITOR_ONLY_CASE_PUBLISHED' }
+    Assert-Value ([string]$batchEditor.Range('H105').Value2) '0' 'Blocked save does not discard pending edit'
+    [void]($excel.Run('TaxLawUpdater.ClearBatchOverview'))
+    Assert-Value ([string]$batchEditor.Range('H105').Value2) '' 'Explicit clear removes pending edit'
+    $reportSheet.Range('B23').Value2 = 'SYNTHETIC_REPORT_ONLY'
+    Assert-Value ([bool]($excel.Run('TaxLawUpdater.TrySaveCaseToFileForTest', $leakTarget))) $false 'Hidden report only blocks private case copy'
+    if (Test-Path -LiteralPath $leakTarget) { throw 'REPORT_ONLY_CASE_PUBLISHED' }
+    Assert-Value ([string]$reportSheet.Range('B23').Value2) 'SYNTHETIC_REPORT_ONLY' 'Blocked save preserves cache until clear'
+    [void]($excel.Run('TaxLawUpdater.ClearBatchOverview'))
+    Assert-Value ([string]$reportSheet.Range('B23').Value2) '' 'Explicit clear removes merged report value'
+    Assert-Value ([bool]$batchSheet.Range('W105').HasFormula) $true 'Explicit clear retains preview formula'
+    QA-Stage 'partial-batch-private-save-rejected'
     QA-Stage 'batch-salary-only-five-list-pass'
     # Synthetic live Excel COM regression: the source total is audit-only;
     # the user-typed override persists across unrelated source edits; clearing

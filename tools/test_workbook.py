@@ -320,7 +320,10 @@ class WorkbookTest(unittest.TestCase):
         self.assertIn("Add-WorkbookButton $batch 'K4' '全員分PDF出力'", setup)
         self.assertIn('Public Sub ClearBatchOverview()', vb)
         self.assertIn('Private Function BatchOverviewHasRecords()', vb)
-        self.assertIn('If BatchOverviewHasRecords() Then', vb)
+        # The save predicate must include page IDs AND other batch/editor/report values.
+        save = vb.split('Public Function SaveCaseToFile(', 1)[1].split('End Function', 1)[0]
+        self.assertIn('If BatchCopyContainsPersonData() Then', save)
+        self.assertIn('Worksheets("一括計算一覧").Range("A6:V105")', vb)
         self.assertIn('BindButton "一括計算一覧", "btnClearBatchOverviewWithConfirm"', vb)
         # The bulk command never copies one person's values into the
         # single-case input B12/B15/B16 nor alters calculation formulas.
@@ -1066,4 +1069,6 @@ class WorkbookTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    # The workflow invokes this file directly; discovery finds the sibling module itself.
+    from test_batch_case_privacy import BatchCasePrivacy
     unittest.main(verbosity=2)

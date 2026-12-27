@@ -1,0 +1,51 @@
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -349,6 +349,25 @@
+             ThisWorkbook.Worksheets("一括計算一覧").Range("B6:B105")) > 0)
+ End Function
+ 
++' The page-number sentinel is appropriate for feed/recalculation entry, not
++' permission to save a copy of the ENTIRE workbook. An editor may contain
++' an unsaved manual entry even before any PDF has been imported; an
++' interrupted clear/export can also leave a trace or hidden report cache.
++' Check precisely the person-data ranges cleared by ClearBatchOverview.
++' Do not count overview W: its 100 permanent preview formulas belong to
++' the blank template. CountA intentionally includes zero and formulas.
++' Any missing sheet/error propagates to SaveCaseToFile's failure handler.
++Private Function BatchCopyContainsPersonData() As Boolean
++    With Application.WorksheetFunction
++        BatchCopyContainsPersonData = .CountA( _
++            ThisWorkbook.Worksheets("一括計算一覧").Range("A6:V105"), _
++            ThisWorkbook.Worksheets("一括計算一覧").Range("X6:X105"), _
++            ThisWorkbook.Worksheets("一括入力修正").Range("A6:AI105"), _
++            ThisWorkbook.Worksheets("自動試算根拠").Range("B3:B19"), _
++            ThisWorkbook.Worksheets("自動試算根拠").Range("B20:D23")) > 0
++    End With
++End Function
++
+ Public Sub ClearBatchOverview()
+     With ThisWorkbook.Worksheets("一括計算一覧")
+         .Unprotect
+@@ -368,8 +387,8 @@
+ End Sub
+ 
+ Public Sub ClearBatchOverviewWithConfirm()
+-    If Not BatchOverviewHasRecords() Then Exit Sub
+-    If MsgBox("複数人一覧の読取結果をすべて消去しますか？", _
++    If Not BatchCopyContainsPersonData() Then Exit Sub
++    If MsgBox("複数人一覧・入力修正・試算根拠に残っているデータをすべて消去しますか？", _
+               vbQuestion + vbYesNo + vbDefaultButton2, _
+               "複数人一覧の消去") <> vbYes Then Exit Sub
+     ClearBatchOverview
+@@ -2605,9 +2624,9 @@
+     Dim fso As Object, folder As String, temporary As String
+     Dim i As Long, problem As String, errorCode As Long
+     On Error GoTo Failed
+-    If BatchOverviewHasRecords() Then
++    If BatchCopyContainsPersonData() Then
+         Err.Raise vbObjectError + 361, , _
+-            "複数人一覧の給与情報が個別案件に混入するため、保存を停止しました。先に「一覧消去」を実行してください。"
++            "一括処理の入力値または試算根拠が残っています。個別案件への混入を防ぐため、必要な結果を別途保管してから「一覧消去」を実行してください。"
+     End If
+     Set fso = CreateObject("Scripting.FileSystemObject")
+     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 5)) <> ".xlsm" Then

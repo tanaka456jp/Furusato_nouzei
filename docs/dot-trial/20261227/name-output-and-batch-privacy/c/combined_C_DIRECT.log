@@ -1,0 +1,9 @@
+test_actual_blank_template_preserves_permanent_formulas_and_labels (__main__.BatchCasePrivacy.test_actual_blank_template_preserves_permanent_formulas_and_labels) ... ok
+test_copy_blocks_partial_data_without_page_number (__main__.BatchCasePrivacy.test_copy_blocks_partial_data_without_page_number) ... ok
+test_page_number_and_ordinary_single_case_are_distinct (__main__.BatchCasePrivacy.test_page_number_and_ordinary_single_case_are_distinct) ... ok
+test_save_and_confirmed_cleanup_share_narrow_guard (__main__.BatchCasePrivacy.test_save_and_confirmed_cleanup_share_narrow_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.487s
+
+OK

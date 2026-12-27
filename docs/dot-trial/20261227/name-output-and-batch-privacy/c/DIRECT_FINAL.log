@@ -1,0 +1,44 @@
+test_actual_blank_template_preserves_permanent_formulas_and_labels (test_batch_case_privacy.BatchCasePrivacy.test_actual_blank_template_preserves_permanent_formulas_and_labels) ... ok
+test_copy_blocks_partial_data_without_page_number (test_batch_case_privacy.BatchCasePrivacy.test_copy_blocks_partial_data_without_page_number) ... ok
+test_page_number_and_ordinary_single_case_are_distinct (test_batch_case_privacy.BatchCasePrivacy.test_page_number_and_ordinary_single_case_are_distinct) ... ok
+test_save_and_confirmed_cleanup_share_narrow_guard (test_batch_case_privacy.BatchCasePrivacy.test_save_and_confirmed_cleanup_share_narrow_guard) ... ok
+test_2026_national_tax_salary_special_formula_boundaries (__main__.WorkbookTest.test_2026_national_tax_salary_special_formula_boundaries)
+Regress NTA No.1410 note (2) without altering 2025 or 2.2m+. ... ok
+test_2026_verified_under23_life_formula_and_existing_year_preservation (__main__.WorkbookTest.test_2026_verified_under23_life_formula_and_existing_year_preservation) ... ok
+test_a4_single_page_layout_and_legible_status (__main__.WorkbookTest.test_a4_single_page_layout_and_legible_status) ... ok
+test_advanced_form_is_hidden_until_explicitly_requested (__main__.WorkbookTest.test_advanced_form_is_hidden_until_explicitly_requested) ... ok
+test_auto_income_and_deductions_and_no_one_stop_attestation (__main__.WorkbookTest.test_auto_income_and_deductions_and_no_one_stop_attestation) ... ok
+test_derived_formulas_and_advanced_amounts_fail_closed (__main__.WorkbookTest.test_derived_formulas_and_advanced_amounts_fail_closed) ... ok
+test_direct_resident_deductions_do_not_depend_on_national_taxable (__main__.WorkbookTest.test_direct_resident_deductions_do_not_depend_on_national_taxable) ... ok
+test_explicit_separate_city_prefecture_100yen_rounding (__main__.WorkbookTest.test_explicit_separate_city_prefecture_100yen_rounding) ... ok
+test_first_open_full_recalculation_without_permanent_force_flag (__main__.WorkbookTest.test_first_open_full_recalculation_without_permanent_force_flag) ... ok
+test_five_relative_individual_tax_and_resident_wiring (__main__.WorkbookTest.test_five_relative_individual_tax_and_resident_wiring) ... ok
+test_fresh_sheet_has_neutral_input_prompt_and_no_calc_bypass (__main__.WorkbookTest.test_fresh_sheet_has_neutral_input_prompt_and_no_calc_bypass) ... ok
+test_gate_applies_to_all_public_amounts (__main__.WorkbookTest.test_gate_applies_to_all_public_amounts) ... ok
+test_generated_formulas_have_valid_excel_parentheses (__main__.WorkbookTest.test_generated_formulas_have_valid_excel_parentheses) ... ok
+test_import_taxpayer_switch_does_not_leak_additional_income (__main__.WorkbookTest.test_import_taxpayer_switch_does_not_leak_additional_income) ... ok
+test_independent_standard_salary_reference (__main__.WorkbookTest.test_independent_standard_salary_reference) ... ok
+test_multi_page_pdf_requires_explicit_single_page_selection (__main__.WorkbookTest.test_multi_page_pdf_requires_explicit_single_page_selection) ... ok
+test_multi_person_salary_only_overview_is_isolated (__main__.WorkbookTest.test_multi_person_salary_only_overview_is_isolated) ... ok
+test_no_customer_values_in_main_inputs (__main__.WorkbookTest.test_no_customer_values_in_main_inputs) ... ok
+test_no_manual_unsupported_toggle_and_auto_status (__main__.WorkbookTest.test_no_manual_unsupported_toggle_and_auto_status) ... ok
+test_one_stop_housing_uses_available_resident_levy_without_hold (__main__.WorkbookTest.test_one_stop_housing_uses_available_resident_levy_without_hold) ... ok
+test_optional_numeric_fields_do_not_cause_fraction_gate_failures (__main__.WorkbookTest.test_optional_numeric_fields_do_not_cause_fraction_gate_failures) ... ok
+test_overlapping_source_merges_are_repaired_without_formula_changes (__main__.WorkbookTest.test_overlapping_source_merges_are_repaired_without_formula_changes) ... ok
+test_pdf_visual_acceptance_has_a_static_contract (__main__.WorkbookTest.test_pdf_visual_acceptance_has_a_static_contract) ... ok
+test_relative_import_and_review_are_case_specific (__main__.WorkbookTest.test_relative_import_and_review_are_case_specific) ... ok
+test_salary_adjustment_requires_current_confirmed_family_disability_basis (__main__.WorkbookTest.test_salary_adjustment_requires_current_confirmed_family_disability_basis) ... ok
+test_second_print_page_repeats_year_and_both_versions (__main__.WorkbookTest.test_second_print_page_repeats_year_and_both_versions) ... ok
+test_separate_credit_grid_cannot_leak_into_ordinary_estimate (__main__.WorkbookTest.test_separate_credit_grid_cannot_leak_into_ordinary_estimate) ... ok
+test_simulation_entry_and_legacy_conflict (__main__.WorkbookTest.test_simulation_entry_and_legacy_conflict) ... ok
+test_single_visible_home (__main__.WorkbookTest.test_single_visible_home) ... ok
+test_split_donation_allocation_is_real_tax_difference (__main__.WorkbookTest.test_split_donation_allocation_is_real_tax_difference) ... ok
+test_stale_result_vba_guards (__main__.WorkbookTest.test_stale_result_vba_guards) ... ok
+test_tax_credit_grid_and_exact_search_have_separate_inputs (__main__.WorkbookTest.test_tax_credit_grid_and_exact_search_have_separate_inputs) ... ok
+test_tax_return_housing_has_own_real_tax_difference_search (__main__.WorkbookTest.test_tax_return_housing_has_own_real_tax_difference_search) ... ok
+test_unchanged_master_and_52_fixtures (__main__.WorkbookTest.test_unchanged_master_and_52_fixtures) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 16.157s
+
+OK

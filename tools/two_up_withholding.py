@@ -106,23 +106,32 @@ def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
                 return image.tobytes()
         finally:
             bmp.close()
-    def state(wanted):
+    def state(obj, wanted):
         v = c_int()
-        return bool(raw.FPDFPageObj_GetIsActive(owner, byref(v))) and bool(v.value) == wanted
-    if not state(True):
+        if not raw.FPDFPageObj_GetIsActive(obj, byref(v)):
+            raise ValueError("AMOUNT_WITNESS_ACTIVE_STATE_UNKNOWN")
+        return bool(v.value) == wanted
+
+    def temporarily_off(obj, before, observe):
+        # Nested counterfactuals use the same restoration invariant as the
+        # original owner-only witness. Any failed restoration discards the page.
+        try:
+            if not raw.FPDFPageObj_SetIsActive(obj, False) or not state(obj, False):
+                raise ValueError("AMOUNT_WITNESS_CANNOT_DISABLE")
+            return observe()
+        finally:
+            try:
+                restored = raw.FPDFPageObj_SetIsActive(obj, True) and state(obj, True) and render() == before
+            except Exception as exc:
+                raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED") from exc
+            if not restored:
+                raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED")
+
+    if not state(owner, True):
         return False
     on = render()
-    try:
-        if not raw.FPDFPageObj_SetIsActive(owner, False) or not state(False):
-            return False
-        off = render()
-    finally:
-        try:
-            restored = raw.FPDFPageObj_SetIsActive(owner, True) and state(True) and render() == on
-        except Exception as exc:
-            raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED") from exc
-        if not restored:
-            raise _WitnessRestoreError("AMOUNT_WITNESS_PAGE_RESTORE_FAILED")
+    off = temporarily_off(owner, on, render)
+    gaps = []
     # Missing-owner evidence needs dark ink on a clear background; do not
     # weaken that independent geometric match. With PDFium's direct owner,
     # allow sufficient visible luminance contrast in either direction (e.g.
@@ -141,6 +150,83 @@ def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
         if (len(xs)<3 or (max(xs)-min(xs)+1)<.6*(right-left)
                 or (max(ys)-min(ys)+1)<.6*(bottom-top)):
             return False
+        if native_owner:
+            # A stencil digit can have a real blank band. A gap alone must
+            # never reject it. Only bounded interior gaps with ink on both
+            # sides can trigger a contribution check on a later painted path.
+            present = sorted(set(ys))
+            for last, first in zip(present, present[1:]):
+                if first-last-1 >= max(3, math.ceil(.18*(bottom-top))):
+                    gaps.append((left,last+1,right,first))
+    if native_owner and gaps:
+        from ctypes import cast, c_void_p, c_float
+        address = cast(owner, c_void_p).value
+        later = False
+        checked = 0
+        members = {}
+        count = raw.FPDFPage_CountObjects(page)
+        if not 0 <= count <= 4096:
+            return False
+        for k in range(count):
+            obj = raw.FPDFPage_GetObject(page,k)
+            if not obj:
+                return False
+            if cast(obj, c_void_p).value == address:
+                later = True
+                continue
+            if not later or raw.FPDFPageObj_GetType(obj) != raw.FPDF_PAGEOBJ_PATH:
+                continue
+            bounds = [c_float() for _ in range(4)]
+            if not raw.FPDFPageObj_GetBounds(obj, *(byref(v) for v in bounds)):
+                return False
+            l,b,r,t = [v.value for v in bounds]
+            if not all(map(math.isfinite,(l,b,r,t))) or l>r or b>t:
+                return False
+            left,top,right,bottom = (math.floor(l*W/w),math.floor((h-t)*H/h),
+                                     math.ceil(r*W/w),math.ceil((h-b)*H/h))
+            probes = [(x,y,X,Y) for x,y,X,Y in gaps if
+                      min(right,X)-max(left,x) >= .75*(X-x) and min(bottom,Y)>max(top,y)]
+            if not probes or not state(obj, True):
+                continue
+            checked += 1
+            if checked > 8:
+                return False
+            def recovered(probes=probes):
+                without_path = render()
+                without_both = temporarily_off(owner, without_path, render)
+                for x,y,X,Y in probes:
+                    streak = 0
+                    for row in range(y,Y):
+                        start = (row-y0)*(x1-x0)+x-x0
+                        found = any(abs(without_path[i]-without_both[i]) >= 32
+                                    for i in range(start,start+X-x))
+                        streak = streak+1 if found else 0
+                        if streak >= 3:
+                            return True
+                return False
+            if temporarily_off(obj, on, recovered):
+                return False
+            for gap in probes:
+                members.setdefault(gap, []).append(obj)
+        # Two opaque paint objects can conceal one another: removing either
+        # alone need not reveal any original ink. Group ONLY paths overlapping
+        # the same missing band. Share equivalent groups between glyphs, and
+        # cap nested crops on unusual pages instead of inferring a tax amount.
+        groups = {}
+        for gap, objects in members.items():
+            if len(objects) > 1:
+                ids = tuple(cast(obj, c_void_p).value for obj in objects)
+                groups.setdefault(ids,(objects,[]))[1].append(gap)
+        if sum(len(objects)+2 for objects,_ in groups.values()) > 24:
+            return False
+        for objects, group_gaps in groups.values():
+            def without_stack(index):
+                if index == len(objects):
+                    return recovered(group_gaps)
+                before = on if index == 0 else render()
+                return temporarily_off(objects[index], before, lambda: without_stack(index+1))
+            if without_stack(0):
+                return False
     return True
 
 

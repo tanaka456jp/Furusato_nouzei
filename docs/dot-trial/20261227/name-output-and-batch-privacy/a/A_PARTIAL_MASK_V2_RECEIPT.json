@@ -1,0 +1,64 @@
+{
+  "status": "LINUX_TARGETED_PASS",
+  "baseline_project_commit": "e2ca3a866bb073cd700db289dbb03bd1c1ec8e07",
+  "baseline_product_git_blob": "4c48bd2880f81906392dbf7e7cc6abb543b3049e",
+  "candidate_product_git_blob": "04817b70ce2a9c579234a1c46db214d39e430f67",
+  "test_git_blob": "373c6b23c0e46ba91b657c1d51257e329d52e5ed",
+  "patch_sha256": "4a3a5b54b5ed5a72fbc4819a5bf80f52aea211bc7e62ffd96f1bf7a977b5ea39",
+  "detected_defect": "A later horizontal path can remove the interior strokes of a source numeric glyph; isolated top and bottom strokes still satisfy V4 extent thresholds. Removing only one paint object cannot identify two mutually obscuring masks.",
+  "scoped_fix": "Only ambiguous interior gaps in direct-owner native PDFium protected numeric boxes trigger bounded differential rerenders of overlapping later vector paths, with state and pixel-equality restoration. Recovery of >=3 consecutive rows of actual owner ink vetoes the number. Multiple overlapping paths are checked together within caps. This is not OCR.",
+  "old_fixture_mask_conditions": 12,
+  "old_fixture_wrongly_read": 10,
+  "new_fixture_mask_conditions": 12,
+  "new_fixture_wrongly_read": 0,
+  "new_fixture_nonmask_controls_including_base": 24,
+  "new_duplicate_and_offset_mask_conditions": 12,
+  "new_duplicate_and_offset_wrongly_read": 0,
+  "unique_fixture_semantic_condition_comparisons": 48,
+  "extra_forced_mask_restore_failure": "refused safely",
+  "direct_test_methods": 3,
+  "direct_test_pass": 3,
+  "direct_test_seconds": 40.829,
+  "computed_subtotal_note": "Count re-used controls once. These are synthetic combinations, not distinct users.",
+  "compatibility_seven_segment": {
+    "additional_conditions": 6,
+    "pass": 6,
+    "git_blob_probe": "3703cc731a94988d6afa040428bf7015b138b4bd",
+    "intrinsic_gap_painted_ink_pixels_at_4x": [
+      200,
+      213
+    ],
+    "white_inside_genuine_gap_painted_ink_pixels_at_4x": [
+      200,
+      213
+    ],
+    "outline_painted_ink_pixels_at_4x": [
+      256,
+      271
+    ]
+  },
+  "reproduce": "Use tools/test_two_up_native_partial_mask.py directly with Linux CPython 3.12, pypdfium2 5.13, PyMuPDF 1.26.6. Optional seven-segment control uses fontTools only for a locally synthesized font.",
+  "known_limits": [
+    "Vertical bands, thin bands, images, form/nested objects, indistinguishable collapsed text and complete legibility not established.",
+    "A technically unresolved or excessive candidate group can hold the affected field rather than guessing.",
+    "Not a release, tax, or actual document certification."
+  ],
+  "native_windows": "NOT_RUN",
+  "excel": "NOT_RUN",
+  "real_eleven_slips": "NOT_RUN",
+  "tax_law": "NOT_RUN",
+  "remote_actions_by_worker": "NONE",
+  "synthetic_only": true,
+  "bounds_observed_in_one_g08_selected_and_both_slot_batch_read": {
+    "bare": 27,
+    "same_band_behind_print": 27,
+    "mostly_transparent": 27,
+    "single_mask": 35,
+    "two_masks": 55,
+    "max_crop_px": [
+      138,
+      34
+    ],
+    "not_timing_guarantee": true
+  }
+}
