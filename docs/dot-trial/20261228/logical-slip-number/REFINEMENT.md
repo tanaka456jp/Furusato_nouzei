@@ -1,0 +1,3 @@
+# Review-only pipe trial and logical-slip wording refinement
+Root dedicated checkpoint 706d3b0fc9480cc76ca8562231c95385ec5bf30b. D independent recommended single physical two-slip wording. Guide now says "複数原票を含むPDF" and "全原票", rather than plural physical pages; regression still 10/10 actual Linux, not re-counted. Source 4e549b98d632b233cd942a090da12e1e6e392c4f, test 68c39d3a37fb0556e6cc8b45ce86b446bf6c12ae. No file naming, tax calculation, release/safety gates changed.
+Separate A single-slip pipe is a nondeployable review-only candidate in sibling folder. Root real subprocess fixture 5/5, including input/peer preservation; native WSH/Excel pipe status is HOLD. No product VBA or reader change for A, no approved-run re-use.

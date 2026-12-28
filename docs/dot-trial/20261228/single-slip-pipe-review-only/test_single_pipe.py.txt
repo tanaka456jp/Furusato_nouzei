@@ -1,0 +1,101 @@
+"""Source contracts and portable reader/pipe tests; Windows VBA/EXE NOT_RUN."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from withholding_reader import _single_pipe_bridge, _single_pipe_count
+
+BASE = Path(__file__).resolve().parents[1]
+READER = BASE / "tools" / "withholding_reader.py"
+VBA = BASE / "vba" / "TaxLawUpdater.bas"
+END = "FURUSATO_SINGLE_END_V1"
+
+def sample():
+    return {"schema": "furusato-withholding/v1", "year": 2026,
+            "fields": {"salary_gross": 5000000, "income_tax_withheld": 0,
+                       "social_insurance": 700000,
+                       "unsupported_identifier": "SYNTHETIC_PRIVATE_SENTINEL"}}
+
+class SinglePipeTests(unittest.TestCase):
+    def test_count(self):
+        for count in (1, 2, 100):
+            self.assertEqual(_single_pipe_count(count),
+                             f"FURUSATO_SINGLE_COUNT_V1\n{count}\n{END}\n")
+        for count in (0, -1, 101, True, 1.0, "1"):
+            with self.assertRaises(ValueError):
+                _single_pipe_count(count)
+
+    def test_ascii_frame_and_zero(self):
+        report = {"status": "REQUIRES_REVIEW", "year": 2026,
+                  "warnings": ["INCOMPLETE_OR_UNVERIFIED"],
+                  "fields": {"income_tax_withheld": 0, "salary_gross": 100}}
+        frame = _single_pipe_bridge(report)
+        self.assertEqual(frame.splitlines(), [
+            "FURUSATO_SINGLE_BRIDGE_V1", "STATUS\tREQUIRES_REVIEW",
+            "YEAR\t2026", "WARNINGS\tINCOMPLETE_OR_UNVERIFIED",
+            "income_tax_withheld\t0", "salary_gross\t100", END])
+        frame.encode("ascii")
+        self.assertTrue(frame.endswith("\n"))
+
+    def test_non_ascii_injection_duplicate_and_size(self):
+        for val in ("x\tb", "x\n"+END, "x\rb", "x\x00a", "x\u3000", "x\x7f",
+                    "X"*65536):
+            with self.subTest(val=repr(val[:20])):
+                with self.assertRaises(ValueError):
+                    _single_pipe_bridge({"status": "REQUIRES_REVIEW", "year": None,
+                                         "warnings": [val], "fields": {}})
+        with self.assertRaises(ValueError):
+            _single_pipe_bridge({"status": "REQUIRES_REVIEW", "year": None,
+                                 "fields": {"STATUS": 1}})
+
+    def test_single_workbook_path_has_no_scratch_operations(self):
+        source = VBA.read_text(encoding="utf-8")
+        single = source.split("Public Sub ImportWithholding()\n",1)[1].split("\nEnd Sub",1)[0]
+        frame = source.split("Private Function SingleSlipPipeFrame(",1)[1].split("\nEnd Function",1)[0]
+        self.assertEqual(single.count(" --single-stdout"), 2)
+        self.assertNotIn("--output ",single)
+        self.assertNotIn("--bridge ",single)
+        for token in ("GetTempName","DeleteFile","DeleteFolder","OpenTextFile",
+                      "tempJson","tempTsv","RmDir","Kill "):
+            self.assertNotIn(token,single)
+            self.assertNotIn(token,frame)
+        self.assertIn("child.ExitCode <> 0",frame)
+        self.assertIn('StrComp(CStr(rows(UBound(rows))), "FURUSATO_SINGLE_END_V1"',frame)
+        self.assertIn("fields.Exists(CStr(fragments(0)))",single)
+        self.assertLess(single.index("wire = SingleSlipPipeFrame(shell, command, \"FURUSATO_SINGLE_BRIDGE_V1\")"),
+                        single.index('If Not fields.Exists("STATUS")'))
+
+    def test_cli_success_and_refusal_preserve_peer_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            src = root / "synthetic.json"
+            src.write_text(json.dumps(sample()), encoding="utf-8")
+            peer = root / "peer.tsv"
+            peer.write_bytes(b"independent existing file")
+            before = {p.name: p.read_bytes() for p in root.iterdir()}
+            base = [sys.executable, str(READER), "--input", str(src), "--single-stdout"]
+            good = subprocess.run(base, capture_output=True, timeout=30)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            frame = good.stdout.decode("ascii").splitlines()
+            self.assertEqual(frame[0], "FURUSATO_SINGLE_BRIDGE_V1")
+            self.assertEqual(frame[-1], END)
+            self.assertIn("income_tax_withheld\t0", frame)
+            self.assertNotIn("SYNTHETIC_PRIVATE_SENTINEL",good.stdout.decode("ascii"))
+            self.assertEqual(good.stderr,b"")
+            for args in (["--output",str(peer)],["--bridge",str(peer)],
+                         ["--batch-recalculate"],["--batch-bridge"],
+                         ["--batch-target-year","2026"],["--page","1"],
+                         ["--page-count","--page","1"]):
+                with self.subTest(args=args):
+                    bad = subprocess.run(base + args, capture_output=True, timeout=30)
+                    self.assertNotEqual(bad.returncode,0)
+                    self.assertNotIn(END.encode("ascii"),bad.stdout)
+                    self.assertEqual({p.name:p.read_bytes() for p in root.iterdir()},before)
+            self.assertEqual({p.name:p.read_bytes() for p in root.iterdir()},before)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
