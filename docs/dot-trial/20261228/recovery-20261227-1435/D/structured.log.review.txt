@@ -1,0 +1,1 @@
+Counter({('json', False, 'AUTO_REFERENCE', 13000, 'HOLD'): 25, ('tsv', False, 'AUTO_REFERENCE', 13000, 'HOLD'): 25})

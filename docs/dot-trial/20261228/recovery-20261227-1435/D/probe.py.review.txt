@@ -1,0 +1,37 @@
+from pathlib import Path
+import sys, csv, tempfile, json, io
+from unittest.mock import patch
+from copy import deepcopy
+from contextlib import ExitStack
+sys.path.insert(0,str(Path("furu-27-1435-root/tools").resolve()))
+import bulk_salary_only as b, batch_manual_edit as m, automatic_slip_reference as a
+s={"year":2026,"format":"PDF_TEXT","warnings":[],"fields":{"salary_gross":2000000,"salary_reference":1260000,"deductions_reference":1340000,"social_insurance":300000,"income_tax_withheld":0,"basic_reference":1040000}}
+def batch(middle):
+    with patch("withholding_reader.pdf_page_count",return_value=3), patch("withholding_reader.extract",side_effect=[s,middle,s]):
+        return b.all_page_rows(Path("synthetic.pdf"),target_year=2026)
+def edit(rows,d, token=None):
+    i=d/'edit.tsv';o=d/'output.tsv'
+    with i.open("w",encoding="ascii",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=m.INPUT_COLUMNS,delimiter="\t",lineterminator="\n",extrasaction="ignore");w.writeheader()
+        for idx,row in enumerate(rows):
+            rr=dict(row)
+            if token is not None and idx==1:rr["EDIT_WARNINGS"]=token
+            w.writerow(rr)
+    try:
+        m.recalculate_file(i,o)
+        lines=list(csv.DictReader(o.open(),delimiter="\t"))
+        return [(r["STATUS"],r["REASON"],r["REFERENCE_LIMIT"],r["EDIT_WARNINGS"]) for r in lines]
+    except ValueError as e: return (str(e),o.exists())
+for name, p in [('normal',{}),('year-bool',{'year':False}),('format',{'format':'UNRECOGNIZED'}),('hint',{'municipality_hint':'NONOBJECT'}),('warnings',{'warnings':['PRIVATE_42']}),('name',{'recipient_name_hex':'!'})]:
+    rows=batch(s|p)
+    with tempfile.TemporaryDirectory() as tmp:
+        d=Path(tmp);b.write_batch_bridge(rows,d/'first.tsv')
+        print(name,'import',[(r['STATUS'],r['REFERENCE_LIMIT']) for r in rows], 'recalc', edit(rows,d))
+for tag in ('EDITOR_ORIG_PRIVATE_42','EDITOR_ORIG_V1|EDITOR_ORIG_PRIVATE_42','PRIVATE_42'):
+    with tempfile.TemporaryDirectory() as tmp:
+        print('tag',tag, edit(batch(s),Path(tmp),tag))
+for w in ('UNVERIFIED_TERMINAL_OPPOSITE_HALF','UNVERIFIED_TERMINAL_FIELD_LAYOUT','OCR_REQUIRES_VERIFICATION','UNSUPPORTED_G46_UNOBSERVED_AMOUNT','INVALID_MULTIFORM_under16_count'):
+    ref=a.make_automatic_reference(s|{'warnings':[w]},2026)
+    print('warning', w, ref['status'], ref.get('limit'),ref.get('reason','')[:45])
+from withholding_reader import STRUCTURED_FIELDS, G47_FAMILY_FIELDS
+print('optional scope',sorted(set(b.EDIT_FIELDS)-set(STRUCTURED_FIELDS)),G47_FAMILY_FIELDS)

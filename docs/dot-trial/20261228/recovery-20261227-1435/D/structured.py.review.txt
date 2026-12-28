@@ -1,0 +1,22 @@
+from pathlib import Path
+import sys,csv,tempfile,json
+sys.path.insert(0,str(Path("furu-27-1435-root/tools").resolve()))
+from withholding_reader import extract,G47_FAMILY_FIELDS
+from automatic_slip_reference import make_automatic_reference as auto
+from collections import Counter
+fields={"salary_gross":2000000,"salary_reference":1260000,"deductions_reference":1340000,"social_insurance":300000,"income_tax_withheld":0,"basic_reference":1040000}
+stats=Counter()
+with tempfile.TemporaryDirectory() as tmp:
+ for suffix in ('json','tsv'):
+  for k in sorted(G47_FAMILY_FIELDS):
+   for val in (None,False,0.0,1,31):
+    vals=fields|{k:val}
+    p=Path(tmp)/('synthetic.'+suffix)
+    if suffix=='json':p.write_text(json.dumps({'schema':'furusato-withholding/v1','year':2026,'fields':vals}))
+    else:
+     with p.open('w',newline='') as f:
+      w=csv.writer(f,delimiter='\t');w.writerow(['field','value']);w.writerows(({'year':2026}|vals).items())
+    parsed=extract(p); live=auto(parsed,2026)
+    raw=auto(dict(parsed,fields=vals),2026)
+    stats[(suffix,k in parsed['fields'],live['status'],live.get('limit'),raw['status'])]+=1
+ print(stats)
