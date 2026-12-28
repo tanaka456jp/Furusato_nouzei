@@ -1622,8 +1622,9 @@ if __name__=="__main__":
             print("BATCH_RECALCULATED_PROVISIONAL")
             sys.exit(0)
         if args.batch_bridge:
-            if args.page is not None or args.bridge is not None or args.page_count:
-                raise ValueError("Batch mode does not accept page or bridge")
+            if (args.page is not None or args.bridge is not None or args.page_count
+                    or args.auto_reference_year is not None):
+                raise ValueError("Batch mode arguments conflict; use --batch-target-year")
             from bulk_salary_only import all_page_rows, write_batch_bridge
             rows = all_page_rows(args.input, target_year=args.batch_target_year)
             # CLI handoff paths belong to one request. A normal re-import must
@@ -1635,8 +1636,9 @@ if __name__=="__main__":
         if args.batch_target_year is not None:
             raise ValueError("--batch-target-year requires --batch-bridge")
         if args.page_count:
-            if args.page is not None or args.bridge is not None:
-                raise ValueError("Page-count mode does not accept --page or --bridge")
+            if (args.page is not None or args.bridge is not None
+                    or args.auto_reference_year is not None):
+                raise ValueError("Page-count mode arguments conflict")
             count = str(pdf_page_count(args.input))+"\n"
             _write_atomic(args.output, lambda stream: stream.write(count),
                           encoding="ascii", prefix=".withholding-count-")

@@ -68,6 +68,26 @@ class AtomicCliOutput(unittest.TestCase):
         self.assertEqual(self.output.read_bytes(), OLD)
         self.assert_clean()
 
+    def test_page_count_rejects_auto_reference_before_replacing_old(self):
+        self.assertEqual(self.invoke("--page-count", "--auto-reference-year", "2026", src=self.pdf),
+                         (2, "", "READ_ERROR_ValueError\n"))
+        self.assertEqual(self.output.read_bytes(), OLD)
+        self.assert_clean()
+
+    def test_batch_mode_rejects_single_auto_reference_before_any_output(self):
+        self.output.unlink()
+        for args in (("--auto-reference-year","2026"),
+                     ("--auto-reference-year","2025","--batch-target-year","2026")):
+            with self.subTest(args=args):
+                self.assertEqual(self.invoke("--batch-bridge", *args, src=self.pdf),
+                                 (2, "", "READ_ERROR_ValueError\n"))
+                self.assertFalse(self.output.exists())
+        self.output.write_bytes(OLD)
+        self.assertEqual(self.invoke("--batch-bridge","--auto-reference-year","2026",src=self.pdf),
+                         (2,"","READ_ERROR_ValueError\n"))
+        self.assertEqual(self.output.read_bytes(),OLD)
+        self.assert_clean()
+
     def test_page_count_success_preserves_ascii_contract(self):
         self.assertEqual(self.invoke("--page-count", src=self.pdf), (0, "PAGE_COUNT_READY\n", ""))
         self.assertEqual(self.output.read_text(encoding="ascii"), "1\n")
