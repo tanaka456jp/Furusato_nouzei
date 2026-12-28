@@ -1,0 +1,51 @@
+from pathlib import Path
+import sys,csv,tempfile
+from unittest.mock import patch
+sys.path.insert(0,str(Path('furu-28-recovery-v7/tools').resolve()))
+import bulk_salary_only as b, batch_manual_edit as m
+S={'year':2026,'format':'PDF_TEXT','warnings':[],'fields': {'salary_gross':2000000,'salary_reference':1260000,'deductions_reference':1340000,'social_insurance':300000,'income_tax_withheld':0,'basic_reference':1040000}}
+MARK='INVALID_EDITOR_WARNING_METADATA'; G08='UNSUPPORTED_G08_UNPARSED_AMOUNT'; GUARD='|'.join([b.SOURCE_GUARD_SENTINEL,'EDITOR_ORIG_V1','EDITOR_ORIG_YEAR_2026','EDITOR_ORIG_G06_1340001','EDITOR_ORIG_G27_0','EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW'])
+
+def batch(middle):
+ with patch('withholding_reader.pdf_page_count',return_value=3),patch('withholding_reader.extract',side_effect=[S,middle,S]):
+  return b.all_page_rows(Path('synthetic.pdf'),target_year=2026)
+
+def edit(folder,rows,change=None,rounds=3):
+ d=Path(tempfile.mkdtemp(dir=folder)); hist=[]
+ for ix in range(rounds):
+  i=d/f'in{ix}.tsv';o=d/f'out{ix}.tsv'
+  with i.open('w',encoding='ascii',newline='') as f:
+   w=csv.DictWriter(f,fieldnames=m.INPUT_COLUMNS,delimiter='\t',lineterminator='\n',extrasaction='ignore');w.writeheader()
+   for j,row in enumerate(rows):
+    row=dict(row)
+    if ix==0 and j==1 and change:row.update(change)
+    w.writerow(row)
+  try:
+   m.recalculate_file(i,o)
+   rows=list(csv.DictReader(o.open(),delimiter='\t'))
+  except ValueError as e: return str(e),o.exists()
+  hist.append([(r['STATUS'],r['REASON'],r['REFERENCE_LIMIT'],r['EDIT_WARNINGS']) for r in rows])
+ return hist
+
+def check(h,expected):
+ assert not isinstance(h,tuple),h
+ for round in h:
+  assert [r[0] for r in round]==['PROVISIONAL','HOLD','PROVISIONAL'] and [r[2] for r in round]==['13000','','13000']
+  assert 'PRIVATE_MARK' not in round[1][3]
+  for token in expected:assert token in round[1][3], (token,round)
+with tempfile.TemporaryDirectory() as t:
+ d=Path(t)
+ warnings=sorted(b._SOURCE_WARNING_CODES,key=lambda x:(-len(x),x))[:12] + ['PRIVATE_MARK']
+ for tags in (GUARD.split('|'),[]):
+  item=dict(S,format='SCAN_OCR_PAGE_SELECTED',warnings=warnings,source_guard_tags=tags)
+  packed=b.pack_editor_source(item,2026)
+  assert len(packed['EDIT_WARNINGS'])<=250
+  expected=['INVALID_EDITOR_WARNING_OVERFLOW',MARK]+([GUARD] if tags else [])
+  assert all(x in packed['EDIT_WARNINGS'] for x in expected)
+  assert 'PRIVATE_MARK' not in packed['EDIT_WARNINGS']
+  rows=batch(item)
+  h=edit(d,rows,packed); check(h,expected)
+  print('SCAN overflow', 'with guard' if tags else 'without guard', len(packed['EDIT_WARNINGS']), '3 successive edits PASS', h[-1][1])
+  assert edit(d,rows,packed|{'EDIT_LIFE_NEW':'1.23'})==('EDIT_NUMERIC_INVALID',False)
+  assert edit(d,rows,packed|{'EDIT_WARNINGS':packed['EDIT_WARNINGS']+'|'+'X'*251})==('EDIT_WARNINGS_INVALID',False)
+  print('malformed wire 2/2 rejected with no output')

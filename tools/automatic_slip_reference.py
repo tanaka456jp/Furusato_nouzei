@@ -11,13 +11,14 @@ from audit_salary_donation_limit import (
     BASIC, independent_nta_fifth_table_salary_income, independent_salary_ceiling,
     resident_income_levy_exemption_limit,
 )
+from bulk_salary_only import source_warning_codes
 from batch_source_deductions import (MortgageDeductionError, reconcile_mortgage_deductions,
                                      reviewed_positive_salary_adjustment)
 
 REQUIRED = ("salary_gross", "salary_reference", "deductions_reference",
             "social_insurance", "income_tax_withheld")
 FATAL_WARNINGS = ("INVALID_", "CONFLICT_", "AMBIGUOUS_", "UNSUPPORTED_",
-                  "YEAR_NOT_APPROVED")
+                  "UNVERIFIED_", "OCR_REQUIRES_VERIFICATION", "YEAR_NOT_APPROVED")
 
 
 def _plain_zero_national_source(extracted, fields, source_year, target_year, confirmations):
@@ -63,6 +64,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
     """Return only a safe numeric hypothetical or a no-number HOLD code."""
     def hold(reason):
         return {"status": "HOLD", "reason": reason}
+    if not isinstance(extracted, dict):
+        return hold("DOCUMENT_UNRELIABLE")
     if type(target_year) is not int or target_year not in BASIC:
         return hold("TARGET_YEAR_UNAPPROVED")
     source_year = extracted.get("year")
@@ -76,9 +79,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
     if any(key not in fields or type(fields[key]) is not int
            for key in REQUIRED):
         return hold("REQUIRED_FIELDS_MISSING")
-    warnings = extracted.get("warnings") or []
-    if not isinstance(warnings, list) or any(
-            not isinstance(w, str) for w in warnings):
+    warnings = source_warning_codes(extracted.get("warnings"))
+    if warnings is None:
         return hold("WARNINGS_INVALID")
     fatal = {w for w in warnings if w.startswith(FATAL_WARNINGS)}
     if fatal == {"UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW"}:
@@ -89,6 +91,11 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             "PDF_TEXT", "PDF_PAGE_SELECTED", "STRUCTURED_JSON",
             "STRUCTURED_TEXT", "TEXT_LABELS"):
         return hold("OCR_OR_UNSUPPORTED_SOURCE")
+    hint = extracted.get("municipality_hint")
+    if hint is not None and (not isinstance(hint, dict)
+                            or ("class" in hint and type(hint["class"]) is not str)):
+        return hold("DOCUMENT_UNRELIABLE")
+    hint = hint or {}
     gross = fields["salary_gross"]
     gross_source_income = fields["salary_reference"]
     gross_deductions = fields["deductions_reference"]
@@ -154,6 +161,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
         return hold("SOURCE_DEDUCTIONS_INCONSISTENT")
     mortgage_keys = ("mortgage_credit", "mortgage_possible_credit",
                      "mortgage_occupancy_year", "mortgage_claim_count")
+    if any(k in fields and type(fields[k]) is not int for k in mortgage_keys):
+        return hold("MORTGAGE_OCCUPANCY_CLASS_REVIEW")
     mortgage_present = any(fields.get(k) not in (None, 0) for k in mortgage_keys)
     # An explicitly mismatching source-year tax is evidence for review,
     # not grounds to return a source-based number. Zero remains valid when
@@ -199,6 +208,17 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             ("old_long_premium_reference", "MORTGAGE_EARTHQUAKE_REVIEW"),
             ("special_relative_count", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
             ("special_relative_deduction_reference", "MORTGAGE_FAMILY_DEDUCTION_REVIEW"),
+            # Zero-like invalid values (False, None, 0.0, empty text) must not
+            # bypass the detailed reconciliation through a truthiness test.
+            *((k, "MORTGAGE_FAMILY_DEDUCTION_REVIEW") for k in (
+                "under16_count", "dependent_general_count", "dependent_special_count",
+                "dependent_elderly_count", "dependent_cohabiting_elderly_count",
+                "under23_life_eligible_flag")),
+            *((k, "MORTGAGE_SPOUSE_DEDUCTION_REVIEW") for k in (
+                "spouse_deduction_reference", "spouse_income_reference", "spouse_eligibility_flag")),
+            *((k, "MORTGAGE_LIFE_PREMIUM_REVIEW") for k in (
+                "life_new", "life_old", "medical_care", "annuity_new", "annuity_old")),
+            ("earthquake_deduction_reference", "MORTGAGE_EARTHQUAKE_REVIEW"),
         )
         for key, reason in detail_checks:
             if key in fields and type(fields[key]) is not int:
@@ -243,7 +263,6 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
         else:
             # Use only the source recipient's G01 municipality *candidate*
             # as a model assumption, never as January 1 residency proof.
-            hint = extracted.get("municipality_hint") or {}
             category = hint.get("class")
             if category == "STANDARD":
                 places = ("standard",)
@@ -288,7 +307,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                              gross_source_income, projected_salary))
             if (reconcile(source_year, fields).get("source_tax") == "MATCH"
                     and projected["target_resident"] == resident_deductions
-                    and (extracted.get("municipality_hint") or {}).get("class")
+                    and hint.get("class")
                     in ("STANDARD", "DESIGNATED")):
                 if projected["target_national"] >= projected_salary:
                     if not _plain_zero_national_source(extracted, fields, source_year, target_year,
@@ -323,8 +342,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                 national_deductions=mortgage_deductions["target_national"],
                 resident_deductions=resident_deductions,
                 national_basic=mortgage_deductions["target_basic"],
-                municipality_class=(extracted.get("municipality_hint")
-                                    or {}).get("class", "UNCERTAIN"),
+                municipality_class=hint.get("class", "UNCERTAIN"),
                 trial_donation=filing_trial_donation)
         except MortgageBatchScopeError as exc:
             # Only immutable, reviewed reason codes can travel to the Excel
@@ -366,7 +384,7 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                "NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED",
                "NO_OTHER_CREDITS_ASSUMED", ("FIRST_YEAR_TAX_RETURN_REQUIRED"
                if first_year_filing_only else "NO_TAX_RETURN_ONE_STOP_ASSUMED")]
-    locality = (extracted.get("municipality_hint") or {}).get("class")
+    locality = hint.get("class")
     if adjustment:
         caveats.append("UNDER23_SALARY_ADJUSTMENT_ASSUMED")
     if zero_filing_evidence_missing:

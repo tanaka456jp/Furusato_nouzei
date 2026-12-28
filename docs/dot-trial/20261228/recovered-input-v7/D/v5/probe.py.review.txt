@@ -1,0 +1,55 @@
+from pathlib import Path
+import sys,csv,tempfile
+from unittest.mock import patch
+sys.path.insert(0,str(Path('furu-28-recovery-v5/tools').resolve()))
+import bulk_salary_only as b, batch_manual_edit as m
+S={'year':2026,'format':'PDF_TEXT','warnings':[],'fields': {'salary_gross':2000000,'salary_reference':1260000,'deductions_reference':1340000,'social_insurance':300000,'income_tax_withheld':0,'basic_reference':1040000}}
+MARK='INVALID_EDITOR_WARNING_METADATA'; G08='UNSUPPORTED_G08_UNPARSED_AMOUNT'; GUARD='|'.join([b.SOURCE_GUARD_SENTINEL,'EDITOR_ORIG_V1','EDITOR_ORIG_YEAR_2026','EDITOR_ORIG_G06_1340001','EDITOR_ORIG_G27_0','EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW'])
+
+def batch(middle):
+ with patch('withholding_reader.pdf_page_count',return_value=3),patch('withholding_reader.extract',side_effect=[S,middle,S]):
+  return b.all_page_rows(Path('synthetic.pdf'),target_year=2026)
+
+def edit(folder,rows,change=None,rounds=1):
+ d=Path(tempfile.mkdtemp(dir=folder)); hist=[]
+ for ix in range(rounds):
+  i=d/f'in{ix}.tsv';o=d/f'out{ix}.tsv'
+  with i.open('w',encoding='ascii',newline='') as f:
+   w=csv.DictWriter(f,fieldnames=m.INPUT_COLUMNS,delimiter='\t',lineterminator='\n',extrasaction='ignore');w.writeheader()
+   for j,row in enumerate(rows):
+    row=dict(row)
+    if ix==0 and j==1 and change:row.update(change)
+    w.writerow(row)
+  try:
+   m.recalculate_file(i,o)
+   rows=list(csv.DictReader(o.open(),delimiter='\t'))
+  except ValueError as e: return str(e),o.exists()
+  hist.append([(r['STATUS'],r['REASON'],r['REFERENCE_LIMIT'],r['EDIT_WARNINGS']) for r in rows])
+ return hist
+with tempfile.TemporaryDirectory() as t:
+ d=Path(t)
+ for desc,evil,expect in (
+  ('spoof invalid year+numeric+warning size',{'EDIT_SOURCE_YEAR':'','EDIT_LIFE_NEW':'PRIVATE_VALUE','EDIT_WARNINGS':MARK+'|'+'X'*300},'EDIT_WARNINGS_INVALID'),
+  ('spoof bad format+bad municipality+warning syntax',{'EDIT_FORMAT':'PRIVATE_FOO','EDIT_MUNI_CLASS':'BAD','EDIT_WARNINGS':MARK+'|bad text'},'EDIT_WARNINGS_INVALID'),
+  ('isolate invalid numeric',{'EDIT_SOURCE_YEAR':'','EDIT_LIFE_NEW':'PRIVATE_VALUE','EDIT_WARNINGS':MARK},'EDIT_NUMERIC_INVALID'),
+  ('isolate invalid format',{'EDIT_FORMAT':'PRIVATE_FOO','EDIT_WARNINGS':MARK},'EDIT_SOURCE_OR_MUNICIPALITY_INVALID'),
+  ('isolate invalid municipality',{'EDIT_SOURCE_YEAR':'','EDIT_MUNI_CLASS':'BAD','EDIT_WARNINGS':MARK},'EDIT_SOURCE_OR_MUNICIPALITY_INVALID'),
+  ('isolate invalid target year',{'EDIT_SOURCE_YEAR':'','EDIT_TARGET_YEAR':'2027','EDIT_WARNINGS':MARK},'EDIT_YEAR_INVALID'),
+  ('isolate invalid trial amount',{'EDIT_SOURCE_YEAR':'','EDIT_TRIAL_DONATION':'2500','EDIT_WARNINGS':MARK},'EDIT_TRIAL_DONATION_INVALID'),
+ ):
+  actual=edit(d,batch(S),evil);print(desc,actual);assert actual==(expect,False)
+ for label,mid,change in (
+  ('import mixed G08 and unknown',dict(S,format='SCAN_OCR_PAGE_SELECTED',warnings=[G08,'PRIVATE_MARK']),None),
+  ('manually encoded guard + known',dict(S,format='SCAN_OCR_PAGE_SELECTED',warnings=[G08]), {'EDIT_WARNINGS':'|'.join([MARK,G08,GUARD])}),
+  ('manually encoded guard + known + unknown',dict(S,format='SCAN_OCR_PAGE_SELECTED',warnings=[G08]), {'EDIT_WARNINGS':'|'.join([MARK,G08,GUARD,'PRIVATE_MARK'])}),
+  ('manually encoded invalid guard + known',dict(S,format='SCAN_OCR_PAGE_SELECTED',warnings=[G08]), {'EDIT_WARNINGS':'|'.join([MARK,G08,GUARD.replace('G27_0','G27_PRIVATE_MARK')])}),
+ ):
+  actual=edit(d,batch(mid),change,3); print(label,actual)
+  assert not isinstance(actual,tuple),actual
+  for r in actual:
+   assert [x[0] for x in r]==['PROVISIONAL','HOLD','PROVISIONAL'] and [x[2] for x in r]==['13000','','13000']
+   assert G08 in r[1][3] and 'PRIVATE_MARK' not in r[1][3]
+  if label=='manually encoded guard + known':
+   assert all(GUARD in r[1][3] for r in actual)
+  if label=='manually encoded guard + known + unknown':
+   print('GUARD_PLUS_UNKNOWN_RETAINED',all(GUARD in r[1][3] for r in actual))

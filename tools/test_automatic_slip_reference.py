@@ -25,6 +25,79 @@ def source(year=2025, **overrides):
 
 
 class AutoReferenceTests(unittest.TestCase):
+    def test_malformed_optional_source_metadata_cannot_look_neutral(self):
+        reasons = {
+            **{k: "MORTGAGE_FAMILY_DEDUCTION_REVIEW" for k in (
+                "under16_count", "dependent_general_count", "dependent_special_count",
+                "dependent_elderly_count", "dependent_cohabiting_elderly_count", "under23_life_eligible_flag")},
+            **{k: "MORTGAGE_SPOUSE_DEDUCTION_REVIEW" for k in (
+                "spouse_deduction_reference", "spouse_income_reference", "spouse_eligibility_flag")},
+            **{k: "MORTGAGE_LIFE_PREMIUM_REVIEW" for k in (
+                "life_new", "life_old", "medical_care", "annuity_new", "annuity_old")},
+            "earthquake_deduction_reference": "MORTGAGE_EARTHQUAKE_REVIEW",
+            **{k:"MORTGAGE_OCCUPANCY_CLASS_REVIEW" for k in (
+                "mortgage_credit","mortgage_possible_credit","mortgage_claim_count","mortgage_occupancy_year")},
+        }
+        for item, target in ((source(),2025),(source(),2026),(
+                source(year=2026,salary_gross=2_000_000,salary_reference=1_260_000,
+                       basic_reference=1_040_000,social_insurance=300_000,
+                       deductions_reference=1_340_000,income_tax_withheld=0),2026)):
+            original=make_automatic_reference(item,target)
+            self.assertEqual(original["status"],"AUTO_REFERENCE")
+            for key, reason in reasons.items():
+                for malformed in (False,0.0,None,""):
+                    with self.subTest(key=key,value=malformed,target=target):
+                        bad={**item,"fields":{**item["fields"],key:malformed}}
+                        self.assertEqual(make_automatic_reference(bad,target),{"status":"HOLD","reason":reason})
+                zero={**item,"fields":{**item["fields"],key:0}}
+                self.assertEqual(make_automatic_reference(zero,target),original)
+            for bad in (None,False,0,"",{},[False],[{}],[""],["not a code"],[" "],["X"*65],["SECRET_PRIVATE_123"],["invalid_x"]):
+                self.assertEqual(make_automatic_reference({**item,"warnings":bad},target),{"status":"HOLD","reason":"WARNINGS_INVALID"})
+            absent={k:v for k,v in item.items() if k!="warnings"}
+            self.assertEqual(make_automatic_reference(absent,target),{"status":"HOLD","reason":"WARNINGS_INVALID"})
+            for hint in (False,"SENSITIVE SOURCE",[],{"class":False},{"class":[]}):
+                self.assertEqual(make_automatic_reference({**item,"municipality_hint":hint},target),{"status":"HOLD","reason":"DOCUMENT_UNRELIABLE"})
+
+    def test_malformed_editor_metadata_isolated_from_healthy_siblings(self):
+        from bulk_salary_only import EDIT_COLUMNS,REPORT_COLUMNS,write_batch_bridge
+        import csv
+        valid=source(year=2026,salary_gross=2_000_000,salary_reference=1_260_000,
+                    basic_reference=1_040_000,social_insurance=300_000,
+                    deductions_reference=1_340_000,income_tax_withheld=0)
+        cases=[
+            ({**valid,"fields":{**valid["fields"],"spouse_eligibility_flag":False}},"EDIT_SPOUSE_ELIGIBILITY_FLAG"),
+            ({**valid,"fields":{**valid["fields"],"life_new":0.0}},"EDIT_LIFE_NEW"),
+            ({**valid,"fields":{**valid["fields"],"under16_count":None}},"EDIT_UNDER16_COUNT"),
+            ({**valid,"warnings":[{}]},None),
+            ({**valid,"warnings":["SECRET_PRIVATE_123"]},None),
+            ({**valid,"warnings":["invalid_x"]},None),
+            ({**valid,"warnings":["not a code"]},None),
+            ({**valid,"municipality_hint":"SENSITIVE SOURCE"},None),
+            ({**valid,"format":"INVALID PERSONAL STRING"},None),
+            ({**valid,"year":False},"EDIT_SOURCE_YEAR"),
+            ({**valid,"recipient_name_hex":"INVALID NAME"},None),
+        ]
+        with TemporaryDirectory() as tmp:
+            for idx,(bad,key) in enumerate(cases):
+                with self.subTest(idx=idx),patch("withholding_reader.pdf_page_count",return_value=3), \
+                     patch("withholding_reader.extract",side_effect=[valid,bad,valid]):
+                    rows=all_page_rows(Path("synthetic.pdf"),target_year=2026)
+                    self.assertEqual([r["STATUS"] for r in rows],["PROVISIONAL","HOLD","PROVISIONAL"])
+                    for k in ("REFERENCE_LIMIT","FILING_LIMIT",*REPORT_COLUMNS):
+                        self.assertEqual(rows[1][k],"")
+                    if key:
+                        self.assertEqual(rows[1][key],"")
+                    if rows[1]["REASON"]!="PAGE_READ_ERROR":
+                        self.assertIn("INVALID_EDITOR_WARNING_METADATA",rows[1]["EDIT_WARNINGS"])
+                    path=Path(tmp)/f"out-{idx}.tsv";write_batch_bridge(rows,path)
+                    raw=path.read_text(encoding="ascii")
+                    self.assertNotIn("SENSITIVE",raw);self.assertNotIn("INVALID PERSONAL STRING",raw);self.assertNotIn("SECRET_PRIVATE_123",raw)
+                    with path.open(encoding="ascii",newline="") as handle:
+                        final=list(csv.DictReader(handle,delimiter="\t"))
+                    self.assertEqual(final[0]["REFERENCE_LIMIT"],final[2]["REFERENCE_LIMIT"])
+                    self.assertEqual(final[1]["STATUS"],"HOLD")
+                    self.assertEqual(final[1]["REFERENCE_LIMIT"],"")
+
     def test_printed_deduction_detail_cannot_bypass_review(self):
         from withholding_reader import finish
         reasons = {

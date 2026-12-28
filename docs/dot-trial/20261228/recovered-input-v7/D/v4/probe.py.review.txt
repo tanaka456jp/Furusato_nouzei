@@ -1,0 +1,96 @@
+from pathlib import Path
+import sys,csv,tempfile
+from unittest.mock import patch
+from collections import Counter
+sys.path.insert(0,str(Path('furu-28-recovery-v4/tools').resolve()))
+import bulk_salary_only as b, batch_manual_edit as m, automatic_slip_reference as a
+from withholding_reader import finish
+from audit_salary_donation_limit import independent_nta_fifth_table_salary_income,BASIC
+from audit_withholding_reconciliation import progressive_income_tax
+
+def source(year,gross):
+ income=independent_nta_fifth_table_salary_income(year,gross)
+ basic=next(v for bound,v in BASIC[year] if income<=bound)
+ social=500_000
+ total=basic+social
+ tax=progressive_income_tax(max(0,income-total)//1000*1000)*1021//100000*100
+ return finish(year,{'salary_gross':gross,'salary_reference':income,'deductions_reference':total,'basic_reference':basic,'social_insurance':social,'income_tax_withheld':tax},'PDF_TEXT')
+S=source(2025,3500000); T=source(2026,5500000)
+print('siblings',[(x['year'],a.make_automatic_reference(x,2026).get('limit')) for x in (S,T)])
+F=T['fields']; marker='INVALID_EDITOR_WARNING_METADATA'
+def batch(middle,target=2026):
+ with patch('withholding_reader.pdf_page_count',return_value=3),patch('withholding_reader.extract',side_effect=[S,middle,S if target==2025 else T]):
+  return b.all_page_rows(Path('synthetic.pdf'),target_year=target)
+
+def wire(d,rows,change=None,rounds=1):
+ d=Path(tempfile.mkdtemp(dir=d)); history=[]
+ for r in range(rounds):
+  i=d/f'in{r}.tsv'; o=d/f'out{r}.tsv'
+  with i.open('w',encoding='ascii',newline='') as f:
+   w=csv.DictWriter(f,fieldnames=m.INPUT_COLUMNS,delimiter='\t',lineterminator='\n',extrasaction='ignore');w.writeheader()
+   for idx,row in enumerate(rows):
+    row=dict(row)
+    if r==0 and idx==1 and change:row.update(change)
+    w.writerow(row)
+  try:
+   m.recalculate_file(i,o)
+   rows=list(csv.DictReader(o.open(),delimiter='\t'))
+   history.append(rows)
+  except ValueError as e: return (str(e),o.exists(),r)
+ return history
+
+def mini(x):
+ if isinstance(x,tuple): return x
+ return [[(z['STATUS'],z['REFERENCE_LIMIT'],z['REASON'],z['EDIT_SOURCE_YEAR'],z['EDIT_TARGET_YEAR'],z['EDIT_FORMAT'],z['EDIT_WARNINGS']) for z in r] for r in x]
+
+with tempfile.TemporaryDirectory() as tmp:
+ d=Path(tmp); c=Counter(); unexpected=[]
+ # Both valid distinct source/target years and physically different sibling amounts, all four positions.
+ for target in (2025,2026):
+  for badyear in (None,0,2024,2027,999999999999,10**12):
+   mid=finish(badyear,F,'PDF_PAGE_SELECTED')
+   rows=batch(mid,target)
+   h=wire(d,rows,rounds=3)
+   assert not isinstance(h,tuple),(target,badyear,h)
+   for round in h:
+    assert [r['STATUS'] for r in round]==['PROVISIONAL','HOLD','PROVISIONAL'],(target,badyear,round)
+    assert round[0]['REFERENCE_LIMIT']==str(a.make_automatic_reference(S,target)['limit'])
+    assert round[2]['REFERENCE_LIMIT']==str(a.make_automatic_reference(S if target==2025 else T,target)['limit'])
+    assert all(round[1][k]=='' for k in ('REFERENCE_LIMIT','FILING_LIMIT',*b.REPORT_COLUMNS))
+    assert round[1]['EDIT_SOURCE_YEAR']==(str(badyear) if badyear is not None and badyear<10**12 else '')
+    assert round[1]['EDIT_TARGET_YEAR']==str(target)
+   c['unsupported year 3 rounds']+=1
+  for mode in ('IMAGE_OCR','SCAN_OCR','SCAN_OCR_PAGE_SELECTED','MULTIPAGE_REVIEW'):
+   mid=finish(target,(S if target==2025 else T)['fields'],mode)
+   rows=batch(mid,target)
+   h=wire(d,rows,rounds=3)
+   assert not isinstance(h,tuple),(target,mode,h)
+   assert all([r['STATUS'] for r in step]==['PROVISIONAL','HOLD','PROVISIONAL'] and step[1]['EDIT_FORMAT']==mode for step in h)
+   assert all(all(step[1][k]=='' for k in ('REFERENCE_LIMIT','FILING_LIMIT',*b.REPORT_COLUMNS)) for step in h)
+   c['display only source 3 rounds']+=1
+ for key in ('life_new','life_old','medical_care','annuity_new','annuity_old','social_insurance','salary_reference','income_tax_withheld','under16_count','mortgage_credit','income_adjustment','spouse_deduction_reference','spouse_eligibility_flag','special_relative_count'):
+  data=F|{key:10**12}
+  rows=batch(dict(T,fields=data)); h=wire(d,rows,rounds=3)
+  assert not isinstance(h,tuple),(key,h)
+  for step in h:
+   assert [r['STATUS'] for r in step]==['PROVISIONAL','HOLD','PROVISIONAL'],(key,step)
+   assert step[1]['EDIT_'+key.upper()]=='' and marker in step[1]['EDIT_WARNINGS'] and step[1]['REFERENCE_LIMIT']==''
+  c['numeric endpoint isolated 3 rounds']+=1
+ print('scope pass',dict(c))
+ # Mixed diagnostic/privacy; adversarial warning with a valid source vs invalid source metadata.
+ for mode in ('PDF_TEXT','SCAN_OCR_PAGE_SELECTED'):
+  item=dict(T,format=mode,warnings=['UNSUPPORTED_G08_UNPARSED_AMOUNT','PRIVATE_DIAG_42'])
+  r=batch(item); h=wire(d,r,rounds=3)
+  print('mixed diagnostics',mode,mini(h))
+ for case,change in [
+    ('blank year',{'EDIT_SOURCE_YEAR':''}),
+    ('invalid amount',{'EDIT_LIFE_NEW':'12.34'}),
+    ('unknown format',{'EDIT_FORMAT':'SECRET42'}),
+    ('header-sized warnings',{'EDIT_WARNINGS':'A'*251}),
+    ('bad warning ascii',{'EDIT_WARNINGS':'bad text'}),
+    ('spoof marker invalid year + amount + warnings',{'EDIT_SOURCE_YEAR':'','EDIT_LIFE_NEW':'SECRET42','EDIT_WARNINGS':marker+'|'+'X'*300}),
+    ('spoof marker bad format+bad muni',{'EDIT_FORMAT':'SECRET42','EDIT_MUNI_CLASS':'BAD','EDIT_WARNINGS':marker+'|bad text'}),
+    ('spoof marker malformed physical fields',{'EDIT_SOURCE_YEAR':'','EDIT_LIFE_NEW':'SECRET42\nX','EDIT_WARNINGS':marker}),
+    ('spoof marker bad order',{'PAGE':'1','EDIT_SOURCE_YEAR':'','EDIT_WARNINGS':marker}),
+ ]:
+  print('malformed',case,mini(wire(d,batch(T),change,rounds=1)))

@@ -1,0 +1,96 @@
+from pathlib import Path
+import sys, csv, tempfile, json
+from unittest.mock import patch
+from collections import Counter
+from copy import deepcopy
+sys.path.insert(0,str(Path('furu-28-recovery-v3/tools').resolve()))
+import bulk_salary_only as b, batch_manual_edit as m, automatic_slip_reference as a
+from withholding_reader import extract,finish,G47_FAMILY_FIELDS
+from audit_salary_donation_limit import independent_nta_fifth_table_salary_income,BASIC
+from audit_withholding_reconciliation import progressive_income_tax
+S={'year':2026,'format':'PDF_TEXT','warnings':[],'fields': {'salary_gross':2000000,'salary_reference':1260000,'deductions_reference':1340000,'social_insurance':300000,'income_tax_withheld':0,'basic_reference':1040000}}
+
+def write_extract(d, y, fields, ext):
+ p=d/('synthetic.'+ext)
+ if ext=='json':p.write_text(json.dumps({'schema':'furusato-withholding/v1','year':y,'fields':fields}))
+ else:
+  with p.open('w',newline='') as f:
+   w=csv.writer(f,delimiter='\t' if ext=='tsv' else ',');w.writerow(['field','value']);w.writerows(({'year':y}|fields).items())
+ return extract(p)
+
+with tempfile.TemporaryDirectory() as tmp:
+ d=Path(tmp)
+ compatibility=Counter()
+ # Explicit zero fields preserve the ordinary reference and warnings for all 3 actual parsers.
+ for ext in ('json','tsv','csv'):
+  baseline=write_extract(d,2026,S['fields'],ext)
+  for mode in (0,1):
+   control=S['fields']|({'income_adjustment':0} if mode else {})
+   zeros=control|dict.fromkeys(G47_FAMILY_FIELDS,0)
+   first=write_extract(d,2026,control,ext); second=write_extract(d,2026,zeros,ext)
+   assert first==second and a.make_automatic_reference(first,2026)==a.make_automatic_reference(baseline,2026)
+   compatibility['ordinary explicit zero keep same']+=1
+ # Positive G47: across boundaries/formats, synthetic successful income/dependent scenario.
+ for ext in ('json','tsv','csv'):
+  for y in (2025,2026):
+   for gross in (8500001,9000000,10000000,11000000):
+    adjust=(min(gross,10000000)-8500000+9)//10
+    income=independent_nta_fifth_table_salary_income(y,gross)-adjust
+    basic=next(amount for upper,amount in BASIC[y] if income<=upper)
+    # Use under16 only eligibility and explicit full count/flag controls; no deduction for that child.
+    fields={'salary_gross':gross,'salary_reference':income,'social_insurance':1000000,
+            'income_tax_withheld':0,'basic_reference':basic,'deductions_reference':basic+1000000,
+            'income_adjustment':adjust,'under16_count':1,
+            **dict.fromkeys(G47_FAMILY_FIELDS,0),'under23_life_eligible_flag':1}
+    taxable=max(0,income-fields['deductions_reference'])//1000*1000
+    fields['income_tax_withheld']=progressive_income_tax(taxable)*1021//100000*100
+    parsed=write_extract(d,y,fields,ext)
+    assert parsed['fields']==fields and not parsed['warnings'], (ext,y,gross,parsed)
+    result=a.make_automatic_reference(parsed,y)
+    assert result['status']=='AUTO_REFERENCE',(ext,y,gross,result)
+    compatibility['positive G47 accepted exact evidence']+=1
+    bad=write_extract(d,y,fields|{'under23_life_eligible_flag':0},ext)
+    assert a.make_automatic_reference(bad,y)['status']=='HOLD'
+    compatibility['positive G47 contradictory flag HOLD']+=1
+ print('parser controls',dict(compatibility))
+
+def batch(middle):
+ with patch('withholding_reader.pdf_page_count',return_value=3),patch('withholding_reader.extract',side_effect=[S,middle,S]):
+  return b.all_page_rows(Path('synthetic.pdf'),target_year=2026)
+
+def edit(d,rows,tag=None,changes=None,rounds=3):
+ d=Path(tempfile.mkdtemp(dir=d))
+ for r in range(rounds):
+  i=d/f'in{r}.tsv';o=d/f'out{r}.tsv'
+  with i.open('w',encoding='ascii',newline='') as f:
+   w=csv.DictWriter(f,fieldnames=m.INPUT_COLUMNS,delimiter='\t',lineterminator='\n',extrasaction='ignore');w.writeheader()
+   for idx,rr in enumerate(rows):
+    row=dict(rr)
+    if r==0 and idx==1:
+     if tag is not None:row['EDIT_WARNINGS']=tag
+     if changes:row.update(changes)
+    w.writerow(row)
+  try:
+   m.recalculate_file(i,o)
+   rows=list(csv.DictReader(o.open(),delimiter='\t'))
+  except ValueError as e:
+   return (str(e),o.exists(),r)
+ return [(r['STATUS'],r['REASON'],r['REFERENCE_LIMIT'],r['EDIT_WARNINGS']) for r in rows]
+
+# Positive guard: use native protected original total and G27; middle known matching case.
+G=b.SOURCE_GUARD_SENTINEL+'|EDITOR_ORIG_V1|EDITOR_ORIG_YEAR_2026|EDITOR_ORIG_G06_1340000|EDITOR_ORIG_G27_0|EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW'
+with tempfile.TemporaryDirectory() as t:
+ for tag in (G,G.replace('1340000','1340001'),G.replace('G27_0','G27_PRIVATE_MARKER'),G.replace('G06_1340000','G06_1000000000001'),G+'|PRIVATE_MARKER',G.replace('G06_1340000','G06_1000000000000'),G.replace('YEAR_2026','YEAR_2025')):
+  print('GUARD',tag,edit(Path(t),batch(S),tag))
+ for tag in ('MULTIPAGE_SELECTED_PAGE_REVIEW|INCOMPLETE_OR_UNVERIFIED','INVALID_MULTIFORM_under16_count'.upper(),'UNSUPPORTED_G08_UNPARSED_AMOUNT|INCOMPLETE_OR_UNVERIFIED','SPOUSE_AGE_AND_INCOME_REVIEW','PRIVATE_MARKER'):
+  print('WARN',tag,edit(Path(t),batch(S),tag))
+ # These are real reader finish output structures with valid year/format metadata known to reader BUT not editor.
+ for label,middle in (
+    ('unknown-year',finish(None,S['fields'],'PDF_PAGE_SELECTED')),
+    ('unsupported-year',finish(2027,S['fields'],'PDF_PAGE_SELECTED')),
+    ('normal OCR mode',finish(2026,S['fields'],'SCAN_OCR_PAGE_SELECTED')),
+    ('maximum typed numeric',finish(2026,S['fields']|{'life_new':10**12},'PDF_PAGE_SELECTED')),
+    ('unreconciled source g27',S|{'fields':S['fields']|{'life_deduction_reference':1}}),
+ ):
+  rows=batch(middle)
+  print('ROW',label,'first', [(r['STATUS'],r['REFERENCE_LIMIT'],r['EDIT_WARNINGS']) for r in rows], 'three edits',edit(Path(t),rows))

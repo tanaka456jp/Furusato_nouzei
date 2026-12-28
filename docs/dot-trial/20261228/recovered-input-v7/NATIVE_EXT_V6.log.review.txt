@@ -1,0 +1,161 @@
+test_blank_printed_rule_does_not_count_as_an_entered_mark (test_native_personal_relief.NativePersonalReliefMarks.test_blank_printed_rule_does_not_count_as_an_entered_mark) ... ok
+test_combined_relief_deduction_and_other_warning_diagnostics (test_native_personal_relief.NativePersonalReliefMarks.test_combined_relief_deduction_and_other_warning_diagnostics) ... ok
+test_fixture_font_profile_is_explicit (test_native_personal_relief.NativePersonalReliefMarks.test_fixture_font_profile_is_explicit) ... ok
+test_g08_conflict_and_g26_noise_are_not_masked_by_personal_mark (test_native_personal_relief.NativePersonalReliefMarks.test_g08_conflict_and_g26_noise_are_not_masked_by_personal_mark) ... ok
+test_large_check_crossing_cell_holds_but_page_ruling_does_not (test_native_personal_relief.NativePersonalReliefMarks.test_large_check_crossing_cell_holds_but_page_ruling_does_not) ... ok
+test_mark_candidates_are_distinct_but_never_tax_qualification (test_native_personal_relief.NativePersonalReliefMarks.test_mark_candidates_are_distinct_but_never_tax_qualification) ... ok
+test_missing_label_inferred_for_veto_only_in_aligned_footer (test_native_personal_relief.NativePersonalReliefMarks.test_missing_label_inferred_for_veto_only_in_aligned_footer) ... ok
+test_multiple_neighbor_or_unknown_marks_do_not_select_a_personal_category (test_native_personal_relief.NativePersonalReliefMarks.test_multiple_neighbor_or_unknown_marks_do_not_select_a_personal_category) ... ok
+test_neighbor_graphics_do_not_overlap_an_extrapolated_slot_box (test_native_personal_relief.NativePersonalReliefMarks.test_neighbor_graphics_do_not_overlap_an_extrapolated_slot_box) ... ok
+test_partial_footer_with_local_mark_vetoes_without_naming_category (test_native_personal_relief.NativePersonalReliefMarks.test_partial_footer_with_local_mark_vetoes_without_naming_category) ... ok
+test_partial_widow_label_with_local_kana_check_holds (test_native_personal_relief.NativePersonalReliefMarks.test_partial_widow_label_with_local_kana_check_holds) ... ok
+test_personal_relief_reason_labels_are_observation_only (test_native_personal_relief.NativePersonalReliefMarks.test_personal_relief_reason_labels_are_observation_only) ... ok
+test_side_and_final_single_page_are_separate_logical_slots (test_native_personal_relief.NativePersonalReliefMarks.test_side_and_final_single_page_are_separate_logical_slots) ... ok
+test_unfamiliar_text_in_known_cell_with_damaged_neighbor_holds (test_native_personal_relief.NativePersonalReliefMarks.test_unfamiliar_text_in_known_cell_with_damaged_neighbor_holds) ... ok
+test_unmarked_and_marks_outside_cells_leave_source_fields_unchanged (test_native_personal_relief.NativePersonalReliefMarks.test_unmarked_and_marks_outside_cells_leave_source_fields_unchanged) ... ok
+test_visible_non_text_marks_are_review_only (test_native_personal_relief.NativePersonalReliefMarks.test_visible_non_text_marks_are_review_only) ... ok
+test_adjacent_explicit_code_owns_its_amount_row (test_native_g26_included.NativeG26Included.test_adjacent_explicit_code_owns_its_amount_row) ... ok
+test_blank_legend_and_unrelated_amounts_do_not_change_existing_result (test_native_g26_included.NativeG26Included.test_blank_legend_and_unrelated_amounts_do_not_change_existing_result) ... ok
+test_deliberately_unembedded_inner_on_inverted_row_cannot_become_ready (test_native_g26_included.NativeG26Included.test_deliberately_unembedded_inner_on_inverted_row_cannot_become_ready) ... ok
+test_equal_or_explicit_zero_values_do_not_bypass_review (test_native_g26_included.NativeG26Included.test_equal_or_explicit_zero_values_do_not_bypass_review) ... ok
+test_existing_native_label_fallback_is_veto_only_with_inner_ink (test_native_g26_included.NativeG26Included.test_existing_native_label_fallback_is_veto_only_with_inner_ink) ... ok
+test_inverted_marker_and_amount_is_only_a_veto (test_native_g26_included.NativeG26Included.test_inverted_marker_and_amount_is_only_a_veto) ... ok
+test_inverted_unowned_number_without_extractable_marker_is_veto_only (test_native_g26_included.NativeG26Included.test_inverted_unowned_number_without_extractable_marker_is_veto_only) ... ok
+test_multi_token_unreadable_unit_and_graphic_are_not_transcribed (test_native_g26_included.NativeG26Included.test_multi_token_unreadable_unit_and_graphic_are_not_transcribed) ... ok
+test_nearby_code_only_owns_the_right_side_of_its_own_row (test_native_g26_included.NativeG26Included.test_nearby_code_only_owns_the_right_side_of_its_own_row) ... ok
+test_prior_reader_disagreement_and_noisy_print_still_block_single (test_native_g26_included.NativeG26Included.test_prior_reader_disagreement_and_noisy_print_still_block_single) ... ok
+test_reverse_amounts_missing_total_no_zero_and_no_candidate (test_native_g26_included.NativeG26Included.test_reverse_amounts_missing_total_no_zero_and_no_candidate) ... ok
+test_total_inner_and_difference_retained_only_as_review_metadata (test_native_g26_included.NativeG26Included.test_total_inner_and_difference_retained_only_as_review_metadata) ... ok
+test_two_up_lower_label_loss_cannot_adopt_the_unqualified_total (test_native_g26_included.NativeG26Included.test_two_up_lower_label_loss_cannot_adopt_the_unqualified_total) ... ok
+test_two_up_qualified_amount_remains_held_across_its_source_cell (test_native_g26_included.NativeG26Included.test_two_up_qualified_amount_remains_held_across_its_source_cell) ... ok
+test_two_up_right_and_last_single_do_not_reuse_other_person_amount (test_native_g26_included.NativeG26Included.test_two_up_right_and_last_single_do_not_reuse_other_person_amount) ... ok
+test_unmarked_single_upper_amount_has_no_category_or_fallback (test_native_g26_included.NativeG26Included.test_unmarked_single_upper_amount_has_no_category_or_fallback) ... ok
+test_unmarked_upper_graphics_and_fused_inner_are_only_vetoes (test_native_g26_included.NativeG26Included.test_unmarked_upper_graphics_and_fused_inner_are_only_vetoes) ... ok
+test_unmarked_upper_ink_on_the_detected_spread_is_not_assumed_blank (test_native_g26_included.NativeG26Included.test_unmarked_upper_ink_on_the_detected_spread_is_not_assumed_blank) ... ok
+test_both_spread_sides_and_terminal_single_are_isolated (test_native_withholding_remarks.NativeWithholdingRemarks.test_both_spread_sides_and_terminal_single_are_isolated) ... ok
+test_existing_ambiguous_source_and_personal_relief_are_not_erased (test_native_withholding_remarks.NativeWithholdingRemarks.test_existing_ambiguous_source_and_personal_relief_are_not_erased) ... ok
+test_missing_or_repeated_label_is_review_only_for_explicit_body_evidence (test_native_withholding_remarks.NativeWithholdingRemarks.test_missing_or_repeated_label_is_review_only_for_explicit_body_evidence) ... ok
+test_number_and_amount_separation_and_unanchored_aligned_wrap (test_native_withholding_remarks.NativeWithholdingRemarks.test_number_and_amount_separation_and_unanchored_aligned_wrap) ... ok
+test_official_short_adjustment_mark_is_review_only (test_native_withholding_remarks.NativeWithholdingRemarks.test_official_short_adjustment_mark_is_review_only) ... ok
+test_same_row_and_aligned_wrapped_remarks_hold (test_native_withholding_remarks.NativeWithholdingRemarks.test_same_row_and_aligned_wrapped_remarks_hold) ... ok
+test_short_mark_does_not_join_across_spread_boundary (test_native_withholding_remarks.NativeWithholdingRemarks.test_short_mark_does_not_join_across_spread_boundary) ... ok
+test_short_mark_keeps_g08_g26_and_personal_review_evidence (test_native_withholding_remarks.NativeWithholdingRemarks.test_short_mark_keeps_g08_g26_and_personal_review_evidence) ... ok
+test_short_mark_respects_parentheses_atomic_line_and_known_location (test_native_withholding_remarks.NativeWithholdingRemarks.test_short_mark_respects_parentheses_atomic_line_and_known_location) ... ok
+test_short_mark_uses_only_its_spread_side_or_terminal_single (test_native_withholding_remarks.NativeWithholdingRemarks.test_short_mark_uses_only_its_spread_side_or_terminal_single) ... ok
+test_specific_remarks_are_review_only_even_when_amounts_reconcile (test_native_withholding_remarks.NativeWithholdingRemarks.test_specific_remarks_are_review_only_even_when_amounts_reconcile) ... ok
+test_unanchored_ordinary_or_unaligned_text_never_synthesizes_a_flag (test_native_withholding_remarks.NativeWithholdingRemarks.test_unanchored_ordinary_or_unaligned_text_never_synthesizes_a_flag) ... ok
+test_unembedded_separate_character_objects_do_not_clear_an_exception (test_native_withholding_remarks.NativeWithholdingRemarks.test_unembedded_separate_character_objects_do_not_clear_an_exception) ... ok
+test_nonembedded_cjk_loss_cannot_become_ready (test_native_font_profile.NativeFontProfile.test_nonembedded_cjk_loss_cannot_become_ready) ... FAIL
+test_eleven_fictional_people_final_left_and_right (test_terminal_single_spread.TerminalSingleSpread.test_eleven_fictional_people_final_left_and_right) ... ok
+test_final_person_tax_hold_not_a_count_error (test_terminal_single_spread.TerminalSingleSpread.test_final_person_tax_hold_not_a_count_error) ... ok
+test_hidden_occupied_value_holds_that_slip_only (test_terminal_single_spread.TerminalSingleSpread.test_hidden_occupied_value_holds_that_slip_only) ... ok
+test_opt_in_only_last_after_a_real_pair (test_terminal_single_spread.TerminalSingleSpread.test_opt_in_only_last_after_a_real_pair) ... ok
+test_transformed_ink_intersections_and_readable_rule_controls (test_terminal_single_spread.TerminalSingleSpread.test_transformed_ink_intersections_and_readable_rule_controls) ... ok
+test_unknown_opposite_half_is_structural_hold_never_legacy_single (test_terminal_single_spread.TerminalSingleSpread.test_unknown_opposite_half_is_structural_hold_never_legacy_single) ... ok
+
+======================================================================
+FAIL: test_nonembedded_cjk_loss_cannot_become_ready (test_native_font_profile.NativeFontProfile.test_nonembedded_cjk_loss_cannot_become_ready)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-28-recovery-v6/tools/test_native_font_profile.py", line 124, in test_nonembedded_cjk_loss_cannot_become_ready
+    self.assertEqual(proc.returncode, 0, proc.stderr[-6000:])
+AssertionError: 1 != 0 : rted_row_cannot_become_ready) ... ok
+test_two_up_lower_label_loss_cannot_adopt_the_unqualified_total (test_native_g26_included.NativeG26Included.test_two_up_lower_label_loss_cannot_adopt_the_unqualified_total) ... ok
+test_two_up_qualified_amount_remains_held_across_its_source_cell (test_native_g26_included.NativeG26Included.test_two_up_qualified_amount_remains_held_across_its_source_cell) ... ok
+check_missing_lower_origin_half_open_edges (test_native_g26_included.NativeG26Included.check_missing_lower_origin_half_open_edges) ... ok
+test_unembedded_separate_character_objects_do_not_clear_an_exception (test_native_withholding_remarks.NativeWithholdingRemarks.test_unembedded_separate_character_objects_do_not_clear_an_exception) ... ok
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable) ... ERROR
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+======================================================================
+ERROR: test_native_amount_unavailable (unittest.loader._FailedTest.test_native_amount_unavailable)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_native_amount_unavailable
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_native_amount_unavailable'
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.822s
+
+FAILED (errors=7)
+
+
+----------------------------------------------------------------------
+Ran 54 tests in 69.728s
+
+FAILED (failures=1)

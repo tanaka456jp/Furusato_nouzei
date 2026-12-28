@@ -1239,9 +1239,15 @@ def finish(year,fields,mode,warnings=None):
     # Unknown identifier-like keys are never transferred to Excel.
     allowed_fields = STRUCTURED_FIELDS
     adjustment = fields.get("income_adjustment")
-    if (mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT")
-            and type(adjustment) is int and adjustment > 0):
-        allowed_fields |= G47_FAMILY_FIELDS
+    if mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT"):
+        if type(adjustment) is int and adjustment > 0:
+            allowed_fields |= G47_FAMILY_FIELDS
+        elif any(k in fields and (type(fields[k]) is not int or fields[k] != 0)
+                 for k in G47_FAMILY_FIELDS):
+            # The current non-positive-G47 bridge cannot interpret these
+            # explicit family facts. An invalid or nonzero field must never
+            # vanish and turn an unconfirmed case into an ordinary one.
+            warnings.append("INVALID_STRUCTURED_FIELD")
     if any(k in allowed_fields and (type(v) is not int or not 0<=v<=10**12)
            for k,v in fields.items()):
         warnings.append("INVALID_STRUCTURED_FIELD")
@@ -1337,10 +1343,9 @@ def extract(path,page_number=None,include_recipient_name=False):
         raw={r["field"]:r["value"] for r in rows}
         try: year=int(raw.get("year",""))
         except ValueError: year=None
-        allowed_fields = STRUCTURED_FIELDS
-        adjustment = number(raw["income_adjustment"]) if "income_adjustment" in raw else None
-        if type(adjustment) is int and adjustment > 0:
-            allowed_fields |= G47_FAMILY_FIELDS
+        # Give finish() explicit presence, even for an unparseable
+        # recognized family field; the positive-G47 contract is checked there.
+        allowed_fields = STRUCTURED_FIELDS | G47_FAMILY_FIELDS
         fields={k:number(v) for k,v in raw.items()
                 if k in allowed_fields}
         return finish(year,fields,"STRUCTURED_TEXT")
@@ -1612,7 +1617,10 @@ if __name__=="__main__":
                 raise ValueError("Batch mode does not accept page or bridge")
             from bulk_salary_only import all_page_rows, write_batch_bridge
             rows = all_page_rows(args.input, target_year=args.batch_target_year)
-            write_batch_bridge(rows, args.output)
+            # CLI handoff paths belong to one request. A normal re-import must
+            # not overwrite another import or concurrent manual recalculation.
+            # Keep the direct helper's explicit legacy replacement contract.
+            write_batch_bridge(rows, args.output, create_only=True)
             print("BATCH_ROWS_READY")
             sys.exit(0)
         if args.batch_target_year is not None:

@@ -57,6 +57,51 @@ EDIT_META = ("EDIT_SOURCE_YEAR", "EDIT_TARGET_YEAR", "EDIT_MUNI_CLASS",
 EDIT_COLUMNS = EDIT_META + tuple("EDIT_" + item.upper() for item in EDIT_FIELDS)
 
 
+# Only fixed reader codes and bounded field-name suffixes may leave a
+# source page. Arbitrary uppercase strings are not diagnostic evidence.
+_SOURCE_WARNING_CODES = frozenset("""
+BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW INCOMPLETE_OR_UNVERIFIED
+INVALID_STRUCTURED_FIELD INVALID_MORTGAGE_OCCUPANCY_YEAR INVALID_SALARY_REFERENCE INVALID_SALARY
+MORTGAGE_APPLIED_CREDIT_MISSING MORTGAGE_APPLIED_EXCEEDS_POSSIBLE MORTGAGE_OCCUPANCY_YEAR_MISSING
+MORTGAGE_ZERO_FROM_ZERO_TAXABLE_INCOME MULTIPAGE_REQUIRES_REVIEW MULTIPAGE_SELECTED_PAGE_REVIEW
+MULTIPLE_MORTGAGE_CREDITS_REQUIRE_REVIEW OCR_REQUIRES_VERIFICATION
+SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS SPECIAL_RELATIVE_COUNT_MISSING SPECIAL_RELATIVE_COUNT_EXCEEDS_UI
+SPOUSE_AGE_AND_INCOME_REVIEW UNSUPPORTED_G08_UNPARSED_AMOUNT UNSUPPORTED_G20_UNPARSED_COUNT
+UNSUPPORTED_G26_UNPARSED_AMOUNT UNSUPPORTED_G46_UNOBSERVED_AMOUNT UNSUPPORTED_G46_UNPARSED_AMOUNT
+UNSUPPORTED_G47_UNPARSED_AMOUNT UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW
+UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW
+UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID
+UNSUPPORTED_NATIVE_UNASSIGNED_COUNT UNSUPPORTED_SPECIAL_RELATIVE_SUBORDINATE_COUNT
+UNVERIFIED_SOURCE_ONLY UNVERIFIED_TERMINAL_PRINT YEAR_NOT_APPROVED
+UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS
+UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED
+UNSUPPORTED_MULTIFORM_LAYOUT UNSUPPORTED_MULTIFORM_MARGIN UNSUPPORTED_MULTIFORM_TITLE
+UNSUPPORTED_NATIVE_BODY_TEXT_UNREADABLE UNSUPPORTED_NATIVE_FORM_OWNERSHIP_UNVERIFIED
+UNSUPPORTED_NATIVE_FORM_SCAN_BUDGET UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT
+UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE
+UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW UNSUPPORTED_WIDOW_MARK_REVIEW
+UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW
+UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE UNVERIFIED_TERMINAL_FIELD_LAYOUT
+UNVERIFIED_TERMINAL_OPPOSITE_HALF INVALID_EDITOR_WARNING_METADATA INVALID_EDITOR_WARNING_OVERFLOW
+INVALID_EDITOR_LEGACY_SOURCE_REIMPORT INVALID_EDITOR_SOURCE_METADATA
+""".split()) | frozenset(f"UNSUPPORTED_MULTIFORM_GRID_ANCHOR_{i}" for i in range(1,7))
+_WARNING_FIELD_NAMES = frozenset(k.upper() for k in EDIT_FIELDS if k != "trial_donation") | {
+    "DEDUCTIONS_REFERENCE", "LIFE_DEDUCTION_REFERENCE", "BASIC_REFERENCE",
+    "EARTHQUAKE_PAID", "MORTGAGE_OCCUPANCY_DATE",
+}
+_SOURCE_WARNING_CODES |= frozenset(prefix+k for prefix in (
+    "AMBIGUOUS_", "CONFLICT_", "INVALID_LABELLED_", "INVALID_MULTIFORM_", "INVALID_MULTIFORM_MISSING_")
+    for k in _WARNING_FIELD_NAMES)
+
+def source_warning_codes(warnings):
+    if (not isinstance(warnings, list) or
+            any(type(w) is not str or not 1 <= len(w) <= 64 or
+                not re.fullmatch(r"[A-Za-z0-9_]+", w) or
+                w.upper() not in _SOURCE_WARNING_CODES for w in warnings)):
+        return None
+    return [w.upper() for w in warnings]
+
+
 def editor_warning_codes(warnings):
     """Preserve reader warning semantics within the fixed ASCII bridge.
 
@@ -88,7 +133,8 @@ def year_order_diagnostic_warnings_clear(value):
     if not value:
         return True
     fatal_prefixes = ("INVALID_", "CONFLICT_", "AMBIGUOUS_",
-                      "UNSUPPORTED_", "YEAR_NOT_APPROVED")
+                      "UNSUPPORTED_", "UNVERIFIED_", "OCR_REQUIRES_VERIFICATION",
+                      "YEAR_NOT_APPROVED")
     return all(re.fullmatch(r"[A-Z0-9_]{1,64}", code) and
                not code.startswith(fatal_prefixes) for code in value.split("|"))
 
@@ -127,32 +173,107 @@ def source_deduction_guard_tags(evidence, source_reason):
     ]
 
 
+EDITOR_ACCEPTED_SOURCE = ("PDF_TEXT", "PDF_PAGE_SELECTED", "STRUCTURED_JSON",
+                          "STRUCTURED_TEXT", "TEXT_LABELS")
+EDITOR_DISPLAY_SOURCE = EDITOR_ACCEPTED_SOURCE + (
+    "IMAGE_OCR", "SCAN_OCR", "SCAN_OCR_PAGE_SELECTED", "MULTIPAGE_REVIEW")
+
+
 def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
     """Whitelisted, source-annotated inputs; never original PDF or address."""
     fields = evidence.get("fields") or {}
-    hint = evidence.get("municipality_hint") or {}
-    warnings = evidence.get("warnings", [])
+    hint = evidence.get("municipality_hint")
+    warnings = evidence.get("warnings")
     prior_tags = evidence.get("source_guard_tags")
-    if not isinstance(warnings, list) or any(
-            isinstance(warning, str) and (warning.upper().startswith(SOURCE_GUARD_PREFIX)
-                or warning.upper() == SOURCE_GUARD_SENTINEL) for warning in warnings):
-        codes = "INVALID_EDITOR_WARNING_METADATA"
-    elif prior_tags is not None:
-        # Only the manual wire parser may supply already captured tags.
-        codes = editor_warning_codes(warnings + prior_tags)
+    invalid = not isinstance(fields, dict) or (hint is not None and not isinstance(hint, dict))
+    if not isinstance(fields, dict):
+        fields = {}
+    hint = hint if isinstance(hint, dict) else {}
+    if "class" in hint and type(hint["class"]) is not str:
+        invalid = True
+    def numeric(value):
+        # The existing editor wire parser accepts at most 12 digits, not
+        # the source/display bridge's one-trillion upper endpoint.
+        # Preserve the printed overview, but never promote the uneditable
+        # endpoint via a truncated or blank-to-zero edit value.
+        return type(value) is int and 0 <= value < 10**12
+    safe_fields = {}
+    for key in EDIT_FIELDS:
+        if key == "trial_donation" or key not in fields:
+            safe_fields[key] = ""
+        elif numeric(fields[key]):
+            safe_fields[key] = fields[key]
+        else:
+            # Retain no malformed value or customer text. A fatal marker
+            # ensures the edited row cannot be promoted by blank-to-zero.
+            safe_fields[key] = ""
+            invalid = True
+    source_year = evidence.get("year")
+    if type(source_year) is not int or source_year not in (2025, 2026):
+        invalid = True
+    format_code = evidence.get("format", "")
+    if format_code not in EDITOR_ACCEPTED_SOURCE:
+        invalid = True
+    if format_code not in EDITOR_DISPLAY_SOURCE:
+        format_code = ""
+    clean_warnings = source_warning_codes(warnings)
+    if clean_warnings is None:
+        # Preserve known diagnostics independently from untrusted tokens,
+        # and independently from the original printed-value guard.
+        clean_warnings = []
+        if isinstance(warnings, list):
+            for warning in warnings:
+                one = source_warning_codes([warning])
+                if one is not None and one[0] not in clean_warnings:
+                    clean_warnings.extend(one)
+        clean_warnings.append("INVALID_EDITOR_WARNING_METADATA")
+    tags = []
+    if prior_tags is not None:
+        # Previously captured provenance must be canonical, not just
+        # identifier-shaped. Reject arbitrary text even from a malformed
+        # reconstructed editor record. Never copy unknown source tokens.
+        amount = r"(?:0|[1-9][0-9]{0,11}|1000000000000|MISSING|INVALID)"
+        valid_tags = (
+            isinstance(prior_tags, list) and all(type(t) is str for t in prior_tags)
+            and (not prior_tags or (
+                len(prior_tags) == 6 and prior_tags[0] == SOURCE_GUARD_SENTINEL
+                and prior_tags[1] == SOURCE_GUARD_PREFIX + "V1"
+                and prior_tags[2] in (SOURCE_GUARD_PREFIX + "YEAR_2025",
+                                     SOURCE_GUARD_PREFIX + "YEAR_2026")
+                and re.fullmatch(SOURCE_GUARD_PREFIX + "G06_" + amount, prior_tags[3])
+                and re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + amount, prior_tags[4])
+                and prior_tags[5] in {SOURCE_GUARD_PREFIX + "REASON_" + r
+                                      for r in SOURCE_DEDUCTION_HOLDS})))
+        if valid_tags:
+            tags = prior_tags
+        else:
+            clean_warnings.append("INVALID_EDITOR_SOURCE_METADATA")
     else:
-        codes = editor_warning_codes(
-            warnings + source_deduction_guard_tags(evidence, source_hold_reason))
+        tags = source_deduction_guard_tags(evidence, source_hold_reason)
+    if invalid:
+        clean_warnings.append("INVALID_EDITOR_WARNING_METADATA")
+    codes = editor_warning_codes(clean_warnings + tags)
+    if codes == "INVALID_EDITOR_WARNING_OVERFLOW":
+        # Keep the original guard and the import-origin metadata HOLD
+        # even when the warning list does not fit. Without the latter,
+        # a valid display-only OCR/year row would stop healthy siblings
+        # on re-edit. Both fixed markers plus the longest bounded valid
+        # six-tag guard occupy no more than 241 characters.
+        essential = ["INVALID_EDITOR_WARNING_OVERFLOW"]
+        if "INVALID_EDITOR_WARNING_METADATA" in clean_warnings:
+            essential.append("INVALID_EDITOR_WARNING_METADATA")
+        if "INVALID_EDITOR_SOURCE_METADATA" in clean_warnings and not tags:
+            essential.append("INVALID_EDITOR_SOURCE_METADATA")
+        codes = editor_warning_codes(essential + tags)
     return {
-        **{"EDIT_SOURCE_YEAR": evidence.get("year", ""),
-           "EDIT_TARGET_YEAR": target_year,
+        **{"EDIT_SOURCE_YEAR": source_year if numeric(source_year) else "",
+           "EDIT_TARGET_YEAR": target_year if numeric(target_year) else "",
            "EDIT_MUNI_CLASS": hint.get("class", "UNCERTAIN")
             if hint.get("class") in ("STANDARD", "DESIGNATED", "SPECIAL")
             else "UNCERTAIN",
-           "EDIT_FORMAT": evidence.get("format", ""),
+           "EDIT_FORMAT": format_code,
            "EDIT_WARNINGS": codes},
-        **{"EDIT_" + key.upper(): ("" if key == "trial_donation" else fields.get(key, ""))
-           for key in EDIT_FIELDS},
+        **{"EDIT_" + key.upper(): value for key, value in safe_fields.items()},
     }
 
 REQUIRED = (
@@ -273,7 +394,11 @@ def native_hold_reason(evidence: dict) -> str:
 
 def evaluate_page(page: int, evidence: dict) -> dict:
     """Return a whitelisted numeric row; never promise a verified tax limit."""
+    if not isinstance(evidence, dict):
+        evidence = {}
     fields = evidence.get("fields") or {}
+    if not isinstance(fields, dict):
+        fields = {}
     year = evidence.get("year")
     row = {
         "PAGE": page,
@@ -297,7 +422,8 @@ def evaluate_page(page: int, evidence: dict) -> dict:
     if any(k not in fields or type(fields[k]) is not int for k in REQUIRED):
         row["REASON"] = "REQUIRED_FIELDS_MISSING"
         return row
-    if evidence.get("warnings") is None or not isinstance(evidence["warnings"], list):
+    if (not isinstance(evidence.get("warnings"), list)
+            or any(type(w) is not str or not w for w in evidence["warnings"])):
         row["REASON"] = "SOURCE_WARNINGS_MISSING"
         return row
     extra_warnings = set(evidence["warnings"]) - ALLOWED_SOURCE_WARNINGS
@@ -365,8 +491,8 @@ def evaluate_page(page: int, evidence: dict) -> dict:
         row["REASON"] = "SOURCE_TAX_NOT_RECONCILED"
         return row
     under16 = fields.get("under16_count")
-    if under16 is not None and (type(under16) is not int or
-                                not 0 <= under16 <= 30):
+    if "under16_count" in fields and (type(under16) is not int or
+                                     not 0 <= under16 <= 30):
         row["REASON"] = "UNDER16_REVIEW_REQUIRED"
         return row
     # A salary income <=450k is universally below the ordinary income-levy
@@ -427,6 +553,10 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                 row["YEAR"] = target_year
                 row.update({name: "" for name in REPORT_COLUMNS})
                 row["RECIPIENT_NAME_HEX"] = result.get("recipient_name_hex", "")
+                # Validate the private wire name within this page's failure
+                # boundary, not after a healthy sibling has been prepared.
+                if row["RECIPIENT_NAME_HEX"] != "":
+                    decode_name(row["RECIPIENT_NAME_HEX"])
                 row["FILING_LIMIT"] = ""
                 row.update({key: "" for key in FILING_TRIAL_COLUMNS})
                 row.update(pack_editor_source(

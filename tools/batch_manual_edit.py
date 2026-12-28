@@ -16,6 +16,7 @@ from bulk_salary_only import (
     write_batch_bridge, pack_editor_source, editor_warning_codes,
     NATIVE_REVIEW_REASONS, native_hold_reason,
     year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
+    EDITOR_ACCEPTED_SOURCE, EDITOR_DISPLAY_SOURCE,
 )
 from automatic_slip_reference import make_automatic_reference
 from batch_source_deductions import (
@@ -26,8 +27,7 @@ from batch_source_deductions import (
 from recipient_name import decode as decode_name
 
 INPUT_COLUMNS = ("PAGE", "RECIPIENT_NAME_HEX") + EDIT_COLUMNS
-VALID_SOURCE = ("PDF_TEXT", "PDF_PAGE_SELECTED",
-                "STRUCTURED_JSON", "STRUCTURED_TEXT", "TEXT_LABELS")
+VALID_SOURCE = EDITOR_ACCEPTED_SOURCE
 VALID_MUNI = ("STANDARD", "DESIGNATED", "SPECIAL", "UNCERTAIN")
 CODE = re.compile(r"[A-Z0-9_]+")
 LIMIT_BYTES = 300_000
@@ -68,7 +68,7 @@ def _source_deduction_guard(warnings):
             not re.fullmatch(SOURCE_GUARD_PREFIX + "G27_" + pattern, tags[4]) or
             not tags[5].startswith(SOURCE_GUARD_PREFIX + "REASON_") or
             tags[5][len(SOURCE_GUARD_PREFIX + "REASON_"):] not in SOURCE_DEDUCTION_HOLDS):
-        return actual + ["INVALID_EDITOR_SOURCE_METADATA"], tags, {"invalid": True}
+        return actual + ["INVALID_EDITOR_SOURCE_METADATA"], [], {"invalid": True}
     def read(tag, key):
         raw = tag[len(SOURCE_GUARD_PREFIX + key + "_"):]
         if raw in ("MISSING", "INVALID"):
@@ -234,7 +234,8 @@ def scenario_for_edit(record):
     fields = dict(record["fields"])
     warnings = record["warnings"]
     if any(w.startswith(("INVALID_", "CONFLICT_", "AMBIGUOUS_",
-                         "UNSUPPORTED_", "YEAR_NOT_APPROVED")) for w in warnings):
+                         "UNSUPPORTED_", "UNVERIFIED_", "OCR_REQUIRES_VERIFICATION",
+                         "YEAR_NOT_APPROVED")) for w in warnings):
         raise _FatalEditorSourceWarning("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     taxable = max(0, fields["salary_reference"] -
                   fields["deductions_reference"]) // 1000 * 1000
@@ -412,7 +413,49 @@ def recalculate_file(source: Path, destination: Path):
             if not hex_name and all(record[key] == "" for key in EDIT_COLUMNS):
                 results.append(evaluated_row(page, "", None, None, None))
                 continue
-            evidence, target_year = evidence_from_edit(record)
+            try:
+                evidence, target_year = evidence_from_edit(record)
+            except ValueError as exc:
+                # A known import-origin HOLD already has no calculation
+                # authority. Keep this person and their sanitized inputs,
+                # instead of stopping unrelated valid pages. The ordinary
+                # malformed editor wire still fails closed as before.
+                warning = record["EDIT_WARNINGS"]
+                reason = str(exc)
+                if ("INVALID_EDITOR_WARNING_METADATA" not in warning.split("|")
+                        or reason not in ("EDIT_YEAR_INVALID", "EDIT_SOURCE_OR_MUNICIPALITY_INVALID")):
+                    raise
+                # Validate the entire editor wire before using the
+                # import-origin exception. An early invalid year/format
+                # must not mask an unrelated malformed cell or warning.
+                if (len(warning) > 250 or any(
+                        len(code) > 64 or not CODE.fullmatch(code)
+                        for code in warning.split("|"))):
+                    fail("EDIT_WARNINGS_INVALID")
+                if (record["EDIT_FORMAT"] not in ("", *EDITOR_DISPLAY_SOURCE)
+                        or record["EDIT_MUNI_CLASS"] not in VALID_MUNI):
+                    fail("EDIT_SOURCE_OR_MUNICIPALITY_INVALID")
+                source_year = parse_integer(record["EDIT_SOURCE_YEAR"], optional=True)
+                target_year = parse_integer(record["EDIT_TARGET_YEAR"], optional=True)
+                if target_year not in (2025, 2026):
+                    fail("EDIT_YEAR_INVALID")
+                safe = {k: parse_integer(record["EDIT_" + k.upper()], optional=True)
+                        for k in EDIT_FIELDS}
+                safe = {k: v for k, v in safe.items() if v is not None}
+                trial = safe.pop("trial_donation", None)
+                if trial is not None and (trial < 2000 or trial % 1000):
+                    fail("EDIT_TRIAL_DONATION_INVALID")
+                actual, tags, _ = _source_deduction_guard(warning.split("|"))
+                retained = {"year": source_year, "fields": safe,
+                            "format": record["EDIT_FORMAT"],
+                            "warnings": actual, "source_guard_tags": tags,
+                            "municipality_hint": {"class": record["EDIT_MUNI_CLASS"]}}
+                row = evaluated_row(page, hex_name, None, None, None)
+                row["REASON"] = reason
+                row.update(pack_editor_source(retained, target_year))
+                row["EDIT_TRIAL_DONATION"] = trial if trial is not None else ""
+                results.append(row)
+                continue
             total = None
             reason = "EDIT_INPUT_REVIEW_REQUIRED"
             if evidence is not None:
