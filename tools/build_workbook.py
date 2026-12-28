@@ -791,7 +791,7 @@ def build(source, output, *, integration_review=False):
     auto_report["B3"].alignment = Alignment(horizontal="left")
     auto_report.row_dimensions[3].height = 24
     labels = {
-        4: "元PDFのページ番号",
+        4: "原票番号（読取順）",
         5: "試算する所得年",
         6: "源泉票の所得年",
         7: "支払金額（原票）",
@@ -828,7 +828,7 @@ def build(source, output, *, integration_review=False):
     note(auto_report, 24, "特例控除上限は住宅ローン控除前の住民税所得割額を基準に計算。住宅ローン控除がある場合は、控除後の住民税額の余力も考慮します。")
     note(auto_report, 25, "T列は自己負担2千円以内となる厳密な参考額。別途U列の試算寄附額に対する確定申告時の自己負担をV列に表示します。対象の住宅・扶養・自治体条件は個別確認が必要です。")
     note(auto_report, 26, "前年の源泉票は翌年の所得や1月1日住所を保証しません。適用法令・所得控除の個別照合が必要です。")
-    note(auto_report, 27, "原票の受給者氏名をページ単位で表示。氏名を判読できない場合は必ず原票と照合。確定版レポートとは区別します。")
+    note(auto_report, 27, "原票の受給者氏名を原票単位で表示。氏名を判読できない場合は必ず原票と照合。確定版レポートとは区別します。")
 
     # Separate every special-age relative's income and legal eligibility.
     # The first three retain the existing home input cells; remaining relatives

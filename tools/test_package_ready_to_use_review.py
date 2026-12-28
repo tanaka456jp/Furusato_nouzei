@@ -44,6 +44,18 @@ class ReadyToUseReviewTests(unittest.TestCase):
         return package_review(self.book, self.exe, self.acceptance,
                               self.guide,self.out,head_sha=HEAD)
 
+    def test_two_up_distribution_uses_logical_slip_number(self):
+        from package_ready_to_use_review import _release_readme
+        text = _release_readme(HEAD, "v4.18.37", "UNSIGNED").decode("utf-8")
+        for expected in ("最大100原票", "左→右", "読取順の原票番号", "物理ページ番号とは一致しない場合",
+                         "各原票につき1つ", "ファイル名の「ページ」に続く数字"):
+            self.assertIn(expected, text)
+        for obsolete in ("1ページを1人", "最大100ページ", "元PDFのページ番号", "PDF各ページにつき"):
+            self.assertNotIn(obsolete, text)
+        builder = Path(__file__).with_name("build_workbook.py").read_text(encoding="utf-8")
+        self.assertIn('4: "原票番号（読取順）",', builder)
+        self.assertNotIn('4: "元PDFのページ番号",', builder)
+
     def test_valid_accepted_binary_bytes_still_hold(self):
         report = self.build()
         self.assertEqual(report["release_decision"], "HOLD")
