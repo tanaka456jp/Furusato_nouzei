@@ -68,6 +68,12 @@ STRUCTURED_INFO_SEPARATORS = "\x1c\x1d\x1e\x1f"
 STRUCTURED_KEY_DELETE = str.maketrans("", "", STRUCTURED_INFO_SEPARATORS + '"')
 
 
+def damaged_known_name(key, recognized):
+    # Detection only: never repair a submitted identifier into a tax field.
+    check = key.translate(STRUCTURED_KEY_DELETE).strip()
+    return check != key and check in recognized
+
+
 def number(value):
     raw = str(value).strip().translate(DIGITS).replace("，",",")
     if not AMOUNT.fullmatch(raw): return None
@@ -1331,7 +1337,15 @@ def extract(path,page_number=None,include_recipient_name=False):
                         object_pairs_hook=reject_duplicate_json_members)
         if not isinstance(data,dict) or data.get("schema")!="furusato-withholding/v1":
             raise ValueError("Unsupported JSON schema")
-        return finish(data.get("year"),data.get("fields",{}),"STRUCTURED_JSON")
+        fields = data.get("fields", {})
+        # Check only the two consumed namespaces. Unknown metadata, including
+        # nested objects, is intentionally ignored, never treated as tax data.
+        if any(damaged_known_name(k, {"schema", "year", "fields"}) for k in data):
+            raise ValueError("Malformed structured field name")
+        recognized = STRUCTURED_FIELDS | G47_FAMILY_FIELDS
+        if isinstance(fields, dict) and any(damaged_known_name(k, recognized) for k in fields):
+            raise ValueError("Malformed structured field name")
+        return finish(data.get("year"),fields,"STRUCTURED_JSON")
     if ext in {".tsv",".csv"}:
         with path.open(encoding="utf-8-sig",newline="") as f:
             try:
@@ -1353,8 +1367,7 @@ def extract(path,page_number=None,include_recipient_name=False):
         recognized = allowed_fields | {"year"}
         for row in rows:
             key = row["field"]
-            check = key.translate(STRUCTURED_KEY_DELETE).strip()
-            if not key.strip() or (check != key and check in recognized):
+            if not key.strip() or damaged_known_name(key, recognized):
                 raise ValueError("Malformed structured field name")
         if len({r["field"] for r in rows}) != len(rows):
             # Even repeated identical values must not bypass source review.

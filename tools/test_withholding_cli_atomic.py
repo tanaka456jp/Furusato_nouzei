@@ -125,6 +125,8 @@ def load_tests(loader, tests, pattern):
     if pattern is None:
         from test_structured_amount_cli_gate import AmountCliGate
         tests.addTests(loader.loadTestsFromTestCase(AmountCliGate))
+        from test_structured_json_key_gate import StructuredJsonKeyGate
+        tests.addTests(loader.loadTestsFromTestCase(StructuredJsonKeyGate))
     return tests
 
 

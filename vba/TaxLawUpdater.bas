@@ -1630,6 +1630,183 @@ End Function
 ' Import only allowlisted numeric fields from a local, explicitly selected file.
 ' Do not put names, addresses, tax IDs, or raw document text into the workbook.
 ' An immutable snapshot is saved before mutating a user's current input.
+Private Function SingleFixedWarning(ByVal token As String) As Boolean
+    Select Case token
+        Case "BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW", "INCOMPLETE_OR_UNVERIFIED", "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
+            SingleFixedWarning = True
+        Case "INVALID_EDITOR_SOURCE_METADATA", "INVALID_EDITOR_WARNING_METADATA", "INVALID_EDITOR_WARNING_OVERFLOW"
+            SingleFixedWarning = True
+        Case "INVALID_MORTGAGE_OCCUPANCY_YEAR", "INVALID_SALARY", "INVALID_SALARY_REFERENCE"
+            SingleFixedWarning = True
+        Case "INVALID_STRUCTURED_FIELD", "MORTGAGE_APPLIED_CREDIT_MISSING", "MORTGAGE_APPLIED_EXCEEDS_POSSIBLE"
+            SingleFixedWarning = True
+        Case "MORTGAGE_OCCUPANCY_YEAR_MISSING", "MORTGAGE_ZERO_FROM_ZERO_TAXABLE_INCOME", "MULTIPAGE_REQUIRES_REVIEW"
+            SingleFixedWarning = True
+        Case "MULTIPAGE_SELECTED_PAGE_REVIEW", "MULTIPLE_MORTGAGE_CREDITS_REQUIRE_REVIEW", "OCR_REQUIRES_VERIFICATION"
+            SingleFixedWarning = True
+        Case "SPECIAL_RELATIVE_COUNT_EXCEEDS_UI", "SPECIAL_RELATIVE_COUNT_MISSING", "SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+            SingleFixedWarning = True
+        Case "SPOUSE_AGE_AND_INCOME_REVIEW", "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_LAYOUT", "UNSUPPORTED_AMBIGUOUS_PERSONAL_RELIEF_MARKS"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_G08_UNPARSED_AMOUNT", "UNSUPPORTED_G20_UNPARSED_COUNT", "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED", "UNSUPPORTED_G26_UNPARSED_AMOUNT", "UNSUPPORTED_G27_UNPARSED_AMOUNT"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_G30_UNPARSED_AMOUNT", "UNSUPPORTED_G31_UNPARSED_AMOUNT", "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_G33_UNPARSED_AMOUNT", "UNSUPPORTED_G34_UNPARSED_AMOUNT", "UNSUPPORTED_G46_UNOBSERVED_AMOUNT"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_G46_UNPARSED_AMOUNT", "UNSUPPORTED_G47_UNPARSED_AMOUNT", "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_1", "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_2", "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_3"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_4", "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_5", "UNSUPPORTED_MULTIFORM_GRID_ANCHOR_6"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_MULTIFORM_LAYOUT", "UNSUPPORTED_MULTIFORM_MARGIN", "UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_MULTIFORM_SOURCE_TAX_REVIEW", "UNSUPPORTED_MULTIFORM_TITLE", "UNSUPPORTED_N01_OCCUPANCY_DATE_INCOMPLETE"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_N01_OCCUPANCY_DATE_INVALID", "UNSUPPORTED_NATIVE_BODY_TEXT_UNREADABLE", "UNSUPPORTED_NATIVE_FORM_OWNERSHIP_UNVERIFIED"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_NATIVE_FORM_SCAN_BUDGET", "UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT", "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_PERSONAL_RELIEF_GRAPHIC_REVIEW", "UNSUPPORTED_PERSONAL_RELIEF_TEXT_UNAVAILABLE", "UNSUPPORTED_SINGLE_PARENT_MARK_REVIEW"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_SPECIAL_RELATIVE_SUBORDINATE_COUNT", "UNSUPPORTED_WIDOW_MARK_REVIEW", "UNSUPPORTED_WITHHOLDING_REMARKS_LAYOUT_REVIEW"
+            SingleFixedWarning = True
+        Case "UNSUPPORTED_WITHHOLDING_REMARKS_REVIEW", "UNSUPPORTED_WITHHOLDING_REMARKS_TEXT_UNREADABLE", "UNVERIFIED_SOURCE_ONLY"
+            SingleFixedWarning = True
+        Case "UNVERIFIED_TERMINAL_FIELD_LAYOUT", "UNVERIFIED_TERMINAL_OPPOSITE_HALF", "UNVERIFIED_TERMINAL_PRINT"
+            SingleFixedWarning = True
+        Case "YEAR_NOT_APPROVED"
+            SingleFixedWarning = True
+    End Select
+End Function
+
+Private Function SingleWarningField(ByVal token As String) As Boolean
+    Select Case token
+        Case "ANNUITY_NEW", "ANNUITY_OLD", "BASIC_REFERENCE"
+            SingleWarningField = True
+        Case "DEDUCTIONS_REFERENCE", "DEPENDENT_COHABITING_ELDERLY_COUNT", "DEPENDENT_ELDERLY_COUNT"
+            SingleWarningField = True
+        Case "DEPENDENT_GENERAL_COUNT", "DEPENDENT_SPECIAL_COUNT", "EARTHQUAKE_DEDUCTION_REFERENCE"
+            SingleWarningField = True
+        Case "EARTHQUAKE_PAID", "INCOME_ADJUSTMENT", "INCOME_TAX_WITHHELD"
+            SingleWarningField = True
+        Case "LIFE_DEDUCTION_REFERENCE", "LIFE_NEW", "LIFE_OLD"
+            SingleWarningField = True
+        Case "MEDICAL_CARE", "MORTGAGE_CLAIM_COUNT", "MORTGAGE_CREDIT"
+            SingleWarningField = True
+        Case "MORTGAGE_OCCUPANCY_DATE", "MORTGAGE_OCCUPANCY_YEAR", "MORTGAGE_POSSIBLE_CREDIT"
+            SingleWarningField = True
+        Case "OLD_LONG_PREMIUM_REFERENCE", "SALARY_GROSS", "SALARY_REFERENCE"
+            SingleWarningField = True
+        Case "SOCIAL_INSURANCE", "SPECIAL_RELATIVE_COUNT", "SPECIAL_RELATIVE_DEDUCTION_REFERENCE"
+            SingleWarningField = True
+        Case "SPOUSE_DEDUCTION_REFERENCE", "SPOUSE_ELIGIBILITY_FLAG", "SPOUSE_INCOME_REFERENCE"
+            SingleWarningField = True
+        Case "UNDER16_COUNT", "UNDER23_LIFE_ELIGIBLE_FLAG"
+            SingleWarningField = True
+    End Select
+End Function
+
+Private Function SingleAutoCaveat(ByVal token As String) As Boolean
+    Select Case token
+        Case "ADULT_DEPENDENT_ELIGIBILITY_ASSUMED_NEXT_YEAR", "BLANK_SOCIAL_INSURANCE_ASSUMED_ZERO", "FAMILY_DETAILS_UNVERIFIED"
+            SingleAutoCaveat = True
+        Case "FILING_STRUCTURED_G20_G47_AND_OTHER_INCOME_REVIEW", "FIRST_YEAR_TAX_RETURN_REQUIRED", "LOCAL_TAX_RESIDENCE_UNCONFIRMED"
+            SingleAutoCaveat = True
+        Case "MORTGAGE_BALANCE_CHANGE_NOT_MODELLED", "MORTGAGE_FILING_ONLY_PROVISIONAL", "MORTGAGE_ONE_STOP_5PCT_MODEL_PROVISIONAL"
+            SingleAutoCaveat = True
+        Case "MUNICIPALITY_FROM_DOCUMENT_ASSUMED", "MUNICIPALITY_RATE_UNCERTAIN", "NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED"
+            SingleAutoCaveat = True
+        Case "NO_OTHER_CREDITS_ASSUMED", "NO_TAX_RETURN_ONE_STOP_ASSUMED", "PRIOR_YEAR_CONDITIONS_CARRIED_FORWARD"
+            SingleAutoCaveat = True
+        Case "SALARY_ONLY_ASSUMED", "SOURCE_BASIC_ASSUMED_NOT_READ", "SOURCE_SPOUSE_DEDUCTION_INFERRED_FROM_TOTAL"
+            SingleAutoCaveat = True
+        Case "SPOUSE_ELIGIBILITY_ASSUMED_NEXT_YEAR", "UNDER23_DEPENDENTS_ASSUMED_ELIGIBLE_NEXT_YEAR", "UNDER23_SALARY_ADJUSTMENT_ASSUMED"
+            SingleAutoCaveat = True
+    End Select
+End Function
+
+
+Private Function SingleKnownWarning(ByVal token As String) As Boolean
+    Dim prefix As Variant
+    If SingleFixedWarning(token) Then
+        SingleKnownWarning = True
+        Exit Function
+    End If
+    For Each prefix In Array("INVALID_MULTIFORM_MISSING_", "INVALID_MULTIFORM_", "INVALID_LABELLED_", "AMBIGUOUS_", "CONFLICT_")
+        If Left$(token, Len(prefix)) = prefix Then
+            If SingleWarningField(Mid$(token, Len(prefix) + 1)) Then
+                SingleKnownWarning = True
+                Exit Function
+            End If
+        End If
+    Next prefix
+End Function
+
+Private Function SingleFatalWarning(ByVal token As String) As Boolean
+    Dim prefix As Variant
+    For Each prefix In Array("INVALID_", "CONFLICT_", "AMBIGUOUS_", "UNSUPPORTED_", "UNVERIFIED_", "OCR_REQUIRES_VERIFICATION", "YEAR_NOT_APPROVED")
+        If Left$(token, Len(prefix)) = prefix Then
+            SingleFatalWarning = True
+            Exit Function
+        End If
+    Next prefix
+End Function
+
+' Only source_warning_codes vocabulary can be stored in B32.
+' Binary ASCII fold, independent of the Excel/Windows locale.
+Private Function CheckedSingleWarnings(ByVal raw As String, ByRef fatal As Boolean) As String
+    Dim part As Variant, token As String, i As Long, n As Long, result As String
+    fatal = False
+    If Len(raw) = 0 Then Exit Function
+    If Len(raw) > 32000 Then GoTo Invalid
+    For Each part In Split(raw, ";")
+        token = ""
+        If Len(part) < 1 Or Len(part) > 64 Then GoTo Invalid
+        For i = 1 To Len(part)
+            n = AscW(Mid$(part, i, 1))
+            If n >= 97 And n <= 122 Then n = n - 32
+            If Not ((n >= 65 And n <= 90) Or (n >= 48 And n <= 57) Or n = 95) Then GoTo Invalid
+            token = token & Chr$(n)
+        Next i
+        If Not SingleKnownWarning(token) Then GoTo Invalid
+        If SingleFatalWarning(token) Then fatal = True
+        If Len(result) > 0 Then result = result & ";"
+        result = result & CStr(part)
+    Next part
+    CheckedSingleWarnings = result
+    Exit Function
+Invalid:
+    Err.Raise vbObjectError + 563, , "原票の注意コードが不正です。再取込してください。"
+End Function
+
+' Preserve the existing 230-character contract. Require the producer's
+' core assumptions and mutually exclusive filing and locality choices.
+Private Function ValidSingleAutoCaveats(ByVal raw As String, ByVal sourceCodes As String) As Boolean
+    Dim part As Variant, seen As Object
+    If Len(raw) = 0 Or Len(raw) > 230 Then Exit Function
+    Set seen = CreateObject("Scripting.Dictionary")
+    seen.CompareMode = vbBinaryCompare
+    For Each part In Split(raw, ";")
+        If Not SingleAutoCaveat(CStr(part)) Then Exit Function
+        If seen.Exists(CStr(part)) Then Exit Function
+        seen.Add CStr(part), True
+    Next part
+    If Not seen.Exists("SALARY_ONLY_ASSUMED") Or Not seen.Exists("LOCAL_TAX_RESIDENCE_UNCONFIRMED") Or _
+       Not seen.Exists("NATIONAL_TO_LOCAL_DEDUCTIONS_ASSUMED") Or Not seen.Exists("NO_OTHER_CREDITS_ASSUMED") Then Exit Function
+    ' The producer uses limit=None for filing-only. This bridge transports
+    ' numeric one-stop limits only; never combine filing-only with a number.
+    If seen.Exists("FIRST_YEAR_TAX_RETURN_REQUIRED") Or seen.Exists("MORTGAGE_FILING_ONLY_PROVISIONAL") Then Exit Function
+    If Not seen.Exists("NO_TAX_RETURN_ONE_STOP_ASSUMED") Then Exit Function
+    If seen.Exists("MUNICIPALITY_FROM_DOCUMENT_ASSUMED") = seen.Exists("MUNICIPALITY_RATE_UNCERTAIN") Then Exit Function
+    If seen.Exists("BLANK_SOCIAL_INSURANCE_ASSUMED_ZERO") <> _
+       (InStr(1, ";" & sourceCodes & ";", ";BLANK_SOCIAL_INSURANCE_REQUIRES_REVIEW;", vbTextCompare) > 0) Then Exit Function
+    ValidSingleAutoCaveats = True
+End Function
+
 Public Sub ImportWithholding()
     Dim picked As Variant, fso As Object, shell As Object, reader As String
     Dim tempJson As String, tempTsv As String, command As String, line As String
@@ -1642,6 +1819,7 @@ Public Sub ImportWithholding()
     Dim municipalityClass As String, municipalityName As String
     Dim municipalitySelected As String, residenceYear As Long
     Dim quick As Boolean, currentYear As Long
+    Dim fatalSourceWarning As Boolean
     Dim checkedLimit As Long, hasCheckedLimit As Boolean
     On Error GoTo Failed
     quick = Not mManualImport
@@ -1763,11 +1941,21 @@ Public Sub ImportWithholding()
         End Select
         municipalityName = DecodeMunicipalityHint(CStr(fields("MUNI_NAME_HEX")))
     End If
+    If Not fields.Exists("WARNINGS") Then _
+        Err.Raise vbObjectError + 563, , "原票の注意情報がありません。再取込してください。"
+    fields("WARNINGS") = CheckedSingleWarnings(CStr(fields("WARNINGS")), fatalSourceWarning)
+    If fields.Exists("AUTO_WARNINGS") Then
+        If Not quick Then Err.Raise vbObjectError + 376, , "想定外の参考額注意情報です。"
+        If Not ValidSingleAutoCaveats(CStr(fields("AUTO_WARNINGS")), CStr(fields("WARNINGS"))) Then _
+            Err.Raise vbObjectError + 376, , "参考額の注意コードが不正です。"
+    End If
     If quick Then
         If Not fields.Exists("AUTO_STATUS") Then _
             Err.Raise vbObjectError + 370, , "自動参考額の検証情報がありません。"
         Select Case CStr(fields("AUTO_STATUS"))
             Case "HOLD"
+                If fields.Exists("AUTO_WARNINGS") Then _
+                    Err.Raise vbObjectError + 376, , "保留に参考額注意情報は設定できません。"
                 If fields.Exists("AUTO_LIMIT") Then _
                     Err.Raise vbObjectError + 371, , "保留に金額は設定できません。"
             Case "AUTO_REFERENCE"
@@ -1780,9 +1968,8 @@ Public Sub ImportWithholding()
                     Err.Raise vbObjectError + 373, , "参考額は未確定である必要があります。"
                 If CStr(fields("AUTO_YEAR")) <> CStr(currentYear) Then _
                     Err.Raise vbObjectError + 374, , "参考額の対象所得年が異なります。"
-                If Len(CStr(fields("AUTO_WARNINGS"))) > 230 Or _
-                    CStr(fields("AUTO_WARNINGS")) Like "*[!A-Z_0-9;]*" Then _
-                    Err.Raise vbObjectError + 376, , "参考額の注意コードが不正です。"
+                If fatalSourceWarning Then _
+                    Err.Raise vbObjectError + 564, , "原票の注意事項と参考額が矛盾しています。"
                 checkedLimit = CheckedSingleAutoLimit(CStr(fields("AUTO_LIMIT")))
                 hasCheckedLimit = True
             Case Else
