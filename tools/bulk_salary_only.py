@@ -541,21 +541,23 @@ def evaluate_page(page: int, evidence: dict) -> dict:
 
 def all_page_rows(path: Path, target_year=None) -> list[dict]:
     """Read all pages independently. One damaged page cannot mix taxpayers."""
-    from withholding_reader import extract, pdf_page_count
+    from withholding_reader import PdfBatchSnapshot, extract, pdf_page_count
     from automatic_slip_reference import make_automatic_reference
     if target_year is not None and target_year not in (2025, 2026):
         raise ValueError("UNAPPROVED_BATCH_TARGET_YEAR")
     path = Path(path)
     if path.suffix.lower() != ".pdf":
         raise ValueError("BATCH_REQUIRES_PDF")
-    count = pdf_page_count(path)
+    snapshot = PdfBatchSnapshot(path)
+    count = pdf_page_count(path, pdf_snapshot=snapshot)
     if not 1 <= count <= 100:
         raise ValueError("INVALID_BATCH_PAGE_COUNT")
     rows = []
     for page in range(1, count + 1):
         try:
             result = extract(path, page_number=page,
-                             include_recipient_name=(target_year is not None))
+                             include_recipient_name=(target_year is not None),
+                             pdf_snapshot=snapshot)
             row = evaluate_page(page, result)
             if target_year is not None:
                 reference = make_automatic_reference(result, target_year)

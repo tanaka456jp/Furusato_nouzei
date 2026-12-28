@@ -8,6 +8,7 @@ import csv
 import json
 import math
 import os
+import stat
 from pathlib import Path
 import re
 import sys
@@ -726,15 +727,74 @@ def image_words(image, scale=1):
     return " ".join(w[4] for w in words),words
 
 
+class PdfBatchSnapshot:
+    """One batch reads one bounded PDF image in memory, never a private copy.
+    
+    Load lazily at the first PDFium open. The count and all logical slip
+    reads use the exact same immutable bytes, not a path reopened each time.
+    Detect ordinary in-place writes while capturing; after capture, even a
+    replaced or removed pathname cannot mix a new source into this batch.
+    """
+    LIMIT = 25 * 1024 * 1024
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self._data = None
+
+    @staticmethod
+    def _fingerprint(st):
+        return (st.st_dev, st.st_ino, st.st_mode, st.st_size,
+                st.st_mtime_ns, st.st_ctime_ns)
+
+    def read(self):
+        if self._data is not None:
+            return self._data
+        if self.path.suffix.lower() != ".pdf":
+            raise ValueError("Expected a PDF")
+        initial = self.path.stat()
+        if not stat.S_ISREG(initial.st_mode) or not 0 < initial.st_size <= self.LIMIT:
+            raise ValueError("Expected a regular PDF no larger than 25 MiB")
+        # A normal-looking path can be replaced before open. Nonblocking
+        # open on POSIX prevents a swapped FIFO from waiting for a writer.
+        # Windows retains binary mode; ordinary regular reads remain blocking
+        # file reads on both platforms.
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        if os.name == "posix":
+            flags |= os.O_NONBLOCK
+        fd = os.open(self.path, flags)
+        try:
+            before = os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode)
+                    or not 0 < before.st_size <= self.LIMIT
+                    or self._fingerprint(initial) != self._fingerprint(before)):
+                raise ValueError("PDF changed during capture")
+            # Validate the descriptor before even constructing its stream.
+            # Keep descriptor ownership with this finally block.
+            with os.fdopen(fd, "rb", closefd=False) as source:
+                data = source.read(self.LIMIT + 1)
+            after = os.fstat(fd)
+            if (self._fingerprint(before) != self._fingerprint(after)
+                    or not 0 < len(data) == before.st_size <= self.LIMIT):
+                raise ValueError("PDF changed during capture")
+        finally:
+            os.close(fd)
+        self._data = data
+        return data
+
+
 @contextmanager
 def open_pdf(path):
-    if path.suffix.lower()!=".pdf" or path.stat().st_size>25*1024*1024:
-        raise ValueError("Expected a PDF no larger than 25 MiB")
+    if isinstance(path, PdfBatchSnapshot):
+        source = path.read()
+    else:
+        if path.suffix.lower()!=".pdf" or path.stat().st_size>25*1024*1024:
+            raise ValueError("Expected a PDF no larger than 25 MiB")
+        source = path
     try:
         import pypdfium2
     except ImportError as exc:
         raise RuntimeError("Local PDFium runtime unavailable") from exc
-    document = pypdfium2.PdfDocument(path)
+    document = pypdfium2.PdfDocument(source)
     try:
         if not 1 <= len(document) <= 100:
             raise ValueError("PDF must have 1 to 100 pages")
@@ -767,9 +827,11 @@ def pdf_slip_slots(doc):
     return slots
 
 
-def pdf_page_count(path):
+def pdf_page_count(path, *, pdf_snapshot=None):
     """Count logical slips; no source values or identifiers are returned."""
-    with open_pdf(Path(path)) as doc:
+    if pdf_snapshot is not None and pdf_snapshot.path != Path(path):
+        raise ValueError("PDF snapshot source mismatch")
+    with open_pdf(pdf_snapshot if pdf_snapshot is not None else Path(path)) as doc:
         return len(pdf_slip_slots(doc))
 
 
@@ -1130,8 +1192,10 @@ def _single_native_g26_review(words, glyphs, page, height):
     return (G26_INCLUDED_UNVERIFIED, None) if witnesses else (None, None)
 
 
-def pdf_content(path, page_number):
-    with open_pdf(path) as doc:
+def pdf_content(path, page_number, *, pdf_snapshot=None):
+    if pdf_snapshot is not None and pdf_snapshot.path != Path(path):
+        raise ValueError("PDF snapshot source mismatch")
+    with open_pdf(pdf_snapshot if pdf_snapshot is not None else path) as doc:
         slots = pdf_slip_slots(doc)
         multiple = len(slots) > 1
         if page_number is None and multiple:
@@ -1219,10 +1283,10 @@ def pdf_content(path, page_number):
             page.close()
 
 
-def document_content(path,page_number=None):
+def document_content(path,page_number=None, *, pdf_snapshot=None):
     suffix=path.suffix.lower()
     if suffix==".pdf":
-        return pdf_content(path, page_number)
+        return pdf_content(path, page_number, pdf_snapshot=pdf_snapshot)
     if suffix in {".png",".jpg",".jpeg",".webp",".tif",".tiff",".bmp",".heic",".heif"}:
         from PIL import Image
         if suffix in {".heic",".heif"}:
@@ -1325,11 +1389,15 @@ def finish(year,fields,mode,warnings=None):
             "personal_identifiers":"NEVER_EXTRACTED"}
 
 
-def extract(path,page_number=None,include_recipient_name=False):
+def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=None):
     path=Path(path)
     ext=path.suffix.lower()
     if ext not in SUPPORTED: raise ValueError("Unsupported format")
-    if path.stat().st_size>25*1024*1024: raise ValueError("Input too large")
+    if pdf_snapshot is not None:
+        if ext != ".pdf" or pdf_snapshot.path != path:
+            raise ValueError("PDF snapshot source mismatch")
+    elif path.stat().st_size>25*1024*1024:
+        raise ValueError("Input too large")
     if page_number is not None and ext!=".pdf":
         raise ValueError("Page selection is supported for PDF only")
     if ext==".json":
@@ -1391,7 +1459,7 @@ def extract(path,page_number=None,include_recipient_name=False):
                    else number(v)) for k,v in raw.items()
                 if k in allowed_fields}
         return finish(year,fields,"STRUCTURED_TEXT")
-    content = document_content(path, page_number=page_number)
+    content = document_content(path, page_number=page_number, pdf_snapshot=pdf_snapshot)
     if isinstance(content, dict):
         # Two-up layout: source fields never share a text stream or a row.
         year, fields = content["year"], content["fields"]
