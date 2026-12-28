@@ -1,0 +1,14 @@
+test_auto_and_single_use_created_folders (__main__.Contracts.test_auto_and_single_use_created_folders) ... ok
+test_auto_records_success_before_failed_loader_cleanup (__main__.Contracts.test_auto_records_success_before_failed_loader_cleanup) ... ok
+test_create_before_directory_is_disclosed (__main__.Contracts.test_create_before_directory_is_disclosed) ... ok
+test_editor_direct_refusal_retains_peer (__main__.Contracts.test_editor_direct_refusal_retains_peer) ... ok
+test_narrow_cleanup_no_recursive_dir_removal (__main__.Contracts.test_narrow_cleanup_no_recursive_dir_removal) ... ok
+test_outer_recalc_preserves_refused_files (__main__.Contracts.test_outer_recalc_preserves_refused_files) ... ok
+test_real_files_concurrent_claim_is_exclusive (__main__.Contracts.test_real_files_concurrent_claim_is_exclusive) ... ok
+test_real_nonrecursive_cleanup_keeps_unknown_leaf (__main__.Contracts.test_real_nonrecursive_cleanup_keeps_unknown_leaf) ... ok
+test_recalc_uses_created_folder (__main__.Contracts.test_recalc_uses_created_folder) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK

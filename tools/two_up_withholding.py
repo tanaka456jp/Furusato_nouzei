@@ -157,7 +157,13 @@ def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
             present = sorted(set(ys))
             for last, first in zip(present, present[1:]):
                 if first-last-1 >= max(3, math.ceil(.18*(bottom-top))):
-                    gaps.append((left,last+1,right,first))
+                    gaps.append((left,last+1,right,first,"horizontal"))
+            # Apply the same bounded lost-ink witness to vertical gaps.
+            # A blank column by itself is not evidence of overpaint.
+            present = sorted(set(xs))
+            for last, first in zip(present, present[1:]):
+                if first-last-1 >= max(3, math.ceil(.18*(right-left))):
+                    gaps.append((last+1,top,first,bottom,"vertical"))
     if native_owner and gaps:
         from ctypes import cast, c_void_p, c_float
         address = cast(owner, c_void_p).value
@@ -184,8 +190,11 @@ def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
                 return False
             left,top,right,bottom = (math.floor(l*W/w),math.floor((h-t)*H/h),
                                      math.ceil(r*W/w),math.ceil((h-b)*H/h))
-            probes = [(x,y,X,Y) for x,y,X,Y in gaps if
-                      min(right,X)-max(left,x) >= .75*(X-x) and min(bottom,Y)>max(top,y)]
+            # A lost band can be painted by several disjoint pieces. Include
+            # every genuinely overlapping later path; the bounded counterfactual
+            # recovery (not box coverage) must supply actual original glyph ink.
+            probes = [(x,y,X,Y,axis) for x,y,X,Y,axis in gaps if
+                      min(right,X)>max(left,x) and min(bottom,Y)>max(top,y)]
             if not probes or not state(obj, True):
                 continue
             checked += 1
@@ -194,12 +203,16 @@ def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
             def recovered(probes=probes):
                 without_path = render()
                 without_both = temporarily_off(owner, without_path, render)
-                for x,y,X,Y in probes:
+                for x,y,X,Y,axis in probes:
                     streak = 0
-                    for row in range(y,Y):
-                        start = (row-y0)*(x1-x0)+x-x0
-                        found = any(abs(without_path[i]-without_both[i]) >= 32
-                                    for i in range(start,start+X-x))
+                    if axis == "horizontal":
+                        lines = (range((row-y0)*(x1-x0)+x-x0,
+                                       (row-y0)*(x1-x0)+X-x0) for row in range(y,Y))
+                    else:
+                        lines = (((row-y0)*(x1-x0)+col-x0 for row in range(y,Y))
+                                 for col in range(x,X))
+                    for line in lines:
+                        found = any(abs(without_path[i]-without_both[i]) >= 32 for i in line)
                         streak = streak+1 if found else 0
                         if streak >= 3:
                             return True

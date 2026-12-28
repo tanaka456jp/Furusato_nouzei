@@ -33,15 +33,30 @@ class TwoUpPartialMask(TestCase):
                     rect=f.fitz.Rect(box.x0,y-.48*size,box.x1,y-.20*size)
                     if treatment in ('last-mask','stack-mask','offset-stack-mask'):
                         rect.x0=x+f.fitz.get_text_length(s[:-1],fontname=font,fontsize=size)-.04
+                    if treatment in ("vertical-mask", "vertical-stack", "vertical-split", "vertical-beneath",
+                                     "vertical-translucent", "vertical-side"):
+                        last_left = x + f.fitz.get_text_length(s[:-1],fontname=font,fontsize=size)
+                        center = (last_left+x+n)/2
+                        width = (x+n-last_left)*.30
+                        rect=f.fitz.Rect(center-width/2,y-size-1,center+width/2,y+2)
+                        if treatment=="vertical-side":
+                            rect=f.fitz.Rect(rect.x0,rect.y0-size*2,rect.x1,rect.y1-size*2)
                     if treatment=='above':
                         rect=f.fitz.Rect(rect.x0,rect.y0-size,rect.x1,rect.y1-size)
-                    if treatment=='beneath':
+                    if treatment in ('beneath','vertical-beneath'):
                         pg.draw_rect(rect,color=None,fill=(1,),width=0)
                     write(pg,x,y,s,size,font)
-                    if treatment not in ('bare','beneath'):
-                        pg.draw_rect(rect,color=None,fill=(1,),width=0,
-                                     fill_opacity=.04 if treatment=='translucent' else 1.)
-                        if treatment in ('stack-mask','offset-stack-mask'):
+                    if treatment not in ('bare','beneath','vertical-beneath'):
+                        if treatment=="vertical-split":
+                            mid=(rect.y0+rect.y1)/2
+                            top=f.fitz.Rect(rect.x0,rect.y0,rect.x1,mid+.12)
+                            bottom=f.fitz.Rect(rect.x0,mid-.12,rect.x1,rect.y1)
+                            for part in (top,bottom):
+                                pg.draw_rect(part,color=None,fill=(1,),width=0)
+                        else:
+                            pg.draw_rect(rect,color=None,fill=(1,),width=0,
+                                         fill_opacity=.04 if treatment in ('translucent','vertical-translucent') else 1.)
+                        if treatment in ('stack-mask','offset-stack-mask','vertical-stack'):
                             overlay=(f.fitz.Rect(rect.x0+.22,rect.y0,rect.x1+.22,rect.y1)
                                      if treatment=='offset-stack-mask' else rect)
                             pg.draw_rect(overlay,color=None,fill=(1,),width=0)
@@ -90,6 +105,22 @@ class TwoUpPartialMask(TestCase):
                         self.assertIn('INVALID_MULTIFORM_'+key,record['warnings'])
                         self.assertEqual((rows[side]['STATUS'],rows[side]['REFERENCE_LIMIT']),('HOLD',''))
                         self.assertEqual(rows[1-side],control[1-side])
+
+    def test_vertical_material_ink_cannot_be_hidden(self):
+        for side in (0,1):
+            for key in ('income_tax_withheld','basic_reference','income_adjustment'):
+                _,ref,control=self.probe(side,key,'bare')
+                for mode in ('vertical-mask','vertical-stack','vertical-split','vertical-beneath',
+                             'vertical-translucent','vertical-side'):
+                    with self.subTest(side=side,key=key,mode=mode):
+                        _,src,rows=self.probe(side,key,mode)
+                        self.assertEqual(rows[1-side],control[1-side])
+                        if mode in ('vertical-mask','vertical-stack','vertical-split'):
+                            self.assertEqual(src['fields'],{k:v for k,v in ref['fields'].items() if k!=key})
+                            self.assertIn('INVALID_MULTIFORM_'+key,src['warnings'])
+                            self.assertEqual((rows[side]['STATUS'],rows[side]['REFERENCE_LIMIT']),('HOLD',''))
+                        else:
+                            self.assertEqual(rows,control)
 
     def test_path_restore_failure_cannot_publish_numeric_result(self):
         enable = raw.FPDFPageObj_SetIsActive

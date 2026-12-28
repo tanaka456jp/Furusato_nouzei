@@ -1,0 +1,9 @@
+test_duplicate_and_shifted_masks_do_not_hide_each_others_effect (__main__.TwoUpPartialMask.test_duplicate_and_shifted_masks_do_not_hide_each_others_effect) ... ok
+test_material_native_digit_interruption (__main__.TwoUpPartialMask.test_material_native_digit_interruption) ... ok
+test_path_restore_failure_cannot_publish_numeric_result (__main__.TwoUpPartialMask.test_path_restore_failure_cannot_publish_numeric_result) ... ok
+test_vertical_material_ink_cannot_be_hidden (__main__.TwoUpPartialMask.test_vertical_material_ink_cannot_be_hidden) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 45.130s
+
+OK

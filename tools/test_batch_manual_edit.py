@@ -637,4 +637,5 @@ class BatchManualEditTests(unittest.TestCase):
 
 if __name__ == "__main__":
     from test_batch_recalculate_create_only import BatchEditPublishTests
+    from test_recovered_input_boundaries import RecoveredInputBoundaries
     unittest.main(verbosity=2)

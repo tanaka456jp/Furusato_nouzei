@@ -141,5 +141,6 @@ class NativeMissingAmountGlyph(unittest.TestCase):
 
 if __name__ == "__main__":
     import unittest
+    from test_batch_cli_create_only import MixedBatchCliPublish
 
     unittest.main()
