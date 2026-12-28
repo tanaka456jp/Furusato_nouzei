@@ -2726,6 +2726,9 @@ try {
     if (@(Get-ChildItem -LiteralPath $dir -Filter '_furusato_pdf_*.pdf' -File).Count -ne 0) {
         throw 'Temporary PDF remained after success or rejected overwrite'
     }
+    if (@(Get-ChildItem -LiteralPath $dir -Force -Directory -Filter '_fur_stage_*' -ErrorAction Stop).Count -ne 0) {
+        throw 'Private export stage remained in the disposable QA directory'
+    }
 
     # Save the case with a real eligible person in the fifth slot.  Check
     # that age, income, eligibility, calculated deductions, and the overall
@@ -2754,6 +2757,9 @@ try {
     if (@(Get-ChildItem -LiteralPath $dir -Filter '_furusato_case_*.xlsm' -File).Count -ne 0) {
         throw 'Temporary case file remained after successful save'
     }
+    if (@(Get-ChildItem -LiteralPath $dir -Force -Directory -Filter '_fur_stage_*' -ErrorAction Stop).Count -ne 0) {
+        throw 'Private export stage remained in the disposable QA directory'
+    }
     QA-Stage 'case-overwrite-rejection-start'
     $mustRejectOverwrite = -not [bool](
         $excel.Run('TaxLawUpdater.TrySaveCaseToFileForTest', $casePath)
@@ -2763,6 +2769,9 @@ try {
     Assert-Value ((Get-FileHash -Algorithm SHA256 -LiteralPath $casePath).Hash) $originalCaseHash 'Case not modified after overwrite refusal'
     if (@(Get-ChildItem -LiteralPath $dir -Filter '_furusato_case_*.xlsm' -File).Count -ne 0) {
         throw 'Temporary case file remained after failed save'
+    }
+    if (@(Get-ChildItem -LiteralPath $dir -Force -Directory -Filter '_fur_stage_*' -ErrorAction Stop).Count -ne 0) {
+        throw 'Private export stage remained in the disposable QA directory'
     }
     $excel.AutomationSecurity = 1
     $excel.EnableEvents = $true

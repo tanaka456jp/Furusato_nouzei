@@ -645,6 +645,8 @@ Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As St
     If Len(code) = 0 Or Len(code) > 64 Then Exit Function
     If code = "PDF_COUNT_BOX_REVIEW" And status <> "HOLD" Then Exit Function
     If code = "PDF_SOURCE_TAX_REVIEW" And status <> "HOLD" Then Exit Function
+    If code = "EDIT_YEAR_INVALID" And status <> "HOLD" Then Exit Function
+    If code = "EDIT_SOURCE_OR_MUNICIPALITY_INVALID" And status <> "HOLD" Then Exit Function
     If Not (code Like "*[!A-Z_]*") Then
         BatchWireReasonAllowed = True
         Exit Function
@@ -811,6 +813,10 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
             BatchReasonLabel = "修正後の源泉徴収税額・控除額・税制条件を再確認"
+        Case "EDIT_YEAR_INVALID"
+            BatchReasonLabel = "原票年分または計算対象年が未確認です。源泉徴収票と設定年を確認"
+        Case "EDIT_SOURCE_OR_MUNICIPALITY_INVALID"
+            BatchReasonLabel = "原票の読取形式または自治体区分を確認できません。原票を再取込して確認"
         Case "EDIT_SOURCE_REIMPORT_REQUIRED"
             BatchReasonLabel = "旧形式で原票の控除照合情報がありません。原票を再取込して確認"
         Case Else
@@ -857,6 +863,18 @@ Private Function EncodeRecipientForBatch(ByVal candidate As String) As String
     EncodeRecipientForBatch = encoded
 End Function
 
+Private Function IsBatchDisplayOnlySource(ByVal source As String) As Boolean
+    Select Case source
+        Case "IMAGE_OCR", "SCAN_OCR", "SCAN_OCR_PAGE_SELECTED", "MULTIPAGE_REVIEW"
+            IsBatchDisplayOnlySource = True
+    End Select
+End Function
+
+Private Function HasBatchInvalidSourceMarker(ByVal warnings As String) As Boolean
+    HasBatchInvalidSourceMarker = InStr(1, "|" & warnings & "|", _
+        "|INVALID_EDITOR_WARNING_METADATA|", vbBinaryCompare) > 0
+End Function
+
 Private Function BatchEditedValue(ByVal cell As Range, _
                                   ByVal index As Long) As String
     Dim value As Variant, s As String, n As Double
@@ -877,6 +895,11 @@ Private Function BatchEditedValue(ByVal cell As Range, _
         Select Case s
             Case "PDF_TEXT", "PDF_PAGE_SELECTED", _
                  "STRUCTURED_JSON", "STRUCTURED_TEXT", "TEXT_LABELS", ""
+            Case "IMAGE_OCR", "SCAN_OCR", "SCAN_OCR_PAGE_SELECTED", "MULTIPAGE_REVIEW"
+                If cell.Offset(0, 1).HasFormula Then _
+                    Err.Raise vbObjectError + 463, , "資料種別の照合情報が不正です。"
+                If Not HasBatchInvalidSourceMarker(CStr(cell.Offset(0, 1).Value2)) Then _
+                    Err.Raise vbObjectError + 463, , "資料種別を原票で確認してください。"
             Case Else
                 Err.Raise vbObjectError + 463, , "資料種別が不正です。"
         End Select
@@ -927,6 +950,16 @@ Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
            previousReason = BatchReasonLabel("MORTGAGE_DEDUCTION_DETAIL_REVIEW") Or _
            previousReason = BatchReasonLabel("EDIT_SOURCE_REIMPORT_REQUIRED") Then
             warningText = BatchLegacySourceWarning(warningText)
+        End If
+    End If
+    ' A previously saved G46 HOLD may have a valid but older SRC1 snapshot
+    ' without the new producer marker. Require a fresh import rather than
+    ' change the expected immutable warning snapshot during recalculation.
+    If CStr(overview.Cells(row, 10).Value2) = "HOLD／要確認" Then
+        If CStr(overview.Cells(row, 11).Value2) = BatchReasonLabel("MORTGAGE_BASIC_DEDUCTION_REVIEW") Then
+            If InStr(1, "|" & warningText & "|", "|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|", vbBinaryCompare) = 0 Then
+                Err.Raise vbObjectError + 483, , "原票の基礎控除額を確認し、原票を再取込してください。"
+            End If
         End If
     End If
     BatchSourceMetadataForEdit = warningText
@@ -1374,6 +1407,10 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
                         Select Case CStr(pieces(19 + col))
                             Case "", "PDF_TEXT", "PDF_PAGE_SELECTED", _
                                  "STRUCTURED_JSON", "STRUCTURED_TEXT", "TEXT_LABELS"
+                                record(20 + col) = CStr(pieces(19 + col))
+                            Case "IMAGE_OCR", "SCAN_OCR", "SCAN_OCR_PAGE_SELECTED", "MULTIPAGE_REVIEW"
+                                If status <> "HOLD" Or Not HasBatchInvalidSourceMarker(CStr(pieces(24))) Then _
+                                    Err.Raise vbObjectError + 407, , "資料種別の照合情報が不正です。"
                                 record(20 + col) = CStr(pieces(19 + col))
                             Case Else
                                 Err.Raise vbObjectError + 407, , "資料種別が不正です。"
@@ -2685,6 +2722,8 @@ Private Sub LoadBatchPersonForSimulation(ByVal page As Long)
     ' The individual handoff must not bypass the import-time warning binding.
     ' Preserve legacy re-import warning and all existing review boundaries.
     raw(5) = BatchSourceMetadataForEdit(overview, r, raw(5))
+    If IsBatchDisplayOnlySource(raw(4)) Then _
+        Err.Raise vbObjectError + 482, , "原票を再取込して確認してください。"
     If (raw(1) <> "2025" And raw(1) <> "2026") Or _
        (raw(2) <> "2025" And raw(2) <> "2026") Then _
         Err.Raise vbObjectError + 482, , "原票年・試算年を確認してください。"
@@ -2824,13 +2863,33 @@ Private Sub ResetSingleCaseInputs()
     RevealVerifiedResults
 End Sub
 
+' An FSO-proposed name is not ownership. MkDir must succeed before publishing
+' the stage path to its caller; on a collision no peer file or folder is touched.
+Private Function ClaimExportStage(ByVal fso As Object, ByVal folder As String) As String
+    Dim proposed As String
+    proposed = fso.BuildPath(folder, "_fur_stage_" & fso.GetTempName)
+    MkDir proposed
+    ClaimExportStage = proposed
+End Function
+
+' Never recurse into the stage or remove any unrecognised entry.
+Private Sub ReleaseExportStage(ByVal fso As Object, ByVal stage As String, ByVal leaf As String)
+    If Len(stage) = 0 Then Exit Sub
+    On Error Resume Next
+    If Len(leaf) > 0 Then
+        If fso.FileExists(leaf) Then fso.DeleteFile leaf, False
+    End If
+    RmDir stage
+    On Error GoTo 0
+End Sub
+
 ' Save-copy core is shared between the UI and an isolated Windows acceptance test.
 ' Never overwrite an existing customer case, including a previous test run.
-' Write into the SAME destination folder, verify it, and then rename.
+' Claim a fresh subfolder on the SAME volume, verify the file, then rename.
 ' A failed Excel SaveCopyAs must never leave a half-written customer case.
 Public Function SaveCaseToFile(ByVal destination As String) As Boolean
-    Dim fso As Object, folder As String, temporary As String
-    Dim i As Long, problem As String, errorCode As Long
+    Dim fso As Object, folder As String, temporary As String, stage As String, leaf As String
+    Dim problem As String, errorCode As Long
     On Error GoTo Failed
     If BatchCopyContainsPersonData() Then
         Err.Raise vbObjectError + 361, , _
@@ -2840,22 +2899,19 @@ Public Function SaveCaseToFile(ByVal destination As String) As Boolean
     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 5)) <> ".xlsm" Then
         Err.Raise vbObjectError + 108, , ".xlsmの拡張子で保存してください。"
     End If
-    If fso.FileExists(destination) Then
+    destination = fso.GetAbsolutePathName(destination)
+    If fso.FileExists(destination) Or fso.FolderExists(destination) Then
         Err.Raise vbObjectError + 109, , "同名ファイルがあります。別の名前で保存してください。"
     End If
     folder = fso.GetParentFolderName(fso.GetAbsolutePathName(destination))
     If Not fso.FolderExists(folder) Then
         Err.Raise vbObjectError + 119, , "案件保存先のフォルダが見つかりません。"
     End If
-    For i = 1 To 1000
-        temporary = fso.BuildPath(folder, "_furusato_case_" & _
-                        Format$(Now, "yyyymmdd_hhnnss") & "_" & CStr(i) & ".xlsm")
-        If Not fso.FileExists(temporary) Then Exit For
-    Next i
-    If i > 1000 Then
-        Err.Raise vbObjectError + 120, , "案件保存用の一時ファイル名を確保できません。"
-    End If
     Application.Calculate
+    stage = ClaimExportStage(fso, folder)
+    leaf = fso.BuildPath(stage, "result.xlsm")
+    If fso.FileExists(leaf) Or fso.FolderExists(leaf) Then Err.Raise vbObjectError + 120, , "一時保存先が使用中です。"
+    temporary = leaf
     ThisWorkbook.SaveCopyAs temporary
     If Not fso.FileExists(temporary) Then
         Err.Raise vbObjectError + 117, , "一時案件ファイルの保存を確認できません。"
@@ -2865,6 +2921,9 @@ Public Function SaveCaseToFile(ByVal destination As String) As Boolean
     End If
     ' MoveFile refuses an existing destination; it does not overwrite the file.
     fso.MoveFile temporary, destination
+    temporary = vbNullString
+    ReleaseExportStage fso, stage, temporary
+    stage = vbNullString
     SaveCaseToFile = True
     Exit Function
 
@@ -2872,11 +2931,7 @@ Failed:
     errorCode = Err.Number
     problem = Err.Description
     On Error Resume Next
-    If Not fso Is Nothing Then
-        If Len(temporary) > 0 Then
-            If fso.FileExists(temporary) Then fso.DeleteFile temporary, True
-        End If
-    End If
+    If Not fso Is Nothing Then ReleaseExportStage fso, stage, temporary
     On Error GoTo 0
     Err.Raise errorCode, "TaxLawUpdater.SaveCaseToFile", problem
 End Function
@@ -2992,8 +3047,8 @@ End Sub
 ' PDF export is verified and staged exactly like case saving.
 ' The test calls this public entrypoint, not Excel's sheet export directly.
 Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
-    Dim fso As Object, folder As String, temporary As String
-    Dim i As Long, code As Long, problem As String, openedDetail As Boolean
+    Dim fso As Object, folder As String, temporary As String, stage As String, leaf As String
+    Dim code As Long, problem As String, openedDetail As Boolean
     Dim screen As Worksheet, previousArea As String, areaChanged As Boolean
     On Error GoTo Failed
     mPdfExportStage = 10
@@ -3008,27 +3063,24 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     If Len(Trim$(destination)) = 0 Or LCase$(Right$(destination, 4)) <> ".pdf" Then
         Err.Raise vbObjectError + 112, , ".pdfの拡張子で保存してください。"
     End If
-    If fso.FileExists(destination) Then
+    destination = fso.GetAbsolutePathName(destination)
+    If fso.FileExists(destination) Or fso.FolderExists(destination) Then
         Err.Raise vbObjectError + 113, , "同名のPDFがあります。別の名前を指定してください。"
     End If
     folder = fso.GetParentFolderName(fso.GetAbsolutePathName(destination))
     If Not fso.FolderExists(folder) Then
         Err.Raise vbObjectError + 121, , "PDF保存先のフォルダが見つかりません。"
     End If
-    For i = 1 To 1000
-        temporary = fso.BuildPath(folder, "_furusato_pdf_" & _
-                       Format$(Now, "yyyymmdd_hhnnss") & "_" & CStr(i) & ".pdf")
-        If Not fso.FileExists(temporary) Then Exit For
-    Next i
-    If i > 1000 Then
-        Err.Raise vbObjectError + 122, , "PDF用一時ファイル名を確保できません。"
-    End If
+    stage = ClaimExportStage(fso, folder)
+    leaf = fso.BuildPath(stage, "result.pdf")
     mPdfExportStage = 50
     If SeparateMode(screen) Then
         previousArea = screen.PageSetup.PrintArea
         screen.PageSetup.PrintArea = DetailsPrintArea(screen)
         areaChanged = True
         mPdfExportStage = 60
+        If fso.FileExists(leaf) Or fso.FolderExists(leaf) Then Err.Raise vbObjectError + 122, , "PDF作業先が使用中です。"
+        temporary = leaf
         screen.ExportAsFixedFormat Type:=xlTypePDF, Filename:=temporary
         mPdfExportStage = 70
         screen.PageSetup.PrintArea = previousArea
@@ -3039,6 +3091,8 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
             openedDetail = True
         End If
         mPdfExportStage = 60
+        If fso.FileExists(leaf) Or fso.FolderExists(leaf) Then Err.Raise vbObjectError + 122, , "PDF作業先が使用中です。"
+        temporary = leaf
         ThisWorkbook.Worksheets("計算根拠").ExportAsFixedFormat _
             Type:=xlTypePDF, Filename:=temporary
     End If
@@ -3051,6 +3105,9 @@ Public Function ExportDetailsToFile(ByVal destination As String) As Boolean
     End If
     mPdfExportStage = 90
     fso.MoveFile temporary, destination
+    temporary = vbNullString
+    ReleaseExportStage fso, stage, temporary
+    stage = vbNullString
     If openedDetail Then ReturnHome
     mPdfExportStage = 100
     ExportDetailsToFile = True
@@ -3060,11 +3117,7 @@ Failed:
     problem = Err.Description
     On Error Resume Next
     If areaChanged Then screen.PageSetup.PrintArea = previousArea
-    If Not fso Is Nothing Then
-        If Len(temporary) > 0 Then
-            If fso.FileExists(temporary) Then fso.DeleteFile temporary, True
-        End If
-    End If
+    If Not fso Is Nothing Then ReleaseExportStage fso, stage, temporary
     If openedDetail Then ReturnHome
     On Error GoTo 0
     Err.Raise code, "TaxLawUpdater.ExportDetailsToFile", problem

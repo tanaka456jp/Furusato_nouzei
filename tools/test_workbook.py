@@ -1071,4 +1071,6 @@ class WorkbookTest(unittest.TestCase):
 if __name__ == "__main__":
     # The workflow invokes this file directly; discovery finds the sibling module itself.
     from test_batch_case_privacy import BatchCasePrivacy
+    from test_vba_export_stage_ownership import StageContract
+    from test_batch_wire_consumer_contract import BatchWireContract
     unittest.main(verbosity=2)

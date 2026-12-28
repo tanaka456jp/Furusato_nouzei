@@ -109,6 +109,63 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertEqual(again[3]["STATUS"], "HOLD")
         self.assertEqual(again[3]["EDIT_WARNINGS"], original_tags[3])
 
+
+    def test_original_basic_hold_cannot_be_recalculated_away(self):
+        from unittest.mock import patch
+        from test_source_salary_high_adjustment import make
+        from withholding_reader import finish
+        from bulk_salary_only import all_page_rows, REPORT_COLUMNS
+        marker = "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT"
+        for year, target in ((2025, 2025), (2025, 2026), (2026, 2026)):
+            fixture = make(year, 9_000_000, 0)["fields"]
+            def result(fmt, basic):
+                fields = fixture.copy()
+                if basic is None:
+                    fields.pop("basic_reference")
+                else:
+                    fields["basic_reference"] = basic
+                return finish(year, fields, fmt)
+            cases = [result("PDF_TEXT", fixture["basic_reference"]),
+                     result("PDF_TEXT", 0),
+                     result("PDF_PAGE_SELECTED", fixture["basic_reference"] + 1),
+                     result("PDF_TEXT", None), result("STRUCTURED_JSON", None),
+                     result("STRUCTURED_JSON", fixture["basic_reference"] - 1)]
+            with patch("withholding_reader.pdf_page_count", return_value=len(cases)), \
+                 patch("withholding_reader.extract", side_effect=cases):
+                rows = all_page_rows(Path("synthetic.pdf"), target)
+            for i in (1, 2, 3, 5):
+                self.assertEqual(rows[i]["REASON"], "MORTGAGE_BASIC_DEDUCTION_REVIEW")
+                self.assertIn(marker, rows[i]["EDIT_WARNINGS"].split("|"))
+            for i in (0, 4):
+                self.assertNotIn(marker, rows[i]["EDIT_WARNINGS"].split("|"))
+            for repeat in range(2):
+                wire = [{k: r[k] for k in INPUT_COLUMNS} for r in rows]
+                # Changing an editable input must not remove the original G46 gate.
+                if repeat:
+                    wire[1]["EDIT_SOCIAL_INSURANCE"] = "1150000"
+                inp, out = self.make_files(wire)
+                self.assertEqual(recalculate_file(inp, out), len(cases))
+                with out.open(encoding="ascii", newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                for i in (1, 2, 3, 5):
+                    self.assertEqual((rows[i]["STATUS"], rows[i]["REASON"]),
+                                     ("HOLD", "EDIT_SOURCE_REIMPORT_REQUIRED"))
+                    self.assertIn(marker, rows[i]["EDIT_WARNINGS"].split("|"))
+                    for key in ("REFERENCE_LIMIT", "FILING_LIMIT", "TOTAL_DEDUCTIONS",
+                                "FILING_TRIAL_BURDEN", *REPORT_COLUMNS):
+                        self.assertEqual(rows[i][key], "")
+                for i in (0, 4):
+                    self.assertEqual(rows[i]["STATUS"], "PROVISIONAL")
+                    self.assertGreater(int(rows[i]["REFERENCE_LIMIT"]), 0)
+
+    def test_basic_source_reimport_marker_survives_editor_warning_overflow(self):
+        from bulk_salary_only import _SOURCE_WARNING_CODES
+        e = source()
+        e["warnings"] = sorted(code for code in _SOURCE_WARNING_CODES if code.startswith("INVALID_MULTIFORM_"))
+        raw = pack_editor_source(e, 2026, source_hold_reason="MORTGAGE_BASIC_DEDUCTION_REVIEW")
+        self.assertEqual(raw["EDIT_WARNINGS"],
+                         "INVALID_EDITOR_WARNING_OVERFLOW|INVALID_EDITOR_LEGACY_SOURCE_REIMPORT")
+
     def test_malformed_source_provenance_and_legacy_hold_are_fail_closed(self):
         from bulk_salary_only import source_deduction_guard_tags
         item = source()

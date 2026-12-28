@@ -252,6 +252,11 @@ def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
             clean_warnings.append("INVALID_EDITOR_SOURCE_METADATA")
     else:
         tags = source_deduction_guard_tags(evidence, source_hold_reason)
+    # A reviewed basic-deduction (G46) mismatch or missing native value is
+    # not editable: reconstruct_total derives it and cannot check the
+    # original. Use the existing re-import gate, not a new wire schema.
+    if source_hold_reason == "MORTGAGE_BASIC_DEDUCTION_REVIEW":
+        clean_warnings.append("INVALID_EDITOR_LEGACY_SOURCE_REIMPORT")
     if invalid:
         clean_warnings.append("INVALID_EDITOR_WARNING_METADATA")
     codes = editor_warning_codes(clean_warnings + tags)
@@ -266,6 +271,8 @@ def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
             essential.append("INVALID_EDITOR_WARNING_METADATA")
         if "INVALID_EDITOR_SOURCE_METADATA" in clean_warnings and not tags:
             essential.append("INVALID_EDITOR_SOURCE_METADATA")
+        if "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT" in clean_warnings and not tags:
+            essential.append("INVALID_EDITOR_LEGACY_SOURCE_REIMPORT")
         codes = editor_warning_codes(essential + tags)
     return {
         **{"EDIT_SOURCE_YEAR": source_year if numeric(source_year) else "",
@@ -623,13 +630,120 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
     return rows
 
 
+# Mirror the fixed Excel BatchReasonLabel vocabulary. Never serialize a
+# malformed header/amount or unrecognized diagnostic into a replacement TSV.
+_BATCH_WIRE_REASONS = frozenset("""
+AUTO_ONE_STOP_HOUSING
+AUTO_ONE_STOP_HOUSING_SPOUSE_INFERRED
+AUTO_SOURCE_ASSUMPTION
+AUTO_SOURCE_HOLD
+COMPLEX_DEDUCTIONS_SINGLE_ONLY
+EDIT_BASIC_DEDUCTION_OUTSIDE_SCOPE
+EDIT_DEDUCTIONS_NOT_RECONCILED
+EDIT_EARTHQUAKE_PREMIUM_REVIEW
+EDIT_FAMILY_DEDUCTION_REVIEW
+EDIT_FIRST_YEAR_FILING_ONLY
+EDIT_INCOME_ADJUSTMENT_INVALID
+EDIT_INCOME_ADJUSTMENT_REVIEW
+EDIT_INPUT_REVIEW_REQUIRED
+EDIT_LIFE_PREMIUM_INVALID
+EDIT_MORTGAGE_POSSIBLE_REQUIRED
+EDIT_REQUIRED_FIELDS_MISSING
+EDIT_SALARY_INCOME_MISMATCH
+EDIT_SALARY_OUTSIDE_SUPPORTED_SCOPE
+EDIT_SCENARIO
+EDIT_SCENARIO_HOUSING
+EDIT_SOURCE_REIMPORT_REQUIRED
+EDIT_SOURCE_OR_MUNICIPALITY_INVALID
+EDIT_YEAR_INVALID
+EDIT_SOURCE_TAX_MISMATCH
+EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW
+EDIT_SOURCE_YEAR_AFTER_TARGET
+EDIT_SPECIAL_RELATIVE_REVIEW
+EDIT_SPOUSE_DEDUCTION_REVIEW
+FAMILY_EXEMPTION_MAY_APPLY
+HIGH_INCOME_SINGLE_ONLY
+INCOME_LEVY_EXEMPT_SALARY_ONLY
+LIFE_DEDUCTION_NOT_RECONCILED
+LIFE_PREMIUM_SINGLE_ONLY
+MORTGAGE_BASIC_DEDUCTION_REVIEW
+MORTGAGE_DEDUCTION_DETAIL_REVIEW
+MORTGAGE_EARTHQUAKE_REVIEW
+MORTGAGE_FAMILY_DEDUCTION_REVIEW
+MORTGAGE_FIRST_YEAR_FILING_REVIEW
+MORTGAGE_LIFE_PREMIUM_REVIEW
+MORTGAGE_LOCAL_TAX_REVIEW
+MORTGAGE_NEXT_YEAR_REVIEW
+MORTGAGE_OCCUPANCY_CLASS_REVIEW
+MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW
+MORTGAGE_POSSIBLE_AMOUNT_MISSING
+MORTGAGE_SPOUSE_DEDUCTION_REVIEW
+MUNICIPALITY_UNCERTAIN
+NATIONAL_DEDUCTIONS_SINGLE_ONLY
+PAGE_READ_ERROR
+PDF_COUNT_BOX_REVIEW
+PDF_FORM_BUDGET_REVIEW
+PDF_FORM_DEPTH_REVIEW
+PDF_FORM_SCOPE_REVIEW
+PDF_G20_COUNT_REVIEW
+PDF_G26_INCLUDED_REVIEW
+PDF_G46_AMOUNT_REVIEW
+PDF_G47_AMOUNT_REVIEW
+PDF_MULTIPLE_SOURCE_REVIEW
+PDF_RELIEF_MARK_REVIEW
+PDF_RELIEF_TEXT_REVIEW
+PDF_REMARKS_TEXT_REVIEW
+PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW
+PDF_SINGLE_PARENT_MARK_REVIEW
+PDF_SOCIAL_AND_DEDUCTIONS_REVIEW
+PDF_SOURCE_TAX_REVIEW
+PDF_WIDOW_AND_DEDUCTIONS_REVIEW
+PDF_WIDOW_MARK_REVIEW
+REQUIRED_FIELDS_MISSING
+RESIDENT_TAX_SINGLE_ONLY
+SALARY_ADJUSTMENT_FAMILY_REVIEW
+SALARY_ONLY_HYPOTHESIS
+SALARY_REFERENCE_NOT_RECONCILED
+SOURCE_REVIEW_REQUIRED
+SOURCE_TAX_NOT_RECONCILED
+SOURCE_WARNINGS_MISSING
+UNDER16_REVIEW_REQUIRED
+UNSUPPORTED_OR_UNVERIFIED
+YEAR_UNREADABLE
+""".split())
+_BATCH_FIELD_HOLD_REASONS = frozenset(("PDF_G26_INCLUDED_REVIEW",
+    "PDF_G46_AMOUNT_REVIEW", "PDF_G47_AMOUNT_REVIEW", "PDF_G20_COUNT_REVIEW",
+    "UNDER16_REVIEW_REQUIRED", "PDF_COUNT_BOX_REVIEW", "PDF_SOURCE_TAX_REVIEW",
+    "EDIT_YEAR_INVALID", "EDIT_SOURCE_OR_MUNICIPALITY_INVALID"))
+
+
+def _validate_batch_base(row):
+    status, reason = row.get("STATUS"), row.get("REASON")
+    if type(reason) is not str or reason not in _BATCH_WIRE_REASONS:
+        raise ValueError("INVALID_BATCH_REASON")
+    if reason in _BATCH_FIELD_HOLD_REASONS and status != "HOLD":
+        raise ValueError("FIELD_DIAGNOSTIC_REQUIRES_HOLD")
+    year = row.get("YEAR", "")
+    if not (type(year) is int and year in (2025, 2026)) and not (
+            status == "HOLD" and year in ("", None)):
+        raise ValueError("INVALID_BATCH_YEAR")
+    for key in COLUMNS[2:8]:
+        value = row.get(key, "")
+        if type(value) is int and 0 <= value <= 10**12:
+            continue
+        if value in ("", None) and (status == "HOLD" or (
+                key == "REFERENCE_LIMIT" and reason == "EDIT_FIRST_YEAR_FILING_ONLY")):
+            continue
+        raise ValueError("INVALID_BATCH_AMOUNT")
+
+
 def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = False) -> None:
     """Fixed ASCII TSV v1/v2 schema; excludes identities, paths and source text.
 
     v2 is emitted only if ALL page records carry an explicit report schema.
     A partial/failed page gets blank report cells and a HOLD status.
     """
-    if not rows or not isinstance(rows, list):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 100:
         raise ValueError("EMPTY_BATCH_REPORT")
     with_report = any("R_SOURCE_YEAR" in row for row in rows)
     with_name = any("RECIPIENT_NAME_HEX" in row for row in rows)
@@ -668,6 +782,7 @@ def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = Fa
             status = row.get("STATUS")
             if status not in ("HOLD", "PROVISIONAL"):
                 raise ValueError("INVALID_BATCH_STATUS")
+            _validate_batch_base(row)
             if row.get("REASON") in ("PDF_G20_COUNT_REVIEW", "PDF_COUNT_BOX_REVIEW") and status != "HOLD":
                 raise ValueError("COUNT_DIAGNOSTIC_REQUIRES_HOLD")
             if row.get("REASON") == "PDF_SOURCE_TAX_REVIEW" and status != "HOLD":
@@ -752,6 +867,8 @@ def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = Fa
                         raise ValueError("INVALID_EDIT_NUMERIC")
             writer.writerow([row.get(key, "") for key in columns])
         serialized = handle.getvalue()
+        if len(serialized.encode("ascii")) > 128000:
+            raise ValueError("BATCH_REPORT_TOO_LARGE")
     # Replace in the same directory only after the complete bridge has passed
     # validation and a temporary file has been flushed to disk.
     temporary = None
