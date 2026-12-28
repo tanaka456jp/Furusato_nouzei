@@ -68,6 +68,11 @@ $notice = $null
 try {
     $notice = Post-Notice $message
 } catch {
+    $httpStatus = 'UNKNOWN'
+    if ($null -ne $_.Exception.Response) {
+        try { $httpStatus = [int]$_.Exception.Response.StatusCode } catch { $httpStatus = 'UNKNOWN' }
+    }
+    Write-Warning "PC1_GITHUB_PR_COMMENT_HTTP_STATUS=$httpStatus"
     Write-Warning 'PC1_GITHUB_PR_COMMENT_REJECTED_USING_LOCAL_OPERATOR_DIALOG'
     # Session 0 and noninteractive services must never claim that a visible
     # alert was delivered. No background/automatic consent is permitted.
@@ -75,15 +80,19 @@ try {
     if (-not [Environment]::UserInteractive -or $currentSession -eq 0) {
         throw 'PC1_OPERATOR_DIALOG_UNAVAILABLE_NO_EXE_EXECUTION_RELEASE_HOLD'
     }
-    Add-Type -AssemblyName System.Windows.Forms
     $title = 'Furusato PC1 - Reader EXE readiness'
     $caption = "PC1 reader EXE will start after 30 seconds only if you explicitly choose YES.`nRun: $runId (attempt $attempt)`nHEAD: $SourceHead`n`nKeep Apex One enabled. Examine any subsequent security prompt and approve only the expected reader EXE.`n`nThis does not approve a software release. Select NO to stop safely."
-    $answer = [System.Windows.Forms.MessageBox]::Show(
-        $caption, $title,
-        [System.Windows.Forms.MessageBoxButtons]::YesNo,
-        [System.Windows.Forms.MessageBoxIcon]::Warning,
-        [System.Windows.Forms.MessageBoxDefaultButton]::Button2)
-    if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) {
+    Write-Host "PC1_LOCAL_OPERATOR_DIALOG_WAITING run=$runId attempt=$attempt timeout_seconds=600"
+    $shell = $null
+    try {
+        $shell = New-Object -ComObject WScript.Shell
+        # Yes/No (4), warning (48), default No (256).
+        $answer = $shell.Popup($caption, 600, $title, 308)
+    } finally {
+        if ($null -ne $shell) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) }
+    }
+    if ($answer -eq -1) { throw 'PC1_OPERATOR_READY_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD' }
+    if ($answer -ne 6) {
         throw 'PC1_OPERATOR_DECLINED_NO_EXE_EXECUTION_RELEASE_HOLD'
     }
     Assert-PRHead
