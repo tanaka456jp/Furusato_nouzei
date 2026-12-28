@@ -1552,6 +1552,8 @@ def load_tests(loader, tests, pattern):
         tests.addTests(loader.loadTestsFromTestCase(NativeWithholdingRemarks))
         tests.addTests(loader.loadTestsFromTestCase(NativeFontProfile))
         tests.addTests(loader.loadTestsFromTestCase(TerminalSingleSpread))
+        from test_vba_single_import_limit_preflight import Tests as SingleImportLimitPreflightTests
+        tests.addTests(loader.loadTestsFromTestCase(SingleImportLimitPreflightTests))
     return tests
 
 

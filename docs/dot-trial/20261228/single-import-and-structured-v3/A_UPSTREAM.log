@@ -1,0 +1,15 @@
+test_failed_final_replace_preserves_preexisting_target_and_no_scratch (test_withholding_bridge_atomic.AtomicBridge.test_failed_final_replace_preserves_preexisting_target_and_no_scratch) ... ok
+test_incomplete_municipality_hint_is_omitted_without_leaking_raw_data (test_withholding_bridge_atomic.AtomicBridge.test_incomplete_municipality_hint_is_omitted_without_leaking_raw_data) ... ok
+test_invalid_automatic_reference_leaves_absent_target_absent (test_withholding_bridge_atomic.AtomicBridge.test_invalid_automatic_reference_leaves_absent_target_absent) ... ok
+test_late_metadata_failure_preserves_preexisting_target_and_no_scratch (test_withholding_bridge_atomic.AtomicBridge.test_late_metadata_failure_preserves_preexisting_target_and_no_scratch) ... ok
+test_success_retains_tsv_contract_and_replaces_target (test_withholding_bridge_atomic.AtomicBridge.test_success_retains_tsv_contract_and_replaces_target) ... ok
+test_sync_failure_does_not_publish_or_leave_staging_file (test_withholding_bridge_atomic.AtomicBridge.test_sync_failure_does_not_publish_or_leave_staging_file) ... ok
+test_noninteger_income_year_cannot_be_rounded_by_excel (test_withholding_reader.WithholdingTest.test_noninteger_income_year_cannot_be_rounded_by_excel) ... ok
+test_vba_skips_warning_metadata_for_numeric_import (test_withholding_reader.WithholdingTest.test_vba_skips_warning_metadata_for_numeric_import) ... ok
+test_provisional_pdf_bridge_contains_only_status_and_warning_codes (test_withholding_reader.WithholdingTest.test_provisional_pdf_bridge_contains_only_status_and_warning_codes) ... ok
+test_special_relative_vba_bridge_contract (test_withholding_reader.WithholdingTest.test_special_relative_vba_bridge_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+OK

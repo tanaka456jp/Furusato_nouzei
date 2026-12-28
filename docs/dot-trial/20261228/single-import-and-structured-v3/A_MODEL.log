@@ -1,0 +1,9 @@
+test_check_precedes_all_single_import_mutations (__main__.Tests.test_check_precedes_all_single_import_mutations) ... ok
+test_guard_scope_hold_manual_and_single_consumer (__main__.Tests.test_guard_scope_hold_manual_and_single_consumer) ... ok
+test_helper_and_independent_reference (__main__.Tests.test_helper_and_independent_reference) ... ok
+test_single_import_simulated_mutation_order (__main__.Tests.test_single_import_simulated_mutation_order) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.014s
+
+OK

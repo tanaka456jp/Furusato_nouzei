@@ -63,6 +63,11 @@ YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
 DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
 
 
+# On structured text input, str.strip() must not erase record/unit separators.
+STRUCTURED_INFO_SEPARATORS = "\x1c\x1d\x1e\x1f"
+STRUCTURED_KEY_DELETE = str.maketrans("", "", STRUCTURED_INFO_SEPARATORS + '"')
+
+
 def number(value):
     raw = str(value).strip().translate(DIGITS).replace("，",",")
     if not AMOUNT.fullmatch(raw): return None
@@ -1329,13 +1334,28 @@ def extract(path,page_number=None,include_recipient_name=False):
         return finish(data.get("year"),data.get("fields",{}),"STRUCTURED_JSON")
     if ext in {".tsv",".csv"}:
         with path.open(encoding="utf-8-sig",newline="") as f:
-            reader=csv.DictReader(f,delimiter="\t" if ext==".tsv" else ",")
-            if len(reader.fieldnames or []) != 2 or set(reader.fieldnames) != {"field","value"}:
-                raise ValueError("Expected exactly field,value columns")
-            rows=list(reader)
+            try:
+                reader=csv.DictReader(f,delimiter="\t" if ext==".tsv" else ",",strict=True)
+                if len(reader.fieldnames or []) != 2 or set(reader.fieldnames) != {"field","value"}:
+                    raise ValueError("Expected exactly field,value columns")
+                rows=list(reader)
+            except csv.Error:
+                # An unterminated quote or appended suffix can otherwise become a
+                # different, apparently valid tax amount. Do not echo source data.
+                raise ValueError("Malformed structured row") from None
         if any(set(r) != {"field","value"} or r["field"] is None
                or r["value"] is None for r in rows):
             raise ValueError("Malformed structured row")
+        allowed_fields = STRUCTURED_FIELDS | G47_FAMILY_FIELDS
+        # csv.strict accepts an unquoted literal quote inside an identifier.
+        # Reject a damaged alias of a known field rather than drop a deduction.
+        # This comparison only detects ambiguity; it never repairs input.
+        recognized = allowed_fields | {"year"}
+        for row in rows:
+            key = row["field"]
+            check = key.translate(STRUCTURED_KEY_DELETE).strip()
+            if not key.strip() or (check != key and check in recognized):
+                raise ValueError("Malformed structured field name")
         if len({r["field"] for r in rows}) != len(rows):
             # Even repeated identical values must not bypass source review.
             # Never silently select the last conflicting tax figure.
@@ -1350,12 +1370,12 @@ def extract(path,page_number=None,include_recipient_name=False):
         raw_year=source_year.strip().translate(DIGITS)
         # str.strip() removes four ASCII information separators that
         # int() historically rejected. Never turn those into a valid year.
-        year=(int(raw_year) if not any(c in source_year for c in "\x1c\x1d\x1e\x1f")
+        year=(int(raw_year) if not any(c in source_year for c in STRUCTURED_INFO_SEPARATORS)
               and re.fullmatch(r"[0-9]{4}",raw_year) else None)
         # Give finish() explicit presence, even for an unparseable
         # recognized family field; the positive-G47 contract is checked there.
-        allowed_fields = STRUCTURED_FIELDS | G47_FAMILY_FIELDS
-        fields={k:number(v) for k,v in raw.items()
+        fields={k:(None if any(c in v for c in STRUCTURED_INFO_SEPARATORS)
+                   else number(v)) for k,v in raw.items()
                 if k in allowed_fields}
         return finish(year,fields,"STRUCTURED_TEXT")
     content = document_content(path, page_number=page_number)

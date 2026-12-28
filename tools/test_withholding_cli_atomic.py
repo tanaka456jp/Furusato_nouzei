@@ -119,5 +119,14 @@ class AtomicCliOutput(unittest.TestCase):
         self.assert_clean()
 
 
+def load_tests(loader, tests, pattern):
+    # Explicit CI invocation includes the new real-file gate. Discovery
+    # finds the separate test file itself, so do not add it twice.
+    if pattern is None:
+        from test_structured_amount_cli_gate import AmountCliGate
+        tests.addTests(loader.loadTestsFromTestCase(AmountCliGate))
+    return tests
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

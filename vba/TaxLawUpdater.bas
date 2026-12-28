@@ -1607,6 +1607,26 @@ Private Function DecodeMunicipalityHint(ByVal encoded As String) As String
     Next index
 End Function
 
+' Parse the bridge scalar without locale coercion, rounding or Long overflow.
+Private Function CheckedSingleAutoLimit(ByVal raw As String) As Long
+    Dim i As Long, digit As Long, amount As Long, overLimit As Boolean
+    If Len(raw) = 0 Then Err.Raise vbObjectError + 381, , "自動参考額が整数ではありません。"
+    For i = 1 To Len(raw)
+        digit = AscW(Mid$(raw, i, 1)) - 48&
+        If digit < 0 Or digit > 9 Then _
+            Err.Raise vbObjectError + 381, , "自動参考額が整数ではありません。"
+        If Not overLimit Then
+            If amount > 100000000 Or (amount = 100000000 And digit > 0) Then
+                overLimit = True
+            Else
+                amount = amount * 10& + digit
+            End If
+        End If
+    Next i
+    If overLimit Then Err.Raise vbObjectError + 382, , "自動参考額の範囲外です。"
+    CheckedSingleAutoLimit = amount
+End Function
+
 ' Import only allowlisted numeric fields from a local, explicitly selected file.
 ' Do not put names, addresses, tax IDs, or raw document text into the workbook.
 ' An immutable snapshot is saved before mutating a user's current input.
@@ -1622,6 +1642,7 @@ Public Sub ImportWithholding()
     Dim municipalityClass As String, municipalityName As String
     Dim municipalitySelected As String, residenceYear As Long
     Dim quick As Boolean, currentYear As Long
+    Dim checkedLimit As Long, hasCheckedLimit As Boolean
     On Error GoTo Failed
     quick = Not mManualImport
     ' Select the PDF-only filter initially. Compound patterns hid PDFs.
@@ -1762,6 +1783,8 @@ Public Sub ImportWithholding()
                 If Len(CStr(fields("AUTO_WARNINGS"))) > 230 Or _
                     CStr(fields("AUTO_WARNINGS")) Like "*[!A-Z_0-9;]*" Then _
                     Err.Raise vbObjectError + 376, , "参考額の注意コードが不正です。"
+                checkedLimit = CheckedSingleAutoLimit(CStr(fields("AUTO_LIMIT")))
+                hasCheckedLimit = True
             Case Else
                 Err.Raise vbObjectError + 380, , "自動参考額の区分が不正です。"
         End Select
@@ -1965,14 +1988,8 @@ Public Sub ImportWithholding()
         extra.Range("B32").Value2 = CStr(extra.Range("B32").Value2) & _
             ";SELECTED_PDF_PAGE_" & CStr(CLng(pageChoice)) & "_OF_" & CStr(pageCount)
     End If
-    If quick And CStr(fields("AUTO_STATUS")) = "AUTO_REFERENCE" Then
-        raw = CStr(fields("AUTO_LIMIT"))
-        If Len(raw) = 0 Or raw Like "*[!0-9]*" Then _
-            Err.Raise vbObjectError + 381, , "自動参考額が整数ではありません。"
-        If CDbl(raw) < 0 Or CDbl(raw) > 1000000000# Or _
-           CDbl(raw) <> Fix(CDbl(raw)) Then _
-            Err.Raise vbObjectError + 382, , "自動参考額の範囲外です。"
-        extra.Range("B45").Value2 = CDbl(raw)
+    If hasCheckedLimit Then
+        extra.Range("B45").Value2 = checkedLimit
         extra.Range("B46").Value2 = "AUTO_REFERENCE"
         extra.Range("B47").Value2 = currentYear
         extra.Range("B48").Value2 = CStr(fields("AUTO_WARNINGS"))

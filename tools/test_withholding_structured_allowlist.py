@@ -21,7 +21,9 @@ class StructuredAllowlist(unittest.TestCase):
                 with p.open("w",encoding="utf-8",newline="") as stream:
                     writer=csv.writer(stream,delimiter="\t" if fmt=="tsv" else ",")
                     writer.writerows([("field","value"),("year","2025"),*fields.items()])
+            before=p.read_bytes()
             report=extract(p)
+            self.assertEqual(p.read_bytes(),before)
             bridge=Path(tmp)/"bridge.tsv"
             write_bridge(report,bridge)
             return report,bridge.read_text(encoding="utf-8")
@@ -85,6 +87,86 @@ class StructuredAllowlist(unittest.TestCase):
                             self.assertEqual(report["year"],2027 if raw_year=="2027" else None)
                             self.assertNotIn("YEAR\t2026",b)
                             self.assertNotIn("YEAR\t2025",b)
+
+    def test_structured_amount_information_separators_never_vanish(self):
+        # Actual CSV/TSV bytes, including the zero-withheld and G47 family paths.
+        base=BASIC | {"earthquake_paid":12345,"income_adjustment":10000,
+                      "dependent_general_count":1}
+        for fmt in ("csv","tsv"):
+            for key in ("salary_gross","income_tax_withheld","earthquake_paid",
+                        "income_adjustment","dependent_general_count"):
+                digits=str(base[key])
+                for control in "\x1c\x1d\x1e\x1f":
+                    for raw in (control+digits,digits+control,digits+control+"0"):
+                        with self.subTest(fmt=fmt,key=key,raw=raw):
+                            report,b=self.collect(base | {key:raw},fmt)
+                            self.assertEqual(report["status"],"REQUIRES_REVIEW")
+                            self.assertIn("INVALID_STRUCTURED_FIELD",report["warnings"])
+                            self.assertNotIn(key,report["fields"])
+                            self.assertNotIn(control,b)
+                            self.assertEqual(report["fields"]["social_insurance"],700000)
+                            self.assertEqual(report["year"],2025)
+
+    def test_structured_amount_ordinary_printed_values_still_work(self):
+        base=BASIC | {"income_adjustment":10000,"dependent_general_count":1}
+        for fmt in ("csv","tsv"):
+            for raw,n in (("0",0),("　０　",0),(" １２，３４５ ",12345),
+                          ("\t12,345\t",12345),("12,３４５",12345),("12345",12345)):
+                with self.subTest(fmt=fmt,raw=raw):
+                    report,b=self.collect(base | {"earthquake_paid":raw},fmt)
+                    self.assertEqual(report["status"],"READY_FOR_EXCEL_CROSSCHECK")
+                    self.assertEqual(report["fields"],base | {"earthquake_paid":n})
+                    self.assertIn(f"earthquake_paid\t{n}",b)
+
+    def test_malformed_structured_quoting_cannot_create_a_valid_amount(self):
+        for fmt,sep in (("csv",","),("tsv","\t")):
+            with TemporaryDirectory() as tmp:
+                p=Path(tmp)/("slip."+fmt)
+                rows=[("field","value"),("year","2025"),*BASIC.items()]
+                prefix="".join(f"{k}{sep}{v}\r\n" for k,v in rows)
+                for malformed in ('"1234','"12"34','"1234" '):
+                    with self.subTest(fmt=fmt,malformed=malformed):
+                        payload=(prefix+"earthquake_paid"+sep+malformed).encode()
+                        p.write_bytes(payload)
+                        with self.assertRaisesRegex(ValueError,"^Malformed structured row$"):
+                            extract(p)
+                        self.assertEqual(p.read_bytes(),payload)
+                # A valid quoted final record need not end with a newline.
+                payload=(prefix+"earthquake_paid"+sep+'"1,234"').encode()
+                p.write_bytes(payload)
+                r=extract(p)
+                self.assertEqual(r["status"],"READY_FOR_EXCEL_CROSSCHECK")
+                self.assertEqual(r["fields"],BASIC | {"earthquake_paid":1234})
+                self.assertEqual(p.read_bytes(),payload)
+
+    def test_malformed_field_names_are_not_silently_dropped(self):
+        for fmt,sep in (("csv",","),("tsv","\t")):
+            with TemporaryDirectory() as tmp:
+                p=Path(tmp)/("slip."+fmt)
+                rows=[("field","value"),("year","2025"),*BASIC.items()]
+                prefix="".join(f"{k}{sep}{v}\r\n" for k,v in rows)
+                # Reject a known alias even if the literal quote was encoded
+                # legally. Do not auto-repair; keep unknown metadata private.
+                for name in ('life_old"','life_"old','"life_old"""',
+                             'life_old\x1f',"", "   ","life_old　","　life_old",
+                             ' salary_gross','year\x1c','depe"ndent_general_count'):
+                    with self.subTest(fmt=fmt,name=name):
+                        payload=(prefix+name+sep+"16700").encode()
+                        p.write_bytes(payload)
+                        with self.assertRaisesRegex(ValueError,"^Malformed structured field name$"):
+                            extract(p)
+                        self.assertEqual(p.read_bytes(),payload)
+                # Correctly quoted names, ordinary unknown metadata and a
+                # quoted metadata VALUE containing quotes retain their meaning.
+                payload=(prefix+'"life_old"'+sep+"16700\r\n"+
+                         'UNKNOWN_SOURCE'+sep+'"SYNTHETIC ""PRIVATE"""\r\n'+
+                         '"UNKNOWN""PRIVATE"'+sep+'other').encode()
+                p.write_bytes(payload)
+                r=extract(p)
+                self.assertEqual(r["status"],"READY_FOR_EXCEL_CROSSCHECK")
+                self.assertEqual(r["fields"],BASIC | {"life_old":16700})
+                self.assertNotIn("PRIVATE",str(r))
+                self.assertEqual(p.read_bytes(),payload)
 
     def test_unrecognized_identifier_not_in_bridge(self):
         for fmt in ("json","csv","tsv"):
