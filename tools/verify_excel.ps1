@@ -458,6 +458,53 @@ try {
     $v5Path = Join-Path $dir 'synthetic-v5-per-person-edit.tsv'
     [IO.File]::WriteAllLines($v5Path,[string[]]$v5Lines,
                              [Text.Encoding]::ASCII)
+    # Display-only source rows must not break the healthy first taxpayer.
+    # Verify exact recovered reason codes and metadata token in the native
+    # consumer; no reader process or customer PDF is needed for this block.
+    $recoveredPath = Join-Path $dir 'synthetic-v5-recovered-metadata.tsv'
+    foreach ($format in @('IMAGE_OCR','SCAN_OCR','SCAN_OCR_PAGE_SELECTED','MULTIPAGE_REVIEW')) {
+        $recover = @($v5Extra2)
+        $recover[3] = $format
+        $recover[4] = 'INVALID_EDITOR_WARNING_METADATA'
+        $held = $v4Lines[2].Replace('MORTGAGE_POSSIBLE_AMOUNT_MISSING',
+                                     'EDIT_SOURCE_OR_MUNICIPALITY_INVALID')
+        $mixed = @($v5Header, $v5Lines[1], ($held + [char]9 + ($recover -join [char]9)))
+        [IO.File]::WriteAllLines($recoveredPath,[string[]]$mixed,[Text.Encoding]::ASCII)
+        if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$recoveredPath))) {
+            throw 'RECOVERED_OCR_HOLD_REJECTED'
+        }
+        Assert-Value $batchSheet.Range('I6').Value2 121000 'Recovered OCR healthy person preserved'
+        Assert-Value ([string]$batchSheet.Range('I7').Value2) '' 'Recovered OCR no ceiling'
+        Assert-Value ([string]$batchSheet.Range('J7').Value2) 'HOLD／要確認' 'Recovered OCR HOLD'
+        Assert-Value ([string]$book.Worksheets.Item('一括入力修正').Range('F7').Value2) $format 'Recovered OCR exact display format'
+        $recover[4] = 'UNSUPPORTED_NATIVE_BODY_TEXT_UNREADABLE'
+        $mixed[2] = $held + [char]9 + ($recover -join [char]9)
+        [IO.File]::WriteAllLines($recoveredPath,[string[]]$mixed,[Text.Encoding]::ASCII)
+        if ([bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$recoveredPath))) {
+            throw 'RECOVERED_OCR_WITHOUT_METADATA_ACCEPTED'
+        }
+        Assert-Value $batchSheet.Range('I6').Value2 121000 'Bad display metadata retained healthy prior'
+    }
+    $recover = @($v5Extra2)
+    $recover[0] = 2027
+    $recover[4] = 'INVALID_EDITOR_WARNING_METADATA'
+    $held = $v4Lines[2].Replace('MORTGAGE_POSSIBLE_AMOUNT_MISSING','EDIT_YEAR_INVALID')
+    $mixed = @($v5Header, $v5Lines[1], ($held + [char]9 + ($recover -join [char]9)))
+    [IO.File]::WriteAllLines($recoveredPath,[string[]]$mixed,[Text.Encoding]::ASCII)
+    if (-not [bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$recoveredPath))) {
+        throw 'RECOVERED_YEAR_HOLD_REJECTED'
+    }
+    Assert-Value ([string]$batchSheet.Range('I7').Value2) '' 'Recovered year no ceiling'
+    Assert-Value $batchSheet.Range('I6').Value2 121000 'Recovered year healthy person preserved'
+    foreach ($code in @('EDIT_YEAR_INVALID','EDIT_SOURCE_OR_MUNICIPALITY_INVALID')) {
+        $wrongStatus = $v5Lines[1].Replace('AUTO_ONE_STOP_HOUSING',$code)
+        [IO.File]::WriteAllLines($recoveredPath,[string[]]@($v5Header,$wrongStatus),[Text.Encoding]::ASCII)
+        if ([bool]($excel.Run('TaxLawUpdater.TryLoadBatchFromTsvForTest',$recoveredPath))) {
+            throw 'RECOVERED_REASON_PROVISIONAL_ACCEPTED'
+        }
+        Assert-Value $batchSheet.Range('I6').Value2 121000 'Wrong state did not erase prior'
+    }
+    QA-Stage 'batch-recovered-metadata-native-consumer-pass'
     if (-not [bool]($excel.Run(
              'TaxLawUpdater.TryLoadBatchFromTsvForTest',$v5Path))) {
         $code = [long]($excel.Run('TaxLawUpdater.BatchLastInnerErrorForTest'))
