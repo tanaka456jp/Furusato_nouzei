@@ -62,4 +62,14 @@ for token in (
     "verify_release_display_matrix.py",
 ):
     assert token in workflow, f"Display CI hook missing: {token}"
+# On a clipping failure, preserve the exact gate and error while recording only
+# the fixed command ID and the two measured numeric margins (no source data).
+caption_gate = """if ($spareWidth -lt 6 -or $spareHeight -lt 4) {
+                # Numeric geometry and fixed command ID only. Do not log user
+                # data, caption contents, workbook paths or screen contents.
+                Write-Host ('COMMAND_CAPTION_GEOMETRY macro={0} spare_width_px={1} spare_height_px={2} min_width_px=6 min_height_px=4' -f $check.Macro,$spareWidth,$spareHeight)
+                throw ('COMMAND_CAPTION_CLIPS_' + $check.Macro)
+            }"""
+assert caption_gate in ps
+assert ps.count("COMMAND_CAPTION_GEOMETRY") == 1
 print("DISPLAY_EVIDENCE_CONTRACT_PASS (not real-display release acceptance)")

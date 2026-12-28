@@ -83,6 +83,15 @@ assert "fso.GetFile(temporary).Size < 500" in vba, "PDF minimum size validation 
 assert "If openedDetail Then ReturnHome" in vba, "PDF must restore original detail visibility"
 assert "btnSaveCase" in vba and "btnExportDetails" in vba, "Buttons coverage incomplete"
 assert ps.count("'SimulateSelectedBatchPerson'") >= 4
+# Both entry points retain the same short, explicit action name. A longer
+# caption clipped on PC1 in the fixed J4 anchor; do not shrink fonts or
+# widen columns (which moves adjacent commands). Windows display QA still
+# measures the actual Excel control; this package check is not its substitute.
+simulation_buttons = re.findall(
+    r"(?m)^\s*Add-WorkbookButton (\$\w+) '([^']+)' '([^']+)' 'SimulateSelectedBatchPerson'\s*$", ps)
+assert sorted(simulation_buttons) == [
+    ("$batch", "J4", "個別試算"), ("$editor", "H4", "個別試算"),
+], "Selected-row simulation requires two readable, correctly anchored commands"
 assert vba.count('"btnSimulateSelectedBatchPerson", "SimulateSelectedBatchPerson"') == 2
 for address, macro in (("A4", "ReturnHome"), ("B4", "PrintDetails"), ("C4", "ExportDetails")):
     assert re.search(r"Add-WorkbookButton \$details '" + address + r"' '[^']+' '" + macro + "'", ps)

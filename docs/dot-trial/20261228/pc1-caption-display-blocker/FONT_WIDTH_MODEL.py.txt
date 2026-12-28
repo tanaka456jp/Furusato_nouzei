@@ -1,0 +1,17 @@
+from PIL import ImageFont
+from itertools import product
+from math import floor,ceil
+font_root="/usr/share/fonts/opentype/noto/"
+captions=["選択者の個別試算","選択者試算","個別試算","選択者を試算"]
+report={c:[0,0,10**9,0] for c in captions}
+for dpi,pt,digit,weight,width in product((96,120,144),(8,9,10,11,12),(6,7,8),("Regular","Bold"),(15,18)):
+    px=dpi/72
+    font=ImageFont.truetype(font_root+"NotoSansCJK-"+weight+".ttc",round(pt*px),index=0)
+    # Approximate only: Excel column width is max digit units + padding. Actual
+    # Excel/Windows font, COM point width and DPI are not available.
+    button_px=floor((width*digit+5)*(dpi/96)-4*px)
+    for caption in captions:
+        spare=button_px-ceil(font.getlength(caption))
+        row=report[caption];row[0]+=spare>=6;row[1]+=1;row[2]=min(row[2],spare);row[3]=max(row[3],spare)
+print("Noto Sans CJK modeled fit / all / minimum spare / maximum spare")
+for c,row in report.items():print(c,*row)

@@ -106,6 +106,9 @@ function Measure-Commands($book, [double]$pixelsPerPoint) {
             $spareWidth = [int][Math]::Floor($width * $pixelsPerPoint) - [int][Math]::Ceiling($size.Width)
             $spareHeight = [int][Math]::Floor($height * $pixelsPerPoint) - [int][Math]::Ceiling($size.Height)
             if ($spareWidth -lt 6 -or $spareHeight -lt 4) {
+                # Numeric geometry and fixed command ID only. Do not log user
+                # data, caption contents, workbook paths or screen contents.
+                Write-Host ('COMMAND_CAPTION_GEOMETRY macro={0} spare_width_px={1} spare_height_px={2} min_width_px=6 min_height_px=4' -f $check.Macro,$spareWidth,$spareHeight)
                 throw ('COMMAND_CAPTION_CLIPS_' + $check.Macro)
             }
             [ordered]@{
