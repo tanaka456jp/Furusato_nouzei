@@ -1,0 +1,26 @@
+'use strict';
+// Detached decision model only. No OS, network, clocks, environment, files or executables.
+// Native WScript.Shell.Popup return and Stopwatch readings are modeled, not observed.
+// MAY_RECHECK_HEAD is NOT permission to launch: the unchanged head/warning/head sequence follows.
+function decision({interactive=true,session=1,hi=true,running=true,elapsed,answer=6}){
+  if (!interactive || session === 0) return 'SESSION_HOLD';
+  if (!hi || !running || !Number.isSafeInteger(elapsed) || elapsed < 0) return 'CLOCK_HOLD';
+  if (answer === -1) return 'POPUP_TIMEOUT_HOLD';
+  if (answer !== 6) return 'DECLINED_HOLD';
+  if (elapsed >= 600000) return 'LATE_YES_HOLD';
+  return 'MAY_RECHECK_HEAD';
+}
+const cases=[
+  [{elapsed:0},'MAY_RECHECK_HEAD'],[{elapsed:1},'MAY_RECHECK_HEAD'],
+  [{elapsed:599998},'MAY_RECHECK_HEAD'],[{elapsed:599999},'MAY_RECHECK_HEAD'],
+  [{elapsed:600000},'LATE_YES_HOLD'],[{elapsed:600001},'LATE_YES_HOLD'],
+  [{elapsed:958734},'LATE_YES_HOLD'],[{elapsed:958734,answer:-1},'POPUP_TIMEOUT_HOLD'],
+  [{elapsed:599999,answer:-1},'POPUP_TIMEOUT_HOLD'],[{elapsed:600000,answer:-1},'POPUP_TIMEOUT_HOLD'],
+  [{elapsed:599999,answer:7},'DECLINED_HOLD'],[{elapsed:958734,answer:7},'DECLINED_HOLD'],
+  [{elapsed:-1},'CLOCK_HOLD'],[{elapsed:12,running:false},'CLOCK_HOLD'],
+  [{elapsed:12,hi:false},'CLOCK_HOLD'],[{elapsed:12,interactive:false},'SESSION_HOLD'],
+  [{elapsed:12,session:0},'SESSION_HOLD'],[{elapsed:1,answer:0},'DECLINED_HOLD']
+];
+let passed=0,eligible=0;
+for(const [args,expected] of cases){const actual=decision(args);if(actual!==expected) throw Error('mismatch');passed++;if(actual==='MAY_RECHECK_HEAD')eligible++;}
+console.log(JSON.stringify({passed,total:cases.length,mayRecheckHead:eligible,authorizedExecutions:0}));

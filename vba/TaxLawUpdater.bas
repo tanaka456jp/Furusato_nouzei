@@ -1807,10 +1807,27 @@ Private Function ValidSingleAutoCaveats(ByVal raw As String, ByVal sourceCodes A
     ValidSingleAutoCaveats = True
 End Function
 
+Private Function CheckedSingleBridgeAmount(ByVal raw As String) As Double
+    ' finish() writes canonical nonnegative integers, never locale-formatted numbers.
+    Dim i As Long, digit As Long, amount As Double
+    If Len(raw) = 0 Or Len(raw) > 13 Then GoTo InvalidAmount
+    If Len(raw) > 1 And Left$(raw, 1) = "0" Then GoTo InvalidAmount
+    For i = 1 To Len(raw)
+        digit = AscW(Mid$(raw, i, 1)) - 48&
+        If digit < 0 Or digit > 9 Then GoTo InvalidAmount
+        amount = amount * 10# + digit
+        If amount > 1000000000000# Then GoTo InvalidAmount
+    Next i
+    CheckedSingleBridgeAmount = amount
+    Exit Function
+InvalidAmount:
+    Err.Raise vbObjectError + 211, , "取込金額・件数は0以上1兆以下の半角整数で指定してください。"
+End Function
+
 Public Sub ImportWithholding()
     Dim picked As Variant, fso As Object, shell As Object, reader As String
     Dim tempJson As String, tempTsv As String, command As String, line As String
-    Dim inFile As Object, fields As Object, fragments As Variant
+    Dim inFile As Object, fields As Object, checkedAmounts As Object, fragments As Variant
     Dim key As Variant, value As Double, year As Long, exitCode As Long
     Dim status As String, raw As String, backup As String, caution As String
     Dim home As Worksheet, extra As Worksheet, code As Long, problem As String
@@ -1987,20 +2004,13 @@ Public Sub ImportWithholding()
             Err.Raise vbObjectError + 210, , "必須の支払金額・源泉税・社会保険料が読み取れていません。"
         End If
     Next key
+    Set checkedAmounts = CreateObject("Scripting.Dictionary")
     For Each key In fields.Keys
         If key <> "STATUS" And key <> "YEAR" And key <> "WARNINGS" And _
            key <> "MUNI_CLASS" And key <> "MUNI_NAME_HEX" And _
            key <> "AUTO_STATUS" And key <> "AUTO_SCOPE" And _
            key <> "AUTO_LIMIT" And key <> "AUTO_YEAR" And _
            key <> "AUTO_WARNINGS" Then
-            raw = CStr(fields(key))
-            If Len(raw) = 0 Or Not IsNumeric(raw) Then
-                Err.Raise vbObjectError + 211, , "取込金額が不正です。"
-            End If
-            value = CDbl(raw)
-            If value < 0 Or value > 1000000000000# Or value <> Fix(value) Then
-                Err.Raise vbObjectError + 212, , "金額は非負整数で指定してください。"
-            End If
             Select Case CStr(key)
                 Case "salary_gross", "income_tax_withheld", "social_insurance", _
                      "life_new", "life_old", "medical_care", "annuity_new", _
@@ -2012,7 +2022,7 @@ Public Sub ImportWithholding()
                      "under16_count", "special_relative_count", _
                      "special_relative_deduction_reference", _
                      "spouse_income_reference"
-                    ' Allowed amounts only; all other columns are rejected.
+                    checkedAmounts.Add CStr(key), CheckedSingleBridgeAmount(CStr(fields(key)))
                 Case Else
                     Err.Raise vbObjectError + 213, , "未承認の取込項目を検出しました。"
             End Select
@@ -2120,46 +2130,40 @@ Public Sub ImportWithholding()
     ' B4 selects the tax law; B11 identifies the imported source slip.
     ' Changing B4 here would destroy 2025->2026 projection intent.
     home.Range("B11").Value2 = year
-    For Each key In fields.Keys
-        If key <> "STATUS" And key <> "YEAR" And key <> "WARNINGS" And _
-           key <> "MUNI_CLASS" And key <> "MUNI_NAME_HEX" And _
-           key <> "AUTO_STATUS" And key <> "AUTO_SCOPE" And _
-           key <> "AUTO_LIMIT" And key <> "AUTO_YEAR" And _
-           key <> "AUTO_WARNINGS" Then
-            value = CDbl(fields(key))
-            Select Case CStr(key)
-                Case "salary_gross": home.Range("B12").Value2 = value
-                Case "income_tax_withheld": home.Range("B15").Value2 = value
-                Case "social_insurance": home.Range("B16").Value2 = value
-                Case "life_new": home.Range("B19").Value2 = value
-                Case "life_old": home.Range("B20").Value2 = value
-                Case "annuity_new": home.Range("B21").Value2 = value
-                Case "annuity_old": home.Range("B22").Value2 = value
-                Case "medical_care": home.Range("B23").Value2 = value
-                Case "earthquake_paid": home.Range("B24").Value2 = value
-                Case "salary_reference": extra.Range("B15").Value2 = value
-                Case "deductions_reference": extra.Range("B14").Value2 = value
-                Case "life_deduction_reference": extra.Range("B16").Value2 = value
-                Case "earthquake_deduction_reference": extra.Range("B17").Value2 = value
-                Case "mortgage_credit":
-                    extra.Range("B43").Value2 = value
-                    If Not isProjection Then home.Range("B33").Value2 = value
-                Case "mortgage_possible_credit":
-                    extra.Range("B44").Value2 = value
-                    If Not isProjection Then home.Range("B34").Value2 = value
-                Case "mortgage_occupancy_year":
-                    If Not isProjection Then home.Range("B35").Value2 = value
-                Case "mortgage_claim_count":
-                    If Not isProjection Then home.Range("B36").Value2 = value
-                Case "under16_count":
-                    home.Range("D23").Value2 = value
-                    If value > 0 Then home.Range("B25").Value2 = "あり"
-                Case "income_adjustment": extra.Range("B13").Value2 = value
-                Case "special_relative_count": extra.Range("B38").Value2 = value
-                Case "special_relative_deduction_reference": extra.Range("B39").Value2 = value
-                Case "spouse_income_reference": extra.Range("B40").Value2 = value
-            End Select
-        End If
+    For Each key In checkedAmounts.Keys
+        value = checkedAmounts(key)
+        Select Case CStr(key)
+            Case "salary_gross": home.Range("B12").Value2 = value
+            Case "income_tax_withheld": home.Range("B15").Value2 = value
+            Case "social_insurance": home.Range("B16").Value2 = value
+            Case "life_new": home.Range("B19").Value2 = value
+            Case "life_old": home.Range("B20").Value2 = value
+            Case "annuity_new": home.Range("B21").Value2 = value
+            Case "annuity_old": home.Range("B22").Value2 = value
+            Case "medical_care": home.Range("B23").Value2 = value
+            Case "earthquake_paid": home.Range("B24").Value2 = value
+            Case "salary_reference": extra.Range("B15").Value2 = value
+            Case "deductions_reference": extra.Range("B14").Value2 = value
+            Case "life_deduction_reference": extra.Range("B16").Value2 = value
+            Case "earthquake_deduction_reference": extra.Range("B17").Value2 = value
+            Case "mortgage_credit":
+                extra.Range("B43").Value2 = value
+                If Not isProjection Then home.Range("B33").Value2 = value
+            Case "mortgage_possible_credit":
+                extra.Range("B44").Value2 = value
+                If Not isProjection Then home.Range("B34").Value2 = value
+            Case "mortgage_occupancy_year":
+                If Not isProjection Then home.Range("B35").Value2 = value
+            Case "mortgage_claim_count":
+                If Not isProjection Then home.Range("B36").Value2 = value
+            Case "under16_count":
+                home.Range("D23").Value2 = value
+                If value > 0 Then home.Range("B25").Value2 = "あり"
+            Case "income_adjustment": extra.Range("B13").Value2 = value
+            Case "special_relative_count": extra.Range("B38").Value2 = value
+            Case "special_relative_deduction_reference": extra.Range("B39").Value2 = value
+            Case "spouse_income_reference": extra.Range("B40").Value2 = value
+        End Select
     Next key
     ' Housing credit is a routine on-sheet input, not an advanced-case switch.
     ' The sheet formula still blocks missing applied amounts or unsupported years.

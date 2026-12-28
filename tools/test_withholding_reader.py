@@ -1554,6 +1554,8 @@ def load_tests(loader, tests, pattern):
         tests.addTests(loader.loadTestsFromTestCase(TerminalSingleSpread))
         from test_vba_single_import_limit_preflight import Tests as SingleImportLimitPreflightTests
         tests.addTests(loader.loadTestsFromTestCase(SingleImportLimitPreflightTests))
+        from test_vba_single_amount_bridge import AmountBridgeTests
+        tests.addTests(loader.loadTestsFromTestCase(AmountBridgeTests))
         from test_vba_single_warning_bridge import WarningBridgeTests
         tests.addTests(loader.loadTestsFromTestCase(WarningBridgeTests))
     return tests

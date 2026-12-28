@@ -1,0 +1,42 @@
+{
+  "status": "completed",
+  "conclusion": "failure",
+  "run": "52227972081",
+  "attempt": 1,
+  "job": "161510680704",
+  "head": "cd5ca7b2304ad670efef64f84a5b3523abf502fc",
+  "event": "workflow_dispatch",
+  "runner": "PC1-Furusato-Excel",
+  "started_utc": "2026-12-28T04:58:14Z",
+  "completed_utc": "2026-12-28T05:37:08Z",
+  "step7": {
+    "state": "PASS",
+    "source_only_excel_fixtures": 52
+  },
+  "step12": "PASS sandbox VBAUpdater diagnostic",
+  "step14": {
+    "state": "PASS",
+    "observed_cases": 41,
+    "release": "HOLD"
+  },
+  "step16": {
+    "state": "FAIL",
+    "http": 403,
+    "configured_timeout_seconds": 600,
+    "wait_utc": "2026-12-28T05:20:26.8983412Z",
+    "return_utc": "2026-12-28T05:36:25.6328125Z",
+    "elapsed_seconds": 958.7344713,
+    "result": "PC1_OPERATOR_READY_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD"
+  },
+  "token_permissions_observed": [
+    "Contents:read",
+    "Issues:write",
+    "Metadata:read",
+    "PullRequests:read"
+  ],
+  "actual_dialog_visible": "UNCONFIRMED",
+  "actual_reader_exe_started": false,
+  "release": "HOLD",
+  "remaining_native_steps": "SKIPPED",
+  "source": "GitHub Actions direct job logs; sanitized summary, not independent source authentication of UI"
+}
