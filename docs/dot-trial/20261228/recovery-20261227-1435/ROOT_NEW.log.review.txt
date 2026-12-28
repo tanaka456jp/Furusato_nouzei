@@ -1,0 +1,7 @@
+test_malformed_optional_source_metadata_cannot_look_neutral (test_automatic_slip_reference.AutoReferenceTests.test_malformed_optional_source_metadata_cannot_look_neutral) ... ok
+test_malformed_editor_metadata_isolated_from_healthy_siblings (test_automatic_slip_reference.AutoReferenceTests.test_malformed_editor_metadata_isolated_from_healthy_siblings) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.221s
+
+OK
