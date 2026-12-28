@@ -55,6 +55,37 @@ class StructuredAllowlist(unittest.TestCase):
                 self.assertEqual(report["status"],"REQUIRES_REVIEW")
                 self.assertIn("INVALID_MORTGAGE_OCCUPANCY_YEAR",report["warnings"])
 
+    def test_structured_text_year_requires_four_printed_digits(self):
+        valid=("2025","2026","２０２５","２０２６","２0２６"," 2026 ")
+        invalid=("+2026","02_026","2_026","02026","202_6","20_26","2__026",
+                 "٢٠٢٦","२०२६","𝟚𝟘𝟚𝟞","²⁰²⁶","2026.0","2e3","2026\x00",
+                 "2026\n2025","", "２０２６年", "2026-01-01",
+                 *(c+"2026"+c for c in "\x1c\x1d\x1e\x1f"))
+        for fmt in ("csv","tsv"):
+            for raw_year in (*valid,*invalid,"2027"):
+                with self.subTest(fmt=fmt,year=raw_year):
+                    with TemporaryDirectory() as tmp:
+                        p=Path(tmp)/("slip."+fmt)
+                        with p.open("w",encoding="utf-8",newline="") as stream:
+                            csv.writer(stream,delimiter="\t" if fmt=="tsv" else ",").writerows(
+                                [("field","value"),("year",raw_year),*BASIC.items()])
+                        before=p.read_bytes()
+                        report=extract(p)
+                        bridge=Path(tmp)/"bridge.tsv";write_bridge(report,bridge)
+                        self.assertEqual(p.read_bytes(),before)
+                        self.assertEqual(report["fields"],BASIC)
+                        b=bridge.read_text(encoding="utf-8")
+                        if raw_year in valid:
+                            self.assertEqual(report["status"],"READY_FOR_EXCEL_CROSSCHECK")
+                            self.assertIn(report["year"],(2025,2026))
+                            self.assertIn(f'YEAR\t{report["year"]}',b)
+                        else:
+                            self.assertEqual(report["status"],"REQUIRES_REVIEW")
+                            self.assertIn("YEAR_NOT_APPROVED",report["warnings"])
+                            self.assertEqual(report["year"],2027 if raw_year=="2027" else None)
+                            self.assertNotIn("YEAR\t2026",b)
+                            self.assertNotIn("YEAR\t2025",b)
+
     def test_unrecognized_identifier_not_in_bridge(self):
         for fmt in ("json","csv","tsv"):
             with self.subTest(fmt=fmt):

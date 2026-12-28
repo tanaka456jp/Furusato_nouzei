@@ -1,0 +1,58 @@
+--- a/tools/verify_excel.ps1
++++ b/tools/verify_excel.ps1
+@@ -36,2 +36,7 @@
+-$passed = $false
+-$splitCases = @()
++$passed = $false
++$cleanupQuit = 'NOT_ATTEMPTED'
++$cleanupAppRelease = 'NOT_ATTEMPTED'
++$cleanupChildReleaseWarnings = 0
++$cleanupCloseWarnings = 0
++$savedCaseClosed = $false
++$splitCases = @()
+@@ -2837,2 +2842,3 @@
+-        $savedCase.Close($false)
+-    }
++        $savedCase.Close($false)
++        $savedCaseClosed = $true
++    }
+@@ -3012,2 +3018,10 @@
+-    if ($null -ne $savedCase) { try { $savedCase.Close($false) } catch {} }
+-    if ($null -ne $book) { try { $book.Close($false) } catch {} }
++    if ($null -ne $savedCase -and -not $savedCaseClosed) {
++        try { $savedCase.Close($false) } catch { $cleanupCloseWarnings++ }
++    }
++    if ($null -ne $book) {
++        try { $book.Close($false) } catch { $cleanupCloseWarnings++ }
++    }
++    # Buttons collections and their Items can alias. Drop all named references
++    # before the existing GC without disconnecting a shared RCW early.
++    $detailButton = $null; $ctl = $null; $control = $null
++    $projectionControls = $null; $controls = $null
+@@ -3027,1 +3041,1 @@
+-        } catch { Write-Warning 'QA_COM_CHILD_RELEASE_WARNING' }
++        } catch { $cleanupChildReleaseWarnings++; Write-Warning 'QA_COM_CHILD_RELEASE_WARNING' }
+@@ -3034,3 +3048,6 @@
+-        try { $excel.Quit() } catch { Write-Warning 'QA_EXCEL_QUIT_WARNING' }
+-        try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel) }
+-        catch { Write-Warning 'QA_EXCEL_RELEASE_WARNING' }
++        try { $excel.Quit(); $cleanupQuit = 'CALL_RETURNED' }
++        catch { $cleanupQuit = 'CALL_FAILED'; Write-Warning 'QA_EXCEL_QUIT_WARNING' }
++        try {
++            [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($excel)
++            $cleanupAppRelease = 'CALL_RETURNED'
++        } catch { $cleanupAppRelease = 'CALL_FAILED'; Write-Warning 'QA_EXCEL_RELEASE_WARNING' }
+@@ -3062,2 +3079,11 @@
+-                schema = 'furusato-excel-source-only-acceptance/v1'
+-                verdict = if ($passed) { 'SOURCE_ONLY_PASS_RELEASE_HOLD' } else { 'SOURCE_ONLY_FAIL_RELEASE_HOLD' }
++                schema = 'furusato-excel-source-only-acceptance/v1'
++                # Method return is not evidence of process exit, ownership or machine idleness.
++                excel_cleanup = [ordered]@{
++                    quit = $cleanupQuit
++                    application_release = $cleanupAppRelease
++                    child_release_warnings = $cleanupChildReleaseWarnings
++                    workbook_close_warnings = $cleanupCloseWarnings
++                    process_exit = 'NOT_OBSERVED'
++                    remaining_process_owner = 'NOT_OBSERVED'
++                }
++                verdict = if ($passed) { 'SOURCE_ONLY_PASS_RELEASE_HOLD' } else { 'SOURCE_ONLY_FAIL_RELEASE_HOLD' }

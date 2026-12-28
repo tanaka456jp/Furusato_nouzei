@@ -1,0 +1,30 @@
+from importlib.machinery import SourceFileLoader
+from importlib.util import spec_from_loader,module_from_spec
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from itertools import product
+import csv, json
+import withholding_reader as new
+loader=SourceFileLoader("old_fixed","withholding_reader.py.base");spec=spec_from_loader(loader.name,loader);old=module_from_spec(spec);loader.exec_module(old)
+BASIC={"salary_gross":5000000,"income_tax_withheld":0,"social_insurance":700000}
+valid=["2025","2026","２０２５","２０２６","２0２６"," 2026 "]
+invalid=["+2026","02_026","2_026","02026","202_6","20_26","2__026","٢٠٢٦","२०२६","𝟚𝟘𝟚𝟞","²⁰²⁶","2026.0","2e3","2026\x00","2026\n2025","","２０２６年","2026-01-01"]+[c+"2026"+c for c in "\x1c\x1d\x1e\x1f"]
+false_before=0; held=0; normal=0
+with TemporaryDirectory() as d:
+    p=Path(d)/'slip.csv';b=Path(d)/'bridge.tsv'
+    for fmt,year in product(['csv','tsv'],valid+invalid+['2027']):
+        p=p.with_suffix('.'+fmt)
+        with p.open('w',encoding='utf-8',newline='') as out:
+            csv.writer(out,delimiter='\t' if fmt=='tsv' else ',').writerows([('field','value'),('year',year),*BASIC.items()])
+        before=p.read_bytes();o=old.extract(p);n=new.extract(p);new.write_bridge(n,b)
+        assert p.read_bytes()==before and n['fields']==o['fields']==BASIC
+        if year in valid:
+            assert n==o and n['status']=='READY_FOR_EXCEL_CROSSCHECK';normal+=1
+        else:
+            false_before+=o['status']=='READY_FOR_EXCEL_CROSSCHECK'
+            assert n['status']=='REQUIRES_REVIEW' and n['year'] == (2027 if year=='2027' else None)
+            assert b'YEAR\t2026' not in b.read_bytes() and b'YEAR\t2025' not in b.read_bytes();held+=1
+    for value in [2025,2026,2027,"2026",2026.0,True,None]:
+        p=p.with_suffix('.json');p.write_text(json.dumps({'schema':'furusato-withholding/v1','year':value,'fields':BASIC}))
+        assert old.extract(p)==new.extract(p)
+print(f'ACTUAL EXTRACT old/new CSV/TSV {normal+held}: {normal} normal unchanged, {held} HOLD, legacy false approvals {false_before}->0; JSON 7 unchanged.')

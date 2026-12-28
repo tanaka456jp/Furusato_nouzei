@@ -1341,8 +1341,17 @@ def extract(path,page_number=None,include_recipient_name=False):
             # Never silently select the last conflicting tax figure.
             raise ValueError("Duplicate structured field")
         raw={r["field"]:r["value"] for r in rows}
-        try: year=int(raw.get("year",""))
-        except ValueError: year=None
+        # Four printed year digits are required. Python int() accepts
+        # punctuation, separator underscores, other-script digits and
+        # leading zeros which would otherwise silently authorize a year.
+        # Standard Japanese fullwidth digits and surrounding whitespace
+        # remain supported; do not normalize arbitrary Unicode characters.
+        source_year=raw.get("year","")
+        raw_year=source_year.strip().translate(DIGITS)
+        # str.strip() removes four ASCII information separators that
+        # int() historically rejected. Never turn those into a valid year.
+        year=(int(raw_year) if not any(c in source_year for c in "\x1c\x1d\x1e\x1f")
+              and re.fullmatch(r"[0-9]{4}",raw_year) else None)
         # Give finish() explicit presence, even for an unparseable
         # recognized family field; the positive-G47 contract is checked there.
         allowed_fields = STRUCTURED_FIELDS | G47_FAMILY_FIELDS
