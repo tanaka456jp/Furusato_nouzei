@@ -229,6 +229,12 @@ def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
                 if one is not None and one[0] not in clean_warnings:
                     clean_warnings.extend(one)
         clean_warnings.append("INVALID_EDITOR_WARNING_METADATA")
+    # The automatic route can reject a printed G06 shortfall before its
+    # detailed deduction reconciliation. This is the same original-total
+    # contradiction: the editor does not expose G06 as an editable field.
+    # Bind the actual printed figure to the existing guard vocabulary.
+    if source_hold_reason == "SOURCE_DEDUCTIONS_INCONSISTENT":
+        source_hold_reason = "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
     tags = []
     if prior_tags is not None:
         # Previously captured provenance must be canonical, not just

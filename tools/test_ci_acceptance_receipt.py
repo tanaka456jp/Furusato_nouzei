@@ -1,6 +1,9 @@
 """Synthetic tests for the exact-head CI receipt, never actual taxpayer data."""
 import hashlib
+import io
 import json
+import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -8,7 +11,7 @@ import unittest
 import warnings
 from pathlib import Path
 from unittest.mock import patch
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_STORED, ZIP_DEFLATED, ZIP_BZIP2, ZIP_LZMA
 
 from record_ci_acceptance import JOBS, evaluate, digest_file
 
@@ -140,6 +143,104 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
         report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
         with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
             self.run_gate(report=report)
+
+    def test_review_members_are_regular_files_on_supported_zip_methods(self):
+        files = {"Furusato_nouzei.xlsm": BOOK, "FurusatoDocumentReader.exe": READER,
+                 "README.txt": README, "NOT_FOR_PUBLIC_RELEASE.txt": MARKER}
+        def make(target, mode, flags, method, dos=False):
+            with ZipFile(self.archive, "w") as zipped:
+                for name, raw in files.items():
+                    info = ZipInfo(name)
+                    info.create_system = 0 if dos else 3
+                    info.external_attr = ((mode | 0o644) << 16 if mode else 0) | flags if name == target else (stat.S_IFREG | 0o644) << 16
+                    info.compress_type = method if name == target else ZIP_DEFLATED
+                    zipped.writestr(info, raw)
+            return dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+        for target in files:
+            for mode, flags, method in (
+                    (stat.S_IFLNK, 0, ZIP_DEFLATED),
+                    (stat.S_IFIFO, 0, ZIP_DEFLATED),
+                    (stat.S_IFSOCK, 0, ZIP_DEFLATED),
+                    (stat.S_IFBLK, 0, ZIP_DEFLATED),
+                    (stat.S_IFCHR, 0, ZIP_DEFLATED),
+                    (stat.S_IFDIR, 0, ZIP_DEFLATED),
+                    (stat.S_IFREG, 0x400, ZIP_DEFLATED),
+                    (stat.S_IFREG, 0x10, ZIP_DEFLATED),
+                    (stat.S_IFREG, 0, ZIP_BZIP2),
+                    (stat.S_IFREG, 0, ZIP_LZMA)):
+                with self.subTest(target=target, mode=mode, flags=flags, method=method):
+                    report = make(target, mode, flags, method)
+                    before = self.archive.read_bytes()
+                    with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
+                        self.run_gate(report=report)
+                    self.assertEqual(self.archive.read_bytes(), before)
+            for method in (ZIP_STORED, ZIP_DEFLATED):
+                for mode, flags, dos in ((stat.S_IFREG, 0, False), (0, 0x20, True), (0, 0x01, True)):
+                    with self.subTest(target=target, method=method, mode=mode, dos=dos):
+                        report = make(target, mode, flags, method, dos)
+                        self.assertEqual(self.run_gate(report=report)["release_decision"], "HOLD")
+
+    def test_member_nul_alias_is_not_a_regular_expected_name(self):
+        files = {"Furusato_nouzei.xlsm": BOOK, "FurusatoDocumentReader.exe": READER,
+                 "README.txt": README, "NOT_FOR_PUBLIC_RELEASE.txt": MARKER}
+        for target in files:
+            with self.subTest(target=target):
+                # Inject NUL in the real local and central names without
+                # changing sizes/offsets. ZipFile truncates its public filename.
+                with ZipFile(self.archive, "w", ZIP_STORED) as zipped:
+                    for name, raw in files.items():
+                        zipped.writestr(name+"~alias" if name==target else name, raw)
+                original = self.archive.read_bytes()
+                needle = (target+"~alias").encode("ascii")
+                self.assertEqual(original.count(needle), 2)
+                altered = original.replace(needle, target.encode("ascii")+b"\x00alias")
+                self.archive.write_bytes(altered)
+                with ZipFile(self.archive) as zipped:
+                    item = zipped.getinfo(target)
+                    self.assertEqual(item.filename, target)
+                    self.assertNotEqual(item.orig_filename, target)
+                    self.assertEqual(zipped.read(item), files[target])
+                report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+                with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_MEMBERS_INVALID"):
+                    self.run_gate(report=report)
+                self.assertEqual(self.archive.read_bytes(), altered)
+
+    def test_local_header_disagrees_with_central_directory(self):
+        original = self.archive.read_bytes()
+        with ZipFile(self.archive) as zipped:
+            entries = [(item.filename, item.header_offset) for item in zipped.infolist()]
+        for name, offset in entries:
+            for field, code, position, value in (
+                    ("encryption", "<H", 6, 1), ("method", "<H", 8, ZIP_STORED),
+                    ("CRC", "<I", 14, 1), ("compressed-size", "<I", 18, 1),
+                    ("file-size", "<I", 22, 1)):
+                with self.subTest(member=name, field=field):
+                    altered = bytearray(original)
+                    struct.pack_into(code, altered, offset+position, value)
+                    self.archive.write_bytes(altered)
+                    report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+                    with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_LOCAL_HEADER_MISMATCH"):
+                        self.run_gate(report=report)
+                    self.assertEqual(self.archive.read_bytes(), bytes(altered))
+
+    def test_valid_streaming_zip_data_descriptor_is_not_rejected(self):
+        class NoSeek(io.BytesIO):
+            def seek(self, *_args):
+                raise OSError("stream has no seek")
+        data = NoSeek()
+        with ZipFile(data, "w", ZIP_DEFLATED) as zipped:
+            for name, raw in (("Furusato_nouzei.xlsm", BOOK),
+                              ("FurusatoDocumentReader.exe", READER),
+                              ("README.txt", README),
+                              ("NOT_FOR_PUBLIC_RELEASE.txt", MARKER)):
+                zipped.writestr(name, raw)
+        payload = data.getvalue()
+        self.archive.write_bytes(payload)
+        with ZipFile(self.archive) as zipped:
+            self.assertTrue(all(item.flag_bits & 8 for item in zipped.infolist()))
+        report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+        self.assertEqual(self.run_gate(report=report)["release_decision"], "HOLD")
+        self.assertEqual(self.archive.read_bytes(), payload)
 
     def invoke_cli(self, output, excel_status="success", review_text=None):
         review = self.archive.with_suffix(".json")

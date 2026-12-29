@@ -8,9 +8,11 @@ import argparse
 import hashlib
 import json
 import re
+import stat
+import struct
 from tempfile import TemporaryFile
 from pathlib import Path
-from zipfile import BadZipFile, ZipFile
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 JOBS = ("static", "windows_compat", "excel", "document_reader")
 MEMBERS = (
@@ -38,6 +40,41 @@ def digest_member(zipped, name):
         for chunk in iter(lambda: reader.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def regular_review_member(info):
+    # Review archives are file bundles, not links or special filesystem
+    # objects. A matching content hash alone says nothing about extraction
+    # semantics on another machine. Keep DOS/unspecified regular metadata.
+    kind = stat.S_IFMT((info.external_attr >> 16) & 0xffff)
+    return (not info.is_dir() and not info.flag_bits & 1
+            and not info.external_attr & 0x0410
+            and kind in (0, stat.S_IFREG)
+            and info.orig_filename == info.filename
+            and info.compress_type in (ZIP_STORED, ZIP_DEFLATED))
+
+
+def local_header_matches(snapshot, info):
+    # ZipFile's normal reader uses central metadata for decompression. Do
+    # not validate a bundle whose local header tells another extractor a
+    # different method, flags, CRC or declared byte count. The normal
+    # seekable ZIP producer does not need ZIP64 sentinels at these limits.
+    snapshot.seek(info.header_offset)
+    header = snapshot.read(30)
+    if len(header) != 30:
+        return False
+    signature, _, flags, method, _, _, crc, packed, size, _, _ = struct.unpack(
+        "<4s5H3I2H", header)
+    if (signature != b"PK\x03\x04" or flags != info.flag_bits
+            or method != info.compress_type):
+        return False
+    expected = (info.CRC, info.compress_size, info.file_size)
+    actual = (crc, packed, size)
+    if flags & 0x8:
+        # A streaming writer can leave these three fields zero when the
+        # actual CRC and sizes are written in the data descriptor.
+        return all(value in (0, target) for value, target in zip(actual, expected))
+    return actual == expected
 
 
 def evaluate(head_sha, run_id, jobs, review, archive):
@@ -91,10 +128,12 @@ def evaluate(head_sha, run_id, jobs, review, archive):
                 info = zipped.infolist()
                 if (len(info) != len(MEMBERS)
                         or set(item.filename for item in info) != set(MEMBERS)
-                        or any(item.is_dir() or item.file_size > 120_000_000
+                        or any(not regular_review_member(item) or item.file_size > 120_000_000
                                for item in info)
                         or sum(item.file_size for item in info) > 150_000_000):
                     raise ValueError("REVIEW_ZIP_MEMBERS_INVALID")
+                if any(not local_header_matches(snapshot, item) for item in info):
+                    raise ValueError("REVIEW_ZIP_LOCAL_HEADER_MISMATCH")
                 if zipped.testzip() is not None:
                     raise ValueError("REVIEW_ZIP_CRC_FAILURE")
                 for member, expected in checksums.items():
