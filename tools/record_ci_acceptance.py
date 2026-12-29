@@ -69,15 +69,17 @@ def evaluate(head_sha, run_id, jobs, review, archive):
         raise ValueError("INVALID_REVIEW_ZIP_SIZE")
     # The outer digest and the member checks must describe the same bytes.
     # Bound the staged copy even if the file size changes while being read.
-    with TemporaryFile() as snapshot, path.open("rb") as original:
+    with TemporaryFile() as snapshot:
         digest = hashlib.sha256()
         copied = 0
-        for chunk in iter(lambda: original.read(1024 * 1024), b""):
-            copied += len(chunk)
-            if copied > ARCHIVE_LIMIT:
-                raise ValueError("INVALID_REVIEW_ZIP_SIZE")
-            digest.update(chunk)
-            snapshot.write(chunk)
+        # Close the original before inspecting the sealed snapshot (Windows sharing).
+        with path.open("rb") as original:
+            for chunk in iter(lambda: original.read(1024 * 1024), b""):
+                copied += len(chunk)
+                if copied > ARCHIVE_LIMIT:
+                    raise ValueError("INVALID_REVIEW_ZIP_SIZE")
+                digest.update(chunk)
+                snapshot.write(chunk)
         if not copied:
             raise ValueError("INVALID_REVIEW_ZIP_SIZE")
         actual_zip = digest.hexdigest()
