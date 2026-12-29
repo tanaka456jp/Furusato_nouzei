@@ -54,7 +54,7 @@ def regular_review_member(info):
             and info.compress_type in (ZIP_STORED, ZIP_DEFLATED))
 
 
-def local_header_matches(snapshot, info):
+def local_header_matches(snapshot, info, next_offset):
     # ZipFile's normal reader uses central metadata for decompression. Do
     # not validate a bundle whose local header tells another extractor a
     # different method, flags, CRC or declared byte count. The normal
@@ -63,7 +63,7 @@ def local_header_matches(snapshot, info):
     header = snapshot.read(30)
     if len(header) != 30:
         return False
-    signature, _, flags, method, _, _, crc, packed, size, _, _ = struct.unpack(
+    signature, _, flags, method, _, _, crc, packed, size, name_len, extra_len = struct.unpack(
         "<4s5H3I2H", header)
     if (signature != b"PK\x03\x04" or flags != info.flag_bits
             or method != info.compress_type):
@@ -73,7 +73,25 @@ def local_header_matches(snapshot, info):
     if flags & 0x8:
         # A streaming writer can leave these three fields zero when the
         # actual CRC and sizes are written in the data descriptor.
-        return all(value in (0, target) for value, target in zip(actual, expected))
+        if not all(value in (0, target) for value, target in zip(actual, expected)):
+            return False
+        # The descriptor is a second integrity statement, not a substitute
+        # for central-directory checks. Its location follows the exact local
+        # filename/extra lengths and the central compressed length. Review
+        # bundles use ordinary 32-bit ZIP descriptors (signed or unsigned),
+        # with no inter-member padding. Validate the entire descriptor, even
+        # though Python's member reader verifies CRC from central metadata.
+        descriptor_start = info.header_offset + 30 + name_len + extra_len + info.compress_size
+        length = next_offset - descriptor_start
+        if length not in (12,16):
+            return False
+        snapshot.seek(descriptor_start)
+        descriptor = snapshot.read(length)
+        if length == 16:
+            if descriptor[:4] != b"PK\x07\x08":
+                return False
+            descriptor = descriptor[4:]
+        return len(descriptor) == 12 and struct.unpack("<III", descriptor) == expected
     return actual == expected
 
 
@@ -132,7 +150,11 @@ def evaluate(head_sha, run_id, jobs, review, archive):
                                for item in info)
                         or sum(item.file_size for item in info) > 150_000_000):
                     raise ValueError("REVIEW_ZIP_MEMBERS_INVALID")
-                if any(not local_header_matches(snapshot, item) for item in info):
+                offsets = sorted(item.header_offset for item in info)
+                if len(set(offsets)) != len(offsets):
+                    raise ValueError("REVIEW_ZIP_LOCAL_HEADER_MISMATCH")
+                next_offsets = dict(zip(offsets, offsets[1:] + [zipped.start_dir]))
+                if any(not local_header_matches(snapshot, item, next_offsets[item.header_offset]) for item in info):
                     raise ValueError("REVIEW_ZIP_LOCAL_HEADER_MISMATCH")
                 if zipped.testzip() is not None:
                     raise ValueError("REVIEW_ZIP_CRC_FAILURE")

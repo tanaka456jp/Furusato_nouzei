@@ -242,6 +242,82 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
         self.assertEqual(self.run_gate(report=report)["release_decision"], "HOLD")
         self.assertEqual(self.archive.read_bytes(), payload)
 
+    def test_descriptor_fields_are_checked_for_all_members(self):
+        class NoSeek(io.BytesIO):
+            def seek(self, *_args):
+                raise OSError("stream has no seek")
+        files = (("Furusato_nouzei.xlsm", BOOK),
+                 ("FurusatoDocumentReader.exe", READER),
+                 ("README.txt", README),
+                 ("NOT_FOR_PUBLIC_RELEASE.txt", MARKER))
+        for method in (ZIP_STORED, ZIP_DEFLATED):
+            stream = NoSeek()
+            with ZipFile(stream, "w", method) as zipped:
+                for name, raw in files:
+                    zipped.writestr(name, raw)
+            original = stream.getvalue()
+            self.archive.write_bytes(original)
+            with ZipFile(self.archive) as zipped:
+                entries = list(zipped.infolist())
+                cd = zipped.start_dir
+            self.assertEqual(self.run_gate(report=dict(self.report,
+                ready_to_use_review_sha256=digest_file(self.archive)))["release_decision"], "HOLD")
+            positions = []
+            for item in entries:
+                nlen, elen = struct.unpack_from("<HH", original, item.header_offset+26)
+                descriptor = item.header_offset+30+nlen+elen+item.compress_size
+                positions.append(descriptor)
+                self.assertEqual(original[descriptor:descriptor+4], b"PK\x07\x08")
+                for field, offset in (("signature", 0), ("CRC", 4), ("packed-size", 8), ("size", 12)):
+                    with self.subTest(name=item.filename, method=method, field=field):
+                        altered = bytearray(original)
+                        altered[descriptor+offset] ^= 1
+                        self.archive.write_bytes(altered)
+                        # Verify that central metadata alone still authenticates
+                        # content, hence this really is a descriptor-only fault.
+                        with ZipFile(self.archive) as zipped:
+                            self.assertIsNone(zipped.testzip())
+                        report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+                        with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_LOCAL_HEADER_MISMATCH"):
+                            self.run_gate(report=report)
+                        self.assertEqual(self.archive.read_bytes(), bytes(altered))
+
+            # A ZIP descriptor signature is optional. Produce a valid unsigned
+            # archive by removing each signature and updating central offsets.
+            unsigned = bytearray(original)
+            for pos in sorted(positions, reverse=True):
+                del unsigned[pos:pos+4]
+            new_cd = cd-4*len(positions)
+            pos = new_cd
+            for item in entries:
+                self.assertEqual(unsigned[pos:pos+4], b"PK\x01\x02")
+                shift = 4*sum(p < item.header_offset for p in positions)
+                struct.pack_into("<I", unsigned, pos+42, item.header_offset-shift)
+                nlen, elen, clen = struct.unpack_from("<HHH", unsigned, pos+28)
+                pos += 46+nlen+elen+clen
+            self.assertEqual(unsigned[pos:pos+4], b"PK\x05\x06")
+            struct.pack_into("<I", unsigned, pos+16, new_cd)
+            self.archive.write_bytes(unsigned)
+            with ZipFile(self.archive) as zipped:
+                self.assertIsNone(zipped.testzip())
+                unsigned_entries = list(zipped.infolist())
+            result = self.run_gate(report=dict(self.report, ready_to_use_review_sha256=digest_file(self.archive)))
+            self.assertEqual(result["release_decision"], "HOLD")
+            for item in unsigned_entries:
+                nlen, elen = struct.unpack_from("<HH", unsigned, item.header_offset+26)
+                descriptor = item.header_offset+30+nlen+elen+item.compress_size
+                for offset in (0,4,8):
+                    with self.subTest(name=item.filename, method=method, unsigned_offset=offset):
+                        altered = bytearray(unsigned)
+                        altered[descriptor+offset] ^= 1
+                        self.archive.write_bytes(altered)
+                        with ZipFile(self.archive) as zipped:
+                            self.assertIsNone(zipped.testzip())
+                        report = dict(self.report, ready_to_use_review_sha256=digest_file(self.archive))
+                        with self.assertRaisesRegex(ValueError, "REVIEW_ZIP_LOCAL_HEADER_MISMATCH"):
+                            self.run_gate(report=report)
+                        self.assertEqual(self.archive.read_bytes(), bytes(altered))
+
     def invoke_cli(self, output, excel_status="success", review_text=None):
         review = self.archive.with_suffix(".json")
         review.write_text(json.dumps(self.report) if review_text is None else review_text,
