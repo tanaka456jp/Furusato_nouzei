@@ -37,8 +37,8 @@ REGIONS = {
     "spouse_income_reference": (222, 322, 270, 330),
     "old_long_premium_reference": (363, 305, 409, 314),
 }
-REQUIRED = ("salary_gross", "salary_reference", "deductions_reference",
-            "income_tax_withheld", "basic_reference")
+_SALARY_TOTALS = ("salary_gross", "salary_reference", "deductions_reference")
+REQUIRED = (*_SALARY_TOTALS, "income_tax_withheld", "basic_reference")
 
 
 def compact(value):
@@ -464,9 +464,11 @@ def _name_ink_ok(tp, cells, outside, rect, height, raw):
 
 
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
-           g47_run_marks=None, amount_paint_check=None, name_paint_check=None):
+           g47_run_marks=None, amount_paint_check=None, name_paint_check=None, salary_slot=None):
     import pypdfium2.raw as raw
-    keep_runs = g46_run_marks is not None or g47_run_marks is not None
+    salary_run = ([] if salary_slot is not None and
+                  callable(getattr(raw, "FPDFText_GetTextObject", None)) else None)
+    keep_runs = salary_run is not None or g46_run_marks is not None or g47_run_marks is not None
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
     fallback_ink = {} if amount_paint_check is not None and not callable(
         getattr(raw, "FPDFText_GetTextObject", None)) else None
@@ -481,6 +483,7 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
     if not 0 <= count <= 100_000:
         raise ValueError("PDF_TEXT_OUTSIDE_SUPPORTED_RANGE")
     result = []
+    layout_cells = {}
     pending_space = False
     generated_run_blanks = 0
     for index in range(count):
@@ -515,6 +518,18 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
         pending_space = False
         item = ((left+right)/2, center_y, char, left, right)
         result.append(item)
+        if (salary_slot is not None and salary_slot[0] <= item[0] < salary_slot[1]
+                and REGIONS["salary_gross"][1] <= center_y < REGIONS["salary_gross"][3]
+                and char in _G46_RUN_SYMBOLS):
+            # Ink edges of e.g. a narrow '1' leave side bearings. Ask PDFium
+            # for this actual glyph's font-layout cell; do not invent a font
+            # size or interpret an unrelated column's width as spacing.
+            try:
+                xl, _, xr, _ = text_page.get_charbox(index, loose=True)
+                if math.isfinite(xl) and math.isfinite(xr) and xl <= item[0] < xr:
+                    layout_cells[id(item)] = (xl, xr)
+            except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+                pass  # Unknown layout cannot justify separating an unexplained neighbor.
         if name_paint_check is not None:
             rect, cells, outside = name_paint_check
             inside_x = rect[0] <= item[0] < rect[2]
@@ -559,24 +574,52 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
                         and REGIONS["basic_reference"][1] <= center_y < REGIONS["basic_reference"][3])
         marked_adjustment = (g47_run_marks is not None and char in _G47_RUN_SYMBOLS
                              and REGIONS["income_adjustment"][1] <= center_y < REGIONS["income_adjustment"][3])
-        if marked_basic or marked_adjustment:
+        marked_salary = (salary_run is not None and salary_slot[0] <= item[0] < salary_slot[1]
+                         and char in _G46_RUN_SYMBOLS
+                         and REGIONS["salary_gross"][1] <= center_y < REGIONS["salary_gross"][3])
+        if marked_basic or marked_adjustment or marked_salary:
             # The optional native page handle is borrowed. Keep only an
             # in-call identity and never return it as source evidence.
             ident = cast(get_text_object(text_page, index), c_void_p).value if get_text_object else None
             marking = (index - generated_run_blanks, item, ident)
+            if marked_salary:
+                salary_run.append(marking)
             if marked_basic:
                 g46_run_marks.append(marking)
             if marked_adjustment:
                 g47_run_marks.append(marking)
-    if native_ink:
+    if native_ink or fallback_ink:
         fields, failed = amount_paint_check
-        # Two shifted digits from the SAME text object can both be credited
-        # for one visible numeral by a per-owner knockout. Preserve the
-        # ordinary G08 reading, but never concatenate strongly overlapping
-        # digits, including duplicated zeroes in one source TJ sequence.
+        # A per-owner knockout can credit the same visible numeral twice.
+        # For G04/G05/G06 also require separate digits in the fallback path.
+        # Preserve the established native-owner G08 check unchanged.
+        salary_owners = _salary_column_owners(result, salary_run, fields) if salary_run else ()
+        g06 = next((box for k,*box in fields if k == "deductions_reference"), None)
+        payroll = {k: box for k,*box in fields if k in (*_SALARY_TOTALS, "income_tax_withheld")}
+        split = _salary_split_fragments(result, payroll, salary_slot, layout_cells) if salary_slot else set()
         for key, *box in fields:
-            if key == "income_tax_withheld" and overlapping_amount_digits(result, 0, box):
+            if key in failed:
+                continue
+            if key in split:
                 failed.add(key)
+            elif key in _SALARY_TOTALS:
+                ink = region_glyphs(result, 0, box)
+                if (overlapping_amount_digits(result, 0, box)
+                        or (salary_run and (
+                            _amount_cuts_connected_glyph(result, 0, box, ink, outside_only=True)
+                            or _amount_run_crosses_edge(salary_run, 0, box, salary_columns=salary_owners)))):
+                    # Never crop a printed amount to the in-cell suffix/prefix.
+                    # Nor borrow an outside digit or infer a replacement.
+                    failed.add(key)
+            elif key == "income_tax_withheld" and native_ink:
+                # G06 shares this edge with G08. On a proven same-owner
+                # crossing, do not expose the displaced digit in the tax field,
+                # even though that recipient is already held for the G06 read.
+                if (overlapping_amount_digits(result, 0, box) or
+                        (salary_run and g06 and _amount_run_crosses_edge(
+                            salary_run, 0, box, salary_columns=salary_owners, only_neighbor=g06))):
+                    failed.add(key)
+    if native_ink:
         for key, cell in native_ink.items():
             if key in failed:
                 continue
@@ -594,7 +637,7 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
     if fallback_ink:
         boxes, failed = amount_paint_check
         for key, left_x, _, right_x, _ in boxes:
-            if key in fallback_ink and not _plain_amount_without_char_owner(
+            if key in fallback_ink and key not in failed and not _plain_amount_without_char_owner(
                     text_page, fallback_ink[key], left_x, right_x, raw):
                 failed.add(key)
     return result
@@ -1543,7 +1586,7 @@ def _g47_edge_has_non_digit_ink(items, shift, box):
                for g in items)
 
 
-def _amount_cuts_connected_glyph(items, shift, box, ink):
+def _amount_cuts_connected_glyph(items, shift, box, ink, *, outside_only=False):
     # region_glyphs assigns ownership by center. A numeric run clipped
     # across a vertical cell edge must not silently lose a digit or sign.
     # This is a veto only: no outside glyph supplies either amount.
@@ -1555,6 +1598,7 @@ def _amount_cuts_connected_glyph(items, shift, box, ink):
     tolerance = 0.05
     for g in items:
         if (not top <= g[1] < bottom
+                or (outside_only and edges[0] <= g[0] < edges[1])
                 or (g[2] not in _G46_EDGE_DIGITS and g[2] not in _G46_EDGE_SIGNS)
                 or not any(g[3] + tolerance < x < g[4] - tolerance for x in edges)):
             continue
@@ -1567,7 +1611,80 @@ def _amount_cuts_connected_glyph(items, shift, box, ink):
     return False
 
 
-def _amount_run_crosses_edge(marks, shift, box):
+def _salary_split_fragments(items, columns, slot, layout_cells):
+    """Veto a physically continuous fragment even across separate PDF objects.
+
+    Legal adjacent columns may be closely set. If both sides have an entire
+    coherent number inside their respective recognized rectangles, proximity
+    alone cannot combine or veto them. Never borrow an external digit.
+    """
+    def close(a, b):
+        if b[3] - a[4] <= 4:
+            return True
+        ac, bc = layout_cells.get(id(a)), layout_cells.get(id(b))
+        if ac is None or bc is None:
+            return True  # No advance evidence for separating this adjacent numeric fragment.
+        # If the whitespace between the two *layout* cells cannot hold
+        # even one of these actual glyph advances, refuse to infer that a
+        # separately drawn, unexplained digit is a different amount.
+        return bc[0] - ac[1] < min(ac[1] - ac[0], bc[1] - bc[0])
+
+    profile = {}
+    for key,box in columns.items():
+        field = region_glyphs(items, 0, box)
+        profile[key] = (field, len(field) <= 16 and g26_strict_amount(field) is not None)
+    bad = set()
+    for key, box in columns.items():
+        field, complete = profile[key]
+        if not field:
+            continue
+        for left, inner in ((True,field[0]), (False,field[-1])):
+            if inner[2] not in _G46_EDGE_DIGITS:
+                continue
+            # G08 changes only if its shared left edge with G06 is involved.
+            if key == "income_tax_withheld" and not left:
+                continue
+            edge = box[0] if left else box[2]
+            exterior = (g for g in items if slot[0] <= g[0] < slot[1]
+                        and box[1] <= g[1] < box[3] and abs(g[1]-inner[1]) <= 3.5
+                        and ((g[0] < edge) if left else (g[0] >= edge)))
+            near = (max if left else min)(exterior, key=lambda g:g[0], default=None)
+            if (near is None or near[2] not in _G46_RUN_SYMBOLS
+                    or not (close(near, inner) if left else close(inner, near))):
+                continue
+            other = next((k for k,rect in columns.items() if rect[0] <= near[0] < rect[2]), None)
+            if key == "income_tax_withheld" and other != "deductions_reference":
+                continue
+            if other is not None and complete and profile[other][1]:
+                continue
+            bad.add(key)
+    return bad
+
+
+def _salary_column_owners(items, marks, fields):
+    # For widely separated values in one native TJ, excuse the transition
+    # only if the outside component accounts for its own complete recognized
+    # column (not a fragment mixed into another owner's amount).
+    columns = []
+    for key, *box in fields:
+        if key not in (*_SALARY_TOTALS, "income_tax_withheld"):
+            continue
+        lo, top, hi, bottom = box
+        owned = [(idx, identity) for idx,g,identity in marks
+                 if lo <= g[0] < hi and top <= g[1] < bottom]
+        if not 1 <= len(owned) <= 16:
+            continue
+        identity = owned[0][1]
+        if (identity is None or any(obj != identity for _,obj in owned)
+                or any(b[0] != a[0]+1 for a,b in zip(owned, owned[1:]))):
+            continue
+        ink = region_glyphs(items, 0, box)
+        if len(ink) == len(owned) and g26_strict_amount(ink) is not None:
+            columns.append((lo, hi, identity))
+    return columns
+
+
+def _amount_run_crosses_edge(marks, shift, box, *, salary_columns=None, only_neighbor=None):
     left, _, right, _ = box
     lo, hi = shift + left, shift + right
     for (a_index, a, a_object), (b_index, b, b_object) in zip(marks, marks[1:]):
@@ -1578,9 +1695,21 @@ def _amount_run_crosses_edge(marks, shift, box):
         a_inside, b_inside = lo <= a[0] < hi, lo <= b[0] < hi
         if a_inside == b_inside:
             continue
+        if only_neighbor is not None:
+            other = b if a_inside else a
+            if (a_object is None or a_object != b_object
+                    or not only_neighbor[0] <= other[0] < only_neighbor[2]):
+                continue
         if a_object is not None and b_object is not None:
             if a_object != b_object:
                 continue
+            if salary_columns is not None and b[3]-a[4] > 4:
+                # Both fields must be wholly accounted for by this owner.
+                # Otherwise the other column can accumulate a spilled digit
+                # followed by a different object's real value.
+                if all(any(x0 <= item[0] < x1 and identity == a_object
+                           for x0,x1,identity in salary_columns) for item in (a,b)):
+                    continue
             # Genuine adjacent glyphs of one source object cross this
             # cell edge even when an unprinted TJ move makes a wide gap.
         elif b[3] - a[4] > 4:
@@ -1962,14 +2091,15 @@ def extract(page, text_page, shift):
     remark_spaces = []
     g46_run_marks, g47_run_marks, nonpainting = [], [], set()
     paint_boxes = tuple((key, shift + x, y, shift + right, bottom)
-                        for key in ("income_tax_withheld", "basic_reference", "income_adjustment")
+                        for key in (*_SALARY_TOTALS, "income_tax_withheld", "basic_reference", "income_adjustment")
                         for x, y, right, bottom in (REGIONS[key],))
     name_rect = (shift + _NAME_RECT[0], _NAME_RECT[1], shift + _NAME_RECT[2], _NAME_RECT[3])
     name_cells, name_outside = [], []
     items = glyphs(text_page, height, remark_spaces=remark_spaces,
                    g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks,
                    amount_paint_check=(paint_boxes, nonpainting),
-                   name_paint_check=(name_rect, name_cells, name_outside))
+                   name_paint_check=(name_rect, name_cells, name_outside),
+                   salary_slot=((0, width/2) if shift < width/4 else (width/2, width)))
     year, fields, name, flags = extract_regions(
         items, shift, digit_spaces=remark_spaces,
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
