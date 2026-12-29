@@ -505,12 +505,17 @@ End Sub
 Public Function ExportAllBatchReferencePDFsToFolder( _
         ByVal parentFolder As String) As Long
     Dim fso As Object, batch As Worksheet, report As Worksheet
-    Dim staging As String, outputFolder As String, candidate As String
+    Dim staging As String, outputFolder As String
     Dim rowNo As Long, page As Long, count As Long, serial As Long
     Dim pdfPath As String, stem As String, problem As String
     Dim seenPages As Object, hadBlank As Boolean
+    Dim ownedFiles As Collection, ownedPath As Variant, stageFolder As Object
+    Dim reportTouched As Boolean
     On Error GoTo Failed
     Set fso = CreateObject("Scripting.FileSystemObject")
+    If Len(Trim$(parentFolder)) = 0 Then _
+        Err.Raise vbObjectError + 393, , "保存先フォルダがありません。"
+    parentFolder = fso.GetAbsolutePathName(parentFolder)
     If Not fso.FolderExists(parentFolder) Then _
         Err.Raise vbObjectError + 393, , "保存先フォルダがありません。"
     If Not BatchOverviewHasRecords() Then _
@@ -520,10 +525,8 @@ Public Function ExportAllBatchReferencePDFsToFolder( _
     stem = "Furusato_自動試算根拠_未確定_" & Format$(Now, "yyyymmdd_hhnnss")
     For serial = 1 To 1000
         outputFolder = fso.BuildPath(parentFolder, stem & "_" & CStr(serial))
-        staging = fso.BuildPath(parentFolder, "._furusato_stage_" & _
-                  Format$(Now, "yyyymmdd_hhnnss") & "_" & CStr(serial))
         If Not fso.FolderExists(outputFolder) And _
-           Not fso.FolderExists(staging) Then Exit For
+           Not fso.FileExists(outputFolder) Then Exit For
     Next serial
     If serial > 1000 Then Err.Raise vbObjectError + 395, , "出力先の確保に失敗しました。"
     ' Validate entire source first: no partially published report folders.
@@ -556,12 +559,19 @@ Public Function ExportAllBatchReferencePDFsToFolder( _
     Next rowNo
     If count < 1 Or count > 100 Then _
         Err.Raise vbObjectError + 398, , "出力人数が上限外です。"
-    fso.CreateFolder staging
+    ' Claim a fresh directory only after validating all source rows.
+    ' A failed claim leaves staging empty; cleanup must never delete a peer.
+    Set ownedFiles = New Collection
+    staging = ClaimExportStage(fso, parentFolder)
+    reportTouched = True
     report.Visible = xlSheetVisible
     For page = 1 To count
         PopulateBatchReferenceSheet page, batch, report
         pdfPath = fso.BuildPath(staging, _
             "源泉票_ページ" & Format$(CLng(batch.Cells(page + 5, 2).Value2), "000") & "_試算根拠_未確定.pdf")
+        If fso.FileExists(pdfPath) Or fso.FolderExists(pdfPath) Then _
+            Err.Raise vbObjectError + 399, , "一時出力先が別の処理で使用されています。"
+        ownedFiles.Add pdfPath
         report.ExportAsFixedFormat Type:=xlTypePDF, Filename:=pdfPath
         If Not fso.FileExists(pdfPath) Then _
             Err.Raise vbObjectError + 399, , "PDFの生成を確認できません。"
@@ -574,20 +584,43 @@ Public Function ExportAllBatchReferencePDFsToFolder( _
     report.Range("B3:B19").ClearContents
     report.Range("B20:D23").ClearContents
     report.Visible = xlSheetVeryHidden
-    fso.MoveFolder staging, outputFolder
+    reportTouched = False
+    ' Do not publish an unknown file or subdirectory merely because every
+    ' expected PDF exists. Recheck the complete stage before same-volume rename.
+    Set stageFolder = fso.GetFolder(staging)
+    If stageFolder.Files.Count <> count Or stageFolder.SubFolders.Count <> 0 Then _
+        Err.Raise vbObjectError + 400, , "一時出力に未確認のファイルがあります。"
+    For Each ownedPath In ownedFiles
+        If Not fso.FileExists(CStr(ownedPath)) Then _
+            Err.Raise vbObjectError + 399, , "PDFの生成を確認できません。"
+        If fso.GetFile(CStr(ownedPath)).Size < 500 Then _
+            Err.Raise vbObjectError + 400, , "PDFのファイルサイズが不正です。"
+    Next ownedPath
+    Set stageFolder = Nothing
+    If fso.FileExists(outputFolder) Or fso.FolderExists(outputFolder) Then _
+        Err.Raise vbObjectError + 395, , "同名の出力先があります。"
+    Name staging As outputFolder
+    staging = vbNullString
     ExportAllBatchReferencePDFsToFolder = count
     Exit Function
 Failed:
     problem = Err.Description
     On Error Resume Next
-    If Not report Is Nothing Then
+    If reportTouched And Not report Is Nothing Then
         report.Range("B3:B19").ClearContents
         report.Range("B20:D23").ClearContents
         report.Visible = xlSheetVeryHidden
     End If
-    If Not fso Is Nothing Then
-        If Len(staging) > 0 And fso.FolderExists(staging) Then _
-            fso.DeleteFolder staging, True
+    Set stageFolder = Nothing
+    If Not fso Is Nothing And Len(staging) > 0 Then
+        If Not ownedFiles Is Nothing Then
+            For Each ownedPath In ownedFiles
+                If fso.FileExists(CStr(ownedPath)) Then _
+                    fso.DeleteFile CStr(ownedPath), False
+            Next ownedPath
+        End If
+        ' Never recurse, even in a stage acquired by this operation.
+        RmDir staging
     End If
     On Error GoTo 0
     Err.Raise vbObjectError + 401, _
@@ -603,7 +636,7 @@ Public Sub ExportAllBatchReferencePDFs()
     folder = CStr(picker.SelectedItems(1))
     count = ExportAllBatchReferencePDFsToFolder(folder)
     MsgBox CStr(count) & "人分の未確定試算根拠PDFを出力しました。" & _
-        vbCrLf & "各ファイルは原票のページ番号で区別します。", _
+        vbCrLf & "各ファイルは原票の読取順の番号で区別します。", _
         vbInformation, "自動試算根拠PDF"
     Exit Sub
 Failed:

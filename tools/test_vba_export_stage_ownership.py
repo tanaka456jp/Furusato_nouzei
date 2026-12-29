@@ -150,5 +150,135 @@ class StageContract(unittest.TestCase):
             self.assertEqual((same / "result").read_bytes(), (b"A", b"B")[winners.index(True)])
 
 
+class BatchStageContract(unittest.TestCase):
+    def test_batch_source_claims_stage_and_never_recursively_deletes(self):
+        body = proc("ExportAllBatchReferencePDFsToFolder")
+        self.assertLess(body.index("If Len(Trim$(parentFolder)) = 0"), body.index("GetAbsolutePathName(parentFolder)"))
+        self.assertLess(body.index("If count < 1 Or count > 100"), body.index("staging = ClaimExportStage"))
+        self.assertLess(body.index("If fso.FileExists(pdfPath) Or fso.FolderExists(pdfPath)"),
+                        body.index("ownedFiles.Add pdfPath"))
+        self.assertLess(body.index("ownedFiles.Add pdfPath"), body.index("report.ExportAsFixedFormat"))
+        self.assertIn("stageFolder.Files.Count <> count Or stageFolder.SubFolders.Count <> 0", body)
+        self.assertIn("Name staging As outputFolder\n    staging = vbNullString", body)
+        self.assertIn("For Each ownedPath In ownedFiles", body)
+        self.assertNotIn("DeleteFolder", body)
+        self.assertNotIn("MoveFolder", body)
+        self.assertIn("If reportTouched And Not report Is Nothing Then", body)
+
+    def _model(self, base, event):
+        stage = None
+        claimed = []
+        proposed = base / "new_stage"
+        dest = base / "target"
+        try:
+            if dest.exists():
+                return "HOLD"
+            proposed.mkdir()
+            stage = proposed
+            for person in range(1, 4):
+                leaf = stage / f"p{person}.pdf"
+                if event == "peer_leaf" and person == 2:
+                    leaf.write_bytes(b"peer")
+                if leaf.exists():
+                    return "HOLD"
+                claimed.append(leaf)
+                leaf.write_bytes(b"x" * (100 if event == "partial" and person == 2 else 600))
+                if leaf.stat().st_size < 500:
+                    return "HOLD"
+            if event == "unknown_file":
+                (stage / "unrecognised").write_bytes(b"peer")
+            if event == "unknown_dir":
+                (stage / "unrecognised").mkdir()
+                (stage / "unrecognised/inner").write_bytes(b"peer")
+            if event == "missing":
+                claimed[1].unlink()
+            if event == "short":
+                claimed[1].write_bytes(b"small")
+            if set(stage.iterdir()) != set(claimed):
+                return "HOLD"
+            if any(not p.is_file() or p.stat().st_size < 500 for p in claimed):
+                return "HOLD"
+            if event == "destination_race":
+                dest.mkdir()
+                (dest / "peer").write_bytes(b"peer")
+            # POSIX analogue: check before rename; actual Windows Name
+            # semantics must be tested separately. Do not emulate hostile races.
+            if dest.exists():
+                return "HOLD"
+            stage.rename(dest)
+            stage = None
+            return "published"
+        except FileExistsError:
+            return "HOLD"
+        finally:
+            if stage is not None:
+                for leaf in claimed:
+                    if leaf.is_file():
+                        leaf.unlink()
+                try:
+                    stage.rmdir()
+                except OSError:
+                    pass
+
+    def test_batch_normal_and_failure_preserve_unowned_entries(self):
+        for event in ("normal", "stage_peer", "stage_file", "destination_peer", "peer_leaf",
+                      "partial", "unknown_file", "unknown_dir", "missing", "short", "destination_race"):
+            with self.subTest(event=event), TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                stage = base / "new_stage"
+                dest = base / "target"
+                if event == "stage_peer":
+                    stage.mkdir()
+                    (stage / "peer").write_bytes(b"peer")
+                elif event == "stage_file":
+                    stage.write_bytes(b"peer")
+                elif event == "destination_peer":
+                    dest.mkdir()
+                    (dest / "peer").write_bytes(b"peer")
+                result = self._model(base, event)
+                self.assertEqual(result == "published", event == "normal")
+                if event == "normal":
+                    self.assertEqual(sorted(x.name for x in dest.iterdir()), ["p1.pdf", "p2.pdf", "p3.pdf"])
+                    self.assertFalse(stage.exists())
+                elif event == "stage_peer":
+                    self.assertEqual((stage / "peer").read_bytes(), b"peer")
+                elif event == "stage_file":
+                    self.assertEqual(stage.read_bytes(), b"peer")
+                elif event == "peer_leaf":
+                    self.assertEqual((stage / "p2.pdf").read_bytes(), b"peer")
+                    self.assertFalse((stage / "p1.pdf").exists())
+                elif event == "unknown_file":
+                    self.assertEqual((stage / "unrecognised").read_bytes(), b"peer")
+                    self.assertEqual(len(list(stage.iterdir())), 1)
+                elif event == "unknown_dir":
+                    self.assertEqual((stage / "unrecognised/inner").read_bytes(), b"peer")
+                    self.assertEqual(len(list(stage.iterdir())), 1)
+                elif event in ("destination_peer", "destination_race"):
+                    self.assertEqual((dest / "peer").read_bytes(), b"peer")
+                    self.assertFalse(stage.exists())
+                else:
+                    self.assertFalse(stage.exists())
+                    self.assertFalse(dest.exists())
+
+    def test_old_exhaustion_would_delete_last_peer_stage(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for n in range(1, 1001):
+                stage = root / f"old_stage_{n}"
+                stage.mkdir()
+                (stage / "peer").write_bytes(str(n).encode())
+            # The old Failed path recursively deleted the last probed
+            # directory even though no stage was acquired.
+            from shutil import rmtree
+            last = root / "old_stage_1000"
+            rmtree(last)
+            self.assertFalse(last.exists())
+            last.mkdir()
+            (last / "peer").write_bytes(b"1000")
+            self.assertEqual(self._model(root, "normal"), "published")
+            self.assertTrue(all((root / f"old_stage_{n}/peer").read_bytes() == str(n).encode()
+                                for n in range(1, 1001)))
+
+
 if __name__ == "__main__":
     unittest.main()
