@@ -984,7 +984,7 @@ def _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused, nativ
 
 
 def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_rows=None,
-              count_word_indices=None):
+              count_word_indices=None, check_recipient=False):
     """Return word boxes in points from the page top for same-row matching."""
     from pypdfium2 import PdfiumError
     import pypdfium2.raw as pdfium
@@ -1020,7 +1020,8 @@ def pdf_words(text_page, page_top, *, unsafe_amount_words=None, native_g47_ink_r
         if (count_word_indices is not None and (word[4] in {"人", "ページ", "頁"}
                 or word[4].casefold() in {"page", "p."} or re.fullmatch(r"[GEN][0-9]{2}", word[4])
                 or _native_count(word[4]) is not None
-                or _PERSON_UNIT_COUNT.fullmatch(word[4]))):
+                or _PERSON_UNIT_COUNT.fullmatch(word[4])
+                or (check_recipient and word[1] < 230 and len(word[4]) <= 64))):
             count_word_indices[id(word)] = tuple(indices)
         letters.clear()
         boxes.clear()
@@ -1192,7 +1193,67 @@ def _single_native_g26_review(words, glyphs, page, height):
     return (G26_INCLUDED_UNVERIFIED, None) if witnesses else (None, None)
 
 
-def pdf_content(path, page_number, *, pdf_snapshot=None):
+def _native_e03_visible(text_page, required, word_indices):
+    """Veto an opt-in positive E03 assignment unless its cited print contributed ink.
+
+    Geometry, text and paint must refer to the same source glyphs. Only the
+    present page is used; render-mode, paint-order or a nearby dark pixel
+    alone cannot prove the named person. Never export this temporary index.
+    """
+    import pypdfium2.raw as raw
+    from two_up_withholding import (_actual_amount_ink, _amount_paint_owner,
+        _annotation_over_amounts, _plain_name_owner, _WitnessRestoreError)
+    if not 4 <= len(required) <= 11 or sum(len(w[4]) for w in required) > 72:
+        return False
+    try:
+        tp, page = text_page, text_page.page
+        # Page boxes supplied by pdf_words use top-left coordinates.
+        # Disallow overlapping annotations; no form actions are executed.
+        height = page.get_height()
+        if _annotation_over_amounts(page, height, [(str(i), *w[:4])
+                for i, w in enumerate(required)], raw):
+            return False
+        direct = callable(getattr(raw, "FPDFText_GetTextObject", None))
+        groups = []
+        for w in required:
+            indices = word_indices.get(id(w), ())
+            if (len(indices) != len(w[4]) or not indices or
+                    "".join(chr(raw.FPDFText_GetUnicode(tp, i)) for i in indices) != w[4]):
+                return False
+            cells = [(c, tp.get_charbox(i), _amount_paint_owner(tp, i, raw)
+                      if direct else None, None) for c, i in zip(w[4], indices)]
+            if any(not all(map(math.isfinite, b)) or not b[0] < b[2] or not b[1] < b[3]
+                   for _, b, _, _ in cells):
+                return False
+            if _unsafe_native_amount_glyphs(tp, indices):
+                return False
+            groups.append(cells)
+        fallbacks = [None] * len(groups)
+        if not direct:
+            # Genuine spaced family/given names may be separate parsed words
+            # from one whole text object. The old-PDFium fallback must match
+            # either every complete word owner or one complete name owner;
+            # it may not invent a binding to a substring or borrow nearby ink.
+            fallbacks = [_plain_name_owner(tp, cells, raw) for cells in groups]
+            if len(groups) > 4 and not all(fallbacks[3:]):
+                whole = _plain_name_owner(tp, [c for g in groups[3:] for c in g], raw)
+                if not whole:
+                    return False
+                fallbacks[3:] = [whole] * (len(groups)-3)
+        for cells, fallback in zip(groups, fallbacks):
+            for _, box, owner, _ in cells:
+                obj = owner if direct else fallback
+                if not obj or not _actual_amount_ink(page, obj, [box], raw,
+                        native_owner=True, single_e03=True):
+                    return False
+        return True
+    except _WitnessRestoreError:
+        raise  # Discard the in-memory page rather than emit a partial assignment.
+    except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+        return False
+
+
+def pdf_content(path, page_number, *, pdf_snapshot=None, check_recipient=False):
     if pdf_snapshot is not None and pdf_snapshot.path != Path(path):
         raise ValueError("PDF snapshot source mismatch")
     with open_pdf(pdf_snapshot if pdf_snapshot is not None else path) as doc:
@@ -1233,7 +1294,7 @@ def pdf_content(path, page_number, *, pdf_snapshot=None):
                     words = pdf_words(text_page, page.get_bbox()[3],
                                       unsafe_amount_words=unsafe_amount_words,
                                       native_g47_ink_rows=native_g47_ink_rows,
-                                      count_word_indices=count_word_indices)
+                                      count_word_indices=count_word_indices, check_recipient=check_recipient)
                     if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
                         flags.append(G20_UNPARSED)
                     if TITLE in compact(text):
@@ -1261,8 +1322,16 @@ def pdf_content(path, page_number, *, pdf_snapshot=None):
                         if _has_unsafe_native_amount_word(words, unsafe_amount_words, tag, fused,
                                                          native_g47_ink_rows):
                             flags.append(flag)
+                    recipient = None
+                    if check_recipient:
+                        required = []
+                        candidate = from_e03(words, source_words=required)
+                        if candidate and _native_e03_visible(text_page, required, count_word_indices):
+                            recipient = candidate
+                        elif candidate:
+                            flags.append("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW")
                     return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT",
-                            flags, g26, native_g47_ink_rows)
+                            flags, g26, native_g47_ink_rows, recipient)
             finally:
                 text_page.close()
             scale = 2
@@ -1283,10 +1352,10 @@ def pdf_content(path, page_number, *, pdf_snapshot=None):
             page.close()
 
 
-def document_content(path,page_number=None, *, pdf_snapshot=None):
+def document_content(path,page_number=None, *, pdf_snapshot=None, check_recipient=False):
     suffix=path.suffix.lower()
     if suffix==".pdf":
-        return pdf_content(path, page_number, pdf_snapshot=pdf_snapshot)
+        return pdf_content(path, page_number, pdf_snapshot=pdf_snapshot, check_recipient=check_recipient)
     if suffix in {".png",".jpg",".jpeg",".webp",".tif",".tiff",".bmp",".heic",".heif"}:
         from PIL import Image
         if suffix in {".heic",".heif"}:
@@ -1459,7 +1528,8 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
                    else number(v)) for k,v in raw.items()
                 if k in allowed_fields}
         return finish(year,fields,"STRUCTURED_TEXT")
-    content = document_content(path, page_number=page_number, pdf_snapshot=pdf_snapshot)
+    content = document_content(path, page_number=page_number, pdf_snapshot=pdf_snapshot,
+                               check_recipient=include_recipient_name)
     if isinstance(content, dict):
         # Two-up layout: source fields never share a text stream or a row.
         year, fields = content["year"], content["fields"]
@@ -1617,7 +1687,7 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
         report["g26_review"] = g26_review
     # Only batch mode opts into E03; default JSON stays identifier-free.
     if include_recipient_name and mode in ("PDF_TEXT","PDF_PAGE_SELECTED"):
-        recipient = from_e03(words)
+        recipient = native_diagnostics[3] if len(native_diagnostics) > 3 else None
         if recipient:
             report["recipient_name_hex"] = encode_name(recipient)
     # Never send raw address or taxpayer identity to Excel or CI. Native PDF

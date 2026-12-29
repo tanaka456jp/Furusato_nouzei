@@ -78,12 +78,17 @@ class _WitnessRestoreError(ValueError):
     """Discard this in-memory page rather than reading from a failed knockout."""
 
 
-def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False):
+def _actual_amount_ink(page, owner, boxes, raw, *, native_owner=False, single_e03=False):
     """Bounded, same-page glyph contribution; never save the temporary PDF state."""
     from ctypes import byref, c_int
     scale = 4
     w, h = page.get_size()
-    if (not (abs(w-841.89) <= 2 and abs(h-595.28) <= 2) or page.get_rotation() != 0
+    # A single E03 may live on different size forms. Apply the reader's
+    # existing OCR page budget before even the small, higher-resolution crop.
+    size_ok = (all(math.isfinite(v) and 0 < v <= 10_000 for v in (w,h))
+               and math.ceil(w*2)*math.ceil(h*2) <= 20_000_000 if single_e03 else
+               abs(w-841.89) <= 2 and abs(h-595.28) <= 2)
+    if (not size_ok or page.get_rotation() != 0
             or any(abs(a-b) > .01 for a,b in zip(page.get_bbox(), (0,0,w,h)))):
         return False
     W, H = math.ceil(w*scale), math.ceil(h*scale)

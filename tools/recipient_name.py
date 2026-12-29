@@ -30,11 +30,11 @@ def validate_name(value):
     return value if all(allowed(ch) for ch in value) and any(
         ch.isalpha() for ch in value) else None
 
-def from_e03(words):
+def from_e03(words, *, source_words=None):
     # Distinguish the recipient's E03 from dependent's lower-down 氏名
     # and the employer representative's E05.
-    if not words or not any("支払を受ける者" in w[4] and w[1] < 190
-                            for w in words):
+    headings = [w for w in words or () if "支払を受ける者" in w[4] and w[1] < 190]
+    if not headings:
         return None
     marks = [w for w in words if w[4] == "E03" and 55 <= w[0] <= 160
              and 100 <= w[1] <= 220]
@@ -42,8 +42,9 @@ def from_e03(words):
         return None
     anchor = marks[0]
     cy = (anchor[1] + anchor[3]) / 2
-    if not any(w[4] == "氏名" and w[2] <= anchor[0]
-               and abs((w[1] + w[3]) / 2 - cy) <= 5 for w in words):
+    labels = [w for w in words if w[4] == "氏名" and w[2] <= anchor[0]
+              and abs((w[1] + w[3]) / 2 - cy) <= 5]
+    if not labels:
         return None
     row = sorted([w for w in words
                   if anchor[2] + 1 <= w[0] < min(320, anchor[2] + 230)
@@ -76,7 +77,10 @@ def from_e03(words):
             chars.append(" ")
         chars.append(w[4])
         right = max(right, w[2])
-    return validate_name("".join(chars))
+    result = validate_name("".join(chars))
+    if result and source_words is not None and len(headings) == len(labels) == 1:
+        source_words.extend([headings[0], labels[0], anchor, *row])
+    return result
 
 def encode(value):
     name = validate_name(value)
