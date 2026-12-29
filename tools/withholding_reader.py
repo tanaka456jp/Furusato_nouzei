@@ -1557,6 +1557,17 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
     adjustment = "income_adjustment"
     if native_pdf:
         labels, label_flags = extract_labelled(text, with_flags=True)
+        if from_codes:
+            # On a code-based single-slip PDF, an explicit labelled salary
+            # amount may disprove the coordinate reading, never supply it.
+            for salary_key in ("salary_gross", "salary_reference", "deductions_reference"):
+                conflicts = [f for f in label_flags
+                             if f in {f"CONFLICT_{salary_key}", f"INVALID_LABELLED_{salary_key}"}]
+                if salary_key in labels and labels[salary_key] != vals.get(salary_key):
+                    conflicts.append(f"CONFLICT_{salary_key}")
+                if conflicts:
+                    flags.extend(conflicts)
+                    vals.pop(salary_key, None)
         relevant = [flag for flag in label_flags
                     if flag in {f"CONFLICT_{adjustment}", f"INVALID_LABELLED_{adjustment}"}]
         if adjustment in labels and labels[adjustment] != vals.get(adjustment):
