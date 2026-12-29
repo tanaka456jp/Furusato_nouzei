@@ -123,7 +123,7 @@ def approved_head(expected_head):
     require(pr.get("state") == "open" and pr.get("head", {}).get("sha") == expected_head
             and pr["head"].get("ref") == BRANCH and
             (pr["head"].get("repo") or {}).get("full_name") == REPOSITORY,
-            "GITHUB_PR5_HEAD_CHANGED")
+            "GITHUB_PR9_HEAD_CHANGED")
 
 
 def pull_verified_candidate(run_id, head, out):

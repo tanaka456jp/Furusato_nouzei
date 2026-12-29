@@ -67,10 +67,10 @@ class ReleaseAutomationTest(unittest.TestCase):
             "event": "workflow_dispatch",
             "path": ".github/workflows/workbook.yml", "status": "completed", "conclusion": "success",
             "repository": {"full_name": REPOSITORY}, "head_repository": {"full_name": REPOSITORY},
-            "actor": {"type": "User", "login": "operator"},
-            "triggering_actor": {"type": "User", "login": "operator"},
-            "pull_requests": [{"number": 5,
-                               "head": {"ref": BRANCH, "repo": {"name": "Furusato_nouzei"}}}],
+            "actor": {"type": "User", "login": "tanaka456jp"},
+            "triggering_actor": {"type": "User", "login": "tanaka456jp"},
+            "pull_requests": [{"number": 9,
+                               "head": {"ref": BRANCH, "sha": HEAD, "repo": {"name": "Furusato_nouzei"}}}],
         }
         jobs = [
             {"name": name, "run_id": RUN_ID, "run_attempt": 1, "head_sha": HEAD, "conclusion": "success"}
@@ -87,6 +87,17 @@ class ReleaseAutomationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "MANUAL_OPERATOR_IDENTITY"):
             validate_github({**run, "actor": {"type": "Bot", "login": "bot"}},
                             jobs, HEAD, RUN_ID)
+        for field, value in (("number", 5), ("number", 10)):
+            wrong = copy.deepcopy(run)
+            wrong["pull_requests"][0][field] = value
+            with self.assertRaisesRegex(ValueError, "NOT_FROM_PR9"):
+                validate_github(wrong, jobs, HEAD, RUN_ID)
+        wrong = copy.deepcopy(run)
+        wrong["pull_requests"][0]["head"]["sha"] = "c" * 40
+        with self.assertRaisesRegex(ValueError, "NOT_FROM_PR9"):
+            validate_github(wrong, jobs, HEAD, RUN_ID)
+        with self.assertRaisesRegex(ValueError, "MANUAL_OPERATOR_IDENTITY"):
+            validate_github({**run, "triggering_actor": {"type": "User", "login": "other"}}, jobs, HEAD, RUN_ID)
         missing_gate = copy.deepcopy(jobs)
         gate = next(x for x in missing_gate if x["name"] == "excel")
         gate["steps"] = [s for s in gate["steps"]

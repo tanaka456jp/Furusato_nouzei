@@ -1273,19 +1273,31 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Download PC1 display acceptance
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository == 'tanaka456jp/Furusato_nouzei' &&
+          github.ref == 'refs/heads/feature/excel-simulation-ux-20261215' &&
+          github.actor == 'tanaka456jp'
         uses: actions/download-artifact@v4
         with:
           name: Furusato_nouzei_DISPLAY_REVIEW_${{ github.run_id }}-${{ github.run_attempt }}
           path: _release_display
       - name: Download PC1 Excel PDF export acceptance
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository == 'tanaka456jp/Furusato_nouzei' &&
+          github.ref == 'refs/heads/feature/excel-simulation-ux-20261215' &&
+          github.actor == 'tanaka456jp'
         uses: actions/download-artifact@v4
         with:
           name: Furusato_nouzei_PDF_LAYOUT_REVIEW_${{ github.run_id }}-${{ github.run_attempt }}
           path: _release_pdf
       - name: Assemble and verify scoped Excel release candidate
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository == 'tanaka456jp/Furusato_nouzei' &&
+          github.ref == 'refs/heads/feature/excel-simulation-ux-20261215' &&
+          github.actor == 'tanaka456jp'
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1299,13 +1311,21 @@ jobs:
           python tools/prepare_official_excel_release.py --automated --head "${{ github.event.pull_request.head.sha || github.sha }}" --run-id "$env:GITHUB_RUN_ID" --run-attempt "$env:GITHUB_RUN_ATTEMPT" --static "${{ needs.static.result }}" --windows-compat "${{ needs.windows_compat.result }}" --document-reader "${{ needs.document_reader.result }}" --excel "${{ needs.excel.result }}" --book $book[0].FullName --reader $reader[0].FullName --excel-dir $excel[0].DirectoryName --reader-report $readerReport[0].FullName --display-dir _release_display --pdf-dir _release_pdf --output excel_release_candidate
           if ($LASTEXITCODE -ne 0) { throw 'Automated Excel candidate gate refused the distribution' }
       - name: Verify the extracted release bundle on Windows
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository == 'tanaka456jp/Furusato_nouzei' &&
+          github.ref == 'refs/heads/feature/excel-simulation-ux-20261215' &&
+          github.actor == 'tanaka456jp'
         shell: powershell
         run: |
           python tools/smoke_excel_release.py excel_release_candidate
           if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows release bundle failed' }
       - name: Upload scoped release candidate and anonymous checksums
-        if: github.event.pull_request.number == 5
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository == 'tanaka456jp/Furusato_nouzei' &&
+          github.ref == 'refs/heads/feature/excel-simulation-ux-20261215' &&
+          github.actor == 'tanaka456jp'
         uses: actions/upload-artifact@v4
         with:
           name: Furusato_ReadyToUse_CANDIDATE_${{ github.run_id }}-${{ github.run_attempt }}
