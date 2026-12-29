@@ -1386,12 +1386,19 @@ def finish(year,fields,mode,warnings=None):
     if mode in ("STRUCTURED_JSON", "STRUCTURED_TEXT"):
         if type(adjustment) is int and adjustment > 0:
             allowed_fields |= G47_FAMILY_FIELDS
-        elif any(k in fields and (type(fields[k]) is not int or fields[k] != 0)
-                 for k in G47_FAMILY_FIELDS):
-            # The current non-positive-G47 bridge cannot interpret these
-            # explicit family facts. An invalid or nonzero field must never
-            # vanish and turn an unconfirmed case into an ordinary one.
-            warnings.append("INVALID_STRUCTURED_FIELD")
+        else:
+            # A zero under-23 declaration is not neutral when the same
+            # source reports under-16 dependents. Retain the conflict in
+            # the existing warning vocabulary; do not add unsupported
+            # numeric fields to the single-workbook import.
+            if (type(fields.get("under23_life_eligible_flag")) is int
+                    and fields["under23_life_eligible_flag"] == 0
+                    and type(fields.get("under16_count")) is int
+                    and fields["under16_count"] > 0):
+                warnings.append("CONFLICT_under23_life_eligible_flag")
+            if any(k in fields and (type(fields[k]) is not int or fields[k] != 0)
+                   for k in G47_FAMILY_FIELDS):
+                warnings.append("INVALID_STRUCTURED_FIELD")
     if any(k in allowed_fields and (type(v) is not int or not 0<=v<=10**12)
            for k,v in fields.items()):
         warnings.append("INVALID_STRUCTURED_FIELD")
