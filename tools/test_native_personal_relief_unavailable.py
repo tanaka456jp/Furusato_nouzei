@@ -146,22 +146,36 @@ def run_negative_controls():
                 t.assertEqual(row["STATUS"], "PROVISIONAL")
         cases += 1
 
-    for marked_side in (0, 1):
-        with fitz.open() as doc:
-            spread = doc.new_page(width=841.89, height=595.28)
-            for side, shift in enumerate((0, 418.1)):
-                fixture._grid(spread, shift, "合成甲" if side == 0 else "合成乙")
-                embedded_footer(spread, shift, 454)
-                if side == marked_side:
-                    put_form(spread, shift + 140, 492, 2, 90)
-            with fixture._contents(doc) as path:
-                t.assertEqual(pdf_page_count(path), 2)
-                chosen, neighbor = [extract(path, i + 1) for i in (marked_side, 1 - marked_side)]
-                rows = all_page_rows(path, target_year=2026)
-                ensure_hold(chosen, rows[marked_side])
-                t.assertNotIn(FLAG, neighbor["warnings"])
-                t.assertEqual(rows[1 - marked_side]["STATUS"], "PROVISIONAL")
-                cases += 1
+    # Without a host CJK font, the unembedded source names are independently
+    # untrustworthy. Keep that HOLD, and contrast with an embedded-name grid
+    # so the healthy neighbor test isolates the intended footer fault.
+    for embedded_grid in (False, True):
+        grid_fixture = fixture_mod.NativePersonalReliefMarks() if embedded_grid else fixture
+        grid_fixture.fitz = fitz
+        grid_fixture.pdfium = pypdfium2
+        for marked_side in (0, 1):
+            with fitz.open() as doc:
+                spread = doc.new_page(width=841.89, height=595.28)
+                for side, shift in enumerate((0, 418.1)):
+                    grid_fixture._grid(spread, shift, "合成甲" if side == 0 else "合成乙")
+                    embedded_footer(spread, shift, 454)
+                    if side == marked_side:
+                        put_form(spread, shift + 140, 492, 2, 90)
+                with grid_fixture._contents(doc) as path:
+                    t.assertEqual(pdf_page_count(path), 2)
+                    chosen, neighbor = [extract(path, i + 1) for i in (marked_side, 1 - marked_side)]
+                    rows = all_page_rows(path, target_year=2026)
+                    ensure_hold(chosen, rows[marked_side])
+                    t.assertNotIn(FLAG, neighbor["warnings"])
+                    if embedded_grid:
+                        t.assertNotIn("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW", neighbor["warnings"])
+                        t.assertEqual(rows[1 - marked_side]["STATUS"], "PROVISIONAL")
+                        t.assertEqual(rows[1 - marked_side]["REFERENCE_LIMIT"], 34000)
+                    else:
+                        t.assertIn("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW", neighbor["warnings"])
+                        t.assertEqual(rows[1 - marked_side]["STATUS"], "HOLD")
+                        t.assertEqual(rows[1 - marked_side]["REFERENCE_LIMIT"], "")
+                    cases += 1
 
     print(f"Native missing-font PDF contrasts passed: {cases}")
     return cases

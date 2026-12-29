@@ -105,7 +105,7 @@ def run_isolated():
         if result.testsRun != len(NEGATIVE_TESTS) or result.skipped or not result.wasSuccessful():
             return 1
         from test_native_personal_relief_unavailable import run_negative_controls
-        if run_negative_controls() != 62:
+        if run_negative_controls() != 64:
             return 1
         from test_native_form_frontiers import run_current_font_matrix
         if not run_current_font_matrix():

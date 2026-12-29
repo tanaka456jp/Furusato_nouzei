@@ -800,7 +800,17 @@ class WithholdingTest(unittest.TestCase):
                      '\n           key <> "AUTO_STATUS" And key <> "AUTO_SCOPE" And _'
                      '\n           key <> "AUTO_LIMIT" And key <> "AUTO_YEAR" And _'
                      '\n           key <> "AUTO_WARNINGS" Then')
-        self.assertEqual(code.count(safe_loop), 2)
+        self.assertEqual(code.count(safe_loop), 1)
+        # Checked amounts, not raw metadata, are the sole numeric apply source.
+        validation = code.split("Set checkedAmounts = CreateObject(\"Scripting.Dictionary\")", 1)[1].split("Next key", 1)[0]
+        self.assertIn("For Each key In fields.Keys", validation)
+        self.assertIn(safe_loop, validation)
+        self.assertIn("checkedAmounts.Add CStr(key), CheckedSingleBridgeAmount(CStr(fields(key)))", validation)
+        apply = code.split("For Each key In checkedAmounts.Keys", 1)[1].split("Next key", 1)[0]
+        self.assertIn("value = checkedAmounts(key)", apply)
+        self.assertNotIn("fields(", apply)
+        self.assertNotIn("CDbl(", apply)
+        self.assertNotIn("WARNINGS", apply)
         self.assertIn('extra.Range("B20").Value2 = status', code)
         self.assertIn('extra.Range("B32").Value2 = fields("WARNINGS")', code)
         self.assertIn('Case "spouse_income_reference": extra.Range("B40").Value2 = value', code)
