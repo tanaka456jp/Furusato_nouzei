@@ -334,8 +334,132 @@ def _annotation_over_amounts(page, height, fields, raw):
     return blocked
 
 
+_NAME_RECT = (252, 78, 405, 90)
+
+
+def _plain_name_owner(tp, cells, raw):
+    # Old PDFium: bind one complete ordinary native text object, not nearby ink.
+    from ctypes import byref, c_uint
+    boxes = [b for _, b, _, _ in cells]
+    extent = (min(b[0] for b in boxes), min(b[1] for b in boxes),
+              max(b[2] for b in boxes), max(b[3] for b in boxes))
+    ordered = "".join(c for c, *_ in sorted(cells, key=lambda v: v[1][0]))
+    if not 1 <= raw.FPDFPage_CountObjects(tp.page) <= 4096:
+        return None
+    owner = None
+    for obj in tp.page.get_objects(max_depth=1, textpage=tp):
+        if obj.type == raw.FPDF_PAGEOBJ_FORM:
+            return None
+        b = obj.get_bounds()
+        if not all(map(math.isfinite, b)) or b[0] > b[2] or b[1] > b[3]:
+            return None
+        if not _intersects(b, extent):
+            continue
+        if (owner is not None or obj.type != raw.FPDF_PAGEOBJ_TEXT
+                or any(abs(q-r) > .01 for q, r in zip(b, extent))
+                or not 2 < raw.FPDFTextObj_GetText(obj, tp, None, 0) <= 164
+                or obj.extract().replace(" ", "").replace("　", "") != ordered):
+            return None
+        clip = raw.FPDFPageObj_GetClipPath(obj)
+        rgba = [c_uint() for _ in range(4)]
+        if (raw.FPDFTextObj_GetTextRenderMode(obj) != raw.FPDF_TEXTRENDERMODE_FILL
+                or raw.FPDFPageObj_CountMarks(obj) or raw.FPDFPageObj_HasTransparency(obj)
+                or (clip and raw.FPDFClipPath_CountPaths(clip) >= 0)
+                or not raw.FPDFPageObj_GetFillColor(obj, *(byref(x) for x in rgba))
+                or [x.value for x in rgba] != [0, 0, 0, 255]):
+            return None
+        owner = obj
+    return owner
+
+
+def _name_has_outside_continuation(cells, outside, rect):
+    """Veto a truncated recipient, never append omitted glyphs.
+
+    Same-baseline characters of a selected source owner elsewhere in the
+    native row invalidate its completeness. Separate owners are ambiguous
+    at a horizontal edge only if adjacent. A nearby second baseline in
+    the name column is also ambiguous if it is part of that owner, or
+    aligned, ordinary-size ideographic text consistent with a wrapped name.
+    Small reading notes and the known small-print income labels are not
+    evidence of a second name. This does not certify arbitrary typography,
+    unknown scripts, or every possible multi-line name arrangement.
+    """
+    if len(outside) > 256:
+        return True
+    left = min(cells, key=lambda c: c[1][0])
+    right = max(cells, key=lambda c: c[1][2])
+    ids = {cast(c[2], c_void_p).value for c in cells if c[2]}
+    for char, box, owner, baseline in outside:
+        midpoint = (box[0]+box[2])/2
+        same_owner = owner and cast(owner, c_void_p).value in ids
+        if rect[0] <= midpoint < rect[2]:
+            # At most 18pt around the recognised name band is inspected.
+            # Direct ownership alone can establish that the field omitted
+            # part of its own source object. Across separate text objects
+            # use only a manifest second, comparable-sized ideograph row.
+            for cell in cells:
+                _, b, selected_owner, selected_baseline = cell
+                same_line_distance = (abs(baseline-selected_baseline) if baseline is not None else
+                                      abs((box[1]+box[3]-b[1]-b[3])/2))
+                if same_owner and selected_owner and (
+                        cast(owner, c_void_p).value == cast(selected_owner, c_void_p).value
+                        and same_line_distance <= 18):
+                    return True
+                h, inner_h = box[3]-box[1], b[3]-b[1]
+                x_overlap = min(box[2], b[2])-max(box[0], b[0])
+                y_gap = max(box[1], b[1])-min(box[3], b[3])
+                if (unicodedata.name(char, "").startswith("CJK UNIFIED IDEOGRAPH-")
+                        and 1 < same_line_distance <= 16
+                        and h >= 8 and .78*inner_h <= h <= 1.3*inner_h
+                        and x_overlap >= .5*min(box[2]-box[0], b[2]-b[0])
+                        and y_gap <= 6):
+                    return True
+            continue
+        anchor = left if midpoint < rect[0] else right
+        same_row = (abs(baseline-anchor[3]) <= 1 if baseline is not None else
+                    abs((box[1]+box[3]-anchor[1][1]-anchor[1][3])/2) <= 2)
+        if not same_row:
+            continue
+        if same_owner:
+            return True
+        gap = anchor[1][0]-box[2] if midpoint < rect[0] else box[0]-anchor[1][2]
+        if gap <= 4:
+            return True
+    return False
+
+def _name_ink_ok(tp, cells, outside, rect, height, raw):
+    # Only validate the logical slot currently being read. No text is filled,
+    # guessed, logged or reassigned from its neighbour. Reject ambiguous rows.
+    try:
+        if not 1 <= len(cells) <= 40 or any(c is None for c in cells):
+            return False
+        if _annotation_over_amounts(tp.page, height, [('recipient', *rect)], raw):
+            return False
+        if max(c[3] for c in cells) - min(c[3] for c in cells) > 1:
+            return False
+        boxes = sorted((c[1] for c in cells), key=lambda b: b[0])
+        if any(b[0] < rect[0] - .5 or b[2] > rect[2] + .5 for b in boxes):
+            return False
+        if any(min(a[2], b[2]) - b[0] >= .4 * min(a[2]-a[0], b[2]-b[0])
+               for a,b in zip(boxes, boxes[1:])):
+            return False
+        if _name_has_outside_continuation(cells, outside, rect):
+            return False
+        direct = callable(getattr(raw, 'FPDFText_GetTextObject', None))
+        fallback = None if direct else _plain_name_owner(tp, cells, raw)
+        for _, box, owner, _ in cells:
+            obj = owner if direct else fallback
+            if not obj or not _actual_amount_ink(tp.page, obj, [box], raw, native_owner=True):
+                return False
+        return True
+    except _WitnessRestoreError:
+        raise
+    except (AttributeError, ImportError, TypeError, ValueError, OSError, RuntimeError, OverflowError):
+        return False
+
+
 def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
-           g47_run_marks=None, amount_paint_check=None):
+           g47_run_marks=None, amount_paint_check=None, name_paint_check=None):
     import pypdfium2.raw as raw
     keep_runs = g46_run_marks is not None or g47_run_marks is not None
     get_text_object = getattr(raw, "FPDFText_GetTextObject", None) if keep_runs else None
@@ -386,6 +510,30 @@ def glyphs(text_page, height, *, remark_spaces=None, g46_run_marks=None,
         pending_space = False
         item = ((left+right)/2, center_y, char, left, right)
         result.append(item)
+        if name_paint_check is not None:
+            rect, cells, outside = name_paint_check
+            inside_x = rect[0] <= item[0] < rect[2]
+            inside = inside_x and rect[1] <= center_y < rect[3]
+            # Include a narrow band around the row for out-of-column ink,
+            # rather than demanding exact matching glyph heights.
+            edge = ((not inside_x and rect[1]-2 <= center_y < rect[3]+2)
+                    or (inside_x and not inside and rect[1]-18 <= center_y < rect[3]+18))
+            if (inside and len(cells) <= 40) or (edge and len(outside) <= 256):
+                from ctypes import byref, c_double
+                x_origin, y_origin = c_double(), c_double()
+                origin = (raw.FPDFText_GetCharOrigin(text_page, index, byref(x_origin), byref(y_origin))
+                          and math.isfinite(y_origin.value))
+                box = (left, bottom, right, top)
+                if inside:
+                    owner = _amount_paint_owner(text_page, index, raw)
+                    cells.append((char, box, owner, y_origin.value) if origin else None)
+                elif edge:
+                    get_owner = getattr(raw, 'FPDFText_GetTextObject', None)
+                    try:
+                        owner = get_owner(text_page, index) if callable(get_owner) else None
+                    except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+                        owner = None
+                    outside.append((char, box, owner, y_origin.value if origin else None))
         if amount_paint_check is not None:
             boxes, failed = amount_paint_check
             for key, left_x, top_y, right_x, bottom_y in boxes:
@@ -1483,7 +1631,7 @@ def extract_regions(items, shift, *, digit_spaces=(), g46_run_marks=(), g47_run_
             flags.append("INVALID_MULTIFORM_" + key)
             continue
         fields[key] = int(value.replace(",", ""))
-    name = region(items, shift, (252, 78, 405, 90), spaced=True)
+    name = region(items, shift, _NAME_RECT, spaced=True)
     title = region(items, shift, (80, 12, 350, 27))
     match = re.search(r"令和([0-9]{1,2})年分", title)
     year = 2018+int(match[1]) if match else None
@@ -1811,12 +1959,19 @@ def extract(page, text_page, shift):
     paint_boxes = tuple((key, shift + x, y, shift + right, bottom)
                         for key in ("income_tax_withheld", "basic_reference", "income_adjustment")
                         for x, y, right, bottom in (REGIONS[key],))
+    name_rect = (shift + _NAME_RECT[0], _NAME_RECT[1], shift + _NAME_RECT[2], _NAME_RECT[3])
+    name_cells, name_outside = [], []
     items = glyphs(text_page, height, remark_spaces=remark_spaces,
                    g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks,
-                   amount_paint_check=(paint_boxes, nonpainting))
+                   amount_paint_check=(paint_boxes, nonpainting),
+                   name_paint_check=(name_rect, name_cells, name_outside))
     year, fields, name, flags = extract_regions(
         items, shift, digit_spaces=remark_spaces,
         g46_run_marks=g46_run_marks, g47_run_marks=g47_run_marks)
+    if name:
+        import pypdfium2.raw as raw
+        if not _name_ink_ok(text_page, name_cells, name_outside, name_rect, height, raw):
+            name = ""  # The existing reader flags this person's unverified identity.
     for key in sorted(nonpainting):
         fields.pop(key, None)  # Never substitute zero.
         if "INVALID_MULTIFORM_" + key not in flags:
