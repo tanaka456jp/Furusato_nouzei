@@ -95,10 +95,24 @@ class CiAcceptanceReceiptTests(unittest.TestCase):
     def test_archive_snapshot_survives_source_becoming_unavailable_after_copy(self):
         # The inspected archive must be the same sealed snapshot already hashed.
         # Use only the temporary synthetic fixture.
+        source_handles = []
+        real_open = Path.open
+
+        def track_source(path, *args, **kwargs):
+            handle = real_open(path, *args, **kwargs)
+            if path == self.archive:
+                source_handles.append(handle)
+            return handle
+
         def open_after_source_removed(source):
+            # POSIX permits unlinking open files; assert the Windows contract everywhere.
+            self.assertEqual(len(source_handles), 1)
+            self.assertTrue(source_handles[0].closed, "source still open during ZIP inspection")
             self.archive.unlink()
             return ZipFile(source)
-        with patch("record_ci_acceptance.ZipFile", side_effect=open_after_source_removed):
+
+        with patch.object(Path, "open", new=track_source), \
+                patch("record_ci_acceptance.ZipFile", side_effect=open_after_source_removed):
             result = self.run_gate()
         self.assertFalse(self.archive.exists())
         self.assertEqual(result["review_zip_sha256"], self.report["ready_to_use_review_sha256"])
