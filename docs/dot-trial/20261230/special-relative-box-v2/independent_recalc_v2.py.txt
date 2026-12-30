@@ -1,0 +1,27 @@
+import csv,json,pathlib,subprocess,sys,tempfile
+ROOT=pathlib.Path(__file__).resolve().parent
+B=ROOT.parent/'furu-30-1335-batch-b'
+from independent_v2 import CASES
+source=json.loads((ROOT/'independent_v2.json').read_text())
+variants=('v2','formal-v2')
+outall={}
+with tempfile.TemporaryDirectory(dir=ROOT) as t:
+    temp=pathlib.Path(t)
+    for lane in variants:
+        tools=B/lane/'tools'
+        cols=json.loads(subprocess.run([sys.executable,'-B','-c','import json,batch_manual_edit as m; print(json.dumps(m.INPUT_COLUMNS))'],cwd=tools,check=True,capture_output=True,text=True).stdout)
+        src=temp/(lane+'.tsv')
+        with src.open('x',encoding='ascii',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=cols,extrasaction='ignore',delimiter='\t',lineterminator='\n'); w.writeheader();w.writerows(source[lane])
+        dst=temp/(lane+'-out.tsv')
+        p=subprocess.run([sys.executable,'-B',str(tools/'withholding_reader.py'),'--input',str(src),'--output',str(dst),'--batch-recalculate'],capture_output=True,text=True)
+        if p.returncode: raise ValueError((lane,p.stderr,p.stdout))
+        after=list(csv.DictReader(dst.open(encoding='utf-8-sig'),delimiter='\t'))
+        before=source[lane]
+        assert len(before)==len(after)==2*len(CASES)
+        outall[lane]=after
+        for k,(b,a) in enumerate(zip(before,after)):
+            if (b['STATUS'],b['REFERENCE_LIMIT'])!=(a['STATUS'],a['REFERENCE_LIMIT']):
+                print(lane,('G72','G74')[k//len(CASES)],CASES[k%len(CASES)],b['STATUS'],b['REFERENCE_LIMIT'],'=>',a['STATUS'],a['REFERENCE_LIMIT'])
+        print(lane,'rows',len(after),'status+limit unchanged',sum((a['STATUS'],a['REFERENCE_LIMIT'])==(b['STATUS'],b['REFERENCE_LIMIT']) for a,b in zip(after,before)),'HOLD->PROVISIONAL count',sum(a['STATUS']=='PROVISIONAL' and b['STATUS']=='HOLD' for a,b in zip(after,before)))
+(ROOT/'independent_recalc_v2.json').write_text(json.dumps(outall,ensure_ascii=False))

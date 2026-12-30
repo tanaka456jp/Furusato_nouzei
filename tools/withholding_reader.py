@@ -408,6 +408,69 @@ def _native_life_amount_veto(words, ink_rows, fields):
             yield field, flag
 
 
+def _plain_special_unit_zero_page(page, text_page, words):
+    # Only extend the existing admission grammar for a visibly printed zero.
+    # Do not render an arbitrary-sized page, admit annotations, or infer a
+    # positive deduction from a fused token. Never alter the evidence PDF.
+    if not any(w[4] in {"0人", "０人", "0円", "０円"} for w in words):
+        return False
+    from pypdfium2 import raw
+    from two_up_withholding import _plain_terminal_ink
+    width, height = page.get_size()
+    return (0 < width <= 1200 and 0 < height <= 1200
+            and raw.FPDFPage_GetAnnotCount(page) == 0
+            and _plain_terminal_ink(page, text_page))
+
+
+def _owns_joined_zero(code, words, anchors, unit):
+    # All bounded tokens, not just numeric-looking ones. Both glyphs must
+    # end inside the cell and the WHOLE pair must precede any next code.
+    entries = [w for w in words if _in_code_value_region(code, w, anchors)]
+    if len(entries) != 1 or entries[0][4] not in {"0" + unit, "０" + unit}:
+        return False
+    token = entries[0]
+    return (token[2] <= code[2] + _NATIVE_VALUE_SPAN
+            and not any(a is not code and (
+                (a[0] <= code[0] < a[2] or code[0] <= a[0] < code[2])
+                and max(a[1], code[1]) < min(a[3], code[3])
+                or _next_native_code_on_row(code, a) and a[0] < token[2])
+                for a in anchors))
+
+
+def _native_special_relative_veto(words, ink_rows, fields, *, plain_joined_zero=False):
+    """A malformed native G72/G74 cannot be treated as an absent deduction."""
+    groups = {}
+    for word in words:
+        hit = re.fullmatch(r"(G72|G74)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
+        if hit:
+            groups.setdefault(hit[1], []).append(word)
+    if not groups:
+        return
+    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                   strict_native_g20=True)
+    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
+    for tag, hits in groups.items():
+        field = CODE_MAP[tag]
+        # Use an existing fixed diagnostic that survives manual no-edit replay.
+        flag = "AMBIGUOUS_" + field
+        if len(hits) != 1 or hits[0][4] != tag:
+            yield field, flag
+            continue
+        unit = "人" if tag == "G72" else "円"
+        if (plain_joined_zero and field not in fields
+                and _owns_joined_zero(hits[0], words, anchors, unit)):
+            # Exact printed zero, not zero substituted for a blank value.
+            fields[field] = 0
+            continue
+        value, unreadable = _native_bounded_amount(hits[0], words, anchors,
+                                     unparsed=flag, unit=unit,
+                                     bare_unit_blank=True)
+        if unreadable or value != fields.get(field):
+            yield field, flag
+
+
 def _in_code_value_region(code, word, anchors):
     if not code[2]+1 <= word[0] <= code[2]+_NATIVE_VALUE_SPAN:
         return False
@@ -1331,7 +1394,8 @@ def pdf_content(path, page_number, *, pdf_snapshot=None, check_recipient=False):
                         elif candidate:
                             flags.append("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW")
                     return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT",
-                            flags, g26, native_g47_ink_rows, recipient)
+                            flags, g26, native_g47_ink_rows, recipient,
+                            _plain_special_unit_zero_page(page, text_page, words))
             finally:
                 text_page.close()
             scale = 2
@@ -1590,6 +1654,10 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
         vals.pop("under16_count", None)
     if native_pdf:
         for field, warning in _native_life_amount_veto(words, native_g47_ink_rows, vals):
+            flags.append(warning)
+            vals.pop(field, None)
+        for field, warning in _native_special_relative_veto(words, native_g47_ink_rows, vals,
+                plain_joined_zero=len(native_diagnostics) > 4 and native_diagnostics[4] is True):
             flags.append(warning)
             vals.pop(field, None)
     field = "social_insurance"

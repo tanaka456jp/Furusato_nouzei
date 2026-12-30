@@ -1,0 +1,99 @@
+import csv, hashlib, json, pathlib, subprocess, sys, tempfile
+import fitz
+ROOT=pathlib.Path(__file__).resolve().parent
+B=ROOT.parent/'furu-30-1335-batch-b'
+variants=('old','new','v2','formal-old','formal-new','formal-v2')
+CASES=['ordinary','empty','num0','positive','bad','suffix','minus','dot','two-numerals','exact-double',
+       'fused-short','alpha-name','E-before0','N-before0','L-before0','E-after0','N-after0','L-after0',
+       'G-before-positive','fused-unit','unit-only','hidden-question','hidden-zero','white-positive',
+       'covered-positive','G73-question','G73-positive','broken-tag','value-outside','vertical-outside','ordinary-final', 'ascii-joined', 'hidden-joined', 'white-joined', 'covered-joined',
+       'overprinted-joined','separate-unit','wrong-unit','positive-joined','neighbor-G-joined','neighbor-E-joined',
+       'neighbor-later-joined','neighbor-damaged-joined','joined-and-bad','duplicate-joined','span-cross-joined',
+       'annot-joined','stroked-joined','reversed-joined','stale-neighbor-joined']
+fixtures=(('G04','3200000'),('G05','2160000'),('G06','1350000'),('G08','41300'),('G26','310000'),('G46','1040000'))
+def generate(dst):
+    f=fitz.Font('japan').buffer
+    with fitz.open() as doc:
+        for tag in ['G72','G74']:
+            money=tag=='G74'
+            for c in CASES:
+                p=doc.new_page(width=595,height=842)
+                p.insert_font(fontname='jpfixture',fontbuffer=f)
+                def put(x,y,s,*,hide=False,white=False):
+                    p.insert_text((x,y),str(s),fontname=('jpfixture' if any(ord(ch)>127 for ch in str(s)) else 'helv'),fontsize=10,render_mode=3 if hide else 0,color=(1,1,1) if white else (0,0,0))
+                put(35,27,'令和８年分 給与所得の源泉徴収票')
+                for i,(k,v) in enumerate(fixtures):
+                    put(30,55+22*i,k);put(108,55+22*i,v)
+                if c.startswith('ordinary'): continue
+                label={'fused-short':tag+'X','alpha-name':tag+'Names','G73-question':'G73','G73-positive':'G73','broken-tag':tag[0:2]}.get(c,tag)
+                put(38,245,label)
+                if c=='broken-tag':put(59,245,tag[-1])
+                val='76500' if money else '2'
+                if c in ('bad','G73-question','broken-tag'):put(100,245,'?')
+                if c in ('num0','positive','suffix','minus','two-numerals','exact-double','fused-short','alpha-name','dot','G73-positive','hidden-question'):put(100,245,(val if c=='positive' else '1' if c=='G73-positive' else '0'))
+                if c=='suffix':put(150,245,'A')
+                if c=='dot':put(134,245,'.')
+                if c=='minus':put(80,245,'-')
+                if c=='two-numerals':put(137,245,'0')
+                if c=='exact-double':put(286,245,tag);put(333,245,'0')
+                if c[0] in 'ENL' and '-before' in c:put(74,245,c[0]+'05');put(125,245,'0')
+                if c[0] in 'ENL' and '-after' in c:put(72,245,'0');put(108,245,c[0]+'05');put(148,245,'3')
+                if c=='G-before-positive':put(74,245,'G61');put(125,245,'4')
+                if c=='fused-unit':put(105,245,'０'+('円' if money else '人'))
+                if c=='unit-only':put(105,245,'円' if money else '人')
+                if c=='hidden-question':put(141,245,'?',hide=True)
+                if c=='hidden-zero':put(105,245,'0',hide=True)
+                if c=='white-positive':put(105,245,val,white=True)
+                if c=='covered-positive':
+                    put(105,245,val)
+                    p.draw_rect(fitz.Rect(102,233,150,246),color=(1,1,1),fill=(1,1,1),overlay=True)
+                if c=='value-outside':put(238,245,'?')
+                if c=='vertical-outside':put(102,267,'?')
+                t='０'+('円' if money else '人'); w='０'+('人' if money else '円')
+                if c=='ascii-joined':put(105,245,'0'+('円' if money else '人'))
+                if c=='hidden-joined':put(105,245,t,hide=True)
+                if c=='white-joined':put(105,245,t,white=True)
+                if c=='covered-joined':
+                    put(105,245,t); p.draw_rect(fitz.Rect(102,233,132,247),color=(1,1,1),fill=(1,1,1),overlay=True)
+                if c=='overprinted-joined':put(105,245,t);put(105,245,'９')
+                if c=='separate-unit':put(105,245,'0');put(127,245,'円' if money else '人')
+                if c=='wrong-unit':put(105,245,w)
+                if c=='positive-joined':put(105,245,'１'+('円' if money else '人'))
+                if c=='neighbor-G-joined':put(74,245,'G61');put(125,245,t)
+                if c=='neighbor-E-joined':put(74,245,'E05');put(125,245,t)
+                if c=='neighbor-later-joined':put(90,245,t);put(128,245,'E05');put(160,245,'0')
+                if c=='neighbor-damaged-joined':put(74,245,'G61X');put(125,245,t)
+                if c=='joined-and-bad':put(105,245,t);put(142,245,'?')
+                if c=='duplicate-joined':put(105,245,t);put(142,245,t)
+                if c=='span-cross-joined':put(171,245,t)
+                if c=='annot-joined':
+                    put(105,245,t);a=p.add_rect_annot(fitz.Rect(102,233,132,247));a.set_colors(stroke=(1,1,1),fill=(1,1,1));a.update()
+                if c=='stroked-joined':
+                    put(105,245,t);p.draw_line(fitz.Point(101,241),fitz.Point(133,241),color=(0,0,0),width=.5)
+                if c=='reversed-joined':put(105,245,('円' if money else '人')+'０')
+                if c=='stale-neighbor-joined':put(78,234,'E05');put(105,245,t)
+
+        doc.save(dst,garbage=4,deflate=True)
+def read(lane,src,dst):
+    cli=B/lane/'tools'/'withholding_reader.py'
+    cmd=[sys.executable,str(cli),'--input',str(src),'--output',str(dst),'--batch-bridge','--batch-target-year','2026']
+    proc=subprocess.run(cmd,capture_output=True,text=True)
+    if proc.returncode:raise ValueError((lane,proc.stdout[-300:],proc.stderr[-300:]))
+    return list(csv.DictReader(dst.open(encoding='utf-8-sig'),delimiter='\t'))
+def main():
+    with tempfile.TemporaryDirectory() as d:
+        src=pathlib.Path(d)/'synthetic.pdf';generate(src); pre=hashlib.sha256(src.read_bytes()).hexdigest()
+        out={}
+        for lane in variants:
+            rows=read(lane,src,pathlib.Path(d)/(lane+'.tsv'))
+            assert len(rows)==len(CASES)*2
+            out[lane]=rows
+        assert pre==hashlib.sha256(src.read_bytes()).hexdigest()
+        (ROOT/'independent_v2.json').write_text(json.dumps(out,ensure_ascii=False))
+        for i in range(2*len(CASES)):
+            print(('G72','G74')[i//len(CASES)],CASES[i%len(CASES)],*[out[k][i]['STATUS']+':'+out[k][i]['REFERENCE_LIMIT'] for k in variants],*[out[k][i]['EDIT_WARNINGS'] for k in ('v2','formal-v2')])
+        for b,n in [('old','v2'),('new','v2'),('formal-old','formal-v2'),('formal-new','formal-v2')]:
+            eq=sum(x==y for x,y in zip(out[b],out[n]))
+            reject=sum(x['STATUS']=='PROVISIONAL' and y['STATUS']=='HOLD' for x,y in zip(out[b],out[n]))
+            print(b,n,'unchanged',eq,'newHolds',reject)
+if __name__=='__main__':main()

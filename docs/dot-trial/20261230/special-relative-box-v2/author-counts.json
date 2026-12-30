@@ -1,0 +1,647 @@
+{
+  "synthetic_pages": 56,
+  "sources_unchanged": true,
+  "actual_entry": "--batch-bridge and --batch-recalculate",
+  "comparison": {
+    "G72": {
+      "old -> v2": {
+        "import": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-near-column"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-near-column"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        }
+      },
+      "new -> v2": {
+        "import": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-near-column",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-near-column",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        }
+      },
+      "formal-old -> formal-v2": {
+        "import": {
+          "entire_row_unchanged": 9,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        }
+      },
+      "formal-new -> formal-v2": {
+        "import": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        }
+      }
+    },
+    "G74": {
+      "old -> v2": {
+        "import": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "fused"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "fused"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        }
+      },
+      "new -> v2": {
+        "import": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        }
+      },
+      "formal-old -> formal-v2": {
+        "import": {
+          "entire_row_unchanged": 9,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 10,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-half",
+              "joined-full",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive"
+            ],
+            "PROVISIONAL:34000 -> HOLD:": [
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ]
+          }
+        }
+      },
+      "formal-new -> formal-v2": {
+        "import": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        },
+        "recalculate": {
+          "entire_row_unchanged": 26,
+          "routes": {
+            "PROVISIONAL:34000 -> PROVISIONAL:34000": [
+              "missing",
+              "empty",
+              "unit-only",
+              "zero",
+              "zero-unit",
+              "neighbour",
+              "unrelated",
+              "joined-neighbour",
+              "joined-near-column"
+            ],
+            "HOLD: -> HOLD:": [
+              "positive",
+              "invalid",
+              "zero-trailing",
+              "minus-zero",
+              "duplicate",
+              "fused",
+              "joined-hidden",
+              "joined-white",
+              "joined-covered",
+              "joined-junk",
+              "joined-wrong-unit",
+              "joined-positive",
+              "joined-negative",
+              "joined-duplicate",
+              "joined-repeat0",
+              "joined-bleed",
+              "joined-with-sign"
+            ],
+            "HOLD: -> PROVISIONAL:34000": [
+              "joined-half",
+              "joined-full"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
