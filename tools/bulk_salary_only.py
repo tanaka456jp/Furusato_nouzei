@@ -104,6 +104,27 @@ def source_warning_codes(warnings):
     return [w.upper() for w in warnings]
 
 
+def earthquake_payment_requires_review(fields):
+    """Check supplied ordinary payment evidence, never infer or overwrite G28.
+
+    A missing payment is not zero. With an explicit payment we cannot use
+    a conflicting or absent positive deduction as though the payment were
+    absent. Mixed contracts require individual review, not an allocation.
+    """
+    if "earthquake_paid" not in fields:
+        return False
+    paid = fields["earthquake_paid"]
+    if type(paid) is not int or not 0 <= paid <= 10**12:
+        return True
+    old = fields.get("old_long_premium_reference", 0)
+    if type(old) is not int or old != 0:
+        return True
+    if "earthquake_deduction_reference" not in fields:
+        return paid != 0
+    observed = fields["earthquake_deduction_reference"]
+    return type(observed) is not int or observed != min(paid, 50_000)
+
+
 def editor_warning_codes(warnings):
     """Preserve reader warning semantics within the fixed ASCII bridge.
 
@@ -229,6 +250,10 @@ def pack_editor_source(evidence, target_year, *, source_hold_reason=None):
                 if one is not None and one[0] not in clean_warnings:
                     clean_warnings.extend(one)
         clean_warnings.append("INVALID_EDITOR_WARNING_METADATA")
+    # The edit wire does not carry the payment. Keep the conflict after a
+    # no-edit roundtrip rather than silently calculating from G28 alone.
+    if earthquake_payment_requires_review(fields):
+        clean_warnings.append("CONFLICT_EARTHQUAKE_PAID")
     # The automatic route can reject a printed G06 shortfall before its
     # detailed deduction reconciliation. This is the same original-total
     # contradiction: the editor does not expose G06 as an editable field.

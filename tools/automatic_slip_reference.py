@@ -11,7 +11,7 @@ from audit_salary_donation_limit import (
     BASIC, independent_nta_fifth_table_salary_income, independent_salary_ceiling,
     resident_income_levy_exemption_limit,
 )
-from bulk_salary_only import source_warning_codes
+from bulk_salary_only import earthquake_payment_requires_review, source_warning_codes
 from batch_source_deductions import (MortgageDeductionError, reconcile_mortgage_deductions,
                                      reviewed_positive_salary_adjustment)
 
@@ -187,6 +187,8 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                                 target_year, gross) - adjustment)
         if projected_salary < 0 or projected_salary > gross:
             return hold("PROJECTED_SALARY_INVALID")
+        if earthquake_payment_requires_review(fields):
+            return hold("MORTGAGE_EARTHQUAKE_REVIEW")
         # Both dates matter: the statutory salary deduction can move the
         # same gross wage across the 450k threshold in the projected year.
         # A presumptive local exemption cannot validate other source amounts.
