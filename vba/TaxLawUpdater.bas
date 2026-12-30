@@ -1241,6 +1241,29 @@ Private Function BatchEditFieldHeaderTrial() As String
                                "EDIT_TRIAL_DONATION"
 End Function
 
+' Current editor submissions use the full trial schema. Compare literal inputs:
+' raw year/amount versus submitted year/amount, not projected report results.
+' The warning column uses its own source-provenance check in the caller.
+Private Sub CheckBatchReturnedEditFields(ByVal editor As Worksheet, _
+        ByVal row As Long, ByRef record As Variant)
+    Dim fieldIndex As Long, returned As String, submitted As String
+    For fieldIndex = 1 To 33
+        If fieldIndex <> 5 Then
+            submitted = BatchEditedValue(editor.Cells(row, fieldIndex + 2), fieldIndex)
+            Select Case fieldIndex
+                Case 3, 4
+                    returned = CStr(record(20 + fieldIndex))
+                Case Else
+                    returned = vbNullString
+                    If Not IsEmpty(record(20 + fieldIndex)) Then _
+                        returned = Format$(record(20 + fieldIndex), "0")
+            End Select
+            If StrComp(submitted, returned, vbBinaryCompare) <> 0 Then _
+                Err.Raise vbObjectError + 483, , "再計算結果が現在の修正値と一致しません。元の一覧は変更していません。"
+        End If
+    Next fieldIndex
+End Sub
+
 Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
         Optional ByVal expectedCount As Long = 0) As Long
     Dim fso As Object, inputFile As Object, target As Worksheet
@@ -1520,6 +1543,8 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
     ' An editor result must not rewrite or drop original source metadata.
     ' Validate all returned rows before the first mutation.
     If expectedCount > 0 Then
+        If Not withTrial Then _
+            Err.Raise vbObjectError + 483, , "再計算結果の形式が現在の修正欄と一致しません。同梱の読取ツールを確認してください。"
         For index = 1 To rows.Count
             record = rows.Item(index)
             ' The name is intentionally editable, but a reader result may not
@@ -1529,6 +1554,7 @@ Public Function LoadBatchFromTsv(ByVal tsvPath As String, _
             CheckBatchEditorIdentity target, editor, index + 5, index
             If StrComp(CStr(record(1)), CStr(editor.Cells(index + 5, 1).Value2), vbBinaryCompare) <> 0 Then _
                 Err.Raise vbObjectError + 483, , "再計算結果の氏名が編集行と不一致です。"
+            CheckBatchReturnedEditFields editor, index + 5, record
             If target.Cells(index + 5, 24).HasFormula Then _
                 Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
             snapshot = CStr(target.Cells(index + 5, 24).Value2)

@@ -1656,6 +1656,20 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
                                                vals.get("income_tax_withheld")):
         flags.append(G08_UNPARSED)
         vals.pop("income_tax_withheld", None)
+    # G28 is a printed deduction, not the premium paid. On a coded native
+    # single-slip PDF, the independently printed payment label may veto an
+    # inconsistent G28 but never fill, replace or increase a coded amount.
+    # Keep the established code-only/consistent-label fields and wire
+    # shape unchanged; preserve only the conflict provenance for re-edit.
+    if native_pdf and from_codes:
+        from bulk_salary_only import earthquake_payment_requires_review
+        payment = "earthquake_paid"
+        labels, label_flags = extract_labelled(text, with_flags=True)
+        flags.extend(f for f in label_flags
+                     if f in {f"CONFLICT_{payment}", f"INVALID_LABELLED_{payment}"})
+        if payment in labels and earthquake_payment_requires_review(
+                {**vals, payment: labels[payment]}):
+            flags.append(f"CONFLICT_{payment}")
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):
