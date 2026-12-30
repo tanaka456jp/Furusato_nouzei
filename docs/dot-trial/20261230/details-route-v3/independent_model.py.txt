@@ -1,0 +1,119 @@
+"""Independent static/model review + historical synthetic builder structure. Not VBA/Excel."""
+from pathlib import Path
+from collections import Counter
+from itertools import product
+import hashlib, json, re, sys, tempfile
+from openpyxl import Workbook, load_workbook
+R=Path(__file__).resolve().parent
+A=R.parent/'furu-30-1335-excel-a'
+def gh(p):
+ b=p.read_bytes()
+ return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
+def funcs(s):
+ return {m[1]:'\n'.join(x.strip() for x in m[0].splitlines() if x.strip() and not x.lstrip().startswith("'")) for m in re.finditer(r'(?ims)^(?:Public|Private)\s+(?:Sub|Function)\s+(\w+)\(.*?^End (?:Sub|Function)\s*$',s)}
+# Do not re-run author's verifier or regression fixture. Reconstruct output from exact historical source.
+legacy=A/'legacy-src'
+historical_sources={'last_preselector.py':'76473c8c5eaf65e542ca84886d6396e58bf9d0d6','rebuild_xlsx.py':'5daaaca01b005ac83957033673946d3e92fccad1'}
+assert {n:gh(legacy/n) for n in historical_sources}==historical_sources
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(legacy))
+import last_preselector as historical
+with tempfile.TemporaryDirectory(dir=R) as td:
+ p=Path(td)
+ w=Workbook(); w.active.title=historical.HOME
+ for name in (historical.ENGINE,historical.INPUT,historical.RESIDENT,'追加人的控除','自動回帰テスト'):
+  w.create_sheet(name)
+ # Synthetic baseline formulas required by historical structural builder, no actual taxpayer data.
+ for addr,val in [('B15','=N(N(0))'),('B25',f"='{historical.ENGINE}'!D15*0"),('B21','=0'),('B26','=0')]:
+  w[historical.RESIDENT][addr]=val
+ w.save(p/'input.xlsx'); w.close()
+ historical.build(p/'input.xlsx',p/'output.xlsx')
+ w=load_workbook(p/'output.xlsx',read_only=True,data_only=False)
+ try:
+  hist={addr:(w[historical.HOME][addr].value,getattr(w[historical.HOME][addr],'data_type',None)) for addr in ('A1','A42','A44','B44','B55')}
+  assert hist['A1']==('ふるさと納税 寄附限度額試算    v4.18.3 修正検証版','s')
+  assert all(hist[k][0] is None and hist[k][1]!='f' for k in ('A42','A44','B44','B55'))
+ finally:w.close()
+markers=json.loads((A/'legacy-markers.json').read_text())
+assert len(markers)==23 and all(len(x)==5 and re.fullmatch('[0-9a-f]{40}',x[0]) and re.fullmatch('[0-9a-f]{40}',x[1]) and x[3] is False and x[4]=='' for x in markers)
+captions={re.search(r'bar\(home, 1, "([^"]+)"\)',x[2])[1] for x in markers}
+assert len(captions)==11 and hist['A1'][0] in captions
+assert len({(x[0],x[1]) for x in markers})==23
+assert (markers[0][1],re.search(r'bar\(home, 1, "([^"]+)"\)',markers[0][2])[1])==(historical_sources['last_preselector.py'],hist['A1'][0])
+lanes={
+'dedicated':('935719b3c44da41d772afdc6ac84a01e6fc13786','247a83a259ff197a6a7c835ec77a258fa574a48b'),
+'formal':('7896cc0b043cef117092ff32836f9b71b17469f1','f6d0f4e117c1e3a29a2bb0d957b782684a461586')}
+out={}
+# A cell is (scalar type, Value2 interpretation, HasFormula).
+empty=('empty',None,False)
+dirty=[empty,('string','',False),('string','',True),('empty',None,True),('string',' ',False),('string','破損入力',False),('error','Error 2042',False),('double',0,False),('boolean',False,False),('null',None,False)]
+for lane,(v2sha,v3sha) in lanes.items():
+ p,q=A/'v2'/lane/'vba/TaxLawUpdater.bas',A/'v3'/lane/'vba/TaxLawUpdater.bas'
+ assert (gh(p),gh(q))==(v2sha,v3sha)
+ fixture=A/'v3'/lane/'tools/test_details_split_routing.py'
+ assert gh(fixture)=='607890e39a35b40fcfb0d344dbb51b01a020564a'
+ O,N=funcs(p.read_text(encoding='utf-8-sig')),funcs(q.read_text(encoding='utf-8-sig'))
+ assert set(O)^set(N)=={'PreSelectorDetailLayout'}
+ assert {k for k in O if O[k]!=N[k]}=={'DetailRouteProblem'}
+ old_tail='ElseIf Len(mode) = 0 Then\nIf Not HasSeparateInputs(screen) Then DetailRouteProblem = vbNullString'
+ new_tail='ElseIf IsEmpty(chosen) Then\nIf PreSelectorDetailLayout(screen) Then DetailRouteProblem = vbNullString'
+ assert N['DetailRouteProblem'].replace(new_tail,old_tail)==O['DetailRouteProblem']
+ f=N['PreSelectorDetailLayout']
+ clauses=['If screen.Range("A1").HasFormula Then Exit Function','caption = screen.Range("A1").Value2','If VarType(caption) <> vbString Then Exit Function','For Each addr In Array("A42", "A44", "B44", "B55")','If screen.Range(CStr(addr)).HasFormula Then Exit Function','If Not IsEmpty(screen.Range(CStr(addr)).Value2) Then Exit Function','Next addr','For Each suffix In Array(','If StrComp(CStr(caption), titlePrefix & CStr(suffix), vbBinaryCompare) = 0 Then','PreSelectorDetailLayout = True','Exit Function\nEnd If\nNext suffix']
+ pos=[f.index(x) for x in clauses]
+ assert pos==sorted(pos)
+ prefix=re.search(r'Const titlePrefix As String = "([^"]+)"',f)[1]
+ suffixes=re.findall(r'"([^"]+)"',f.split('For Each suffix In Array(',1)[1].split(')',1)[0])
+ assert {prefix+x for x in suffixes}==captions
+ assert f.count('PreSelectorDetailLayout = True')==1
+ assert not re.search(r'(?i)(?:\.Activate|\.Value2\s*=|\.Formula\s*=|On Error|Trim\(|Like\s)',f)
+ # Route decisions independent of parsing: whitelist acceptance and V2 superset behavior.
+ legit=sorted(captions)
+ exact_a1=[('string',x,False) for x in legit]
+ # Case/spacing and formula lookalikes, actual invalid title types.
+ invalid_a1=[('string',x+' ',False) for x in legit] + [('string',x,True) for x in legit] + [('string',x.replace('    ',' '),False) for x in legit]+[('string','将来版',False),('error','Error 2042',False),('double',0,False), empty, ('null',None,False)]
+ known_titles=set(legit)
+ counts=Counter()
+ for header,*cells in product(exact_a1+invalid_a1,dirty,dirty,dirty,dirty):
+  v3=(header[0]=='string' and not header[2] and header[1] in known_titles and all(x==empty for x in cells))
+  # Independent expected positives: index only, exactly 11 and every selected field physically unused.
+  expected=header in exact_a1 and cells==[empty]*4
+  assert v3==expected
+  # For every old structural condition, V3 cannot expand V2's blanks-allowed path.
+  if v3:
+   assert cells[2]==empty and cells[0]==empty
+   counts['legacy_accepted']+=1
+  else:counts['legacy_refused']+=1
+  counts['legacy_matrix']+=1
+ # Current-mode behavior unchanged with valid exact modes, meaning formula-produced exact strings
+ # remain approved by the existing selector policy (not a claim that formulas are authentic).
+ known_layouts=re.findall(r'"([^"]+)"',re.search(r'Case (.+?)\nHasSeparateInputs = True',N['HasSeparateInputs'].split('Select Case')[1],re.S)[1])
+ modes=[('string','給与・通常',False),('string','申告分離',False),('string','給与・通常',True),('string','申告分離',True),('string','申告分離 ',False),('string',' 給与・通常',False),('string','',False),('string','',True),empty,('null',None,False),('error','Error 2042',False),('double',0,False)]
+ for mode,layout,legacy_match,ready,sal,sep in product(modes,known_layouts+['新世代分離課税','Error 2042',''],(False,True),(False,True),('正常','保留'),('計算可能','保留')):
+  # legacy_match may not coexist with a nonempty A42 or B44 in real code.
+  if legacy_match and (layout!='' or mode!=empty):continue
+  def route(v):
+   if not ready:return 'stale'
+   vt,m,_=mode
+   if vt=='empty':m=''
+   elif vt!='string':return 'deny'
+   if m=='給与・通常':return 'salary'
+   if m=='申告分離':return 'split' if layout in known_layouts else 'deny'
+   if m=='':return 'salary' if (layout not in known_layouts if v==2 else legacy_match) else 'deny'
+   return 'deny'
+  old,new=route(2),route(3)
+  def print_gate(x):return (x=='salary' and sal=='正常') or (x=='split' and sep=='計算可能')
+  assert not print_gate(new) or print_gate(old)
+  if old!=new:
+   assert old=='salary' and new=='deny'
+   counts['current_combinations_new_refusals']+=1
+   if print_gate(old):counts['current_combinations_new_print_refusals']+=1
+  else:counts['current_combinations_unchanged']+=1
+  counts['current_combinations']+=1
+  if mode[1]=='申告分離' and layout in known_layouts and ready and sep!='計算可能':
+   assert new=='split' and not print_gate(new)
+   counts['split_hold_reason_view_preserved']+=1
+  if mode[2] and mode[1] in ('給与・通常','申告分離') and ready and new in ('salary','split'):
+   counts['formula_exact_mode_value_existing_acceptance']+=1
+ out[lane]={'v2':v2sha,'v3':v3sha,'fixture':gh(fixture),'counts':dict(counts),'new_compile_issue_visible_static':False}
+print(json.dumps({'status':'LIMITED_REVIEWED','lanes':out,'legacy_builder_blobs':historical_sources,'historical_marker_rows':len(markers),'recorded_exact_captions':sorted(captions),'regenerated_historical_shell_values':hist,'full_23_history_source_blobs_rechecked':False,'native_vba_windows_excel':'NOT_RUN','remaining':'Layout resemblance is not workbook authenticity; exact formula-returned current modes and explicit salary on unknown layouts are unchanged by this scoped patch.'},ensure_ascii=False,indent=2))

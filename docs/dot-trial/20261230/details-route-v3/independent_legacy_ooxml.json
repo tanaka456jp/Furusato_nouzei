@@ -1,0 +1,262 @@
+{
+  "result": "23/23 source blob and raw generated OOXML structural checks; 11 unique compatible titles",
+  "native": "NOT_RUN",
+  "state_counts": {
+    "ABSENT_CELL": 92
+  },
+  "rows": [
+    {
+      "commit_ref_recorded": "f6ab36a4fe35428ad35f9a30f73ed4c8bfacd7b2",
+      "verified_blob": "76473c8c5eaf65e542ca84886d6396e58bf9d0d6",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18.3 修正検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "f25c90cc618cac08df6e30e23fb0f98b67ca489b",
+      "verified_blob": "90b0dac9a09a58e8448445473b6790d6ef14e5ee",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18.3 修正検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "23a1e2721a62ccab7bf3e461e1b885c9844f335f",
+      "verified_blob": "3f1a56ad9c7f912f3dd966d34488d25e398b9740",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18.2 正式版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "73a65c80be8be1cdf58ef9a66cc503275103ca72",
+      "verified_blob": "3ad28bdcafb13a01e01e3cbe081b2d91393064c3",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18.2 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "3629ea4250530dee4ea1f6d7a0c1633866a1448f",
+      "verified_blob": "f55a9a56b7a759d2319732f292ba7aeae2662614",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18.1 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "4e697d74af767a5a2b6c4306dab2f1cb735eafb4",
+      "verified_blob": "a3bff51b33e3ba476ea5cbed51b858f0160aa896",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.18 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "66959ae146181344b4afcd71f2a5e4e615c72963",
+      "verified_blob": "a45fcbd2d7d5b343a94143238dd6c89ab7dab4fa",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.17 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "c32b33a5b5183621f8bbaeedc7b183416a07722e",
+      "verified_blob": "141f7ae3cb8086212a76914ee2e93e4690efd8ec",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.16 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "8820ad251f63e0977d69caaf777dc374e165c374",
+      "verified_blob": "4a7febfc7fc133720b10bfea329aad31e62af60f",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.15 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "0e7498117a98aef4c77d2501e5aa88209169ef20",
+      "verified_blob": "80b3812abf95781a54a19e3753ed08db53fed2f7",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.15 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "207c7502ee175837ee03428bc17e36bbaa0de738",
+      "verified_blob": "7518302fb2e2fc2cc23b000dd46d57600375cc47",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.14 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "d284bdb2f9ca6457902a4c92a115645bf0b53e32",
+      "verified_blob": "b8eca515cc55fe059f6d1338eb7142af3fab703d",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.14 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "1a052b2fa02d8e5767fc19a94c27a475cb23dbf4",
+      "verified_blob": "406d06960940f28bef7723ad19e3889985dc66e0",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.13 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "dd95ac033edf7f19fe9ce5d1ac4e0308daf9c205",
+      "verified_blob": "2c88ca7f3761b030c3becbeed308cb39b9816d57",
+      "literal_title": "ふるさと納税 寄附限度額試算    v4.13 検証版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "5dc101e7b1db20a7b4aa3e0aa6a7faf4ceb0d8e7",
+      "verified_blob": "9dc7adf226bac1b775a24eda30be71bc1850ab2e",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "5e3c8d440247e52398e3f36fa17f26edb7c8f3c8",
+      "verified_blob": "f72f1edb88ca12673bd65dfda88ab577a1de9a97",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "a4037cfeb71c978bda60ea150a29dcda159b9f5c",
+      "verified_blob": "dfe70f2437436c099d1821200b2a6cbe90a650b1",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "444086ae917206b1c6484e6705f8ea4f3095d42c",
+      "verified_blob": "4b1b7352883a3be8195f4aefe84e69b60f5da1d6",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "cb97def330e7ec7a40f78c2ba91ad0837401e84b",
+      "verified_blob": "8956a38fae7b59f51ac2c87a23321514b62c902e",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "53a8106551832a26eb54af70bbf8199b8db12842",
+      "verified_blob": "f689405b3036ccd9a5ca71d4f850f66f1e704627",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "da0e6e9328b935a47f63eb93b840b7ab6150aaac",
+      "verified_blob": "da2d2b31eb239c099de1c431f80f97ecb92015ac",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "95c4d3107db241ab158371b265317edf4ca9fd47",
+      "verified_blob": "f11f82eb5b5cc8c390e7a7627e07385c65d72174",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    },
+    {
+      "commit_ref_recorded": "005ebbe02e5ab47acec3a5ee244b9275de641779",
+      "verified_blob": "76a6b797bfab7ea25a472a4d9cdd56004c3784ce",
+      "literal_title": "ふるさと納税 寄附限度額試算    1.0 開発版",
+      "raw_ooxml_cells": {
+        "A42": "ABSENT_CELL",
+        "A44": "ABSENT_CELL",
+        "B44": "ABSENT_CELL",
+        "B55": "ABSENT_CELL"
+      }
+    }
+  ]
+}

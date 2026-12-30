@@ -371,6 +371,8 @@ def _life_deductions(fields: dict, *, year=2025, eligible_under23=False) -> tupl
 # Diagnostic display only, never admission or tax calculation. Explicit
 # known reader enums only: an unknown/free-text value is not shown verbatim.
 NATIVE_REVIEW_REASONS = {
+    "AMBIGUOUS_special_relative_count": "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+    "AMBIGUOUS_special_relative_deduction_reference": "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
     # A number near a box is not proof that it belongs to that box.
     "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT": "PDF_COUNT_BOX_REVIEW",
     "UNSUPPORTED_G20_UNPARSED_COUNT": "PDF_G20_COUNT_REVIEW",
@@ -411,6 +413,15 @@ def native_hold_reason(evidence: dict) -> str:
     unknown = set(warnings) - NATIVE_REVIEW_REASONS.keys() - ALLOWED_SOURCE_WARNINGS
     if not known:
         return "AUTO_SOURCE_HOLD"
+    # A reader version may omit a specific diagnostic for another unreadable
+    # required box (e.g. G08). Do not present the optional family boxes as the
+    # only problem when the actual source amounts are incomplete.
+    fields = evidence.get("fields")
+    if known == {"PDF_SPECIAL_RELATIVE_BOX_REVIEW"} and isinstance(fields, dict):
+        if any(type(fields.get(key)) is not int for key in (
+                "salary_gross", "salary_reference", "deductions_reference",
+                "income_tax_withheld", "social_insurance")):
+            return "PDF_MULTIPLE_SOURCE_REVIEW"
     # A two-up source may additionally fail full G06 reconstruction.
     # Name the observed mark and the deduction check together; never
     # suppress a distinct or unrecognized warning or infer eligibility.
@@ -730,6 +741,7 @@ PDF_SINGLE_PARENT_AND_DEDUCTIONS_REVIEW
 PDF_SINGLE_PARENT_MARK_REVIEW
 PDF_SOCIAL_AND_DEDUCTIONS_REVIEW
 PDF_SOURCE_TAX_REVIEW
+PDF_SPECIAL_RELATIVE_BOX_REVIEW
 PDF_WIDOW_AND_DEDUCTIONS_REVIEW
 PDF_WIDOW_MARK_REVIEW
 REQUIRED_FIELDS_MISSING
@@ -747,7 +759,8 @@ YEAR_UNREADABLE
 _BATCH_FIELD_HOLD_REASONS = frozenset(("PDF_G26_INCLUDED_REVIEW",
     "PDF_G46_AMOUNT_REVIEW", "PDF_G47_AMOUNT_REVIEW", "PDF_G20_COUNT_REVIEW",
     "UNDER16_REVIEW_REQUIRED", "PDF_COUNT_BOX_REVIEW", "PDF_SOURCE_TAX_REVIEW",
-    "EDIT_YEAR_INVALID", "EDIT_SOURCE_OR_MUNICIPALITY_INVALID"))
+    "EDIT_YEAR_INVALID", "EDIT_SOURCE_OR_MUNICIPALITY_INVALID",
+    "PDF_SPECIAL_RELATIVE_BOX_REVIEW"))
 
 
 def _validate_batch_base(row):

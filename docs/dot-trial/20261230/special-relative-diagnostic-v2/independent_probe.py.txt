@@ -1,0 +1,190 @@
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import fitz
+
+ROOT = Path(__file__).resolve().parent.parent / "furu-30-1335-reason-root"
+REASON = "PDF_SPECIAL_RELATIVE_BOX_REVIEW"
+G72 = "AMBIGUOUS_special_relative_count"
+G74 = "AMBIGUOUS_special_relative_deduction_reference"
+CASES = [
+    ("blank", []),
+    ("G72 ?", [("G72","?")]),
+    ("G74 ?", [("G74","???")]),
+    ("both ?", [("G72","?"),("G74","???")]),
+    ("G72 positive", [("G72","2")]),
+    ("G74 positive", [("G74","380000")]),
+    ("G72 zero", [("G72","０人")]),
+    ("G74 zero", [("G74","０円")]),
+    ("G72 wrong unit", [("G72","０円")]),
+    ("G74 wrong unit", [("G74","０人")]),
+    ("G72 malformed sign", [("G72","－０人")]),
+    ("G74 malformed suffix", [("G74","０円?")]),
+    ("G72 G47 malformed", [("G72","?"),("G47","?")]),
+    ("G74 G08 malformed", [("G74","???"),("G08","?")]),
+    ("G72 G26 malformed", [("G72","?"),("G26","?")]),
+    ("G74 G46 malformed", [("G74","?"),("G46","?")]),
+    ("G72 G72 duplicate", [("G72","0"),("G72","0")]),
+    ("G74 G74 duplicate", [("G74","0"),("G74","0")]),
+    ("G72 G04 malformed", [("G72","?"),("G04","?")]),
+    ("G74 G05 malformed", [("G74","?"),("G05","?")]),
+    ("G72 G06 malformed", [("G72","?"),("G06","?")]),
+    ("G74 G26 malformed", [("G74","?"),("G26","?")]),
+    ("G72 G08 malformed", [("G72","?"),("G08","?")]),
+    ("G72 G46 malformed", [("G72","?"),("G46","?")]),
+    ("both 0", [("G72","0"),("G74","0")]),
+    ("both 0 unit", [("G72","０人"),("G74","０円")]),
+]
+
+PROBE_CODE=r'''
+import tempfile,json,sys,csv,itertools
+from pathlib import Path
+import bulk_salary_only as b
+from batch_manual_edit import INPUT_COLUMNS
+R="PDF_SPECIAL_RELATIVE_BOX_REVIEW"
+G72="AMBIGUOUS_special_relative_count";G74="AMBIGUOUS_special_relative_deduction_reference"
+T=["UNSUPPORTED_G47_UNPARSED_AMOUNT", "UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT", "AMBIGUOUS_UNKNOWN_FIELD",
+   "FREE TEXT PRIVATE", "INVALID_SPECIAL_RELATIVE_COUNT", "AMBIGUOUS_SPECIAL_RELATIVE_COUNT",
+   "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"]
+out={"classifier":[],"writer":[]}
+for format_,warnings in itertools.product(("PDF_TEXT","PDF_PAGE_SELECTED","OCR","UNKNOWN"),
+    [[],[G72],[G74],[G72,G74],[G72,G72],[G72,G74,G72], [G72]+sorted(b.ALLOWED_SOURCE_WARNINGS),
+      [G74]+sorted(b.ALLOWED_SOURCE_WARNINGS),
+       *([G72,w] for w in T), *([G74,w] for w in T), [G72,42],[G74,None], "G72", None]):
+    result=b.native_hold_reason({"format":format_,"warnings":warnings})
+    out["classifier"].append([format_,warnings,result])
+keys=("salary_gross","salary_reference","deductions_reference","income_tax_withheld","social_insurance")
+out["fields"]=[]
+for code in (G72,G74):
+    for key in keys:
+        for value in (None,"",False,0,42,1.0):
+            f=dict.fromkeys(keys,1)
+            f[key]=value
+            reason=b.native_hold_reason({"format":"PDF_TEXT","warnings":[code],"fields":f})
+            out["fields"].append([code,key,value,reason])
+        f=dict.fromkeys(keys,1)
+        del f[key]
+        out["fields"].append([code,key,"MISSING",b.native_hold_reason({"format":"PDF_PAGE_SELECTED","warnings":[code],"fields":f})])
+base=dict(PAGE=1,YEAR=2026,SALARY_GROSS=3200000,SALARY_INCOME=2160000,TOTAL_DEDUCTIONS=1350000,
+          SOURCE_TAX=41300,SOCIAL_INSURANCE=310000,REFERENCE_LIMIT="",STATUS="HOLD",REASON=R)
+for reason,status,amount in itertools.product((R,R+"_",R.lower(),"PDF_MULTIPLE_SOURCE_REVIEW"),
+    ("HOLD","PROVISIONAL","BOGUS"),("",34000)):
+    # Existing peer sentinel: a failing writer must not touch it.
+    with tempfile.TemporaryDirectory() as d:
+        f=Path(d)/"output.tsv"; f.write_bytes(b"PEER")
+        try:
+            b.write_batch_bridge([dict(base,REASON=reason,STATUS=status,REFERENCE_LIMIT=amount)],f)
+            verdict="WROTE"
+        except (ValueError,TypeError,FileExistsError) as e:
+            verdict=type(e).__name__+":"+str(e)
+        result=f.read_bytes()
+        out["writer"].append([reason,status,amount,verdict,result==b"PEER"])
+out["input_columns"]=INPUT_COLUMNS
+print(json.dumps(out))
+'''
+
+def call(codebase,*args,code=None):
+    command = [sys.executable,"-c",code] if code is not None else [sys.executable,str(codebase/"withholding_reader.py"),*map(str,args)]
+    r = subprocess.run(command,cwd=codebase,env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1"),capture_output=True,text=True)
+    if r.returncode != 0:
+        raise AssertionError((command,r.returncode,r.stdout[-1000:],r.stderr[-1000:]))
+    return r.stdout
+
+def make_pdf(path):
+    with fitz.open() as doc:
+        for name,extra in CASES:
+            p=doc.new_page(width=650,height=900)
+            p.insert_font(fontname="CJK",fontbuffer=fitz.Font("cjk").buffer)
+            def put(x,y,txt,face="helv"):
+                p.insert_text((x,y),txt,fontname=face,fontsize=10)
+            put(55,25,"令和８年分　給与所得の源泉徴収票","CJK")
+            # Explicit alternate G08/G26/G46 entries replace normal control, not accidental duplicates.
+            tags={tag for tag,v in extra}
+            fixed=[(tag,v) for tag,v in (("G04","3200000"),("G05","2160000"),("G06","1350000"),
+                  ("G08","41300"),("G26","310000"),("G46","1040000")) if tag not in tags]
+            for i,(tag,val) in enumerate(fixed+extra):
+                y=65+i*36
+                put(55,y,tag)
+                put(116,y,val,"CJK" if not val.isascii() else "helv")
+        doc.save(str(path),garbage=4,deflate=True)
+
+def read_tsv(path):
+    with path.open(encoding="utf-8-sig",newline="") as f:
+        return list(csv.DictReader(f,delimiter="\t"))
+
+def edits(rows,path,cols,new_warnings=None):
+    rows=[dict(row) for row in rows]
+    if new_warnings is not None:
+        rows[0]["EDIT_WARNINGS"]=new_warnings
+    with path.open("x",encoding="ascii",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=cols,delimiter="\t",lineterminator="\n",extrasaction="ignore")
+        w.writeheader();w.writerows(rows)
+
+if __name__=="__main__":
+    out={"lanes":{}}
+    with tempfile.TemporaryDirectory() as temp:
+        t=Path(temp)
+        pdf=t/"synthetic.pdf"; make_pdf(pdf)
+        expected_hash=hashlib.sha256(pdf.read_bytes()).hexdigest()
+        for lane in ("dedicated","formal"):
+            laneout={}; out["lanes"][lane]=laneout
+            for state,base in (("before",ROOT/("baseline-"+lane)),("after",ROOT/lane/"tools")):
+                folder=t/(lane+state); folder.mkdir()
+                probe=json.loads(call(base,code=PROBE_CODE))
+                first=folder/"import.tsv"; recalc=folder/"recalc.tsv"; edit=folder/"edit.tsv"
+                call(base,"--input",pdf,"--output",first,"--batch-bridge","--batch-target-year","2026")
+                original=read_tsv(first); assert len(original)==len(CASES)
+                edits(original,edit,probe["input_columns"])
+                call(base,"--input",edit,"--output",recalc,"--batch-recalculate")
+                recalculated=read_tsv(recalc); assert len(recalculated)==len(CASES)
+                # Inject legal ASCII enum warnings into the edit route on an otherwise valid synthetic row.
+                # These are untrusted test edits, not evidence of actual original source warnings.
+                edit_matrix=[]
+                for i,warnings in enumerate((G72.upper(),G74.upper(),G72.upper()+"|"+G74.upper(),
+                     G72.upper()+"|AMBIGUOUS_UNKNOWN",G74.upper()+"|UNSUPPORTED_G47_UNPARSED_AMOUNT",
+                     "AMBIGUOUS_UNKNOWN","INVALID_SPECIAL_RELATIVE_COUNT",
+                     "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|AMBIGUOUS_SPECIAL_RELATIVE_COUNT","")):
+                    e=folder/f"inject{i}.tsv"; r=folder/f"result{i}.tsv"
+                    edits(original[:1],e,probe["input_columns"],warnings)
+                    call(base,"--input",e,"--output",r,"--batch-recalculate")
+                    row=read_tsv(r)[0]; edit_matrix.append([warnings,row])
+                laneout[state]={"classifier":probe["classifier"],"fields":probe["fields"],"writer":probe["writer"],"import":original,"recalc":recalculated,"edit_injection":edit_matrix}
+            assert hashlib.sha256(pdf.read_bytes()).hexdigest()==expected_hash
+            old,new=laneout["before"],laneout["after"]
+            summary={}
+            for phase in ("import","recalc"):
+                items=[]
+                for (name,_),p,q in zip(CASES,old[phase],new[phase]):
+                    diff=[k for k in p if p[k]!=q[k]]; assert set(diff)<={"REASON"},(lane,phase,name,diff)
+                    if q["REASON"]==REASON:
+                        assert q["SOURCE_TAX"]!="" and q["SALARY_GROSS"]!="" and q["SALARY_INCOME"]!="" and q["TOTAL_DEDUCTIONS"]!="" and q["SOCIAL_INSURANCE"]!=""
+                        assert q["STATUS"]=="HOLD" and q["REFERENCE_LIMIT"]=="" and q["FILING_LIMIT"]==""
+                    items.append([name,p["STATUS"],p["REASON"],q["REASON"],diff,q["EDIT_WARNINGS"]])
+                summary[phase]=items
+            for (w,p),(w2,q) in zip(old["edit_injection"],new["edit_injection"]):
+                assert w==w2
+                diff=[k for k in p if p[k]!=q[k]]; assert set(diff)<={"REASON"}
+                if q["REASON"]==REASON:assert q["STATUS"]=="HOLD" and q["REFERENCE_LIMIT"]==""
+            for reason,status,amount,verdict,peer in new["writer"]:
+                if reason==REASON:
+                    if (status,amount)==("HOLD",""): assert verdict=="WROTE"
+                    else: assert verdict!="WROTE" and peer
+            for code,key,value,result in new["fields"]:
+                assert result==(REASON if type(value) is int else "PDF_MULTIPLE_SOURCE_REVIEW"),(lane,code,key,value,result)
+            for format_,warnings,result in new["classifier"]:
+                if not isinstance(warnings,list) or not all(isinstance(w,str) for w in warnings) or format_ not in ("PDF_TEXT","PDF_PAGE_SELECTED"):
+                    assert result=="AUTO_SOURCE_HOLD"
+                elif any(w in (G72,G74) for w in warnings):
+                    if set(warnings)-{G72,G74} and any(w in warnings for w in ("UNSUPPORTED_G47_UNPARSED_AMOUNT","UNSUPPORTED_NATIVE_FORM_SCAN_LIMIT","AMBIGUOUS_UNKNOWN_FIELD","FREE TEXT PRIVATE","INVALID_SPECIAL_RELATIVE_COUNT","AMBIGUOUS_SPECIAL_RELATIVE_COUNT","UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")):
+                        assert result=="PDF_MULTIPLE_SOURCE_REVIEW"
+                    else:
+                        assert result==REASON
+            laneout["summary"]=summary
+        out["synthetic_sha256"]=expected_hash
+    print(json.dumps(out,ensure_ascii=False,indent=2))

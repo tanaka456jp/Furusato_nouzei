@@ -1,0 +1,80 @@
+"""Independent synthetic-workbook routing matrix for the blank-selector exception.
+A row is one anonymous layout case: A1 caption, A42, A44, B44, B55, stale
+state and B28 status. XLSX caches are not calculated; formula-empty and
+formula-label controls have an explicit synthetic expected Value2 and marker.
+Neither VBA nor Excel nor taxes run. Tests do not attest workbook authenticity.
+"""
+from pathlib import Path
+import json,re,sys,tempfile,collections
+from itertools import product
+from openpyxl import Workbook,load_workbook
+ROOT=Path(__file__).parent
+PTR=('A42','A44','B44','B55')
+GOOD_H='源泉票なし | 課税自治体・所得・分離課税（条件限定）'
+PREFIX='ふるさと納税 寄附限度額試算    '
+def body(src,n):
+ return re.search(r'^(?:Private|Public) (?:Function|Sub) '+n+r'\b[^\n]*\n(.*?)^End (?:Function|Sub)\b',src,re.M|re.S)[1]
+def structure(src):
+ g=body(src,'PreSelectorDetailLayout'); ss=set(re.findall(r'"([^"]+)"',g.split('For Each suffix In Array(',1)[1].split(')',1)[0]))
+ pp=re.search(r'Const titlePrefix As String = "([^"]+)"',g)[1]
+ cells=tuple(re.findall(r'"([^"]+)"',g.split('For Each addr In Array(',1)[1].split(')',1)[0]))
+ assert cells==PTR
+ return {pp+s for s in ss},cells
+def getcell(c):
+ val=c.value
+ if c.data_type=='f':
+  assert val.startswith('="') and val.endswith('"')
+  return (val[2:-1],True,False)
+ return (val if c.data_type!='inlineStr' or val is not None else '',False,val is None and c.data_type!='inlineStr')
+def route(cells,current,status,src,v):
+ title,form,unused=cells['A1']; h=cells['A42'][0];mode,mode_formula,mode_unused=cells['B44']
+ rec=h in set(re.findall(r'"([^"]+)"',body(src,'HasSeparateInputs'))[1:])
+ if not current:return ('STALE','STALE')
+ if mode=='申告分離':
+  if not rec:return ('HOLD','HOLD')
+  return ('SPLIT','READY' if cells['B55'][0]=='計算可能' else 'HOLD')
+ if mode=='給与・通常':pass
+ elif (mode_unused or mode=='') and not rec and v==2:pass
+ elif mode_unused and v==3:
+  titles,addresses=structure(src)
+  if form or title not in titles or any(cells[a][1] or not cells[a][2] for a in addresses):return ('HOLD','HOLD')
+ else:return ('HOLD','HOLD')
+ return ('LEGACY_DETAIL','READY' if status=='正常' else 'HOLD')
+def main():
+ titles=list(dict.fromkeys(re.search(r'"(.+)"',row[2])[1] for row in json.loads((ROOT/'legacy-markers.json').read_text())))
+ old=(ROOT/'v2/formal/vba/TaxLawUpdater.bas').read_text()
+ new=(ROOT/'v3/formal/vba/TaxLawUpdater.bas').read_text()
+ ts,_=structure(new);assert ts==set(titles)
+ for t in ('v2','v3'):
+  d=(ROOT/t/'dedicated/vba/TaxLawUpdater.bas').read_text()
+  for n in ('DetailRouteProblem','HasSeparateInputs','ShowDetails','CheckReportAvailable')+(('PreSelectorDetailLayout',) if t=='v3' else ()):
+   assert body(d,n)==body(old if t=='v2' else new,n)
+ conf=[]
+ # Reopen every actual cell from disk. Include literal zero-length inlineStr, empty-return
+ # formula, title-return formula, Excel error, boolean and numeric controls.
+ cases=list(product(titles+[PREFIX+'v4.18.36','???',None,'="'+titles[0]+'"'],[None,'変更',GOOD_H,'=""'],[None,'計算する案件','=""'],[None,'','=""','申告分離 ','申告分離','給与・通常'],[None,'計算可能','=""'],[True,False],['正常','要確認']))
+ before_after=collections.Counter(); valid=collections.Counter()
+ with tempfile.TemporaryDirectory() as tmp:
+  path=Path(tmp)/'synthetic.xlsx';wb=Workbook(write_only=True);ws=wb.create_sheet()
+  for row in cases:ws.append(row)
+  wb.save(path);wb.close();wb=load_workbook(path,read_only=True)
+  try:
+   for i,row in enumerate(wb.active.iter_rows(min_col=1,max_col=7)):
+    raw=cases[i];cells=dict(zip(('A1',*PTR),map(getcell,row[:5]))); current,status=raw[-2:]
+    b=route(cells,current,status,old,2);a=route(cells,current,status,new,3)
+    title,head,label,selector,res=raw[:5]
+    if not current:expected=('STALE','STALE')
+    elif selector=='申告分離' and head==GOOD_H:expected=('SPLIT','READY' if res=='計算可能' else 'HOLD')
+    elif selector=='給与・通常' or (title in titles and head is None and label is None and selector is None and res is None):
+     expected=('LEGACY_DETAIL','READY' if status=='正常' else 'HOLD')
+    else:expected=('HOLD','HOLD')
+    assert a==expected,(i,raw,a,expected)
+    assert a==b or (a==('HOLD','HOLD') and b[0]=='LEGACY_DETAIL'),(raw,b,a)
+    before_after[(b[0],a[0])]+=1
+    if b[1]=='READY' and a[1]=='HOLD':valid['publication blocked']+=1
+    if title in titles and head is None and label is None and selector is None and res is None and current:valid['known pristine legacy layout + current']+=1
+  finally:wb.close()
+ print('cases',len(cases),'synthetic XLSX source-structure model. Original datasets/Excel/VBA/taxes NOT_RUN.')
+ print('V2->V3 display',dict(before_after))
+ print('publication and pristine historical controls',dict(valid))
+if __name__=='__main__':main()

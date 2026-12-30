@@ -1,0 +1,82 @@
+{
+  "status": "LIMITED_REVIEWED",
+  "lanes": {
+    "dedicated": {
+      "v2": "935719b3c44da41d772afdc6ac84a01e6fc13786",
+      "v3": "247a83a259ff197a6a7c835ec77a258fa574a48b",
+      "fixture": "607890e39a35b40fcfb0d344dbb51b01a020564a",
+      "counts": {
+        "legacy_accepted": 11,
+        "legacy_matrix": 490000,
+        "legacy_refused": 489989,
+        "current_combinations_unchanged": 548,
+        "current_combinations": 584,
+        "split_hold_reason_view_preserved": 12,
+        "formula_exact_mode_value_existing_acceptance": 36,
+        "current_combinations_new_refusals": 36,
+        "current_combinations_new_print_refusals": 18
+      },
+      "new_compile_issue_visible_static": false
+    },
+    "formal": {
+      "v2": "7896cc0b043cef117092ff32836f9b71b17469f1",
+      "v3": "f6d0f4e117c1e3a29a2bb0d957b782684a461586",
+      "fixture": "607890e39a35b40fcfb0d344dbb51b01a020564a",
+      "counts": {
+        "legacy_accepted": 11,
+        "legacy_matrix": 490000,
+        "legacy_refused": 489989,
+        "current_combinations_unchanged": 548,
+        "current_combinations": 584,
+        "split_hold_reason_view_preserved": 12,
+        "formula_exact_mode_value_existing_acceptance": 36,
+        "current_combinations_new_refusals": 36,
+        "current_combinations_new_print_refusals": 18
+      },
+      "new_compile_issue_visible_static": false
+    }
+  },
+  "legacy_builder_blobs": {
+    "last_preselector.py": "76473c8c5eaf65e542ca84886d6396e58bf9d0d6",
+    "rebuild_xlsx.py": "5daaaca01b005ac83957033673946d3e92fccad1"
+  },
+  "historical_marker_rows": 23,
+  "recorded_exact_captions": [
+    "ふるさと納税 寄附限度額試算    1.0 開発版",
+    "ふるさと納税 寄附限度額試算    v4.13 検証版",
+    "ふるさと納税 寄附限度額試算    v4.14 検証版",
+    "ふるさと納税 寄附限度額試算    v4.15 検証版",
+    "ふるさと納税 寄附限度額試算    v4.16 検証版",
+    "ふるさと納税 寄附限度額試算    v4.17 検証版",
+    "ふるさと納税 寄附限度額試算    v4.18 検証版",
+    "ふるさと納税 寄附限度額試算    v4.18.1 検証版",
+    "ふるさと納税 寄附限度額試算    v4.18.2 検証版",
+    "ふるさと納税 寄附限度額試算    v4.18.2 正式版",
+    "ふるさと納税 寄附限度額試算    v4.18.3 修正検証版"
+  ],
+  "regenerated_historical_shell_values": {
+    "A1": [
+      "ふるさと納税 寄附限度額試算    v4.18.3 修正検証版",
+      "s"
+    ],
+    "A42": [
+      null,
+      "n"
+    ],
+    "A44": [
+      null,
+      "n"
+    ],
+    "B44": [
+      null,
+      "n"
+    ],
+    "B55": [
+      null,
+      "n"
+    ]
+  },
+  "full_23_history_source_blobs_rechecked": false,
+  "native_vba_windows_excel": "NOT_RUN",
+  "remaining": "Layout resemblance is not workbook authenticity; exact formula-returned current modes and explicit salary on unknown layouts are unchanged by this scoped patch."
+}

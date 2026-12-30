@@ -1,0 +1,3 @@
+cases 12960 synthetic XLSX source-structure model. Original datasets/Excel/VBA/taxes NOT_RUN.
+V2->V3 display {('LEGACY_DETAIL', 'LEGACY_DETAIL'): 1102, ('STALE', 'STALE'): 6480, ('LEGACY_DETAIL', 'HOLD'): 2408, ('HOLD', 'HOLD'): 2700, ('SPLIT', 'SPLIT'): 270}
+publication and pristine historical controls {'known pristine legacy layout + current': 22, 'publication blocked': 1204}

@@ -1,0 +1,99 @@
+{
+  "exists-with-output|guard=False|caller=False": [
+    null,
+    "other-output"
+  ],
+  "exists-with-output|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "exists-with-output|guard=True|caller=False": [
+    "other-input",
+    "other-output"
+  ],
+  "exists-with-output|guard=True|caller=True": [
+    null,
+    null
+  ],
+  "exists|guard=False|caller=False": [
+    null,
+    null
+  ],
+  "exists|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "exists|guard=True|caller=False": [
+    "other-input",
+    null
+  ],
+  "exists|guard=True|caller=True": [
+    null,
+    null
+  ],
+  "out-only|guard=False|caller=False": [
+    "synthetic-owned",
+    "other-output"
+  ],
+  "out-only|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "out-only|guard=True|caller=False": [
+    "synthetic-owned",
+    "other-output"
+  ],
+  "out-only|guard=True|caller=True": [
+    null,
+    null
+  ],
+  "partial|guard=False|caller=False": [
+    null,
+    null
+  ],
+  "partial|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "partial|guard=True|caller=False": [
+    null,
+    null
+  ],
+  "partial|guard=True|caller=True": [
+    null,
+    null
+  ],
+  "race-before-create|guard=False|caller=False": [
+    null,
+    null
+  ],
+  "race-before-create|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "race-before-create|guard=True|caller=False": [
+    "other-input",
+    null
+  ],
+  "race-before-create|guard=True|caller=True": [
+    null,
+    null
+  ],
+  "replace-after-close|guard=False|caller=False": [
+    null,
+    null
+  ],
+  "replace-after-close|guard=False|caller=True": [
+    null,
+    null
+  ],
+  "replace-after-close|guard=True|caller=False": [
+    null,
+    null
+  ],
+  "replace-after-close|guard=True|caller=True": [
+    null,
+    null
+  ]
+}
+24 source-informed file scenarios. NOT native VBA, Windows, or ACL.

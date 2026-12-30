@@ -1,0 +1,33 @@
+"""Offline source-version layout comparison only: 23 exact historical builders
+with an entirely artificial empty template. Does not assess taxes, macros,
+published workbooks, VBAUpdater, past users' copies, or authenticity.
+Download the fixed build_workbook.py sources listed in legacy-markers.json
+as builders/hist_<sha>.py, and the pinned common rebuild_xlsx helper alongside
+this script. Use only when these files agree with their recorded Git blobs.
+"""
+from pathlib import Path
+import json,re,importlib.util,hashlib,tempfile
+from openpyxl import Workbook,load_workbook
+HERE=Path(__file__).resolve().parent
+def blob(path):
+ s=path.read_bytes();return hashlib.sha1(f'blob {len(s)}\0'.encode()+s).hexdigest()
+def main():
+ manifest=json.loads((HERE.parent/'legacy-markers.json').read_text())
+ assert blob(HERE/'rebuild_xlsx.py')=='5daaaca01b005ac83957033673946d3e92fccad1'
+ accepted=[]
+ for commit,expected,bar,_,_ in manifest:
+  source=HERE/'builders'/f'hist_{commit}.py';assert blob(source)==expected
+  spec=importlib.util.spec_from_file_location('historical_builder',source);b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
+  with tempfile.TemporaryDirectory() as td:
+   p=Path(td);w=Workbook();w.active.title=b.HOME
+   for n in (b.ENGINE,b.INPUT,b.RESIDENT,'追加人的控除','自動回帰テスト'):w.create_sheet(n)
+   for addr,val in [('B15','=N(N(0))'),('B25',f"='{b.ENGINE}'!D15*0"),('B21','=0'),('B26','=0')]:w[b.RESIDENT][addr]=val
+   w.save(p/'synthetic.xlsx');w.close();b.build(p/'synthetic.xlsx',p/'generated.xlsx');w=load_workbook(p/'generated.xlsx',read_only=True)
+   try:
+    ws=w[b.HOME];vals=[ws[a].value for a in ('A1','A42','A44','B44','B55')];title=re.search(r'"(.+)"',bar)[1]
+    assert vals==[title,None,None,None,None],(commit,vals)
+    accepted.append(title);print(commit,expected,'OLD_LAYOUT_MATCH',title)
+   finally:w.close()
+ assert len(accepted)==23 and len(set(accepted))==11
+ print('RESULT: 23/23 exact historical builders; 11/11 distinct legacy title+empty-selector layouts; synthetic templates only; Excel/VBA/tax/customer/official workbook NOT_RUN.')
+if __name__=='__main__':main()

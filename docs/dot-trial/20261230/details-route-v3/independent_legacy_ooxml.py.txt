@@ -1,0 +1,55 @@
+"""Independent raw OOXML verification of 23 exact historical builders, synthetic template only."""
+import hashlib,importlib.util,json,re,sys,tempfile,zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from openpyxl import Workbook
+from collections import Counter
+R=Path(__file__).resolve().parent
+A=R.parent/'furu-30-1335-excel-a'
+P=A/'legacy-src'
+def blob(p):
+ b=p.read_bytes();return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
+sys.dont_write_bytecode=True;sys.path.insert(0,str(P))
+assert blob(P/'rebuild_xlsx.py')=='5daaaca01b005ac83957033673946d3e92fccad1'
+markers=json.loads((A/'legacy-markers.json').read_text())
+seen=[]
+ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+for i,(cid,bid,bar,_,_) in enumerate(markers):
+ src=P/'builders'/f'hist_{cid}.py';assert blob(src)==bid
+ spec=importlib.util.spec_from_file_location(f'legacy_{i}',src);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ expected=re.search(r'bar\(home, 1, "([^"]+)"\)',bar)[1]
+ with tempfile.TemporaryDirectory(dir=R) as d:
+  work=Path(d)
+  b=Workbook();b.active.title=m.HOME
+  for n in (m.ENGINE,m.INPUT,m.RESIDENT,'追加人的控除','自動回帰テスト'):b.create_sheet(n)
+  for cell,value in {'B15':'=N(N(0))','B25':f"='{m.ENGINE}'!D15*0",'B21':'=0','B26':'=0'}.items():b[m.RESIDENT][cell]=value
+  b.save(work/'input.xlsx');b.close()
+  m.build(work/'input.xlsx',work/'output.xlsx')
+  with zipfile.ZipFile(work/'output.xlsx') as z:
+   wb=ET.fromstring(z.read('xl/workbook.xml'))
+   home=[s for s in wb.findall('.//m:sheet',ns) if s.get('name')==m.HOME]
+   assert len(home)==1
+   rid=home[0].get('{'+ns['r']+'}id')
+   rels=ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))
+   target=[e.get('Target') for e in rels if e.get('Id')==rid][0]
+   sheet=ET.fromstring(z.read(target[1:] if target.startswith('/') else 'xl/'+target))
+   lookup={c.get('r'):c for c in sheet.findall('.//m:sheetData/m:row/m:c',ns)}
+   title=lookup['A1']
+   assert title.find('m:f',ns) is None
+   val=''.join(t.text or '' for t in title.findall('.//m:t',ns))
+   if title.get('t')=='s':
+    strings=ET.fromstring(z.read('xl/sharedStrings.xml')); val=''.join(t.text or '' for t in strings[int(title.find('m:v',ns).text)].findall('.//m:t',ns))
+   assert val==expected,(cid,val,expected)
+   states={}
+   for addr in ('A42','A44','B44','B55'):
+    cell=lookup.get(addr)
+    if cell is None:states[addr]='ABSENT_CELL'
+    else:
+     assert cell.find('m:f',ns) is None and cell.find('m:is',ns) is None
+     v=cell.find('m:v',ns)
+     assert v is None or v.text is None
+     assert cell.get('t') in (None,'n'),(cid,addr,cell.attrib)
+     states[addr]='STYLE_ONLY_EMPTY'
+   seen.append({'commit_ref_recorded':cid,'verified_blob':bid,'literal_title':val,'raw_ooxml_cells':states})
+assert len(seen)==23 and len(set(x['literal_title'] for x in seen))==11
+print(json.dumps({'result':'23/23 source blob and raw generated OOXML structural checks; 11 unique compatible titles','native':'NOT_RUN','state_counts':dict(Counter(v for x in seen for v in x['raw_ooxml_cells'].values())),'rows':seen},ensure_ascii=False,indent=2))

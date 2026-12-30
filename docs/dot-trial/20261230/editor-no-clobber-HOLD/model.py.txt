@@ -1,0 +1,35 @@
+"""FSO control-flow analogue on isolated Linux using exclusively synthetic files.
+Never operates against Excel/NTFS or any existing path outside TemporaryDirectory."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json,itertools
+def run(guard=False,caller=False,kind='exists'):
+    with TemporaryDirectory() as td:
+        src=Path(td)/'input';out=Path(td)/'output'
+        created=False
+        if kind in ('exists','exists-with-output'):src.write_bytes(b'other-input')
+        if kind in ('exists-with-output','out-only'):out.write_bytes(b'other-output')
+        try:
+            if src.exists():raise FileExistsError('475')
+            if kind=='race-before-create':src.write_bytes(b'other-input')
+            with src.open('xb') as f:
+                created=True;f.write(b'synthetic-owned')
+                if kind in ('partial','replace-after-close'):raise ValueError('failure')
+        except (OSError,ValueError):
+            # Failure handler has closed the owned stream before pathname deletion.
+            if kind=='replace-after-close':
+                src.rename(Path(td)/'quarantined-by-peer');src.write_bytes(b'other-input')
+            if not guard or created:src.unlink(missing_ok=True)
+        if caller:
+            src.unlink(missing_ok=True);out.unlink(missing_ok=True)
+        return [p.read_bytes().decode() if p.exists() else None for p in (src,out)]
+result={}
+for kind,g,c in itertools.product(('exists','exists-with-output','race-before-create','partial','out-only','replace-after-close'),(False,True),(False,True)):
+    result[f'{kind}|guard={g}|caller={c}']=run(g,c,kind)
+assert result['exists|guard=False|caller=False'][0] is None
+assert result['exists|guard=True|caller=False'][0]=='other-input'
+assert result['race-before-create|guard=True|caller=False'][0]=='other-input'
+assert result['exists-with-output|guard=True|caller=True']==[None,None]
+assert result['replace-after-close|guard=True|caller=False'][0] is None
+assert result['partial|guard=True|caller=False'][0] is None
+print(json.dumps(result,indent=2,sort_keys=True));print('24 source-informed file scenarios. NOT native VBA, Windows, or ACL.')

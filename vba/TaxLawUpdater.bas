@@ -676,6 +676,7 @@ End Function
 ' Never treat a numeric field identifier as authority for a provisional result.
 Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As String) As Boolean
     If Len(code) = 0 Or Len(code) > 64 Then Exit Function
+    If code = "PDF_SPECIAL_RELATIVE_BOX_REVIEW" And status <> "HOLD" Then Exit Function
     If code = "PDF_COUNT_BOX_REVIEW" And status <> "HOLD" Then Exit Function
     If code = "PDF_SOURCE_TAX_REVIEW" And status <> "HOLD" Then Exit Function
     If code = "EDIT_YEAR_INVALID" And status <> "HOLD" Then Exit Function
@@ -742,6 +743,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "社会保険料等の内書き・合計額を原票確認（二重計上防止）"
         Case "PDF_SOCIAL_AND_DEDUCTIONS_REVIEW"
             BatchReasonLabel = "社会保険料等の合計額・内書きと所得控除合計の内訳が未確認。原票を確認"
+        Case "PDF_SPECIAL_RELATIVE_BOX_REVIEW"
+            BatchReasonLabel = "特定親族の人数（G72）・特定親族特別控除額（G74）を原票で確認。明瞭なPDFを再取込するか個別確認"
         Case "PDF_G46_AMOUNT_REVIEW"
             BatchReasonLabel = "基礎控除額の印字または符号に不確実性。原票を確認"
         Case "PDF_G47_AMOUNT_REVIEW"
@@ -3023,10 +3026,15 @@ Public Sub ReturnFromAdvanced()
 End Sub
 
 Public Sub ShowDetails()
-    Dim screen As Worksheet
+    Dim screen As Worksheet, problem As String
     Set screen = ThisWorkbook.Worksheets("操作画面")
     If Not ResultsAreCurrent() Then
         MsgBox "計算未完了のため古い計算根拠は表示できません。自動計算に戻して再計算してください。", vbExclamation
+        Exit Sub
+    End If
+    problem = DetailRouteProblem(screen)
+    If Len(problem) > 0 Then
+        MsgBox problem, vbExclamation
         Exit Sub
     End If
     If SeparateMode(screen) Then
@@ -3045,20 +3053,66 @@ Public Sub ReturnHome()
     ThisWorkbook.Worksheets("計算根拠").Visible = xlSheetVeryHidden
 End Sub
 
+Private Function PreSelectorDetailLayout(ByVal screen As Worksheet) As Boolean
+    ' Only the recorded pre-selector HOME layouts use the old detail route.
+    ' This identifies a compatible layout, not the origin or integrity of a workbook.
+    Const titlePrefix As String = "ふるさと納税 寄附限度額試算    "
+    Dim caption As Variant, addr As Variant, suffix As Variant
+    If screen.Range("A1").HasFormula Then Exit Function
+    caption = screen.Range("A1").Value2
+    If VarType(caption) <> vbString Then Exit Function
+    For Each addr In Array("A42", "A44", "B44", "B55")
+        If screen.Range(CStr(addr)).HasFormula Then Exit Function
+        If Not IsEmpty(screen.Range(CStr(addr)).Value2) Then Exit Function
+    Next addr
+    For Each suffix In Array( _
+            "v4.18.3 修正検証版", "v4.18.2 正式版", "v4.18.2 検証版", _
+            "v4.18.1 検証版", "v4.18 検証版", "v4.17 検証版", _
+            "v4.16 検証版", "v4.15 検証版", "v4.14 検証版", _
+            "v4.13 検証版", "1.0 開発版")
+        If StrComp(CStr(caption), titlePrefix & CStr(suffix), vbBinaryCompare) = 0 Then
+            PreSelectorDetailLayout = True
+            Exit Function
+        End If
+    Next suffix
+End Function
+
+Private Function DetailRouteProblem(ByVal screen As Worksheet) As String
+    Dim chosen As Variant, mode As String
+    chosen = screen.Range("B44").Value2
+    DetailRouteProblem = "案件区分が確認できません。「計算する案件」で「給与・通常」または「申告分離」を選び、再計算してください。"
+    If IsEmpty(chosen) Then
+        mode = vbNullString
+    ElseIf VarType(chosen) = vbString Then
+        mode = CStr(chosen)
+    Else
+        Exit Function
+    End If
+    If StrComp(mode, "給与・通常", vbBinaryCompare) = 0 Then
+        DetailRouteProblem = vbNullString
+    ElseIf StrComp(mode, "申告分離", vbBinaryCompare) = 0 Then
+        If HasSeparateInputs(screen) Then
+            DetailRouteProblem = vbNullString
+        Else
+            DetailRouteProblem = "分離課税の入力画面を確認できません。対応版で再計算してください。"
+        End If
+    ElseIf IsEmpty(chosen) Then
+        If PreSelectorDetailLayout(screen) Then DetailRouteProblem = vbNullString
+    End If
+End Function
+
 Private Function SeparateMode(ByVal screen As Worksheet) As Boolean
     SeparateMode = (HasSeparateInputs(screen) And _
                     CStr(screen.Range("B44").Value2) = "申告分離")
 End Function
 
 Private Sub CheckReportAvailable(ByVal screen As Worksheet)
+    Dim problem As String
     If Not ResultsAreCurrent() Then
         Err.Raise vbObjectError + 310, , "計算未完了です。古い結果は使用できません。自動計算に戻して再計算してください。"
     End If
-    ' An explicit split request must never fall back to a salary report
-    ' if a future workbook layout is not recognized.
-    If CStr(screen.Range("B44").Value2) = "申告分離" And Not HasSeparateInputs(screen) Then
-        Err.Raise vbObjectError + 111, , "分離課税の入力画面を確認できません。対応版で再計算してください。"
-    End If
+    problem = DetailRouteProblem(screen)
+    If Len(problem) > 0 Then Err.Raise vbObjectError + 111, , problem
     If SeparateMode(screen) Then
         If CStr(screen.Range("B55").Value2) <> "計算可能" Then
             Err.Raise vbObjectError + 111, , CStr(screen.Range("B55").Value2)

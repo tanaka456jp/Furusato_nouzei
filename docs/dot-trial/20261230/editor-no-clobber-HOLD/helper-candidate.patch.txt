@@ -1,0 +1,28 @@
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -1001,7 +1001,7 @@
+ Private Function WriteBatchEditorInputFile(ByVal outputPath As String) As Long
+     Dim editor As Worksheet, summary As Worksheet, fso As Object, file As Object
+     Dim index As Long, col As Long, total As Long, line As String
+-    Dim sourceMeta As String
++    Dim sourceMeta As String, createdHere As Boolean
+     Dim failureNumber As Long, failureText As String
+     On Error GoTo Failed
+     Set editor = ThisWorkbook.Worksheets("一括入力修正")
+@@ -1038,6 +1038,7 @@
+             Err.Raise vbObjectError + 472, , "編集行の人数が不正です。"
+     Next index
+     Set file = fso.CreateTextFile(outputPath, False, False)
++    createdHere = True
+     file.WriteLine "PAGE" & vbTab & "RECIPIENT_NAME_HEX" & vbTab & _
+                    BatchEditFieldHeaderTrial()
+     For index = 1 To total
+@@ -1062,7 +1063,7 @@
+     failureText = Err.Description
+     On Error Resume Next
+     If Not file Is Nothing Then file.Close
+-    If Not fso Is Nothing Then
++    If createdHere And Not fso Is Nothing Then
+         If fso.FileExists(outputPath) Then fso.DeleteFile outputPath, True
+     End If
+     On Error GoTo 0

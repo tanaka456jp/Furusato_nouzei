@@ -1,0 +1,979 @@
+{
+  "raw_result_sha256": "86d9fd0003686a174f9896860070606e46ef89bcc285dc7f3d7a5ffe6682c063",
+  "raw_result_git_blob": "2c9d7db3607acea27d532762e654d19b8dfa7bfe",
+  "synthetic_sha256": "ff82bbbe731961fc8d8097d67de1864f2bcac454816ad96ed71b7461a0d25b39",
+  "comparison": {
+    "dedicated": {
+      "import": [
+        [
+          "blank",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 positive",
+          "HOLD",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G74 positive",
+          "HOLD",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_COUNT_MISSING|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G72 zero",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 zero",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 wrong unit",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 wrong unit",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 malformed sign",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 malformed suffix",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G47 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G47_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G08 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G08_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G26 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G72 duplicate",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G74 duplicate",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G04 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|INVALID_SALARY_REFERENCE|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G05 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G06 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G26 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G08 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G08_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "both 0",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both 0 unit",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ]
+      ],
+      "recalc": [
+        [
+          "blank",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 positive",
+          "HOLD",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G74 positive",
+          "HOLD",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_COUNT_MISSING|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G72 zero",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 zero",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 wrong unit",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 wrong unit",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 malformed sign",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 malformed suffix",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G47 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G47_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G08 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G08_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G26 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G72 duplicate",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G74 duplicate",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G04 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|INVALID_SALARY_REFERENCE|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G05 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G06 malformed",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G26 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G08 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G08_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "both 0",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both 0 unit",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ]
+      ],
+      "probe_counts": {
+        "before": {
+          "classifier": 104,
+          "fields": 70,
+          "writer": 24,
+          "import": 26,
+          "recalc": 26,
+          "edit_injection": 9
+        },
+        "after": {
+          "classifier": 104,
+          "fields": 70,
+          "writer": 24,
+          "import": 26,
+          "recalc": 26,
+          "edit_injection": 9
+        }
+      }
+    },
+    "formal": {
+      "import": [
+        [
+          "blank",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both ?",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 positive",
+          "HOLD",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G74 positive",
+          "HOLD",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          "MORTGAGE_FAMILY_DEDUCTION_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_COUNT_MISSING|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G72 zero",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 zero",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 wrong unit",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 wrong unit",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 malformed sign",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 malformed suffix",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G47 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G47_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G08 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G26 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G72 duplicate",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G74 duplicate",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G04 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|INVALID_SALARY_REFERENCE|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G05 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G06 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G26 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G08 malformed",
+          "HOLD",
+          "AUTO_SOURCE_HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G46 malformed",
+          "HOLD",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          "PDF_MULTIPLE_SOURCE_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "both 0",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both 0 unit",
+          "PROVISIONAL",
+          "AUTO_SOURCE_ASSUMPTION",
+          "AUTO_SOURCE_ASSUMPTION",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ]
+      ],
+      "recalc": [
+        [
+          "blank",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both ?",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 positive",
+          "HOLD",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G74 positive",
+          "HOLD",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          "EDIT_SPECIAL_RELATIVE_REVIEW",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPECIAL_RELATIVE_COUNT_MISSING|SPECIAL_RELATIVE_REQUIRES_INCOME_DETAILS"
+        ],
+        [
+          "G72 zero",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 zero",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 wrong unit",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 wrong unit",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 malformed sign",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 malformed suffix",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G47 malformed",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G47_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G08 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G26 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G74 G46 malformed",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G72 duplicate",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G74 duplicate",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G04 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|INVALID_SALARY_REFERENCE|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G05 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G06 malformed",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "PDF_SPECIAL_RELATIVE_BOX_REVIEW",
+          [
+            "REASON"
+          ],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G74 G26 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G26_UNPARSED_AMOUNT"
+        ],
+        [
+          "G72 G08 malformed",
+          "HOLD",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          "EDIT_REQUIRED_FIELDS_MISSING",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "G72 G46 malformed",
+          "HOLD",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+          [],
+          "AMBIGUOUS_SPECIAL_RELATIVE_COUNT|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_G46_UNPARSED_AMOUNT"
+        ],
+        [
+          "both 0",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ],
+        [
+          "both 0 unit",
+          "PROVISIONAL",
+          "EDIT_SCENARIO",
+          "EDIT_SCENARIO",
+          [],
+          "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+        ]
+      ],
+      "probe_counts": {
+        "before": {
+          "classifier": 104,
+          "fields": 70,
+          "writer": 24,
+          "import": 26,
+          "recalc": 26,
+          "edit_injection": 9
+        },
+        "after": {
+          "classifier": 104,
+          "fields": 70,
+          "writer": 24,
+          "import": 26,
+          "recalc": 26,
+          "edit_injection": 9
+        }
+      }
+    }
+  }
+}
