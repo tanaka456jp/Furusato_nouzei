@@ -8,10 +8,12 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import stat
 import struct
+import tempfile
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
@@ -450,37 +452,52 @@ def package_review(book, reader, acceptance, guide, target, *, head_sha):
     workbook_sha = digest(paths[0])
     if expected.lower() != workbook_sha:
         raise ValueError("ACCEPTED_XLSM_SHA256_MISMATCH")
-    if target.exists():
+    if target.exists() or target.is_symlink():
         raise ValueError("REFUSE_TO_OVERWRITE_REVIEW_ZIP")
+    # Bind each member to the exact pre-copy digest. Re-reading a replaced
+    # source after the copy would certify bytes that were never accepted.
+    reader_sha = digest(paths[1])
     sources = {
-        "Furusato_nouzei.xlsm": paths[0],
-        "FurusatoDocumentReader.exe": paths[1],
+        "Furusato_nouzei.xlsm": (paths[0], workbook_sha),
+        "FurusatoDocumentReader.exe": (paths[1], reader_sha),
     }
-    with ZipFile(target, "x", ZIP_DEFLATED) as zipped:
-        for name, source in sources.items():
-            zipped.write(source, name)
-        zipped.writestr("README.txt", review_readme)
-        zipped.writestr("NOT_FOR_PUBLIC_RELEASE.txt", MARKER)
-    with ZipFile(target) as zipped:
-        if set(zipped.namelist()) != EXPECTED_NAMES or zipped.testzip() is not None:
-            raise ValueError("INVALID_REVIEW_ZIP")
-        for name, source in sources.items():
-            with zipped.open(name) as contents:
-                extracted = hashlib.sha256()
-                for chunk in iter(lambda: contents.read(1024 * 1024), b""):
-                    extracted.update(chunk)
-            if extracted.hexdigest() != digest(source):
-                raise ValueError("REVIEW_ZIP_MEMBER_SHA256_MISMATCH")
-        if zipped.read("README.txt") != review_readme:
-            raise ValueError("REVIEW_README_MISMATCH")
+    # Publish only the checked archive; do not expose a partial or failed ZIP.
+    # Same-volume hard-link creation is no-clobber. Unsupported filesystems
+    # fail closed; never replace an existing destination or retry by overwrite.
+    with tempfile.TemporaryDirectory(prefix=".review-zip-", dir=target.parent) as staging:
+        staged = Path(staging) / "candidate.zip"
+        with ZipFile(staged, "x", ZIP_DEFLATED) as zipped:
+            for name, (source, _) in sources.items():
+                zipped.write(source, name)
+            zipped.writestr("README.txt", review_readme)
+            zipped.writestr("NOT_FOR_PUBLIC_RELEASE.txt", MARKER)
+        with ZipFile(staged) as zipped:
+            if (len(zipped.infolist()) != len(EXPECTED_NAMES)
+                    or set(zipped.namelist()) != EXPECTED_NAMES or zipped.testzip() is not None):
+                raise ValueError("INVALID_REVIEW_ZIP")
+            for name, (_, accepted_sha) in sources.items():
+                with zipped.open(name) as contents:
+                    extracted = hashlib.sha256()
+                    for chunk in iter(lambda: contents.read(1024 * 1024), b""):
+                        extracted.update(chunk)
+                if extracted.hexdigest() != accepted_sha:
+                    raise ValueError("REVIEW_ZIP_MEMBER_SHA256_MISMATCH")
+            if (zipped.read("README.txt") != review_readme
+                    or zipped.read("NOT_FOR_PUBLIC_RELEASE.txt") != MARKER.encode("utf-8")):
+                raise ValueError("REVIEW_README_MISMATCH")
+        archive_sha = digest(staged)
+        try:
+            os.link(staged, target)
+        except FileExistsError as exc:
+            raise ValueError("REFUSE_TO_OVERWRITE_REVIEW_ZIP") from exc
     return {
         "schema": SCHEMA,
         "head_sha": head_sha,
         "release_decision": "HOLD",
         "package_class": "SYNTHETIC_CI_REVIEW_ONLY",
-        "ready_to_use_review_sha256": digest(target),
+        "ready_to_use_review_sha256": archive_sha,
         "accepted_workbook_sha256": workbook_sha,
-        "reader_sha256": digest(paths[1]),
+        "reader_sha256": reader_sha,
         "review_readme_sha256": hashlib.sha256(review_readme).hexdigest(),
         "signing_state": "NOT_VERIFIED",
         "note": "Review only. Physical printer, legal tax cases, live GAS, signatures and release approval are not satisfied.",
@@ -493,12 +510,24 @@ def main():
         ap.add_argument("--" + name, required=True, type=Path)
     ap.add_argument("--head-sha", required=True)
     a = ap.parse_args()
-    if a.evidence.exists():
+    if len({p.resolve() for p in (a.book, a.reader, a.acceptance,
+                                   a.guide, a.target, a.evidence)}) != 6:
+        raise ValueError("INPUT_OUTPUT_PATH_COLLISION")
+    if a.evidence.exists() or a.evidence.is_symlink():
         raise ValueError("REFUSE_TO_OVERWRITE_EVIDENCE")
     result = package_review(a.book, a.reader, a.acceptance, a.guide,
                             a.target, head_sha=a.head_sha)
-    a.evidence.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n",
-                          encoding="utf-8")
+    # If publication of the receipt fails after the ZIP is complete, leave the
+    # ZIP in place without reporting success. A subsequent attempt may not
+    # overwrite either path; the operator must reconcile the existing bytes.
+    with tempfile.TemporaryDirectory(prefix=".review-receipt-", dir=a.evidence.parent) as staging:
+        receipt = Path(staging) / "receipt.json"
+        receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n",
+                           encoding="utf-8")
+        try:
+            os.link(receipt, a.evidence)
+        except FileExistsError as exc:
+            raise ValueError("REFUSE_TO_OVERWRITE_EVIDENCE") from exc
     print("READY_TO_USE_REVIEW_CREATED_RELEASE_HOLD")
     return 0
 

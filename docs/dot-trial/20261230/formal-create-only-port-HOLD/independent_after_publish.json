@@ -1,0 +1,134 @@
+[
+  {
+    "version": "old",
+    "role": "edit",
+    "mode": "normal",
+    "rc": 0,
+    "stdout": "BATCH_RECALCULATED_PROVISIONAL",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "old",
+    "role": "edit",
+    "mode": "cleanup_io_error",
+    "rc": 2,
+    "stdout": "",
+    "stderr": "READ_ERROR_OSError",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "old",
+    "role": "edit",
+    "mode": "interrupt",
+    "rc": 83,
+    "stdout": "",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "old",
+    "role": "import",
+    "mode": "normal",
+    "rc": 0,
+    "stdout": "BATCH_ROWS_READY",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "old",
+    "role": "import",
+    "mode": "cleanup_io_error",
+    "rc": 2,
+    "stdout": "",
+    "stderr": "READ_ERROR_OSError",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "old",
+    "role": "import",
+    "mode": "interrupt",
+    "rc": 83,
+    "stdout": "",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "new",
+    "role": "edit",
+    "mode": "normal",
+    "rc": 0,
+    "stdout": "BATCH_RECALCULATED_PROVISIONAL",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "new",
+    "role": "edit",
+    "mode": "cleanup_io_error",
+    "rc": 2,
+    "stdout": "",
+    "stderr": "READ_ERROR_OSError",
+    "published_exact": true,
+    "residual_stage_count": 1,
+    "same_inode": true
+  },
+  {
+    "version": "new",
+    "role": "edit",
+    "mode": "interrupt",
+    "rc": 83,
+    "stdout": "",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 1,
+    "same_inode": true
+  },
+  {
+    "version": "new",
+    "role": "import",
+    "mode": "normal",
+    "rc": 0,
+    "stdout": "BATCH_ROWS_READY",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 0,
+    "same_inode": false
+  },
+  {
+    "version": "new",
+    "role": "import",
+    "mode": "cleanup_io_error",
+    "rc": 2,
+    "stdout": "",
+    "stderr": "READ_ERROR_OSError",
+    "published_exact": true,
+    "residual_stage_count": 1,
+    "same_inode": true
+  },
+  {
+    "version": "new",
+    "role": "import",
+    "mode": "interrupt",
+    "rc": 83,
+    "stdout": "",
+    "stderr": "",
+    "published_exact": true,
+    "residual_stage_count": 1,
+    "same_inode": true
+  }
+]

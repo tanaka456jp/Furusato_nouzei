@@ -1,0 +1,52 @@
+"""Independent synthetic packaging CLI verification; no workbook or EXE is run."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile,is_zipfile
+import subprocess, sys, json, hashlib, os
+ROOT=Path(__file__).resolve().parent
+wrap=r"""
+from pathlib import Path
+import runpy,sys,os,tempfile
+script,flag,evidence=sys.argv[1:4]
+link=os.link
+def after_validate(src,dst,*a,**k):
+    if flag=='other_evidence' and Path(dst)!=Path(evidence):
+        with open(evidence,'xb') as f:f.write(b'other-work')
+    result=link(src,dst,*a,**k)
+    if (flag=='interrupt' and Path(dst)!=Path(evidence)) or (flag=='interrupt_receipt' and Path(dst)==Path(evidence)): os._exit(83)
+    return result
+os.link=after_validate
+if flag in ('cleanup_io_error','cleanup_receipt'):
+    cleanup=tempfile.TemporaryDirectory.cleanup
+    def fail(self):
+        if Path(self.name).name.startswith('.review-zip-' if flag=='cleanup_io_error' else '.review-receipt-'):
+            raise OSError('injected_cleanup_failure_after_link')
+        return cleanup(self)
+    tempfile.TemporaryDirectory.cleanup=fail
+sys.argv=[script,*sys.argv[4:]]
+sys.path.insert(0,str(Path(script).parent))
+runpy.run_path(script,run_name='__main__')
+"""
+def digest(data):return hashlib.sha256(data).hexdigest()
+def probe(v,case):
+    with TemporaryDirectory() as tmp:
+        w=Path(tmp);book=w/'Furusato_nouzei.xlsm';reader=w/'FurusatoDocumentReader.exe'
+        book.write_bytes(b'0123456789'*12550);reader.write_bytes(b'0'*14408)
+        accept=w/'accept.json';accept.write_text(json.dumps({'status':'PASS','workbook_sha256':digest(book.read_bytes())}));guide=w/'guide';guide.write_text('synthetic')
+        target=w/'prepared.zip';evidence=target if case=='alias' else w/'evidence.json'
+        script=str(ROOT/v/'package_ready_to_use_review.py')
+        args=['--head-sha','a'*40,'--book',str(book),'--reader',str(reader),'--acceptance',str(accept),'--guide',str(guide),'--target',str(target),'--evidence',str(evidence)]
+        r=subprocess.run([sys.executable,'-B','-c',wrap,script,case,str(evidence),*args],capture_output=True,text=True,timeout=20)
+        zipped=is_zipfile(target)
+        valid=False
+        if zipped:
+            with ZipFile(target) as z:
+                valid=z.testzip() is None and z.read(book.name)==book.read_bytes() and z.read(reader.name)==reader.read_bytes() and set(z.namelist())=={book.name,reader.name,'README.txt','NOT_FOR_PUBLIC_RELEASE.txt'}
+        rec=False
+        if evidence.is_file():
+            try:o=json.loads(evidence.read_bytes());rec=o['ready_to_use_review_sha256']==digest(target.read_bytes())
+            except (ValueError,KeyError,UnicodeDecodeError):pass
+        return dict(variant=v,scenario=case,rc=r.returncode,claimed=bool(r.stdout.strip()),zip_exists=target.exists(),zip_exact=valid,exact_receipt=rec,evidence_exists=evidence.exists(),peer_receipt_survived=(evidence.exists() and evidence.read_bytes()==b'other-work'),stage_left=len(list(w.glob('.review-*-*'))))
+if __name__=='__main__':
+    out=[probe(v,c) for v in ('new-v2','formal-v2') for c in ('normal','alias','cleanup_io_error','interrupt','other_evidence','cleanup_receipt','interrupt_receipt')]
+    print(json.dumps(out,indent=2))
