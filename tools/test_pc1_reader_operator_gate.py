@@ -45,8 +45,25 @@ class GateContractTest(unittest.TestCase):
         self.assertIn("$pr.head.repo.full_name -cne $repo", self.gate)
         self.assertNotIn("GITHUB_REF -like", self.gate)
         package = self.workflow.split("\n  ready_to_use_review:", 1)[1]
-        # The new route produces only the existing REVIEW_HOLD ZIP.
-        self.assertNotIn(branch, package)
+        # PR9 may assemble a candidate, but only under the exact owner dispatch.
+        expected = (
+            "        if: >-\n"
+            "          github.event_name == 'workflow_dispatch' &&\n"
+            "          github.repository == 'tanaka456jp/Furusato_nouzei' &&\n"
+            f"          github.ref == 'refs/heads/{branch}' &&\n"
+            "          github.actor == 'tanaka456jp'\n"
+        )
+        for name in (
+            "Download PC1 display acceptance",
+            "Download PC1 Excel PDF export acceptance",
+            "Assemble and verify scoped Excel release candidate",
+            "Verify the extracted release bundle on Windows",
+            "Upload scoped release candidate and anonymous checksums",
+        ):
+            self.assertEqual(package.count("- name: " + name + "\n" + expected), 1)
+        self.assertEqual(package.count(branch), 5)
+        self.assertNotIn("releases: write", package)
+        self.assertNotIn("contents: write", package)
         self.assertIn("Furusato_ReadyToUse_REVIEW_HOLD_", package)
 
     def test_saved_pdf_import_control_gate_precedes_final_publication(self):
@@ -136,14 +153,8 @@ class GateContractTest(unittest.TestCase):
             self.assertEqual(block.count("- name: " + name + "\n" + expected), 1)
         self.assertIn("UNSIGNED_PRIVATE_INTERNAL_EVALUATION", block)
         self.assertIn("$out.release_decision -cne 'HOLD'", block)
-        self.assertIn(
-            "- name: Assemble and verify scoped Excel release candidate\n"
-            "        if: github.event.pull_request.number == 5",
-            block)
-        self.assertIn(
-            "- name: Upload scoped release candidate and anonymous checksums\n"
-            "        if: github.event.pull_request.number == 5",
-            block)
+        self.assertNotIn("github.event.pull_request.number == 5", block)
+        self.assertIn("Furusato_ReadyToUse_CANDIDATE_", block)
 
     def test_token_scope(self):
         block = self.workflow.split("\n  excel:", 1)[1].split("\n  ready_to_use_review:", 1)[0]
