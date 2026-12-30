@@ -1447,12 +1447,38 @@ def detect(page, text_page, *, terminal_after_pair=False):
     halves = ((0, width/2), (width/2, width))
     last_single = title_count == 1 and not repeated_grid
     if title_count < 2 and not repeated_grid:
-        if (not terminal_after_pair or not last_single
+        if (not terminal_after_pair
                 or abs(width-841.89) > 2 or abs(height-595.28) > 2):
+            return None
+        half_texts = tuple(compact(text_page.get_text_bounded(a, 0, b, height))
+                           for a, b in halves)
+        # A damaged final spread may have lost a title AND one of the
+        # three repeated-grid labels. Independent repeated headings still
+        # show two possible owners. Do not silently count it as one legacy
+        # page, even if that legacy reader would mark its sole row HOLD.
+        half_labels = tuple({label for label in LABELS if label in half}
+                            for half in half_texts)
+        if (all(len(found) >= 3 for found in half_labels)
+                and len(half_labels[0] & half_labels[1]) >= 2):
+            # Ordinary explanatory notes may repeat the same words in both
+            # halves of one legacy form. Require actual corresponding grid
+            # anchors in both halves, not just repeated free text.
+            items_for_check = glyphs(text_page, height)
+            partial_anchors = (((251, 90, 323, 102), "所得控除の額の合計額"),
+                               ((332, 90, 406, 102), "源泉徴収税額"),
+                               ((115, 169, 192, 181), "社会保険料等の金額"),
+                               ((265, 318, 293, 322.5), "基礎控除の額"),
+                               ((58, 255, 92, 260), "新生命保険料"),
+                               ((130, 255, 162, 260), "旧生命保険料"))
+            def matching_anchors(origin):
+                return {label for (x0, y0, x1, y1), label in partial_anchors
+                        if label in region(items_for_check, origin, (x0-3, y0, x1+3, y1))}
+            if len(matching_anchors(0) & matching_anchors(width/2-2.8)) >= 2:
+                raise ValueError("UNVERIFIED_TERMINAL_PARTIAL_PAIR")
+        if not last_single:
             return None
         # Locate a complete native header in just one half. A portrait or
         # whole-page single with different geometry stays on the old route.
-        half_texts = (compact(text_page.get_text_bounded(a, 0, b, height)) for a, b in halves)
         occupied = [side for side, half_text in enumerate(half_texts)
                     if all(label in half_text for label in (TITLE, *LABELS))]
         if len(occupied) != 1:

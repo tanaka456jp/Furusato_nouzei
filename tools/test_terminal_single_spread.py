@@ -115,6 +115,48 @@ class TerminalSingleSpread(unittest.TestCase):
                         self.assertNotEqual(result.returncode,0)
                         self.assertEqual(out.read_bytes(),b"UNCHANGED")
 
+    def test_partial_final_pair_cannot_be_counted_as_one_legacy_row(self):
+        f = self.f
+        for missing in ("支払金額", "所得控除の額の合計額", "源泉徴収税額"):
+            for title_side in (0, 1, None):
+                with self.subTest(missing=missing, title_side=title_side), tempfile.TemporaryDirectory() as tmp, f.fitz.open() as doc:
+                    self._spread(doc, (0, 1))
+                    page = doc.new_page(width=841.89, height=595.28)
+                    original = f.base._put
+                    def put(pg, x, y, value, *args, **kwargs):
+                        side = int(x >= 418)
+                        if value == missing or (value == "給与所得の源泉徴収票" and side != title_side):
+                            return
+                        return original(pg, x, y, value, *args, **kwargs)
+                    with mock.patch.object(f.base, "_put", put):
+                        f.base._grid(page, 0, "架空甲")
+                        f.base._grid(page, 418.1, "架空乙")
+                    source = Path(tmp) / "synthetic.pdf"
+                    doc.save(source)
+                    with self.assertRaisesRegex(ValueError, "UNVERIFIED_TERMINAL_PARTIAL_PAIR"):
+                        self._slots(source)
+                    if title_side == 0:
+                        destination = Path(tmp) / "result.tsv"
+                        result = self._cli(source, destination)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertFalse(destination.exists())
+
+    def test_repeated_footer_words_on_one_legacy_slip_are_not_a_pair(self):
+        f = self.f
+        with tempfile.TemporaryDirectory() as tmp, f.fitz.open() as doc:
+            self._spread(doc, (0, 1))
+            page = doc.new_page(width=841.89, height=595.28)
+            f.base._single(page)
+            for x in (35, 453.1):
+                for y, value in zip((415, 435, 455),
+                                    ("支払金額について", "社会保険料等の金額について", "基礎控除の額について")):
+                    f.base._put(page, x, y, value)
+            source = Path(tmp) / "synthetic.pdf"
+            doc.save(source)
+            slots = self._slots(source)
+            self.assertEqual(len(slots), 3)
+            self.assertIsNone(slots[-1][1])
+
     def test_hidden_occupied_value_holds_that_slip_only(self):
         f=self.f
         for side in (0,1):
