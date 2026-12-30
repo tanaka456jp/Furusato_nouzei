@@ -537,7 +537,8 @@ jobs:
     # Run 45042760144 exhausted 40 min AFTER the 52-case Excel acceptance PASSED,
     # while mandatory disposable VBAUpdater push had not yet completed.
     # Keep a finite, fail-closed total budget without shortening human approval.
-    timeout-minutes: 90
+    # Owner consent may wait 24 hours; retain the original 90-minute test budget.
+    timeout-minutes: 1530
     steps:
       - uses: actions/checkout@v4
         with:
@@ -898,6 +899,7 @@ jobs:
         shell: powershell
         run: |
           $work = Join-Path $env:RUNNER_TEMP ('furusato-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) { throw 'PC1_OPERATOR_EXCEL_BUSY_RELEASE_HOLD' }
           $evidence = Join-Path $work 'excel_acceptance.json'
           $readers = @(Get-ChildItem -LiteralPath _reader_for_excel -Recurse -File -Filter FurusatoDocumentReader.exe)
           $reports = @(Get-ChildItem -LiteralPath _reader_for_excel -Recurse -File -Filter reader_build.json)

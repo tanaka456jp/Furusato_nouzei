@@ -54,6 +54,11 @@ function Post-Notice([string]$body) {
     return $result
 }
 Assert-PRHead
+$deadline = [DateTime]::UtcNow.AddHours(24)
+function Assert-OperatorWindow {
+    if ([DateTime]::UtcNow -ge $deadline) { throw 'PC1_OPERATOR_READY_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD' }
+    if (Get-Process -Name EXCEL -ErrorAction SilentlyContinue) { throw 'PC1_OPERATOR_EXCEL_BUSY_RELEASE_HOLD' }
+}
 $command = "START EXE $runId-$attempt"
 $message = "@$owner PC1 reader EXE is PAUSED immediately before launch for run $runId attempt $attempt; HEAD $SourceHead." +
     "`nPlease go to PC1 now. Apex One may show a brief approval popup." +
@@ -82,12 +87,12 @@ try {
     }
     $title = 'Furusato PC1 - Reader EXE readiness'
     $caption = "PC1 reader EXE will start after 30 seconds only if you explicitly choose YES.`nRun: $runId (attempt $attempt)`nHEAD: $SourceHead`n`nKeep Apex One enabled. Examine any subsequent security prompt and approve only the expected reader EXE.`n`nThis does not approve a software release. Select NO to stop safely."
-    Write-Host "PC1_LOCAL_OPERATOR_DIALOG_WAITING run=$runId attempt=$attempt timeout_seconds=600"
+    Write-Host "PC1_LOCAL_OPERATOR_DIALOG_WAITING run=$runId attempt=$attempt timeout_seconds=86400"
     $shell = $null
     try {
         $shell = New-Object -ComObject WScript.Shell
         # Yes/No (4), warning (48), default No (256).
-        $answer = $shell.Popup($caption, 600, $title, 308)
+        $answer = $shell.Popup($caption, 86400, $title, 308)
     } finally {
         if ($null -ne $shell) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) }
     }
@@ -95,9 +100,11 @@ try {
     if ($answer -ne 6) {
         throw 'PC1_OPERATOR_DECLINED_NO_EXE_EXECUTION_RELEASE_HOLD'
     }
+    Assert-OperatorWindow
     Assert-PRHead
     Write-Host 'PC1_LOCAL_OPERATOR_READY_CONFIRMED_START_AFTER_30_SECONDS'
     Start-Sleep -Seconds 30
+    Assert-OperatorWindow
     Assert-PRHead
     Write-Host 'PC1_LOCAL_OPERATOR_DIALOG_PASS_NEXT_STEP_MAY_START_READER_EXE'
     return
@@ -105,7 +112,6 @@ try {
 $afterId = [long]$notice.id
 $since = [uri]::EscapeDataString(([DateTimeOffset]::Parse([string]$notice.created_at)).ToString('yyyy-MM-ddTHH:mm:ssZ'))
 Write-Host 'PC1_READER_NOTIFICATION_POSTED_WAITING_FOR_OPERATOR'
-$deadline = [DateTime]::UtcNow.AddMinutes(10)
 $ready = $false
 while ([DateTime]::UtcNow -lt $deadline) {
     $comments = @(Invoke-RestMethod -Method Get -Uri "$base/issues/$prNumber/comments?per_page=100&since=$since" -Headers $headers -TimeoutSec 20)
@@ -122,10 +128,12 @@ while ([DateTime]::UtcNow -lt $deadline) {
     Start-Sleep -Seconds 5
 }
 if (-not $ready) { throw 'PC1_OPERATOR_READY_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD' }
+Assert-OperatorWindow
 Assert-PRHead
 [void](Post-Notice ("@$owner PC1 operator READY received for run $runId attempt $attempt." +
     "`nEXE execution is scheduled to begin after a 30-second local warning. Please watch PC1 for Apex One. Release remains HOLD."))
 Write-Host 'PC1_OPERATOR_READY_ACKNOWLEDGED_30_SECOND_WARNING'
 Start-Sleep -Seconds 30
+Assert-OperatorWindow
 Assert-PRHead
 Write-Host 'PC1_OPERATOR_READY_TO_START_READER_EXE_NEXT_STEP'

@@ -81,7 +81,7 @@ class GateContractTest(unittest.TestCase):
         # the Excel tax suite passed, while mandatory VBAUpdater staging
         # was still active. Consent must NEVER be removed to save time.
         block = self.workflow.split("\n  excel:", 1)[1].split("\n  ready_to_use_review:", 1)[0]
-        self.assertEqual(block.count("    timeout-minutes: 90"), 1)
+        self.assertEqual(block.count("    timeout-minutes: 1530"), 1)
         self.assertNotIn("    timeout-minutes: 40", block)
         self.assertLess(block.index("Notify PC1 operator and require fresh pre-EXE readiness acknowledgment"),
                         block.index("VBAUpdater staged project-push (mandatory acceptance)"))
@@ -108,7 +108,7 @@ class GateContractTest(unittest.TestCase):
             "$comment.user.login -ceq $owner",
             "$comment.author_association -ceq 'OWNER'",
             "([string]$comment.body).Trim() -ceq $command",
-            "AddMinutes(10)", "Start-Sleep -Seconds 30",
+            "AddHours(24)", "Start-Sleep -Seconds 30",
             "PC1_OPERATOR_READY_TIMEOUT_NO_EXE_EXECUTION_RELEASE_HOLD",
         ):
             self.assertIn(phrase, self.gate)
@@ -124,10 +124,16 @@ class GateContractTest(unittest.TestCase):
         self.assertIn("$currentSession -eq 0", self.gate)
         self.assertIn("PC1_OPERATOR_DIALOG_UNAVAILABLE_NO_EXE_EXECUTION_RELEASE_HOLD", self.gate)
         self.assertIn("New-Object -ComObject WScript.Shell", self.gate)
-        self.assertIn("$shell.Popup($caption, 600, $title, 308)", self.gate)
+        self.assertIn("$shell.Popup($caption, 86400, $title, 308)", self.gate)
         self.assertIn("$answer -ne 6", self.gate)
         self.assertIn("$answer -eq -1", self.gate)
         self.assertIn("PC1_LOCAL_OPERATOR_DIALOG_WAITING", self.gate)
+        self.assertIn("timeout_seconds=86400", self.gate)
+        self.assertEqual(self.gate.count("AddHours(24)"), 1)
+        self.assertEqual(self.gate.count("Assert-OperatorWindow\n"), 4)
+        self.assertIn("[DateTime]::UtcNow -ge $deadline", self.gate)
+        self.assertIn("PC1_OPERATOR_EXCEL_BUSY_RELEASE_HOLD", self.gate)
+        self.assertIn("PC1_OPERATOR_EXCEL_BUSY_RELEASE_HOLD", self.workflow)
         self.assertIn("PC1_GITHUB_PR_COMMENT_HTTP_STATUS", self.gate)
         self.assertIn("FinalReleaseComObject($shell)", self.gate)
         self.assertNotIn("MessageBox]::Show", self.gate)
