@@ -139,7 +139,12 @@ def _is_finite_number(value):
     if type(value) not in (int, float):
         return False
     try:
-        return isfinite(value)
+        if not isfinite(value):
+            return False
+        # The native checker writes and compares [double] values. Never
+        # admit an integer whose exact JSON value changes at that boundary:
+        # it can collapse distinct inputs or mask a one-yen mismatch.
+        return type(value) is float or float(value) == value
     except OverflowError:
         return False
 
@@ -252,6 +257,8 @@ def _check_distinct_case_inputs(group, rows):
             raise ValueError("INTEGRATION_FIXTURE_MISSING_CASE_INPUT")
         if group == "returnCases":
             if (type(row["year"]) is not int or type(row["donation"]) is not int
+                    or not _is_finite_number(row["year"])
+                    or not _is_finite_number(row["donation"])
                     or row["municipality"] not in ("standard", "designated")):
                 raise ValueError("INTEGRATION_FIXTURE_INVALID_CASE_INPUT")
         elif any(not isinstance(row[key], dict) or not row[key] for key in keys):

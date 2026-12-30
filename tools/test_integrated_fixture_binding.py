@@ -290,6 +290,55 @@ class IntegratedFixtureBindingTests(unittest.TestCase):
         self.bind()
         self.assertEqual(len(self.outputs()), 2)
 
+    def test_integer_precision_loss_never_binds_inputs_or_expected_outputs(self):
+        # The PowerShell reader casts these fields to double. JSON integers
+        # differing by one can become identical after that conversion.
+        cases = (
+            ("expected.json", "cases", "cells", "B9", "INVALID_DIRECT_CASE"),
+            ("expected.json", "cases", "expected", "B29", "INVALID_DIRECT_CASE"),
+            ("expected.json", "cases", "grid", "B53", "INVALID_DIRECT_CASE"),
+            ("expected.json", "cases", "ordinaryGrid", "B55", "INVALID_DIRECT_CASE"),
+            ("salary-expected.json", "cases", "cells", "B5", "INVALID_SALARY_INPUT"),
+            ("salary-expected.json", "cases", "expected", "B13", "INVALID_SALARY_RETURN_EXPECTED"),
+            ("salary-expected.json", "returnCases", None, "year", "INVALID_CASE_INPUT"),
+            ("salary-expected.json", "returnCases", None, "donation", "INVALID_CASE_INPUT"),
+            ("salary-expected.json", "returnCases", "expected", "B56", "INVALID_SALARY_RETURN_EXPECTED"),
+            ("salary-expected.json", "housingCases", "cells", "B5", "INVALID_HOUSING_INPUT_TYPE"),
+            ("salary-expected.json", "housingCases", "housing", "B4", "INVALID_HOUSING_INPUT_TYPE"),
+            ("salary-expected.json", "housingCases", "expected", "B23", "INVALID_EXPECTED_RESULTS"),
+            ("salary-expected.json", "comparisonCases", "cells", "B5", "INVALID_HOUSING_INPUT_TYPE"),
+            ("salary-expected.json", "comparisonCases", "housing", "B38", "INVALID_HOUSING_INPUT_TYPE"),
+            ("salary-expected.json", "comparisonCases", "expected", "B43", "INVALID_EXPECTED_RESULTS"),
+        )
+        for manifest, group, section, key, reason in cases:
+            path = self.root / manifest
+            original = path.read_text(encoding="utf-8")
+            for value in (2**53+1, -(2**53+1), 10**400):
+                with self.subTest(group=group, section=section, key=key, value=value):
+                    data = json.loads(original)
+                    row = data[group][0]
+                    target = row if section is None else row[section]
+                    target[key] = value
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    try:
+                        with self.assertRaisesRegex(ValueError, reason):
+                            self.bind()
+                        self.assertEqual(self.outputs(), [])
+                    finally:
+                        path.write_text(original, encoding="utf-8")
+                        for output in self.outputs():
+                            output.unlink()
+
+    def test_exact_double_boundary_and_fraction_still_bind(self):
+        path = self.root / "expected.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["cases"][0]["cells"]["B9"] = 2**53
+        data["cases"][1]["cells"]["B9"] = 2**53+2
+        data["cases"][2]["cells"]["B9"] = 0.25
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.bind()
+        self.assertEqual(len(self.outputs()), 2)
+
     def test_numeric_spelling_does_not_turn_duplicate_into_a_distinct_case(self):
         path = self.root / "expected.json"
         data = json.loads(path.read_text(encoding="utf-8"))
