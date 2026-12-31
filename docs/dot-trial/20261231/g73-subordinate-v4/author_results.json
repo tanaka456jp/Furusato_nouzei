@@ -1,0 +1,129 @@
+{
+  "scope": "Linux synthetic native single-slip PDFium; import and no-edit recalculation. No real persons, no Windows, two-up, Excel, WEB or release qualification.",
+  "lanes": {
+    "dedicated": {
+      "base_commit": "f6cf7c2c4bfeb47b88392f01b50a4102b8d28588",
+      "baseline_file_count": 52,
+      "reader_before": "5354f9d1729f0b2f174074f3094159b6a9d2a102",
+      "candidate": {
+        "withholding_reader.py": "4e9d6660cd9c8a88df74b3efac1ee9a4be4334b9",
+        "test_native_g73_subordinate_count.py": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+      },
+      "source_fields_unchanged": 84,
+      "pages": 84,
+      "outcome_counts": {
+        "imp": {
+          "HOLD=>HOLD": 34,
+          "PROVISIONAL=>HOLD": 37,
+          "PROVISIONAL=>PROVISIONAL": 13
+        },
+        "rec": {
+          "HOLD=>HOLD": 34,
+          "PROVISIONAL=>HOLD": 37,
+          "PROVISIONAL=>PROVISIONAL": 13
+        }
+      },
+      "new_holds": [
+        "E00-damaged",
+        "E03-covered-damage",
+        "E03-hidden-damage",
+        "E03-offset-damage",
+        "E03-white-damage",
+        "E05-covered-damage",
+        "E05-hidden-damage",
+        "E05-offset-damage",
+        "E05-white-damage",
+        "E99-damaged",
+        "L01-covered-damage",
+        "L01-hidden-damage",
+        "L01-offset-damage",
+        "L01-white-damage",
+        "L24-overlap",
+        "L99-damaged",
+        "N01-covered-damage",
+        "N01-hidden-damage",
+        "N01-offset-damage",
+        "N01-white-damage",
+        "N99-damaged",
+        "bounded-unknown",
+        "decimal",
+        "double-zero",
+        "duplicate",
+        "fused",
+        "joined-covered",
+        "joined-hidden",
+        "joined-one",
+        "joined-white",
+        "joined-wrong-unit",
+        "negative",
+        "neighbour-after",
+        "other-deductions",
+        "undecipherable",
+        "zero-and-sign",
+        "zero-junk"
+      ]
+    },
+    "formal": {
+      "base_commit": "8e97c8e3e51608899b792de11c3fdd2e3902d275",
+      "baseline_file_count": 19,
+      "reader_before": "9dd0b798ee6dbbdea452311c961e43fc7c15a03f",
+      "candidate": {
+        "withholding_reader.py": "705ee9034d0d6c5975bffdc96147abbf4cba8680",
+        "test_native_g73_subordinate_count.py": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+      },
+      "source_fields_unchanged": 84,
+      "pages": 84,
+      "outcome_counts": {
+        "imp": {
+          "HOLD=>HOLD": 34,
+          "PROVISIONAL=>HOLD": 37,
+          "PROVISIONAL=>PROVISIONAL": 13
+        },
+        "rec": {
+          "HOLD=>HOLD": 34,
+          "PROVISIONAL=>HOLD": 37,
+          "PROVISIONAL=>PROVISIONAL": 13
+        }
+      },
+      "new_holds": [
+        "E00-damaged",
+        "E03-covered-damage",
+        "E03-hidden-damage",
+        "E03-offset-damage",
+        "E03-white-damage",
+        "E05-covered-damage",
+        "E05-hidden-damage",
+        "E05-offset-damage",
+        "E05-white-damage",
+        "E99-damaged",
+        "L01-covered-damage",
+        "L01-hidden-damage",
+        "L01-offset-damage",
+        "L01-white-damage",
+        "L24-overlap",
+        "L99-damaged",
+        "N01-covered-damage",
+        "N01-hidden-damage",
+        "N01-offset-damage",
+        "N01-white-damage",
+        "N99-damaged",
+        "bounded-unknown",
+        "decimal",
+        "double-zero",
+        "duplicate",
+        "fused",
+        "joined-covered",
+        "joined-hidden",
+        "joined-one",
+        "joined-white",
+        "joined-wrong-unit",
+        "negative",
+        "neighbour-after",
+        "other-deductions",
+        "undecipherable",
+        "zero-and-sign",
+        "zero-junk"
+      ]
+    }
+  }
+}

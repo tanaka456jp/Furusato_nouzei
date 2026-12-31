@@ -1,0 +1,236 @@
+{
+  "independent": "D; distinct PDF builder, actual unmocked Linux PDFium paths, no raw/customer data",
+  "fixture_blobs": {
+    "probe.py": "9a1eb7124cfc1678b02b9ddb20aa008ebc7ab580",
+    "single.py": "22fdd3a86b2e6840ef27dc0ca486e7c118724ffe",
+    "qfence.py": "d48a2ed60807614690536668305bb29b5f763c58",
+    "unknown.py": "d8a5f29703e230856a2fde75730d61ae48809f68",
+    "inklimit.py": "9d0e37d215e9fb251c8c6dec456e775fa3befd50"
+  },
+  "pins": {
+    "baseline-dedicated": {
+      "withholding_reader.py": "5354f9d1729f0b2f174074f3094159b6a9d2a102",
+      "automatic_slip_reference.py": "1141a6719ed58bbf102e79586f224db47a8145c6"
+    },
+    "dedicated": {
+      "withholding_reader.py": "4e9d6660cd9c8a88df74b3efac1ee9a4be4334b9",
+      "automatic_slip_reference.py": "1141a6719ed58bbf102e79586f224db47a8145c6"
+    },
+    "baseline-formal": {
+      "withholding_reader.py": "9dd0b798ee6dbbdea452311c961e43fc7c15a03f",
+      "automatic_slip_reference.py": "fcb3a72f3c08a92ea05e270ccfbe786d7c25fdd5"
+    },
+    "formal": {
+      "withholding_reader.py": "705ee9034d0d6c5975bffdc96147abbf4cba8680",
+      "automatic_slip_reference.py": "fcb3a72f3c08a92ea05e270ccfbe786d7c25fdd5"
+    }
+  },
+  "matrix": {
+    "dedicated": {
+      "pages": 91,
+      "new_holds": [
+        "q",
+        "q-zero",
+        "neg",
+        "negative-zero",
+        "decimal-zero",
+        "zero-unit-swapped",
+        "pos-joined",
+        "wrong-unit",
+        "g73-dup",
+        "tag-fused-bad",
+        "twoletter",
+        "overlap-left",
+        "punct-tag",
+        "E-overlap-number",
+        "N-overlap-number",
+        "L-overlap-number"
+      ],
+      "false_releases": [],
+      "HOLD": 61,
+      "provisional": 30,
+      "no_edit_replay_equivalent": 91,
+      "G72_G74_unchanged_whole_control_records": 6,
+      "new_hold_all_blank_limit": true,
+      "single_pdf_auto_bridges": 26,
+      "spurious_subordinate_or_under16_fields": 0,
+      "foreign_2_digit_markers_followed_by_positive_remaining_HOLD": 9,
+      "foreign_markers_followed_by_question_provisional": {
+        "N01-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "E03-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "E05-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "L01-visible": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "visual_limit_vector_or_image_one": {
+        "vector-visible-one": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "vector-one-over-hidden-zero": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "raster-positive": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "raster-over-whitezero": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "hidden_NEL_question_V3_false_amount_to_V4_HOLD": 12,
+      "native_G61_G99_hidden_covered_white_mask_question": {
+        "G61-white": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-hidden": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-white": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-hidden": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-covered": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "G72_G74_preceding_independent_suite": {
+        "pages": 100,
+        "G73_excluded": 4,
+        "previous_unchanged_entire_rows": 96,
+        "nonG73_drift": []
+      }
+    },
+    "formal": {
+      "pages": 91,
+      "new_holds": [
+        "q",
+        "q-zero",
+        "neg",
+        "negative-zero",
+        "decimal-zero",
+        "zero-unit-swapped",
+        "pos-joined",
+        "wrong-unit",
+        "g73-dup",
+        "tag-fused-bad",
+        "twoletter",
+        "overlap-left",
+        "punct-tag",
+        "E-overlap-number",
+        "N-overlap-number",
+        "L-overlap-number"
+      ],
+      "false_releases": [],
+      "HOLD": 61,
+      "provisional": 30,
+      "no_edit_replay_equivalent": 91,
+      "G72_G74_unchanged_whole_control_records": 6,
+      "new_hold_all_blank_limit": true,
+      "single_pdf_auto_bridges": 26,
+      "spurious_subordinate_or_under16_fields": 0,
+      "foreign_2_digit_markers_followed_by_positive_remaining_HOLD": 9,
+      "foreign_markers_followed_by_question_provisional": {
+        "N01-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "E03-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "E05-visible": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "L01-visible": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "visual_limit_vector_or_image_one": {
+        "vector-visible-one": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "vector-one-over-hidden-zero": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "raster-positive": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "raster-over-whitezero": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "hidden_NEL_question_V3_false_amount_to_V4_HOLD": 12,
+      "native_G61_G99_hidden_covered_white_mask_question": {
+        "G61-white": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-hidden": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-white": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-hidden": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-covered": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "G72_G74_preceding_independent_suite": {
+        "pages": 100,
+        "G73_excluded": 4,
+        "previous_unchanged_entire_rows": 96,
+        "nonG73_drift": []
+      }
+    }
+  },
+  "limits": [
+    "No acquired customer records, Windows/Excel, live authenticated form, OCR or release acceptance.",
+    "Some existing neighbor false HOLDs remain intentional until independent field ownership can be shown.",
+    "G61/G99 white, non-rendering or white-cover generic anchors mask a visible question mark as a previous behavior (6/6); vector/raster value 1 can be treated as blank (4/4).",
+    "Split or all-fullwidth G73 label can still be ignored; old N/E/L neighbor with a positive numeric payload can conservatively remain HOLD.",
+    "The reference ¥34,000 comes from synthetic salary-only scenario and is not a tax determination."
+  ],
+  "verdict": "LIMITED_REVIEWED: veto-only canonical native G73 malformed text; no qualification, entitlement or zero is inferred; no blanket relief/visual/PDF/Excel acceptance."
+}

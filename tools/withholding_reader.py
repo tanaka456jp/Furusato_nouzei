@@ -408,11 +408,13 @@ def _native_life_amount_veto(words, ink_rows, fields):
             yield field, flag
 
 
-def _plain_special_unit_zero_page(page, text_page, words):
+def _plain_special_ink_page(page, text_page, words):
     # Only extend the existing admission grammar for a visibly printed zero.
     # Do not render an arbitrary-sized page, admit annotations, or infer a
     # positive deduction from a fused token. Never alter the evidence PDF.
-    if not any(w[4] in {"0人", "０人", "0円", "０円"} for w in words):
+    if not (any(w[4] in {"0人", "０人", "0円", "０円"} for w in words)
+            or (any(w[4] == "G73" for w in words)
+                and any(w[4] in {"N01", "E03", "E05", "L01"} for w in words))):
         return False
     from pypdfium2 import raw
     from two_up_withholding import _plain_terminal_ink
@@ -437,11 +439,28 @@ def _owns_joined_zero(code, words, anchors, unit):
                 for a in anchors))
 
 
+def _g73_visible_fences(code, words, plain):
+    # A neighbour can end G73's box, never supply a value. Use only a
+    # separately printed, nonoverlapping, baseline-aligned code in a page
+    # of verified ordinary ink. Clipped, fused, hidden or offset neighbours
+    # cannot release an existing review. No source field is created here.
+    if not plain:
+        return []
+    def midpoint(w):
+        return (w[1] + w[3]) / 2
+    return [a for a in words if a[4] in {"N01", "E03", "E05", "L01"}
+            and code[2]+3 <= a[0] < a[2] <= code[2]+_NATIVE_VALUE_SPAN
+            and abs(midpoint(a)-midpoint(code)) <= 1.5
+            and not any(w is not a and w is not code
+                        and max(w[0],a[0]-0.5) < min(w[2],a[2]+0.5)
+                        and max(w[1],a[1]) < min(w[3],a[3]) for w in words)]
+
+
 def _native_special_relative_veto(words, ink_rows, fields, *, plain_joined_zero=False):
-    """A malformed native G72/G74 cannot be treated as an absent deduction."""
+    """An unreadable native special-relative box is not an absent deduction."""
     groups = {}
     for word in words:
-        hit = re.fullmatch(r"(G72|G74)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
+        hit = re.fullmatch(r"(G72|G73|G74)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
         if hit:
             groups.setdefault(hit[1], []).append(word)
     if not groups:
@@ -449,9 +468,34 @@ def _native_special_relative_veto(words, ink_rows, fields, *, plain_joined_zero=
     anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
                                    strict_native_g47=True, native_g47_ink_rows=ink_rows,
                                    strict_native_g20=True)
+    g_anchors = list(anchors)
     anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
-    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
+    anchors.extend(w for tag, hits in groups.items() if tag != "G73" for w in hits if w[4] != tag)
     for tag, hits in groups.items():
+        if tag == "G73":
+            # Unlike G72/G74, this subordinate-payroll count is not a numeric
+            # workbook input. Occupied, unreadable evidence must not silently
+            # disappear. Only veto; never create an editable count/under-16 field.
+            flag = "UNSUPPORTED_SPECIAL_RELATIVE_SUBORDINATE_COUNT"
+            if len(hits) != 1 or hits[0][4] != tag:
+                yield "special_relative_subordinate_count", flag
+                continue
+            code = hits[0]
+            # Veto only. The legacy G73 warning is always retained, even if
+            # an apparently adjacent cell might explain its positive count.
+            # An arbitrary N/E/L marker cannot establish a tax-field boundary.
+            own = g_anchors + _g73_visible_fences(code, words, plain_joined_zero)
+            if plain_joined_zero and _owns_joined_zero(code, words, own, "人"):
+                continue
+            entries = sorted((w for w in words if _in_code_value_region(code, w, own)),
+                             key=lambda w: w[0])
+            if not entries or [w[4] for w in entries] == ["人"]:
+                continue  # Blank optional cell or unit label alone, not evidence of zero.
+            if len(entries) == 2 and entries[-1][4] == "人":
+                entries = entries[:-1]
+            if len(entries) != 1 or not re.fullmatch(r"[0０]", entries[0][4]):
+                yield "special_relative_subordinate_count", flag
+            continue
         field = CODE_MAP[tag]
         # Use an existing fixed diagnostic that survives manual no-edit replay.
         flag = "AMBIGUOUS_" + field
@@ -1395,7 +1439,7 @@ def pdf_content(path, page_number, *, pdf_snapshot=None, check_recipient=False):
                             flags.append("UNSUPPORTED_MULTIFORM_RECIPIENT_REVIEW")
                     return (text, words, "PDF_PAGE_SELECTED" if multiple else "PDF_TEXT",
                             flags, g26, native_g47_ink_rows, recipient,
-                            _plain_special_unit_zero_page(page, text_page, words))
+                            _plain_special_ink_page(page, text_page, words))
             finally:
                 text_page.close()
             scale = 2
@@ -1490,7 +1534,7 @@ def finish(year,fields,mode,warnings=None):
         enough=False;warnings.append("MORTGAGE_OCCUPANCY_YEAR_MISSING")
     if possible>0 and used is not None and used>possible:
         enough=False;warnings.append("MORTGAGE_APPLIED_EXCEEDS_POSSIBLE")
-    # G72 is the special-relative count, G73 the under-16 count, and
+    # G72 is the special-relative count, G20 the under-16 count, and
     # G74 the special-relative tax deduction. The slip does not reveal all
     # qualifying relatives' incomes, so require an explicit reconciliation.
     special_count=fields.get("special_relative_count",0)
