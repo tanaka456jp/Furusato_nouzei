@@ -1,0 +1,233 @@
+{
+  "verdict": "LIMITED_REVIEWED: one canonical G73 native code, next exact generically recognized Gxx boundary whose bounded rendered grayscale region is uniform, later nonzero or invalid same-band text. Add HOLD only; not an affirmative visible label witness, no OCR/relief entitlement inferred.",
+  "pins": {
+    "baseline-dedicated": {
+      "withholding_reader.py": "5354f9d1729f0b2f174074f3094159b6a9d2a102",
+      "automatic_slip_reference.py": "1141a6719ed58bbf102e79586f224db47a8145c6"
+    },
+    "dedicated": {
+      "withholding_reader.py": "c460009d2d0ea3eee8c66cd8e0ad0fef177447e3",
+      "automatic_slip_reference.py": "1141a6719ed58bbf102e79586f224db47a8145c6"
+    },
+    "baseline-formal": {
+      "withholding_reader.py": "9dd0b798ee6dbbdea452311c961e43fc7c15a03f",
+      "automatic_slip_reference.py": "fcb3a72f3c08a92ea05e270ccfbe786d7c25fdd5"
+    },
+    "formal": {
+      "withholding_reader.py": "6bf157eddca570adee6677be6d7c53f272ead15e",
+      "automatic_slip_reference.py": "fcb3a72f3c08a92ea05e270ccfbe786d7c25fdd5"
+    }
+  },
+  "fixture_blobs": {
+    "probe.py": "9a1eb7124cfc1678b02b9ddb20aa008ebc7ab580",
+    "gfence.py": "c34f1e0b6886e3c520a25bd88e7cd8c2f8064dee",
+    "gmore.py": "d654bb7ca1bc5ab148c978e9deefad61173d1189",
+    "qfence.py": "d48a2ed60807614690536668305bb29b5f763c58",
+    "failure.py": "76be60d9d4c3418e9556f2a749a947c78ddd7404",
+    "faildims.py": "46b11c6f5ae6786b8d0c972d4ab05948986594b5"
+  },
+  "tests": {
+    "dedicated": {
+      "91_previous_matrix_rows_status_amount_and_warnings_unchanged": 91,
+      "91_no_edit_replay_unchanged_status_amount": 91,
+      "gfence": {
+        "count": 20,
+        "changed_to_HOLD": [
+          "G61-white",
+          "G61-hidden",
+          "G61-covered",
+          "G99-white",
+          "G99-hidden",
+          "G99-covered"
+        ],
+        "unchanged_status_amount": 14,
+        "old_HOLD_released": 0
+      },
+      "gmore": {
+        "count": 42,
+        "changed_to_HOLD": [
+          "G61-nearby-hidden",
+          "G61-invisible",
+          "G61-white",
+          "G61-covered",
+          "G61-return-positive",
+          "G61-return-suffix",
+          "G99-nearby-hidden",
+          "G99-invisible",
+          "G99-white",
+          "G99-covered",
+          "G99-return-positive",
+          "G99-return-suffix"
+        ],
+        "unchanged_status_amount": 30,
+        "old_HOLD_released": 0
+      },
+      "qfence": {
+        "count": 30,
+        "changed_to_HOLD": [],
+        "unchanged_status_amount": 30,
+        "old_HOLD_released": 0
+      },
+      "partial_white_black_cover_residuals": {
+        "G61-partial-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-black-cover": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-partial-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-black-cover": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "injected_render_exception": {
+        "normal": "AUTO_REFERENCE",
+        "RuntimeError": [
+          "HOLD",
+          1
+        ],
+        "OSError": [
+          "HOLD",
+          1
+        ],
+        "ValueError": [
+          "HOLD",
+          1
+        ],
+        "AttributeError": [
+          "HOLD",
+          1
+        ],
+        "TypeError": [
+          "HOLD",
+          1
+        ],
+        "OverflowError": [
+          "HOLD",
+          1
+        ]
+      },
+      "injected_dimensions_and_decode_fault": {
+        "normal": "AUTO_REFERENCE",
+        "dimension": [
+          "HOLD",
+          1
+        ],
+        "PILfailure": [
+          "HOLD",
+          1
+        ]
+      }
+    },
+    "formal": {
+      "91_previous_matrix_rows_status_amount_and_warnings_unchanged": 91,
+      "91_no_edit_replay_unchanged_status_amount": 91,
+      "gfence": {
+        "count": 20,
+        "changed_to_HOLD": [
+          "G61-white",
+          "G61-hidden",
+          "G61-covered",
+          "G99-white",
+          "G99-hidden",
+          "G99-covered"
+        ],
+        "unchanged_status_amount": 14,
+        "old_HOLD_released": 0
+      },
+      "gmore": {
+        "count": 42,
+        "changed_to_HOLD": [
+          "G61-nearby-hidden",
+          "G61-invisible",
+          "G61-white",
+          "G61-covered",
+          "G61-return-positive",
+          "G61-return-suffix",
+          "G99-nearby-hidden",
+          "G99-invisible",
+          "G99-white",
+          "G99-covered",
+          "G99-return-positive",
+          "G99-return-suffix"
+        ],
+        "unchanged_status_amount": 30,
+        "old_HOLD_released": 0
+      },
+      "qfence": {
+        "count": 30,
+        "changed_to_HOLD": [],
+        "unchanged_status_amount": 30,
+        "old_HOLD_released": 0
+      },
+      "partial_white_black_cover_residuals": {
+        "G61-partial-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G61-black-cover": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-partial-covered": [
+          "PROVISIONAL",
+          "34000"
+        ],
+        "G99-black-cover": [
+          "PROVISIONAL",
+          "34000"
+        ]
+      },
+      "injected_render_exception": {
+        "normal": "AUTO_REFERENCE",
+        "RuntimeError": [
+          "HOLD",
+          1
+        ],
+        "OSError": [
+          "HOLD",
+          1
+        ],
+        "ValueError": [
+          "HOLD",
+          1
+        ],
+        "AttributeError": [
+          "HOLD",
+          1
+        ],
+        "TypeError": [
+          "HOLD",
+          1
+        ],
+        "OverflowError": [
+          "HOLD",
+          1
+        ]
+      },
+      "injected_dimensions_and_decode_fault": {
+        "normal": "AUTO_REFERENCE",
+        "dimension": [
+          "HOLD",
+          1
+        ],
+        "PILfailure": [
+          "HOLD",
+          1
+        ]
+      }
+    }
+  },
+  "limits": [
+    "Actual 11 taxpayer source slips, Windows and Excel NOT_RUN; no customer data used or external services.",
+    "Known nontext vector/raster marks are not addressed. Partial obstruction/colored/contrasting background, nonstandard geometry, multiple/foreign labels, split/fused/fullwidth source not covered generally. All source authenticity/tax acceptance remain outside scope.",
+    "Test-injected render failure uses a real PDF and replaces only crop-render operation; not actual runtime errors.",
+    "No change to G72/G74 numeric extraction, salary or tax logic. V4 96/96 previous G72/G74 row check separately pinned, V5.1 broader real G72/G74 test pending."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "stage": "V5.1 after V4",
+  "scope": "Linux synthetic native single-person text, batch import/no-edit; not two-up, Windows Excel or real 11-person acceptance.",
+  "source_fields_unchanged": {
+    "dedicated": 56,
+    "formal": 56
+  },
+  "outcomes": {
+    "dedicated": {
+      "initial": {
+        "HOLD=>HOLD": 24,
+        "PROVISIONAL=>HOLD": 12,
+        "PROVISIONAL=>PROVISIONAL": 20
+      },
+      "recalc": {
+        "HOLD=>HOLD": 24,
+        "PROVISIONAL=>HOLD": 12,
+        "PROVISIONAL=>PROVISIONAL": 20
+      }
+    },
+    "formal": {
+      "initial": {
+        "HOLD=>HOLD": 24,
+        "PROVISIONAL=>HOLD": 12,
+        "PROVISIONAL=>PROVISIONAL": 20
+      },
+      "recalc": {
+        "HOLD=>HOLD": 24,
+        "PROVISIONAL=>HOLD": 12,
+        "PROVISIONAL=>PROVISIONAL": 20
+      }
+    }
+  },
+  "blobs": {
+    "dedicated": {
+      "withholding_reader.py": "c460009d2d0ea3eee8c66cd8e0ad0fef177447e3",
+      "test_native_g73_render_fence.py": "7f6901e929ecadcfcd8d27ad02dd165a61f64f3c",
+      "test_native_g73_subordinate_count.py": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+    },
+    "formal": {
+      "withholding_reader.py": "6bf157eddca570adee6677be6d7c53f272ead15e",
+      "test_native_g73_render_fence.py": "7f6901e929ecadcfcd8d27ad02dd165a61f64f3c",
+      "test_native_g73_subordinate_count.py": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+    }
+  }
+}

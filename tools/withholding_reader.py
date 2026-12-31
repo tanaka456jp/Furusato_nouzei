@@ -456,6 +456,56 @@ def _g73_visible_fences(code, words, plain):
                         and max(w[1],a[1]) < min(w[3],a[3]) for w in words)]
 
 
+def _g73_nonprinting_boundary_veto(page, words):
+    """A uniformly blank rendered G-code cannot fence off a visible candidate.
+
+    This is a veto on the *existing* numeric/word ownership heuristic, not
+    an OCR reader or an affirmative witness that every nonblank G is valid.
+    No PDF state or input file is changed.
+    """
+    codes = [w for w in words if w[4] == "G73"]
+    if len(codes) != 1:
+        return False
+    code = codes[0]
+    others = [w for w in words if w is not code and
+              re.fullmatch(r"(?:[GNEL][0-9]{2}|G(?:20|26|46|47|72|74)[^A-Za-z].*)", w[4])
+              and _next_native_code_on_row(code, w) and code[2]+1 <= w[0] <= code[2]+_NATIVE_VALUE_SPAN]
+    if not others:
+        return False
+    boundary = min(others, key=lambda w:w[0])
+    if not re.fullmatch(r"G[0-9]{2}", boundary[4]):
+        return False
+    right = min([code[2]+_NATIVE_VALUE_SPAN]+[w[0] for w in others if w is not boundary])
+    if not any(boundary[2]+1 <= w[0] < right and _in_code_value_region(code, w, [code])
+               and w[4] not in {"0", "０", "人", "0人", "０人"} for w in words):
+        return False
+    width, height = page.get_size()
+    if not (0 < width <= 1200 and 0 < height <= 1200 and page.get_rotation() == 0
+            and all(abs(a-b)<0.01 for a,b in zip(page.get_bbox(), (0,0,width,height)))):
+        return False
+    scale = 2
+    W, H = math.ceil(scale*width), math.ceil(scale*height)
+    x,y,X,Y = (math.floor(boundary[0]*scale),math.floor(boundary[1]*scale),
+                math.ceil(boundary[2]*scale),math.ceil(boundary[3]*scale))
+    if not (0 <= x < X <= W and 0 <= y < Y <= H and 5 <= X-x <= 256 and 3 <= Y-y <= 96):
+        return False
+    # A matching ambiguous field is already identified. A rendering failure
+    # cannot establish that the separating label was printed.
+    try:
+        bmp = page.render(scale=scale, crop=(x/scale,(H-Y)/scale,(W-X)/scale,y/scale),
+                          grayscale=True, may_draw_forms=False)
+        try:
+            if (bmp.width,bmp.height) != (X-x,Y-y):
+                return True
+            with bmp.to_pil() as image, image.convert("L") as grey:
+                dark, light = grey.getextrema()
+            return light == dark
+        finally:
+            bmp.close()
+    except (RuntimeError, OSError, ValueError, OverflowError, TypeError, AttributeError):
+        return True
+
+
 def _native_special_relative_veto(words, ink_rows, fields, *, plain_joined_zero=False):
     """An unreadable native special-relative box is not an absent deduction."""
     groups = {}
@@ -1405,6 +1455,8 @@ def pdf_content(path, page_number, *, pdf_snapshot=None, check_recipient=False):
                     if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
                         flags.append(G20_UNPARSED)
                     if TITLE in compact(text):
+                        if _g73_nonprinting_boundary_veto(page, words):
+                            flags.append("UNSUPPORTED_SPECIAL_RELATIVE_SUBORDINATE_COUNT")
                         codes = _native_code_anchors(words, fused_g26_boundary=True,
                             strict_native_g46=True, strict_native_g47=True, strict_native_g20=True,
                             native_g47_ink_rows=native_g47_ink_rows)

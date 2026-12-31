@@ -1,0 +1,955 @@
+{
+  "optional-blank": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "ordinary-zero": {
+    "native_words": [
+      "G73",
+      "0"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "ordinary-one": {
+    "native_words": [
+      "G73",
+      "1"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "vector-one": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "vector-one-over-hidden-zero": {
+    "native_words": [
+      "G73",
+      "0"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "vector-one-over-whitezero": {
+    "native_words": [
+      "G73",
+      "0"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "raster-one": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        3,
+        [
+          97.0,
+          226.5,
+          125.0,
+          247.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        3,
+        [
+          97.0,
+          226.5,
+          125.0,
+          247.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "raster-over-hidden-zero": {
+    "native_words": [
+      "G73",
+      "0"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        3,
+        [
+          97.0,
+          226.5,
+          125.0,
+          247.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        3,
+        [
+          97.0,
+          226.5,
+          125.0,
+          247.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "raster-adjacent": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "logo-outside": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "logo-inside": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          99.0,
+          235.0,
+          109.0,
+          245.0
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          99.0,
+          235.0,
+          109.0,
+          245.0
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "long-rule-through-cell": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          39.4,
+          240.4,
+          500.6,
+          241.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          39.4,
+          240.4,
+          500.6,
+          241.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "global-vertical-rule": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          102.4,
+          169.4,
+          103.6,
+          315.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          102.4,
+          169.4,
+          103.6,
+          315.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "short-cell-separator-stroke": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          104.4,
+          231.4,
+          105.6,
+          245.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          104.4,
+          231.4,
+          105.6,
+          245.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "vertical-glyph-one-exactly-same-stroke": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          104.4,
+          231.4,
+          105.6,
+          245.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          104.4,
+          231.4,
+          105.6,
+          245.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "thin-dash-in-cell": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          99.4,
+          239.4,
+          110.6,
+          240.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          99.4,
+          239.4,
+          110.6,
+          240.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "small-unfilled-outline": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          94.4,
+          232.4,
+          114.6,
+          246.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          94.4,
+          232.4,
+          114.6,
+          246.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "long-outline": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          34.4,
+          219.4,
+          208.6,
+          257.6
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          34.4,
+          219.4,
+          208.6,
+          257.6
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "prior-row-vector": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          98.594,
+          212.919,
+          106.0,
+          229.0
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "near-other-row-vector": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          98.594,
+          219.919,
+          106.0,
+          236.0
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          98.594,
+          219.919,
+          106.0,
+          236.0
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "vector-behind-same-row-G74": {
+    "native_words": [
+      "G73",
+      "G74"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      119.0,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      119.0,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "vector-inside-before-same-row-G74": {
+    "native_words": [
+      "G73",
+      "G74"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      119.0,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      119.0,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          97.892,
+          228.879,
+          106.5,
+          246.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "image-behind-same-row-G74": {
+    "native_words": [
+      "G73",
+      "G74"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      119.0,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      119.0,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  },
+  "vector-crosses-next-cell-boundary": {
+    "native_words": [
+      "G73",
+      "G74"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      119.0,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      119.0,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        2,
+        [
+          113.953,
+          229.415,
+          124.5,
+          246.5
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        2,
+        [
+          113.953,
+          229.415,
+          124.5,
+          246.5
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "annotation-in-cell": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 1
+  },
+  "full-page-raster-background": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": true,
+    "existing_graphics_wide": true,
+    "all_overlap_narrow": [
+      [
+        3,
+        [
+          0.0,
+          0.0,
+          595.0,
+          842.0
+        ]
+      ]
+    ],
+    "all_overlap_wide": [
+      [
+        3,
+        [
+          0.0,
+          0.0,
+          595.0,
+          842.0
+        ]
+      ]
+    ],
+    "annotations": 0
+  },
+  "form-object-containing-outside-art": {
+    "native_words": [
+      "G73"
+    ],
+    "narrow_box": [
+      59.900001525878906,
+      235.54998779296875,
+      183.9000015258789,
+      247.239990234375
+    ],
+    "wide_box": [
+      59.900001525878906,
+      226.54998779296875,
+      183.9000015258789,
+      256.239990234375
+    ],
+    "existing_graphics_narrow": false,
+    "existing_graphics_wide": false,
+    "all_overlap_narrow": [],
+    "all_overlap_wide": [],
+    "annotations": 0
+  }
+}
