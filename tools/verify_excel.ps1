@@ -67,6 +67,22 @@ function Assert-EditedHousingHold($overview, [string]$label) {
     Assert-Value $overview.Range('B7').Value2 2 "$label second person retained"
     Assert-Value $overview.Range('J7').Value2 '参考額（仮）' "$label second person unaffected"
 }
+# Run the existing VBA adapter on the owned copy, not the active workbook.
+# It calls the real export entrypoint exactly once. Never retry after a COM
+# failure: Excel may already have published the file. No timeout or UI change.
+function Assert-OwnedPdfExport($app, $targetBook, [string]$ownedCopy, [string]$destination) {
+    if (-not [string]::Equals([string]$targetBook.FullName, $ownedCopy, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'QA_PDF_WORKBOOK_MISMATCH'
+    }
+    $macro = "'" + ([string]$targetBook.Name).Replace("'", "''") + "'!TaxLawUpdater.ExportDetailsDiagnosticForTest"
+    $receipt = $app.Run($macro, $destination)
+    if ($receipt -isnot [string]) { throw 'QA_PDF_INVALID_RECEIPT' }
+    if ([string]::Equals($receipt, 'PASS|100|0', [StringComparison]::Ordinal)) { return }
+    if ($receipt -cmatch '\AHOLD\|(?:0|10|20|30|40|50|60|70|80|90|100)\|(?:0|-?[1-9][0-9]{0,9})\z') {
+        throw ('QA_PDF_STAGE_ERROR ' + $receipt)
+    }
+    throw 'QA_PDF_INVALID_RECEIPT'
+}
 function Assert-PrintConfiguration($sheet, [string]$label, [string]$rangePattern) {
     $page = $sheet.PageSetup
     $area = [string]$page.PrintArea
@@ -2749,7 +2765,7 @@ try {
     Assert-Value $detail.Visible -1 'Details opened by VBA'
     $pdf = Join-Path $dir 'FurusatoQA.pdf'
     QA-Stage 'pdf-export-first-start'
-    Assert-Value ([bool]($excel.Run('TaxLawUpdater.ExportDetailsToFile', $pdf))) $true 'VBA PDF export'
+    Assert-OwnedPdfExport $excel $book $copy $pdf
     QA-Stage 'pdf-export-first-done'
     if ((Get-Item -LiteralPath $pdf).Length -lt 500) { throw 'Empty or corrupt PDF' }
     $pdfSignature = -join ((Get-Content -LiteralPath $pdf -Encoding Byte -TotalCount 5) | ForEach-Object { [char]$_ })
@@ -2767,7 +2783,7 @@ try {
     Assert-Value $detail.Visible 2 'Details hidden after return'
     $hiddenPdf = Join-Path $dir 'FurusatoQA_hidden.pdf'
     QA-Stage 'pdf-export-hidden-start'
-    Assert-Value ([bool]($excel.Run('TaxLawUpdater.ExportDetailsToFile', $hiddenPdf))) $true 'PDF export from home screen'
+    Assert-OwnedPdfExport $excel $book $copy $hiddenPdf
     QA-Stage 'pdf-export-hidden-done'
     Assert-Value $detail.Visible 2 'Details returned to hidden after home-screen PDF export'
     if (@(Get-ChildItem -LiteralPath $dir -Filter '_furusato_pdf_*.pdf' -File).Count -ne 0) {

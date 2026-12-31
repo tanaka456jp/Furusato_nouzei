@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "scope": "formal",
+      "base": "45ad4735a4e19cb2811540ecccf5502c4c8216c6",
+      "harness": "0340ce9457646b3a87b211a278151e48a0611b97",
+      "unchanged_vba": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "verdict": "STATIC_CHANGE_BOUNDARY_MATCH"
+    },
+    {
+      "scope": "dedicated",
+      "base": "519cb9ecde6d5e1d95ec54c1c4bbc97a129ddcf6",
+      "harness": "0bed0846a8eec155e3b107ef5e5f6ec195b9ec36",
+      "unchanged_vba": "9a0d037ef07ec32a19e5f74155cc047e5e91bd18",
+      "verdict": "STATIC_CHANGE_BOUNDARY_MATCH"
+    }
+  ],
+  "run": 52764198983,
+  "job": 163313914449,
+  "seconds_to_COM_error": 41832.479475,
+  "actual_modal_or_driver_cause": "NOT_ESTABLISHED",
+  "PowerShell_5_1_Excel_COM": "NOT_RUN",
+  "new_Excel_Acceptance": "NOT_RUN",
+  "release": "HOLD"
+}
