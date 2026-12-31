@@ -1,0 +1,9 @@
+{
+  "total": 16380,
+  "OK\u2192OK": 264,
+  "outside-equal": 3744,
+  "exactly-equal": 15000,
+  "HOLD\u2192HOLD": 15624,
+  "OK\u2192HOLD": 492,
+  "scoped-trigger": 12636
+}

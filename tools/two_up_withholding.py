@@ -2111,6 +2111,33 @@ def _g20_printed_slot_ok(page, tp, shift, height, slot_bounds):
         return False
 
 
+def _panel_spouse_income_veto(text_page, items, height, slot_bounds, proposed):
+    """Accept no G43 amount from a printed label; veto an explicit disagreement."""
+    from withholding_reader import _spouse_income_label_veto
+    left, right = slot_bounds
+    panel = text_page.get_text_bounded(left, 0, right, height)
+    rule = r"^[ \u3000]*配偶者の合計所得[ \u3000]*[:：\t]"
+    labelled = [line for line in panel.splitlines() if re.match(rule, line)]
+    if not labelled and not any(g[2] == "配" and left <= g[3] < right for g in items):
+        return None
+    # PDFium clips at a panel edge; a matching numeric prefix is not a
+    # complete amount. Only inspect runs whose label originates in this
+    # panel; never use the neighbouring person's displayed amount.
+    for y, chunks in _remarks_lines(items):
+        for x, token in chunks:
+            if not (left <= x < right and re.match(rule, token)):
+                continue
+            row = sorted((g for g in items if y <= g[1] <= y + 3 and g[3] >= x), key=lambda g:g[3])
+            end = x
+            for g in row:
+                if g[3] - end > 14:
+                    break
+                end = max(end, g[4])
+                if end >= right:
+                    return "INVALID_LABELLED_spouse_income_reference"
+    return _spouse_income_label_veto("\n".join(labelled), proposed)
+
+
 def extract(page, text_page, shift):
     from municipality_hint import municipality_from_address
     width, height = page.get_size()
@@ -2139,6 +2166,15 @@ def extract(page, text_page, shift):
             flags.append("INVALID_MULTIFORM_" + key)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    spouse_veto = _panel_spouse_income_veto(
+        text_page, items, height, slot_bounds, fields.get("spouse_income_reference"))
+    if spouse_veto:
+        if "spouse_income_reference" in fields:
+            # Removing an unverified G43 must not remove the need to
+            # review this spouse's age, income and total deductions.
+            flags.extend(("SPOUSE_AGE_AND_INCOME_REVIEW", "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"))
+        fields.pop("spouse_income_reference", None)
+        flags.append(spouse_veto)
     if not _g20_printed_slot_ok(page, text_page, shift, height, slot_bounds):
         fields.pop("under16_count", None)
         if "INVALID_MULTIFORM_under16_count" not in flags:

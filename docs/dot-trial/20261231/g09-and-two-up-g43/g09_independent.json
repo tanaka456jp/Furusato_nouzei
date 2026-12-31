@@ -1,0 +1,84 @@
+{
+  "review": "LIMITED_REVIEWED",
+  "scope": "retained parsed G09 mark and flags reaching helper; source authenticity, income-tax correctness, visual acceptance, official release excluded",
+  "old_blob": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+  "candidate_blob": "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c",
+  "fixtures": "23 synthetic PDF pages; repeated zero43 positive ID is duplicate control, so 22 distinct input tuples; no customer records",
+  "execution": "native text PDF with PDFium, actual CLI bridge; editor serialized canonical columns; 23 pages x 4 baseline/candidate formal/minimal combinations; no Windows/Excel/GAS",
+  "decision_changes": {
+    "formal": {
+      "import": {
+        "baseline_numeric_to_candidate_hold": [
+          "missing",
+          "empty",
+          "invalid2",
+          "invalid7"
+        ],
+        "other_decision_or_amount_changes": []
+      },
+      "edit": {
+        "baseline_numeric_to_candidate_hold": [
+          "missing",
+          "empty",
+          "missing-residual",
+          "invalid2",
+          "invalid7"
+        ],
+        "other_decision_or_amount_changes": []
+      }
+    },
+    "minimal": {
+      "import": {
+        "baseline_numeric_to_candidate_hold": [
+          "missing",
+          "empty",
+          "invalid2",
+          "invalid7"
+        ],
+        "other_decision_or_amount_changes": []
+      },
+      "edit": {
+        "baseline_numeric_to_candidate_hold": [
+          "missing",
+          "empty",
+          "missing-residual",
+          "invalid2",
+          "invalid7"
+        ],
+        "other_decision_or_amount_changes": []
+      }
+    }
+  },
+  "additional_edit_cases_per_lane": 10,
+  "direct_helper_matrix": {
+    "total": 16380,
+    "OK→OK": 264,
+    "outside-equal": 3744,
+    "exactly-equal": 15000,
+    "HOLD→HOLD": 15624,
+    "OK→HOLD": 492,
+    "scoped-trigger": 12636
+  },
+  "boundaries": [
+    "Unchanged positive G09 row retains 1/blank/blank and is HOLD; user-cleared/replaced G09 can result in provisional editor scenario, not an original-slip acceptance.",
+    "G09/G43/G06 residual inference retains 32000 on import but no-change editor was HOLD both versions.",
+    "Native PDF literal G09=A falls out of extraction and gives 40000, unaffected; native completeness not demonstrated.",
+    "Explicit G09=0/G13=380000/G43=0 proposed 32000 in both; source meaning not independently established.",
+    "Supported JSON rejects malformed boolean/float/null/etc at extract(); internal automatic helper called directly with intermediate false-like fields can skip guarded deduction helper."
+  ],
+  "files": {
+    "cases.pdf": "b2d5917dd9762e03e2e7c0c474931eae60a6833f67a83d5c11e10d36e28be102",
+    "E_G09_REGRESSION.json": "34e18c69b1c903dc9e7ca9ef3d9c6c2f048857e2cf988ec361160263a5661395",
+    "E_EDIT_SCENARIOS.json": "e6f0fa39e87a40737143b1d076649e42d9128ddd5c5b745aef678e718afc7073",
+    "E_TYPED_MATRIX.json": "1224c37e540529c002bcbef6aaf620dbe8d42be441505bf627502b753faf9536",
+    "formal-new-entry.log": "1a78ad410ea9caabb47a4c34ea2589daa27936c7c5ab1276dad2ca954a71d664",
+    "formal-new-ingress.log": "a5c40de965a30452d0d4572b7b6ab61269af70137fe1a5098977658731656eaa",
+    "minimal-new-entry.log": "1a78ad410ea9caabb47a4c34ea2589daa27936c7c5ab1276dad2ca954a71d664",
+    "minimal-new-ingress.log": "a5c40de965a30452d0d4572b7b6ab61269af70137fe1a5098977658731656eaa",
+    "check.py": "a8f874a97600ac970d97e24d3f5083557619a4643616226498b7507866f5863b",
+    "replay.py": "f00370f6b77e3b958a686c6f193a54656e25c9de2c8c9c590cf6d66948bccbcd",
+    "lattice.py": "26689bffa7fb03ccc393c0d4cd674bc54f922c8e6ff9ff3b41d7dfc51d15d2fe",
+    "entry.py": "4451956ee4ca28fed9abbb31c9ca760dab6ceb4ba96ec32a381e152b98c15613",
+    "ingress.py": "1cba6dd2b700f1d9f77989065a4847a897babc8a171cf97f055cd467dab0b1a9"
+  }
+}

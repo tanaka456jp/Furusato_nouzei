@@ -1,0 +1,338 @@
+{
+ "fixture_sha256": "782246716af946674e733ac0de932c1d24842172d3abebaee34680bd1d13ab20",
+ "runtime": "Linux/PDFium synthetic only",
+ "test_count": "19 people/10 physical pages, initial batch plus unedited exported TSV replay; no Windows/Excel",
+ "report": {
+  "dedicated": {
+   "old_exposed": 7,
+   "expected_hold": 8,
+   "untouched": 11,
+   "changed": {
+    "left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "right/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "malformed/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "matched-v-conflict/2": {
+     "old": "HOLD",
+     "new": "HOLD",
+     "old_limit": "",
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "SPOUSE_AGE_AND_INCOME_REVIEW",
+      "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"
+     ]
+    },
+    "page-break-cross/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "last-left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    }
+   },
+   "unaffected": [
+    "clean/1",
+    "clean/2",
+    "left/2",
+    "right/1",
+    "malformed/2",
+    "matched-v-conflict/1",
+    "both-caption/1",
+    "both-caption/2",
+    "page-break-cross/2",
+    "unknown-label/1",
+    "unknown-label/2"
+   ]
+  },
+  "formal": {
+   "old_exposed": 7,
+   "expected_hold": 8,
+   "untouched": 11,
+   "changed": {
+    "left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "right/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "malformed/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "matched-v-conflict/2": {
+     "old": "HOLD",
+     "new": "HOLD",
+     "old_limit": "",
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "SPOUSE_AGE_AND_INCOME_REVIEW",
+      "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"
+     ]
+    },
+    "page-break-cross/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "last-left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    }
+   },
+   "unaffected": [
+    "clean/1",
+    "clean/2",
+    "left/2",
+    "right/1",
+    "malformed/2",
+    "matched-v-conflict/1",
+    "both-caption/1",
+    "both-caption/2",
+    "page-break-cross/2",
+    "unknown-label/1",
+    "unknown-label/2"
+   ]
+  },
+  "min": {
+   "old_exposed": 7,
+   "expected_hold": 8,
+   "untouched": 11,
+   "changed": {
+    "left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "right/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "both/2": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "malformed/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "matched-v-conflict/2": {
+     "old": "HOLD",
+     "new": "HOLD",
+     "old_limit": "",
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "SPOUSE_AGE_AND_INCOME_REVIEW",
+      "UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW"
+     ]
+    },
+    "page-break-cross/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "INVALID_LABELLED_spouse_income_reference",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    },
+    "last-left/1": {
+     "old": "PROVISIONAL",
+     "new": "HOLD",
+     "old_limit": 34000,
+     "limit": "",
+     "reason": [
+      "CONFLICT_spouse_income_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+     ]
+    }
+   },
+   "unaffected": [
+    "clean/1",
+    "clean/2",
+    "left/2",
+    "right/1",
+    "malformed/2",
+    "matched-v-conflict/1",
+    "both-caption/1",
+    "both-caption/2",
+    "page-break-cross/2",
+    "unknown-label/1",
+    "unknown-label/2"
+   ]
+  }
+ },
+ "failures": []
+}
