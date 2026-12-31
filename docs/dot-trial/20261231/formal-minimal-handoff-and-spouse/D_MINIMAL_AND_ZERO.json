@@ -1,0 +1,305 @@
+{
+  "minimal": {
+    "reader_before": "e0bd1072d4cea6e9f84d5ab06d41742f2030315a",
+    "reader_after": "379fc3ddc6f5715a8c542f0fb7962df12a5dbd8a",
+    "code_blobs_after": {
+      "withholding_reader.py": "379fc3ddc6f5715a8c542f0fb7962df12a5dbd8a",
+      "record_ci_acceptance.py": "09c257e5beeecc34b1fab5bc3d76e8622c36717b",
+      "municipality_hint.py": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "audit_withholding_reconciliation.py": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "audit_insurance_deductions.py": "94476824c3541f1488af18a1438e86ed0d90a785",
+      "automatic_slip_reference.py": "b5ef71fcbfbc74b80623b4f8e17950f5b23545da",
+      "rebuild_xlsx.py": "5daaaca01b005ac83957033673946d3e92fccad1",
+      "two_up_withholding.py": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "audit_tax_tables.py": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50",
+      "qa_contract.py": "e6763e822c80410482989e6564a4367caac3169f",
+      "build_workbook.py": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "verify_release_display_matrix.py": "310f2e5ab59a77534e77da2ed0e2d2382b3416f0",
+      "audit_statutory_tables.py": "08948938a157a7a2c8c1860479d17e6bc220cb78",
+      "recipient_name.py": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "research_r8_personal_relief.py": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+      "research_insurance_deductions.py": "8038cb201551086e06cfde7e9d897d16b1e32972",
+      "integrated_excel_review.py": "dde4a4035f208b334a61fad1b9f90c954bd9aa5f",
+      "batch_manual_edit.py": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "research_salary_source_free.py": "fa4d9e0e96c63d6c8221bc08e3f0169e7d18f85c",
+      "audit_salary_donation_limit.py": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "release_candidate_branding.py": "c45753255040c071237d7d6e5450c7ddfaf767a7",
+      "audit_mortgage_filing.py": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+      "research_direct_input_screen.py": "f2cd5eee9f6e4bb71a6748a89767fae272ff5ddb",
+      "batch_source_deductions.py": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "audit_salary_filing.py": "5141159d46f88390a306d14d7babd10087c4b2b5",
+      "batch_mortgage_one_stop.py": "df9476a6eaab93b989a77053aa30144821b24c3a",
+      "bulk_salary_only.py": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "audit_prior_year_projection.py": "9d5594f05f72b99fbfd3d7cab895b6c294402d50",
+      "reconcile_salary_only_from_slip.py": "94944a49f32b3891c8bcfec9a9a4f5c7724627cc",
+      "research_direct_taxable.py": "f77bd8231b8a51d6d8a42a101d147f0ece6a0361"
+    },
+    "synthetic_30_condition_result": {
+      "visible_14": [
+        "noG_positive",
+        "noG_full_positive",
+        "noG_malformed",
+        "noG_negative",
+        "noG_nonintegral",
+        "noG_unit",
+        "noG_conflict",
+        "noG_repeat",
+        "noG_mixed",
+        "unreadableG_positive",
+        "blankG_positive",
+        "noG_ascii_colon",
+        "noG_split",
+        "different_zero"
+      ],
+      "nonvisible_3": [
+        "hidden_obj",
+        "white_obj",
+        "posterior_cover"
+      ],
+      "exact_11": [
+        "before_clean",
+        "noG_zero",
+        "noG_blank",
+        "noG_unrelated",
+        "noG_no_colon",
+        "code_only_positive",
+        "code_only_zero",
+        "same_code",
+        "matching_zero",
+        "noG_no_colon_spouse_larger",
+        "after_clean"
+      ],
+      "prior_hold_2": [
+        "different_code",
+        "tax_independent_hold"
+      ]
+    },
+    "compared_existing_taxpayer_slots_five_four_exact": true,
+    "no_other_production_file_mutation": true,
+    "existing_G43_zero_initial_reference_reedit_hold_unchanged": true
+  },
+  "guided": {
+    "reader_before": "e0bd1072d4cea6e9f84d5ab06d41742f2030315a",
+    "reader_after": "379fc3ddc6f5715a8c542f0fb7962df12a5dbd8a",
+    "code_blobs_after": {
+      "withholding_reader.py": "379fc3ddc6f5715a8c542f0fb7962df12a5dbd8a",
+      "record_ci_acceptance.py": "09c257e5beeecc34b1fab5bc3d76e8622c36717b",
+      "municipality_hint.py": "f6df4883075c802f7f1813c77396afa44cd70559",
+      "audit_withholding_reconciliation.py": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+      "audit_insurance_deductions.py": "94476824c3541f1488af18a1438e86ed0d90a785",
+      "automatic_slip_reference.py": "b5ef71fcbfbc74b80623b4f8e17950f5b23545da",
+      "rebuild_xlsx.py": "5daaaca01b005ac83957033673946d3e92fccad1",
+      "two_up_withholding.py": "381b5258208771a7c8f48a66a41f4933af3fec75",
+      "audit_tax_tables.py": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50",
+      "qa_contract.py": "e6763e822c80410482989e6564a4367caac3169f",
+      "build_workbook.py": "358012518591bcda39b2fe8d0d6564ad3bd39940",
+      "verify_release_display_matrix.py": "310f2e5ab59a77534e77da2ed0e2d2382b3416f0",
+      "audit_statutory_tables.py": "08948938a157a7a2c8c1860479d17e6bc220cb78",
+      "recipient_name.py": "e54756a53755b64aed43f14551c6e283e951bd0c",
+      "research_r8_personal_relief.py": "f7aee336329a00756c7b4c1ec4bddcf26237ec8f",
+      "research_insurance_deductions.py": "8038cb201551086e06cfde7e9d897d16b1e32972",
+      "integrated_excel_review.py": "dde4a4035f208b334a61fad1b9f90c954bd9aa5f",
+      "batch_manual_edit.py": "c6a4855d8cd353f2e485992f6595ecd3e5df068f",
+      "research_salary_source_free.py": "fa4d9e0e96c63d6c8221bc08e3f0169e7d18f85c",
+      "audit_salary_donation_limit.py": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+      "release_candidate_branding.py": "c45753255040c071237d7d6e5450c7ddfaf767a7",
+      "audit_mortgage_filing.py": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+      "research_direct_input_screen.py": "f2cd5eee9f6e4bb71a6748a89767fae272ff5ddb",
+      "batch_source_deductions.py": "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "audit_salary_filing.py": "5141159d46f88390a306d14d7babd10087c4b2b5",
+      "batch_mortgage_one_stop.py": "df9476a6eaab93b989a77053aa30144821b24c3a",
+      "bulk_salary_only.py": "0bdab611dcc9f5dac3715ecf473c59f08b332678",
+      "audit_prior_year_projection.py": "9d5594f05f72b99fbfd3d7cab895b6c294402d50",
+      "reconcile_salary_only_from_slip.py": "94944a49f32b3891c8bcfec9a9a4f5c7724627cc",
+      "research_direct_taxable.py": "f77bd8231b8a51d6d8a42a101d147f0ece6a0361"
+    },
+    "synthetic_30_condition_result": {
+      "visible_14": [
+        "noG_positive",
+        "noG_full_positive",
+        "noG_malformed",
+        "noG_negative",
+        "noG_nonintegral",
+        "noG_unit",
+        "noG_conflict",
+        "noG_repeat",
+        "noG_mixed",
+        "unreadableG_positive",
+        "blankG_positive",
+        "noG_ascii_colon",
+        "noG_split",
+        "different_zero"
+      ],
+      "nonvisible_3": [
+        "hidden_obj",
+        "white_obj",
+        "posterior_cover"
+      ],
+      "exact_11": [
+        "before_clean",
+        "noG_zero",
+        "noG_blank",
+        "noG_unrelated",
+        "noG_no_colon",
+        "code_only_positive",
+        "code_only_zero",
+        "same_code",
+        "matching_zero",
+        "noG_no_colon_spouse_larger",
+        "after_clean"
+      ],
+      "prior_hold_2": [
+        "different_code",
+        "tax_independent_hold"
+      ]
+    },
+    "compared_existing_taxpayer_slots_five_four_exact": true,
+    "no_other_production_file_mutation": true,
+    "existing_G43_zero_initial_reference_reedit_hold_unchanged": true
+  },
+  "zero_stage_dedicated": {
+    "automatic_blob": "1d4d969feb267359dd7e3ea73ea3bc0f99f65490",
+    "54_actual_native_conditions": true,
+    "45_actual_JSON_unchanged": true,
+    "differences": [
+      {
+        "fields": [
+          0,
+          null,
+          null,
+          false
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          34000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          null,
+          null,
+          true
+        ],
+        "old_auto_state_and_limit": [
+          "HOLD",
+          ""
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          0,
+          null,
+          false
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          34000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          0,
+          null,
+          true
+        ],
+        "old_auto_state_and_limit": [
+          "HOLD",
+          ""
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      }
+    ],
+    "zero_stage_not_part_of_minimal_port": true
+  },
+  "zero_stage_formal": {
+    "automatic_blob": "657b33d6cdeeab4aa0577e6c64fee5044a4d5ec5",
+    "54_actual_native_conditions": true,
+    "45_actual_JSON_unchanged": true,
+    "differences": [
+      {
+        "fields": [
+          0,
+          null,
+          null,
+          false
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          34000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          null,
+          null,
+          true
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          25000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          0,
+          null,
+          false
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          34000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      },
+      {
+        "fields": [
+          0,
+          0,
+          null,
+          true
+        ],
+        "old_auto_state_and_limit": [
+          "PROVISIONAL",
+          25000
+        ],
+        "new": [
+          "HOLD",
+          ""
+        ]
+      }
+    ],
+    "zero_stage_not_part_of_minimal_port": true
+  },
+  "verdict": "LIMITED_REVIEWED (Linux PDFium). No complete tax certification. Native colon-delimited labels only, nonvisible text layer conservatively HOLD, no-colon/out-of-vocabulary not covered. Actual customer slips, Windows/Excel UI, OCR, unactivated zero-stage port to PR9 NOT_RUN."
+}

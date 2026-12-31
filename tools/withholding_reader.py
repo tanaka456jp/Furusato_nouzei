@@ -838,6 +838,28 @@ def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
     return out, flags
 
 
+def _spouse_income_label_veto(text, proposed):
+    """A separately printed G43 label can disprove, but never supply, its amount."""
+    mismatch = False
+    for row in text.splitlines():
+        match = re.fullmatch(r"[ \u3000]*配偶者の合計所得[ \u3000]*[:：\t](.*)", row)
+        if not match:
+            continue
+        payload = match[1].strip()
+        if not payload or payload == "円":
+            continue  # empty optional template caption; not an observed zero
+        if payload.endswith("円"):
+            payload = payload[:-1].strip()
+        amount = number(payload)
+        if amount is None:
+            return "INVALID_LABELLED_spouse_income_reference"
+        if amount != proposed and not (proposed is None and amount == 0):
+            # With no coded amount, a printed zero alone is not positive
+            # evidence of a missing amount, spouse or deduction.
+            mismatch = True
+    return "CONFLICT_spouse_income_reference" if mismatch else None
+
+
 def extract_labelled(text,with_flags=False):
     """Refuse invalid or conflicting labelled amounts before Excel crosscheck.
 
@@ -1820,6 +1842,13 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
                                                vals.get("income_tax_withheld")):
         flags.append(G08_UNPARSED)
         vals.pop("income_tax_withheld", None)
+    if native_pdf and from_codes:
+        # G43 does not establish age or eligibility. An explicit conflicting
+        # label is retained as review evidence, not substituted into tax inputs.
+        spouse_veto = _spouse_income_label_veto(text, vals.get("spouse_income_reference"))
+        if spouse_veto:
+            flags.append(spouse_veto)
+            vals.pop("spouse_income_reference", None)
     # G28 is a printed deduction, not the premium paid. On a coded native
     # single-slip PDF, the independently printed payment label may veto an
     # inconsistent G28 but never fill, replace or increase a coded amount.

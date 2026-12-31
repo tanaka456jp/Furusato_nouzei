@@ -1,0 +1,162 @@
+{
+  "dedicated": {
+    "original": [
+      "HOLD",
+      "",
+      "MORTGAGE_DEDUCTION_DETAIL_REVIEW",
+      "INCOMPLETE_OR_UNVERIFIED|SPOUSE_AGE_AND_INCOME_REVIEW|INVALID_EDITOR_ORIG_GUARD_V1|EDITOR_ORIG_V1|EDITOR_ORIG_YEAR_2026|EDITOR_ORIG_G06_1730000|EDITOR_ORIG_G27_MISSING|EDITOR_ORIG_REASON_MORTGAGE_DEDUCTION_DETAIL_REVIEW"
+    ],
+    "scenarios": {
+      "original": [
+        "HOLD",
+        "",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW"
+      ],
+      "G43-delete": [
+        "HOLD",
+        "",
+        "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
+      ],
+      "G13-enter0": [
+        "HOLD",
+        "",
+        "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
+      ],
+      "G13-enter380k": [
+        "PROVISIONAL",
+        "33000",
+        "EDIT_SCENARIO"
+      ],
+      "G43-delete-and-G13-zero": [
+        "HOLD",
+        "",
+        "MORTGAGE_DEDUCTION_DETAIL_REVIEW"
+      ],
+      "G09-affirm": [
+        "HOLD",
+        "",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW"
+      ]
+    }
+  },
+  "formal": {
+    "original": [
+      "PROVISIONAL",
+      "32000",
+      "AUTO_SOURCE_ASSUMPTION",
+      "INCOMPLETE_OR_UNVERIFIED|SPOUSE_AGE_AND_INCOME_REVIEW"
+    ],
+    "scenarios": {
+      "original": [
+        "HOLD",
+        "",
+        "EDIT_DEDUCTIONS_NOT_RECONCILED"
+      ],
+      "G43-delete": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter0": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter380k": [
+        "PROVISIONAL",
+        "33000",
+        "EDIT_SCENARIO"
+      ],
+      "G43-delete-and-G13-zero": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G09-affirm": [
+        "HOLD",
+        "",
+        "EDIT_DEDUCTIONS_NOT_RECONCILED"
+      ]
+    }
+  },
+  "zero-stage/dedicated": {
+    "original": [
+      "HOLD",
+      "",
+      "MORTGAGE_SPOUSE_DEDUCTION_REVIEW",
+      "INCOMPLETE_OR_UNVERIFIED|SPOUSE_AGE_AND_INCOME_REVIEW"
+    ],
+    "scenarios": {
+      "original": [
+        "HOLD",
+        "",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW"
+      ],
+      "G43-delete": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter0": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter380k": [
+        "PROVISIONAL",
+        "33000",
+        "EDIT_SCENARIO"
+      ],
+      "G43-delete-and-G13-zero": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G09-affirm": [
+        "HOLD",
+        "",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW"
+      ]
+    }
+  },
+  "zero-stage/formal": {
+    "original": [
+      "HOLD",
+      "",
+      "MORTGAGE_SPOUSE_DEDUCTION_REVIEW",
+      "INCOMPLETE_OR_UNVERIFIED|SPOUSE_AGE_AND_INCOME_REVIEW"
+    ],
+    "scenarios": {
+      "original": [
+        "HOLD",
+        "",
+        "EDIT_DEDUCTIONS_NOT_RECONCILED"
+      ],
+      "G43-delete": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter0": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G13-enter380k": [
+        "PROVISIONAL",
+        "33000",
+        "EDIT_SCENARIO"
+      ],
+      "G43-delete-and-G13-zero": [
+        "PROVISIONAL",
+        "41000",
+        "EDIT_SCENARIO"
+      ],
+      "G09-affirm": [
+        "HOLD",
+        "",
+        "EDIT_DEDUCTIONS_NOT_RECONCILED"
+      ]
+    }
+  }
+}

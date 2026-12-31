@@ -1,0 +1,113 @@
+{
+  "dedicated": {
+    "parent": "32aff317",
+    "reader_blob": "dfe312169ea1ea9cf0b26a25ea5908a7e6600858",
+    "checks": 30,
+    "changed_previously_amount_now_hold_visible": [
+      "noG_positive",
+      "noG_full_positive",
+      "noG_malformed",
+      "noG_negative",
+      "noG_nonintegral",
+      "noG_unit",
+      "noG_conflict",
+      "noG_repeat",
+      "noG_mixed",
+      "unreadableG_positive",
+      "blankG_positive",
+      "noG_ascii_colon",
+      "noG_split",
+      "different_zero"
+    ],
+    "unchanged_exact": [
+      "before_clean",
+      "noG_zero",
+      "noG_blank",
+      "noG_unrelated",
+      "noG_no_colon",
+      "code_only_positive",
+      "code_only_zero",
+      "same_code",
+      "matching_zero",
+      "noG_no_colon_spouse_larger",
+      "after_clean"
+    ],
+    "previously_hold_still_hold_extra_or_changed_evidence": [
+      "different_code",
+      "tax_independent_hold"
+    ],
+    "invisible_changed_to_hold": [
+      "hidden_obj",
+      "white_obj",
+      "posterior_cover"
+    ],
+    "other4_logical_slots_exact": true,
+    "prior_HOLD_not_reopened": true,
+    "unrelated_fields_preserved": true,
+    "all_staged_production_script_hashes_verified": 17,
+    "candidate_directories_only_reader_changes": true,
+    "independent_direct_and_batch_and_no_edit": true,
+    "source_sha256": "d31f3c2517881a5aea326db0cf7e34fb6edf9491b7127d3c2642e78afdeb7028",
+    "received_baseline_zero_g43": {
+      "direct": "AUTO_REFERENCE",
+      "batch": "PROVISIONAL",
+      "recalc": "HOLD"
+    }
+  },
+  "formal": {
+    "parent": "974119f0",
+    "reader_blob": "ca5754fad7714599c10e2fccc1ead6ce8ecd1f8d",
+    "checks": 30,
+    "changed_previously_amount_now_hold_visible": [
+      "noG_positive",
+      "noG_full_positive",
+      "noG_malformed",
+      "noG_negative",
+      "noG_nonintegral",
+      "noG_unit",
+      "noG_conflict",
+      "noG_repeat",
+      "noG_mixed",
+      "unreadableG_positive",
+      "blankG_positive",
+      "noG_ascii_colon",
+      "noG_split",
+      "different_zero"
+    ],
+    "unchanged_exact": [
+      "before_clean",
+      "noG_zero",
+      "noG_blank",
+      "noG_unrelated",
+      "noG_no_colon",
+      "code_only_positive",
+      "code_only_zero",
+      "same_code",
+      "matching_zero",
+      "noG_no_colon_spouse_larger",
+      "after_clean"
+    ],
+    "previously_hold_still_hold_extra_or_changed_evidence": [
+      "different_code",
+      "tax_independent_hold"
+    ],
+    "invisible_changed_to_hold": [
+      "hidden_obj",
+      "white_obj",
+      "posterior_cover"
+    ],
+    "other4_logical_slots_exact": true,
+    "prior_HOLD_not_reopened": true,
+    "unrelated_fields_preserved": true,
+    "all_staged_production_script_hashes_verified": 16,
+    "candidate_directories_only_reader_changes": true,
+    "independent_direct_and_batch_and_no_edit": true,
+    "source_sha256": "d31f3c2517881a5aea326db0cf7e34fb6edf9491b7127d3c2642e78afdeb7028",
+    "received_baseline_zero_g43": {
+      "direct": "AUTO_REFERENCE",
+      "batch": "PROVISIONAL",
+      "recalc": "HOLD"
+    }
+  },
+  "independent_verdict": "LIMITED_REVIEWED: native text-layer explicit colon-delimited label mismatch only. No-colon/unknown captions not protected; invisible/covered amounts may cause conservative HOLD. No certification of ordinary G43=0 behavior, underlying source authenticity, tax application, OCR/two-up spouse parsing, Excel/Windows, or private 11-slip acceptance. No new external communication or repository writes."
+}

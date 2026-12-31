@@ -1,0 +1,245 @@
+{
+  "scope": "Synthetic single-person native PDFs, per-page direct reference and actual batch bridge / no-edit replay, no original records or network.",
+  "dedicated": {
+    "baseline": "32aff3172349d0af97b01d5df70589b49f10f407",
+    "reader_blob": "dfe312169ea1ea9cf0b26a25ea5908a7e6600858",
+    "new_fixture_blob": "a4a871ad6e84e1063c5a0af3d9493eec858f4ae8",
+    "pages": 30,
+    "auto_reference_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "explicit-zero-vs-paid",
+      "bad-then-amount"
+    ],
+    "first_provisional_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "explicit-zero-vs-paid",
+      "bad-then-amount"
+    ],
+    "no_edit_provisional_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "bad-then-amount"
+    ],
+    "normal_34000_all_modes": [
+      "ordinary",
+      "caption",
+      "empty-optional",
+      "unrecognized",
+      "code-blank",
+      "zero",
+      "unit-only",
+      "ordinary-after"
+    ],
+    "two_up_caveat": "Both 2-person parsers unchanged. On generated grids the separate line with a positive spouse amount at left/right/straddling margin was not a veto. 6 placements x 2 people matched baseline. No 2-up or rendered authenticity acceptance.",
+    "zero_stage_only": {
+      "product_blob": "1d4d969feb267359dd7e3ea73ea3bc0f99f65490",
+      "fixture_blob": "598b1036ac021293a5e901d329d39531de7ee0a4",
+      "cases": 12,
+      "changed": [
+        [
+          [
+            0,
+            null,
+            null
+          ],
+          [
+            "AUTO_REFERENCE",
+            34000,
+            "PROVISIONAL",
+            "34000",
+            "HOLD",
+            "EDIT_SPOUSE_DEDUCTION_REVIEW",
+            ""
+          ],
+          [
+            "HOLD",
+            null,
+            "HOLD",
+            "",
+            "HOLD",
+            "EDIT_SPOUSE_DEDUCTION_REVIEW",
+            ""
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            null
+          ],
+          [
+            "AUTO_REFERENCE",
+            34000,
+            "PROVISIONAL",
+            "34000",
+            "HOLD",
+            "EDIT_SPOUSE_DEDUCTION_REVIEW",
+            ""
+          ],
+          [
+            "HOLD",
+            null,
+            "HOLD",
+            "",
+            "HOLD",
+            "EDIT_SPOUSE_DEDUCTION_REVIEW",
+            ""
+          ]
+        ]
+      ]
+    }
+  },
+  "formal": {
+    "baseline": "974119f0ead2693955f65e7e4000c47afa5a207a",
+    "reader_blob": "ca5754fad7714599c10e2fccc1ead6ce8ecd1f8d",
+    "new_fixture_blob": "a4a871ad6e84e1063c5a0af3d9493eec858f4ae8",
+    "pages": 30,
+    "auto_reference_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "explicit-zero-vs-paid",
+      "bad-then-amount"
+    ],
+    "first_provisional_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "explicit-zero-vs-paid",
+      "bad-then-amount"
+    ],
+    "no_edit_provisional_stopped": [
+      "positive",
+      "positive-blank-g43",
+      "positive-damaged-g43",
+      "spaced-positive",
+      "fullwidth",
+      "bad-sign",
+      "bad-group",
+      "bad-damaged",
+      "bad-then-good",
+      "conflicting-labels",
+      "empty-then-positive",
+      "trailing-unit",
+      "bad-then-amount"
+    ],
+    "normal_34000_all_modes": [
+      "ordinary",
+      "caption",
+      "empty-optional",
+      "unrecognized",
+      "code-blank",
+      "zero",
+      "unit-only",
+      "ordinary-after"
+    ],
+    "two_up_caveat": "Both 2-person parsers unchanged. On generated grids the separate line with a positive spouse amount at left/right/straddling margin was not a veto. 6 placements x 2 people matched baseline. No 2-up or rendered authenticity acceptance.",
+    "zero_stage_only": {
+      "product_blob": "657b33d6cdeeab4aa0577e6c64fee5044a4d5ec5",
+      "fixture_blob": "598b1036ac021293a5e901d329d39531de7ee0a4",
+      "cases": 12,
+      "changed": [
+        [
+          [
+            0,
+            null,
+            null
+          ],
+          [
+            "AUTO_REFERENCE",
+            34000,
+            "PROVISIONAL",
+            "34000",
+            "HOLD",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED",
+            ""
+          ],
+          [
+            "HOLD",
+            null,
+            "HOLD",
+            "",
+            "HOLD",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED",
+            ""
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            null
+          ],
+          [
+            "AUTO_REFERENCE",
+            34000,
+            "PROVISIONAL",
+            "34000",
+            "HOLD",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED",
+            ""
+          ],
+          [
+            "HOLD",
+            null,
+            "HOLD",
+            "",
+            "HOLD",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED",
+            ""
+          ]
+        ]
+      ]
+    }
+  }
+}

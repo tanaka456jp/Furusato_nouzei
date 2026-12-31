@@ -1,0 +1,14 @@
+test_excel_consumer_rejects_status_mismatch (test_native_special_relative_diagnostic.SpecialRelativeDiagnosticTests.test_excel_consumer_rejects_status_mismatch) ... ok
+test_pdf_import_and_no_edit_recalc (test_native_special_relative_diagnostic.SpecialRelativeDiagnosticTests.test_pdf_import_and_no_edit_recalc) ... ok
+test_specific_reason_only_for_confirmed_reader_diagnostic (test_native_special_relative_diagnostic.SpecialRelativeDiagnosticTests.test_specific_reason_only_for_confirmed_reader_diagnostic) ... ok
+test_writer_and_excel_consumer_reject_status_mismatch (test_native_special_relative_diagnostic.SpecialRelativeDiagnosticTests.test_writer_and_excel_consumer_reject_status_mismatch) ... ok
+test_crop_fault_is_a_hold_without_stopping_other_rows (test_native_g73_render_fence.G73BoundaryRender.test_crop_fault_is_a_hold_without_stopping_other_rows) ... ok
+test_import_replay_and_visual_controls (test_native_g73_render_fence.G73BoundaryRender.test_import_replay_and_visual_controls) ... ok
+test_occupied_damaged_secondary_count_fails_closed_without_inventing_a_field (test_native_g73_subordinate_count.NativeG73SubordinateCount.test_occupied_damaged_secondary_count_fails_closed_without_inventing_a_field) ... ok
+test_batch_cli_and_no_edit_recalculation (test_native_special_relative_boxes.NativeFamilyBoxes.test_batch_cli_and_no_edit_recalculation) ... ok
+test_exact_native_page_warning_does_not_supply_amount (test_native_special_relative_boxes.NativeFamilyBoxes.test_exact_native_page_warning_does_not_supply_amount) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 104.332s
+
+OK

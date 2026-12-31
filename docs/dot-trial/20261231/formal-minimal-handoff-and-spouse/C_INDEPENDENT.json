@@ -1,0 +1,130 @@
+{
+  "verdict": "LIMITED_REVIEWED on synthetic Linux native single-slips; not PR adoption, release, tax acceptance, Windows, or real-customer validation",
+  "review_role": "C, separately constructed synthetic fixtures; no execution on PC or GitHub writes/Actions by reviewer",
+  "formal_parent": "3cf429b0ff336ac90959808bd2116630cc40b143",
+  "comparison_detached": "974119f0ead2693955f65e7e4000c47afa5a207a",
+  "dedicated_reference": "32aff3172349d0af97b01d5df70589b49f10f407",
+  "tree_check": "retrieved official, detached and dedicated git tree descriptors; verified read subset by canonical Git blob hashes. 5 product + 4 focused tests in proposed mapped delta; no workflow/macro packaging change (one VBA source UI guard/localized label, not a live workbook or VBA execution).",
+  "affected_files": {
+    "tools/withholding_reader.py": {
+      "formal_before": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "guided_after": "e0bd1072d4cea6e9f84d5ab06d41742f2030315a"
+    },
+    "tools/automatic_slip_reference.py": {
+      "formal_before": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "guided_after": "b5ef71fcbfbc74b80623b4f8e17950f5b23545da"
+    },
+    "tools/bulk_salary_only.py": {
+      "formal_before": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "guided_after": "0bdab611dcc9f5dac3715ecf473c59f08b332678"
+    },
+    "tools/batch_manual_edit.py": {
+      "formal_before": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "guided_after": "c6a4855d8cd353f2e485992f6595ecd3e5df068f"
+    },
+    "tools/test_native_g73_subordinate_count.py": {
+      "formal_before": null,
+      "guided_after": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+    },
+    "tools/test_native_g73_render_fence.py": {
+      "formal_before": null,
+      "guided_after": "7f6901e929ecadcfcd8d27ad02dd165a61f64f3c"
+    },
+    "tools/test_native_special_relative_boxes.py": {
+      "formal_before": null,
+      "guided_after": "53b0cf5f70d8f5b1509d050bdd0f5057a0234be8"
+    },
+    "tools/test_native_special_relative_diagnostic.py": {
+      "formal_before": null,
+      "guided_after": "a61453dc27d08b5adf58017ad81cc26b682b1a21"
+    },
+    "vba/TaxLawUpdater.bas": {
+      "formal_before": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "guided_after": "29cdaad207dff1ac6961c1791721509b27d4610c"
+    }
+  },
+  "guided_subset_audited_source_blobs": 56,
+  "case_observations": {
+    "import": {
+      "total": 43,
+      "fixed_false_provisional_count": 21,
+      "original_valid_provisional_preserved": 20,
+      "original_hold_preserved": 2,
+      "guided_matches_reference_including_warning_and_reason": 43,
+      "guided_vs_minimal_reason_improvements": 8,
+      "original_false_provisional_cases": [
+        "G72-positive",
+        "G72-unparsed",
+        "G72-trailing",
+        "G72-negative-zero",
+        "G72-duplicate",
+        "G73-unparsed",
+        "G73-trailing",
+        "G73-negative-zero",
+        "G73-duplicate",
+        "G74-positive",
+        "G74-unparsed",
+        "G74-trailing",
+        "G74-negative-zero",
+        "G74-duplicate",
+        "G73-invisible-G61",
+        "G73-invisible-G99",
+        "G73-white-G61",
+        "G73-white-G99",
+        "G73-covered-G61",
+        "G73-covered-G99",
+        "G73-visible-L24"
+      ]
+    },
+    "recalc": {
+      "total": 43,
+      "fixed_false_provisional_count": 19,
+      "original_valid_provisional_preserved": 20,
+      "original_hold_preserved": 4,
+      "guided_matches_reference_including_warning_and_reason": 43,
+      "guided_vs_minimal_reason_improvements": 8,
+      "original_false_provisional_cases": [
+        "G72-unparsed",
+        "G72-trailing",
+        "G72-negative-zero",
+        "G72-duplicate",
+        "G73-unparsed",
+        "G73-trailing",
+        "G73-negative-zero",
+        "G73-duplicate",
+        "G74-unparsed",
+        "G74-trailing",
+        "G74-negative-zero",
+        "G74-duplicate",
+        "G73-invisible-G61",
+        "G73-invisible-G99",
+        "G73-white-G61",
+        "G73-white-G99",
+        "G73-covered-G61",
+        "G73-covered-G99",
+        "G73-visible-L24"
+      ]
+    }
+  },
+  "fixture_sha256": "a5be068f718d738a7cae1dd3338cef21dec3f98d1ce7585d25b2c3535473cc70",
+  "fixture_generator_blob": "ce8491c6d27cc7a5941684473d24aefb1ddfa930",
+  "matrix_assumptions": "L24 followed by unknown ink is NOT an accepted G73 fence (accepted non-G tags: E03/E05/N01/L01 only with required visibility/geometry); its PREVIOUS-PROVISIONAL now HOLD is included in 21/19, not an independent proof of valid source or incorrect tax. Malformed or unverified tax boxes should not be treated as absent. ¥34,000 is an artificial reference only.",
+  "guided_contracts": {
+    "reason_cases": 144,
+    "serialized_row_cases": 12,
+    "valid_hold_serialized": 4,
+    "invalid_rejected_with_destination_preserved": 8,
+    "vba": "Static only: active importer calls guard before mapped label; checks HOLD before generic wire grammar. Actual Excel not run."
+  },
+  "stale_input": {
+    "rows": 43,
+    "still_provisional_without_reimport": 19,
+    "same_as_minimal_bytes": true,
+    "action": "Legacy rows can lack the new PDF observations. Reimport original under fixed reader and review; simply recalculating old rows does not remedy. Do not overwrite original."
+  },
+  "not_demonstrated": [
+    "No real 11 slips, Windows/Excel/WEB, general tax correctness, partial masks, unhandled orientations, OCR or print accessibility, source authenticity, publication or formal PR acceptance.",
+    "No claim to fix all previously saved datasets or recover information absent from source rows.",
+    "Previously adopted localized warning specifically identifies G72/G74. G73 unreadability retains existing generic review reason; no new field or zero inferred."
+  ]
+}

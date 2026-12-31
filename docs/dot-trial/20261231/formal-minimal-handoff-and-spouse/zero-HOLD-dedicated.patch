@@ -1,0 +1,25 @@
+diff --git a/furu-31-1235-relief-b/dedicated/tools/automatic_slip_reference.py b/furu-31-1235-relief-b/zero-stage/dedicated/tools/automatic_slip_reference.py
+index 1141a67..1d4d969 100644
+--- a/furu-31-1235-relief-b/dedicated/tools/automatic_slip_reference.py
++++ b/furu-31-1235-relief-b/zero-stage/dedicated/tools/automatic_slip_reference.py
+@@ -234,7 +234,19 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
+             "spouse_eligibility_flag", "life_new", "life_old",
+             "medical_care", "annuity_new", "annuity_old",
+             "earthquake_deduction_reference"))
+-        if mortgage_present or family_details_entered or blank_g26_low or adjustment:
++        # Native G43 explicitly printed zero is not the same as no G43.
++        # If G13 is absent and G09 does not establish eligibility, re-use
++        # the existing detailed source check used by no-edit recalculation.
++        # Never assume a spouse/deduction or weaken its acceptance rules.
++        native_zero_spouse_detail = (
++            extracted.get("format") in ("PDF_TEXT", "PDF_PAGE_SELECTED")
++            and "SPOUSE_AGE_AND_INCOME_REVIEW" in warnings
++            and type(fields.get("spouse_income_reference")) is int
++            and fields["spouse_income_reference"] == 0
++            and "spouse_deduction_reference" not in fields
++            and fields.get("spouse_eligibility_flag", 0) == 0
++        )
++        if mortgage_present or family_details_entered or native_zero_spouse_detail or blank_g26_low or adjustment:
+             try:
+                 mortgage_deductions = reconcile_mortgage_deductions(
+                     fields, source_year, target_year, source_basic,

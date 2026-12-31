@@ -1,0 +1,11 @@
+{
+  "tools/withholding_reader.py": "e0bd1072d4cea6e9f84d5ab06d41742f2030315a",
+  "tools/automatic_slip_reference.py": "b5ef71fcbfbc74b80623b4f8e17950f5b23545da",
+  "tools/bulk_salary_only.py": "0bdab611dcc9f5dac3715ecf473c59f08b332678",
+  "tools/batch_manual_edit.py": "c6a4855d8cd353f2e485992f6595ecd3e5df068f",
+  "tools/test_native_g73_subordinate_count.py": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b",
+  "tools/test_native_g73_render_fence.py": "7f6901e929ecadcfcd8d27ad02dd165a61f64f3c",
+  "tools/test_native_special_relative_boxes.py": "53b0cf5f70d8f5b1509d050bdd0f5057a0234be8",
+  "tools/test_native_special_relative_diagnostic.py": "a61453dc27d08b5adf58017ad81cc26b682b1a21",
+  "vba/TaxLawUpdater.bas": "29cdaad207dff1ac6961c1791721509b27d4610c"
+}
