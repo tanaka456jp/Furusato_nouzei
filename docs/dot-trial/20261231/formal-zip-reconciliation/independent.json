@@ -1,0 +1,7 @@
+{
+  "valid": 4,
+  "valid_metadata": 16,
+  "rejected_local_size_crc": 24,
+  "rejected_member": 64,
+  "rejected_descriptor": 32
+}
