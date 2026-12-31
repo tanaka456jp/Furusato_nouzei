@@ -1,0 +1,234 @@
+{
+  "snap3-formal-standalone": {
+    "source_and_edit_false": [],
+    "control_failures": [],
+    "asymmetric": [
+      [
+        "0-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "0-1-None",
+        "delete_inc",
+        [
+          "PROVISIONAL",
+          "41000",
+          "EDIT_SCENARIO"
+        ]
+      ],
+      [
+        "1-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "1-1-None",
+        "delete_inc",
+        [
+          "PROVISIONAL",
+          "41000",
+          "EDIT_SCENARIO"
+        ]
+      ]
+    ],
+    "boundary": {
+      "residual-plus": [
+        "HOLD",
+        ""
+      ],
+      "residual-minus": [
+        "HOLD",
+        ""
+      ]
+    },
+    "pins": [
+      "b5bb55f23340fd707cf6401a2a2f50c06b630015",
+      "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "5b478d439ecc5ff79c446bab86a959f06166c4f8",
+      "d392367de914c8315b81c2ecf51071c742538c38"
+    ]
+  },
+  "snap3-formal-plus": {
+    "source_and_edit_false": [],
+    "control_failures": [],
+    "asymmetric": [
+      [
+        "0-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "0-1-None",
+        "delete_inc",
+        [
+          "HOLD",
+          "",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED"
+        ]
+      ],
+      [
+        "1-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "1-1-None",
+        "delete_inc",
+        [
+          "HOLD",
+          "",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED"
+        ]
+      ]
+    ],
+    "boundary": {
+      "residual-plus": [
+        "HOLD",
+        ""
+      ],
+      "residual-minus": [
+        "HOLD",
+        ""
+      ]
+    },
+    "pins": [
+      "b5bb55f23340fd707cf6401a2a2f50c06b630015",
+      "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c",
+      "5b478d439ecc5ff79c446bab86a959f06166c4f8",
+      "d392367de914c8315b81c2ecf51071c742538c38"
+    ]
+  },
+  "snap3-minimal-standalone": {
+    "source_and_edit_false": [],
+    "control_failures": [],
+    "asymmetric": [
+      [
+        "0-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "0-1-None",
+        "delete_inc",
+        [
+          "PROVISIONAL",
+          "41000",
+          "EDIT_SCENARIO"
+        ]
+      ],
+      [
+        "1-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "1-1-None",
+        "delete_inc",
+        [
+          "PROVISIONAL",
+          "41000",
+          "EDIT_SCENARIO"
+        ]
+      ]
+    ],
+    "boundary": {
+      "residual-plus": [
+        "HOLD",
+        ""
+      ],
+      "residual-minus": [
+        "HOLD",
+        ""
+      ]
+    },
+    "pins": [
+      "177a1f4500fd752bb634d8ba71a9acd982b4ea5a",
+      "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+      "71ce9c8bded625b259283b5a322ba6cdbf56f49c",
+      "d392367de914c8315b81c2ecf51071c742538c38"
+    ]
+  },
+  "snap3-minimal-plus": {
+    "source_and_edit_false": [],
+    "control_failures": [],
+    "asymmetric": [
+      [
+        "0-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "0-1-None",
+        "delete_inc",
+        [
+          "HOLD",
+          "",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED"
+        ]
+      ],
+      [
+        "1-1-None",
+        "import",
+        [
+          "PROVISIONAL",
+          "33000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ]
+      ],
+      [
+        "1-1-None",
+        "delete_inc",
+        [
+          "HOLD",
+          "",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED"
+        ]
+      ]
+    ],
+    "boundary": {
+      "residual-plus": [
+        "HOLD",
+        ""
+      ],
+      "residual-minus": [
+        "HOLD",
+        ""
+      ]
+    },
+    "pins": [
+      "177a1f4500fd752bb634d8ba71a9acd982b4ea5a",
+      "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c",
+      "71ce9c8bded625b259283b5a322ba6cdbf56f49c",
+      "d392367de914c8315b81c2ecf51071c742538c38"
+    ]
+  }
+}
