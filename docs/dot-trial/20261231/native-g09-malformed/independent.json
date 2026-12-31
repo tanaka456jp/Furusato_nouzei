@@ -1,0 +1,48 @@
+{
+  "dedicated": {
+    "old": "dfe312169ea1ea9cf0b26a25ea5908a7e6600858",
+    "new": "f4ec3b3ffc4238596fb2835f9084547d21393811",
+    "numeric_to_hold_both_stages": [
+      "ascii",
+      "jp",
+      "question",
+      "mixed",
+      "adjacent malformed"
+    ],
+    "preserved_other_status_and_amount": 11
+  },
+  "formal": {
+    "old": "ca5754fad7714599c10e2fccc1ead6ce8ecd1f8d",
+    "new": "c875182d91c46639c1061717e768e53b1ab977f7",
+    "numeric_to_hold_both_stages": [
+      "ascii",
+      "jp",
+      "question",
+      "mixed",
+      "adjacent malformed"
+    ],
+    "preserved_other_status_and_amount": 11
+  },
+  "minimal": {
+    "old": "379fc3ddc6f5715a8c542f0fb7962df12a5dbd8a",
+    "new": "a93b075417592e05dafcc89f18f11ae87dc3c423",
+    "numeric_to_hold_both_stages": [
+      "ascii",
+      "jp",
+      "question",
+      "mixed",
+      "adjacent malformed"
+    ],
+    "preserved_other_status_and_amount": 11
+  },
+  "scope": "PDFium 16 synthetic pages each of 6 baseline/candidate combinations, actual batch import and no-change editor; visible single-lane bounded G09 only, not glyph/image/form authenticity; no Windows/real 11 slips/Excel/GAS",
+  "source_pdf_sha256": "6ed26aaf6301b2bec2bb4fa3308fad1646e9c822267b473c05e6b67f222f4752",
+  "evidence": {
+    "formal-new.json": "eb7f5fe0f423065b7a84c3e1f7dc174229316da98f5eb09b06cf360c6e6e9876",
+    "minimal-old.json": "f8a056be829ff59fba29a1a92a0480af6c03631d297638e43b40c5cc82e06f4e",
+    "formal-old.json": "b71614d3896bf777e5455efe09632e78d3e8fcf73dd45d045c1bfb465d0c2a70",
+    "dedicated-old.json": "727d14dcdd0595c39d325791ca004ab6b8b85c7b32b1a58639d954900eb63923",
+    "dedicated-new.json": "2423cc1d72830dcb840d1f783a23a4ea6bcff3564d4515b073c85951b5c4f988",
+    "minimal-new.json": "f38cbf254710962a76169a127d26508fb39370852f7a0f0c5506173ad0be0835"
+  }
+}

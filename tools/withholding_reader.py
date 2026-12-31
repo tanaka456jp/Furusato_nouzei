@@ -774,6 +774,28 @@ def g26_has_unparsed_native_text(words):
                for code in anchors if code[4] == "G26" for word in words)
 
 
+def _native_g09_flag_veto(words, ink_rows, proposed):
+    """Unreadable native G09 is review evidence, not an omitted spouse flag."""
+    codes = [w for w in words if w[4] == "G09"
+             or re.fullmatch(r"G09(?:[^A-Za-z].*|[A-Za-z])", w[4])]
+    if not codes:
+        return False
+    if len(codes) != 1 or codes[0][4] != "G09":
+        return True
+    code = codes[0]
+    anchors = _native_code_anchors(words, fused_g26_boundary=True, strict_native_g46=True,
+                                   strict_native_g47=True, native_g47_ink_rows=ink_rows,
+                                   strict_native_g20=True)
+    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    entries = [w for w in words if _in_code_value_region(code, w, anchors)]
+    if not entries:
+        return proposed is not None
+    if len(entries) != 1:
+        return True
+    text = entries[0][4].translate(DIGITS)
+    return text not in ("0", "1") or number(text) != proposed
+
+
 def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
                   strict_native_g47=False, native_g47_ink_rows=None,
                   strict_native_g20=False):
@@ -1765,6 +1787,10 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
     if native_diagnostics:
         flags.extend(native_diagnostics[0])
     from_codes=bool(vals)
+    if native_pdf and _native_g09_flag_veto(
+            words, native_g47_ink_rows, vals.get("spouse_eligibility_flag")):
+        flags.append("INVALID_spouse_eligibility_flag")
+        vals.pop("spouse_eligibility_flag", None)
     if not vals:
         vals,label_flags=extract_labelled(text,with_flags=True)
         flags.extend(label_flags)

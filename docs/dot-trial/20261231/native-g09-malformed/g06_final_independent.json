@@ -1,0 +1,423 @@
+{
+  "limited_scope": "Linux, wholly synthetic; each of four trees: 6 control native PDFs read independently by CLI, six-person actual batch \u00d76 editor variants, 3 valid TSV recalc passes; separate 12-person matrix \u00d76 edits (not 12 real customers). 3 original erroneous 41000 edits + 3 neighboring residue scenarios corrected. Normal genuine 33000 and baseline no-detail 41000 unchanged; +/-1 mismatch remains HOLD. Only combined +G09 blocks 2 additional scenarios. No estimate is real tax advice/acceptance.",
+  "findings": {
+    "snap3-formal-standalone": {
+      "source_and_edit_false": [],
+      "control_failures": [],
+      "asymmetric": [
+        [
+          "0-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        [
+          "1-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      ],
+      "boundary": {
+        "residual-plus": [
+          "HOLD",
+          ""
+        ],
+        "residual-minus": [
+          "HOLD",
+          ""
+        ]
+      },
+      "pins": [
+        "b5bb55f23340fd707cf6401a2a2f50c06b630015",
+        "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+        "5b478d439ecc5ff79c446bab86a959f06166c4f8",
+        "d392367de914c8315b81c2ecf51071c742538c38"
+      ],
+      "standalone_residual_unsafe": [
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000"
+          ]
+        ]
+      ],
+      "independent_single_pdf": {
+        "0": [
+          "HOLD",
+          null
+        ],
+        "1": [
+          "HOLD",
+          null
+        ],
+        "2": [
+          "AUTO_REFERENCE",
+          41000
+        ],
+        "3": [
+          "AUTO_REFERENCE",
+          33000
+        ],
+        "4": [
+          "HOLD",
+          null
+        ],
+        "5": [
+          "HOLD",
+          null
+        ]
+      },
+      "hashed_results": {
+        "result.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "round2o.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "round3o.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "legacyr.tsv": "7bab9d1b2f88323309aba8e7c97fee74c155cc7c"
+      },
+      "recommendation": "Pre-existing untagged row in updated calculator still returns 41000; reimport mandatory. No authentication proof. G09 guard needed with V3 for loss-of-G43 after valid input."
+    },
+    "snap3-formal-plus": {
+      "source_and_edit_false": [],
+      "control_failures": [],
+      "asymmetric": [
+        [
+          "0-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "HOLD",
+            "",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED"
+          ]
+        ],
+        [
+          "1-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "HOLD",
+            "",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED"
+          ]
+        ]
+      ],
+      "boundary": {
+        "residual-plus": [
+          "HOLD",
+          ""
+        ],
+        "residual-minus": [
+          "HOLD",
+          ""
+        ]
+      },
+      "pins": [
+        "b5bb55f23340fd707cf6401a2a2f50c06b630015",
+        "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c",
+        "5b478d439ecc5ff79c446bab86a959f06166c4f8",
+        "d392367de914c8315b81c2ecf51071c742538c38"
+      ],
+      "standalone_residual_unsafe": [],
+      "independent_single_pdf": {
+        "0": [
+          "HOLD",
+          null
+        ],
+        "1": [
+          "HOLD",
+          null
+        ],
+        "2": [
+          "AUTO_REFERENCE",
+          41000
+        ],
+        "3": [
+          "AUTO_REFERENCE",
+          33000
+        ],
+        "4": [
+          "HOLD",
+          null
+        ],
+        "5": [
+          "HOLD",
+          null
+        ]
+      },
+      "hashed_results": {
+        "result.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "round2o.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "round3o.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "legacyr.tsv": "7bab9d1b2f88323309aba8e7c97fee74c155cc7c"
+      },
+      "recommendation": "Pre-existing untagged row in updated calculator still returns 41000; reimport mandatory. No authentication proof. G09 guard needed with V3 for loss-of-G43 after valid input."
+    },
+    "snap3-minimal-standalone": {
+      "source_and_edit_false": [],
+      "control_failures": [],
+      "asymmetric": [
+        [
+          "0-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        [
+          "1-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      ],
+      "boundary": {
+        "residual-plus": [
+          "HOLD",
+          ""
+        ],
+        "residual-minus": [
+          "HOLD",
+          ""
+        ]
+      },
+      "pins": [
+        "177a1f4500fd752bb634d8ba71a9acd982b4ea5a",
+        "feccfeadf24b12c0b23842aba8f93805ba06d2fd",
+        "71ce9c8bded625b259283b5a322ba6cdbf56f49c",
+        "d392367de914c8315b81c2ecf51071c742538c38"
+      ],
+      "standalone_residual_unsafe": [
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "PROVISIONAL",
+            "41000"
+          ]
+        ]
+      ],
+      "independent_single_pdf": {
+        "0": [
+          "HOLD",
+          null
+        ],
+        "1": [
+          "HOLD",
+          null
+        ],
+        "2": [
+          "AUTO_REFERENCE",
+          41000
+        ],
+        "3": [
+          "AUTO_REFERENCE",
+          33000
+        ],
+        "4": [
+          "HOLD",
+          null
+        ],
+        "5": [
+          "HOLD",
+          null
+        ]
+      },
+      "hashed_results": {
+        "result.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "round2o.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "round3o.tsv": "50a0ce13a14a0608bcf351f0c57b70ea33c67c6e",
+        "legacyr.tsv": "7bab9d1b2f88323309aba8e7c97fee74c155cc7c"
+      },
+      "recommendation": "Pre-existing untagged row in updated calculator still returns 41000; reimport mandatory. No authentication proof. G09 guard needed with V3 for loss-of-G43 after valid input."
+    },
+    "snap3-minimal-plus": {
+      "source_and_edit_false": [],
+      "control_failures": [],
+      "asymmetric": [
+        [
+          "0-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "0-1-None",
+          "delete_inc",
+          [
+            "HOLD",
+            "",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED"
+          ]
+        ],
+        [
+          "1-1-None",
+          "import",
+          [
+            "PROVISIONAL",
+            "33000",
+            "AUTO_SOURCE_ASSUMPTION"
+          ]
+        ],
+        [
+          "1-1-None",
+          "delete_inc",
+          [
+            "HOLD",
+            "",
+            "EDIT_DEDUCTIONS_NOT_RECONCILED"
+          ]
+        ]
+      ],
+      "boundary": {
+        "residual-plus": [
+          "HOLD",
+          ""
+        ],
+        "residual-minus": [
+          "HOLD",
+          ""
+        ]
+      },
+      "pins": [
+        "177a1f4500fd752bb634d8ba71a9acd982b4ea5a",
+        "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c",
+        "71ce9c8bded625b259283b5a322ba6cdbf56f49c",
+        "d392367de914c8315b81c2ecf51071c742538c38"
+      ],
+      "standalone_residual_unsafe": [],
+      "independent_single_pdf": {
+        "0": [
+          "HOLD",
+          null
+        ],
+        "1": [
+          "HOLD",
+          null
+        ],
+        "2": [
+          "AUTO_REFERENCE",
+          41000
+        ],
+        "3": [
+          "AUTO_REFERENCE",
+          33000
+        ],
+        "4": [
+          "HOLD",
+          null
+        ],
+        "5": [
+          "HOLD",
+          null
+        ]
+      },
+      "hashed_results": {
+        "result.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "round2o.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "round3o.tsv": "69534d240f8dff73cb05fce0f3e702d1d959b9df",
+        "legacyr.tsv": "7bab9d1b2f88323309aba8e7c97fee74c155cc7c"
+      },
+      "recommendation": "Pre-existing untagged row in updated calculator still returns 41000; reimport mandatory. No authentication proof. G09 guard needed with V3 for loss-of-G43 after valid input."
+    }
+  },
+  "fixture_review": {
+    "hash": "f5e6c5fd02afe2626a96e042656fb16e114a5b13",
+    "original_excess": 67850,
+    "corrected_source_deductions": 2803340,
+    "taxable": 4046000,
+    "withheld": 389700,
+    "predicted": 123000,
+    "original_fixture_triggers": "KeyError limit; now old input directly asserted HOLD",
+    "unchanged_existing_assertions": true,
+    "verified_independent": {
+      "minimal_plus": "31c2e9f0112fdd07e6dd7993383e3c8d54fdadb6",
+      "minimal_standalone": "e924769c42608757e0ea1b3bc0336eb3fdca10aa"
+    },
+    "result": "19/19 per fixture run"
+  },
+  "decision": "LIMITED_REVIEWED for combined fresh native same-year R8 G06/G09 cases and amended synthetic transport fixture. All-source and prior workbook adoption, Excel/Windows/WEB/private actual 11, formal release HOLD; subject/source authenticity not established. Do not overwrite/modify disputed real sources."
+}
