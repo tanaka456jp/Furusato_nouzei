@@ -1,0 +1,109 @@
+{
+  "verdict": "V1 REJECT for dedicated editor regression. V2 LIMITED_REVIEWED for explicit native observed G43=0 guard only. Formal acceptance HOLD.",
+  "fixture_sha256": "d4d3d6f73b79167205e0eb18c87bebdc6c5a2434ee098ab979c5ae50ebf70ffb",
+  "stages": {
+    "V1": {
+      "dedicated": {
+        "source_blob": "1d4d969feb267359dd7e3ea73ea3bc0f99f65490",
+        "newly_held_initial": [
+          "zero-absent",
+          "zero-g09empty",
+          "zero-g09zero",
+          "zero-ded-empty",
+          "fullwidth-zero"
+        ],
+        "initial_replay_agree": 19,
+        "prior_edit_outcomes_preserved": 3,
+        "edits_count": 6,
+        "prior_holds_lost_after_edit": [
+          "G43-delete",
+          "G13-enter0",
+          "G43-delete-and-G13-zero"
+        ],
+        "guard_present_on_disputed_source": false,
+        "documented_ordinary_spouse_provisional": [
+          "PROVISIONAL",
+          "33000"
+        ]
+      },
+      "formal": {
+        "source_blob": "657b33d6cdeeab4aa0577e6c64fee5044a4d5ec5",
+        "newly_held_initial": [
+          "zero-absent",
+          "zero-g09empty",
+          "zero-g09zero",
+          "zero-ded-empty",
+          "fullwidth-zero",
+          "residual-no-eligibility"
+        ],
+        "initial_replay_agree": 19,
+        "prior_edit_outcomes_preserved": 6,
+        "edits_count": 6,
+        "prior_holds_lost_after_edit": [],
+        "guard_present_on_disputed_source": false,
+        "documented_ordinary_spouse_provisional": [
+          "PROVISIONAL",
+          "33000"
+        ]
+      }
+    },
+    "V2": {
+      "dedicated": {
+        "source_blob": "56f11ae06f94f57f172ffdc7f9c81f38883d9087",
+        "newly_held_initial": [
+          "zero-absent",
+          "zero-g09empty",
+          "zero-g09zero",
+          "zero-ded-empty",
+          "fullwidth-zero"
+        ],
+        "initial_replay_agree": 19,
+        "prior_edit_outcomes_preserved": 6,
+        "edits_count": 6,
+        "prior_holds_lost_after_edit": [],
+        "guard_present_on_disputed_source": true,
+        "documented_ordinary_spouse_provisional": [
+          "PROVISIONAL",
+          "33000"
+        ]
+      },
+      "formal": {
+        "source_blob": "b9d83d6008c451a3459d7204cd1d5854b0fa5ce7",
+        "newly_held_initial": [
+          "zero-absent",
+          "zero-g09empty",
+          "zero-g09zero",
+          "zero-ded-empty",
+          "fullwidth-zero",
+          "residual-no-eligibility"
+        ],
+        "initial_replay_agree": 19,
+        "prior_edit_outcomes_preserved": 6,
+        "edits_count": 6,
+        "prior_holds_lost_after_edit": [],
+        "guard_present_on_disputed_source": false,
+        "documented_ordinary_spouse_provisional": [
+          "PROVISIONAL",
+          "33000"
+        ]
+      }
+    }
+  },
+  "source": "Synthetic native PDF generated in Linux; 19 input rows; actual fixed reader → TSV → no-edit recalc and separate six ordinary edits on synthetic original with G06=1730000.",
+  "scope": [
+    "No real clients, Windows/Excel, actual PR9 or delivery; only specified narrow safety behavior.",
+    "G43 with unreadable native ? alone remains provisional 41000 in this example with no literal 0 observed, so no blanket spouse-information assurance.",
+    "Cumulative formal lacks pre-existing immutable G06 source guard; three edit scenarios remain provisional 41000 in both legacy and V2. Do not adopt for practical use without dedicated guard and independent validation.",
+    "A synthetic provisional figure is an observable software output, not a legal tax conclusion."
+  ],
+  "artifacts": {
+    "G43_INDEPENDENT.json": "6f4c2acae7dc4aff5a0771ed11e2ecaf368c1d9d",
+    "G43_EDIT_RISK.json": "4f69da751c0065f55b0cfef4be6ed14e16eb5b79",
+    "G43_V2.json": "f6aece53fead6d006207a876c5d21bf1cc939c26",
+    "G43_EDIT_V2.json": "851b8bce94f74bdc1d4b04539efde50b0f6a5984",
+    "zero_review.py": "45a9abf97a21e6bd73c6322264b8bbacdf997793",
+    "zero_edit.py": "9a1d8d0ee9674abc31e144a7f80b7f936a83f7ad",
+    "run_v2.py": "f495fddaeeaa91e46a6115fbe52472fd11278613",
+    "edit_v2.py": "b7f6d47bff17670c213139e15f83065b235839b1"
+  }
+}

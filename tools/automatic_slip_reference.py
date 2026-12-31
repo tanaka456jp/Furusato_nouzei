@@ -442,6 +442,22 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
                           if model is not None else 0),
         "R_MODEL_LOCALITY": model_locality,
     }
+    # A veto only at the sole numeric return: preserve prior HOLD reasons,
+    # including their immutable source guards on manual re-edit.
+    if (extracted.get("format") in ("PDF_TEXT", "PDF_PAGE_SELECTED")
+            and "SPOUSE_AGE_AND_INCOME_REVIEW" in warnings
+            and type(fields.get("spouse_income_reference")) is int
+            and fields["spouse_income_reference"] == 0
+            and "spouse_deduction_reference" not in fields
+            and type(fields.get("spouse_eligibility_flag", 0)) is int
+            and fields.get("spouse_eligibility_flag", 0) == 0):
+        try:
+            reconcile_mortgage_deductions(fields, source_year, target_year, source_basic,
+                                          gross_source_income, projected_salary)
+        except MortgageDeductionError as exc:
+            return hold(str(exc))
+        except (KeyError, TypeError, ValueError):
+            return hold("MORTGAGE_DEDUCTION_DETAIL_REVIEW")
     return {"status": "AUTO_REFERENCE", "limit": amount, "filing_higher_limit": filing_higher, "filing_limit": filing_limit,
             "filing_trial_donation": filing_trial_amount,
             "filing_trial_burden": filing_trial_burden,

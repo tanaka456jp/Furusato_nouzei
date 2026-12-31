@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "review_scope": "fresh native PDF, not saved TSV",
+  "cumulative_reference": "974119f0ead2693955f65e7e4000c47afa5a207a",
+  "files": {
+    "tools/withholding_reader.py": {
+      "old": "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+      "new": "e0bd1072d4cea6e9f84d5ab06d41742f2030315a"
+    },
+    "tools/automatic_slip_reference.py": {
+      "old": "970d7bdd3078655c95c1d24711d6f71e5905059e",
+      "new": "b5ef71fcbfbc74b80623b4f8e17950f5b23545da"
+    },
+    "tools/bulk_salary_only.py": {
+      "old": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "new": "0bdab611dcc9f5dac3715ecf473c59f08b332678"
+    },
+    "tools/batch_manual_edit.py": {
+      "old": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+      "new": "c6a4855d8cd353f2e485992f6595ecd3e5df068f"
+    },
+    "tools/test_native_g73_subordinate_count.py": {
+      "old": null,
+      "new": "dcd6695af3cebb5c3b7c1857d28214b9d33d071b"
+    },
+    "tools/test_native_g73_render_fence.py": {
+      "old": null,
+      "new": "7f6901e929ecadcfcd8d27ad02dd165a61f64f3c"
+    },
+    "tools/test_native_special_relative_boxes.py": {
+      "old": null,
+      "new": "53b0cf5f70d8f5b1509d050bdd0f5057a0234be8"
+    },
+    "tools/test_native_special_relative_diagnostic.py": {
+      "old": null,
+      "new": "a61453dc27d08b5adf58017ad81cc26b682b1a21"
+    },
+    "vba/TaxLawUpdater.bas": {
+      "old": "9a7558be2a70034c950aac1d76a81225e9ed7c5d",
+      "new": "29cdaad207dff1ac6961c1791721509b27d4610c"
+    }
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "pypdfium2": "5.13.0",
+    "Pillow": "13.0.0",
+    "PyMuPDF": "1.26.6"
+  },
+  "runs": {
+    "guided": {
+      "method_count": 9,
+      "elapsed_seconds": 104.332,
+      "status": "PASS",
+      "log_digest_sha256": "89554484861d35121ee30b646e2f6f4aa51b79893e5ce8dd6834242972fe0cc5"
+    },
+    "guided-targeted": {
+      "method_count": 67,
+      "elapsed_seconds": 4.785,
+      "status": "PASS",
+      "log_digest_sha256": "a9d8f9e31b818dc29baef1daca783ff951fdc7851b9f19caa8dde59980330079"
+    },
+    "candidate": {
+      "method_count": 5,
+      "elapsed_seconds": 75.258,
+      "status": "PASS",
+      "log_digest_sha256": "4c0c1c76c08269e80a2b1d6be579e5e0b3beac0eb5fab8f59f78f9556bc702c5",
+      "note": "Intermediate 2-product/3-test candidate, not additional tests of guided."
+    },
+    "base": {
+      "method_count": 5,
+      "elapsed_seconds": 87.152,
+      "status": "FAIL",
+      "log_digest_sha256": "069c0298f5327ff3182d8c957944cb6a33c5f0b1f7464276017326ecfab7fd49",
+      "note": "5 validation methods with the same new synthetic fixtures on the unchanged baseline: 175 failing subtests and one missing-helper error, not 176 taxpayers."
+    }
+  },
+  "unchanged": [
+    "No workflow changes",
+    "No dispatch or Windows tests",
+    "No release",
+    "No real slips"
+  ],
+  "requires_original_pdf_reimport": true,
+  "tested_pr9_clean_base": "3cf429b0ff336ac90959808bd2116630cc40b143",
+  "source_identity_scope": "Clean reproduction on the tested PR9 source tree plus 9 mapped files; not the Git parent or proof of unrelated stacked packaging/QA changes."
+}

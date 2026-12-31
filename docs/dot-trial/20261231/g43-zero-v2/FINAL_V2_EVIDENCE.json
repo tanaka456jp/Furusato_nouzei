@@ -1,0 +1,128 @@
+{
+  "dedicated": {
+    "reader_single_pdf_30_nonselected": {
+      "numeric_to_hold": 14,
+      "normal_34000_retained": 8
+    },
+    "zero_v1": "REJECTED: changed protected existing source warning, 3 unauthorized edits in synthetic replay",
+    "zero_v2_product": "56f11ae06f94f57f172ffdc7f9c81f38883d9087",
+    "zero_v2_test": "598b1036ac021293a5e901d329d39531de7ee0a4",
+    "zero_v2_changes": [
+      [
+        [
+          0,
+          null,
+          null
+        ],
+        [
+          "AUTO_REFERENCE",
+          34000,
+          "PROVISIONAL",
+          "34000",
+          "HOLD",
+          "EDIT_SPOUSE_DEDUCTION_REVIEW",
+          ""
+        ],
+        [
+          "HOLD",
+          null,
+          "HOLD",
+          "",
+          "HOLD",
+          "EDIT_SPOUSE_DEDUCTION_REVIEW",
+          ""
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          null
+        ],
+        [
+          "AUTO_REFERENCE",
+          34000,
+          "PROVISIONAL",
+          "34000",
+          "HOLD",
+          "EDIT_SPOUSE_DEDUCTION_REVIEW",
+          ""
+        ],
+        [
+          "HOLD",
+          null,
+          "HOLD",
+          "",
+          "HOLD",
+          "EDIT_SPOUSE_DEDUCTION_REVIEW",
+          ""
+        ]
+      ]
+    ],
+    "final": "LIMITED_SYNTHETIC_NOT_EXCEL",
+    "zero_v2_edit_test": "9d0f6467b76dfe41ee1816e8c74e3d0c2bc166fd"
+  },
+  "formal": {
+    "reader_single_pdf_30_nonselected": {
+      "numeric_to_hold": 14,
+      "normal_34000_retained": 8
+    },
+    "zero_v1": "REJECTED: changed protected existing source warning, 3 unauthorized edits in synthetic replay",
+    "zero_v2_product": "b9d83d6008c451a3459d7204cd1d5854b0fa5ce7",
+    "zero_v2_test": "598b1036ac021293a5e901d329d39531de7ee0a4",
+    "zero_v2_changes": [
+      [
+        [
+          0,
+          null,
+          null
+        ],
+        [
+          "AUTO_REFERENCE",
+          34000,
+          "PROVISIONAL",
+          "34000",
+          "HOLD",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED",
+          ""
+        ],
+        [
+          "HOLD",
+          null,
+          "HOLD",
+          "",
+          "HOLD",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED",
+          ""
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          null
+        ],
+        [
+          "AUTO_REFERENCE",
+          34000,
+          "PROVISIONAL",
+          "34000",
+          "HOLD",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED",
+          ""
+        ],
+        [
+          "HOLD",
+          null,
+          "HOLD",
+          "",
+          "HOLD",
+          "EDIT_DEDUCTIONS_NOT_RECONCILED",
+          ""
+        ]
+      ]
+    ],
+    "final": "LIMITED_SYNTHETIC_NOT_EXCEL"
+  },
+  "important_exclusions": "Formal cumulative does not possess pre-existing dedicated source G06 guard. Two-up outside scope, PDF visibility integrity not proven, no real 11 slips, no Windows or Excel, no PR9 adoption."
+}
