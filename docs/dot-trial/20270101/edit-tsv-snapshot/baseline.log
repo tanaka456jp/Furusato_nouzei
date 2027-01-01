@@ -1,0 +1,9 @@
+dedicated
+BASE_PATH_OPEN_SWAP ('PROVISIONAL', '106000', '1100000')
+BASE_LATE_OUTPUT ValueError:EDIT_FILES_INVALID peer retained True
+formal
+BASE_PATH_OPEN_SWAP ('PROVISIONAL', '106000', '1100000')
+BASE_LATE_OUTPUT accepted peer retained False
+minimal
+BASE_PATH_OPEN_SWAP ('PROVISIONAL', '106000', '1100000')
+BASE_LATE_OUTPUT accepted peer retained False

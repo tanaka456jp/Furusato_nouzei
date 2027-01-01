@@ -6,6 +6,9 @@ All rows are validated before any output is written (atomic create; never overwr
 """
 from __future__ import annotations
 import csv
+import io
+import os
+import stat
 import re
 from pathlib import Path
 
@@ -387,13 +390,49 @@ def _edit_records(handle):
         raise ValueError("EDIT_TSV_SYNTAX_INVALID") from None
 
 
+def _capture_edit_source(source: Path) -> bytes:
+    """Bound a single ordinary-file read; never parse a changing path."""
+    def fingerprint(st):
+        return (st.st_dev, st.st_ino, st.st_mode, st.st_size,
+                st.st_mtime_ns, st.st_ctime_ns)
+    try:
+        initial = source.lstat()
+        if not stat.S_ISREG(initial.st_mode) or not 20 <= initial.st_size <= LIMIT_BYTES:
+            fail("EDIT_FILES_INVALID")
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        if os.name == "posix":
+            flags |= os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(source, flags)
+        try:
+            before = os.fstat(descriptor)
+            if (not stat.S_ISREG(before.st_mode) or
+                    fingerprint(initial) != fingerprint(before)):
+                fail("EDIT_FILES_INVALID")
+            with os.fdopen(descriptor, "rb", closefd=False) as handle:
+                raw = handle.read(LIMIT_BYTES + 1)
+            after = os.fstat(descriptor)
+            current = source.lstat()
+            if (fingerprint(before) != fingerprint(after) or
+                    fingerprint(after) != fingerprint(current) or
+                    not 20 <= len(raw) == before.st_size <= LIMIT_BYTES):
+                fail("EDIT_FILES_INVALID")
+        finally:
+            os.close(descriptor)
+    except OSError:
+        fail("EDIT_FILES_INVALID")
+    return raw
+
+
 def recalculate_file(source: Path, destination: Path):
     source, destination = Path(source), Path(destination)
-    if (not source.is_file() or source.is_symlink() or
-            source.stat().st_size > LIMIT_BYTES or source.stat().st_size < 20 or
-            destination.exists() or source.resolve() == destination.resolve()):
-        fail("EDIT_FILES_INVALID")
-    with source.open("r", encoding="ascii", newline="") as handle:
+    try:
+        if (destination.exists() or destination.is_symlink() or
+                source.resolve() == destination.resolve()):
+            fail("EDIT_FILES_INVALID")
+    except (OSError, RuntimeError):
+        raise ValueError("EDIT_FILES_INVALID") from None
+    raw = _capture_edit_source(source)
+    with io.StringIO(raw.decode("ascii"), newline="") as handle:
         results = []
         for record in _edit_records(handle):
             if len(results) == 100:
