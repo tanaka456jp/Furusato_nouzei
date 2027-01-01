@@ -1,0 +1,470 @@
+[
+  {
+    "case": "high_normal",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "ordinary_normal",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_blank",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_colon",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_far",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_sole_unlabelled",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_absent",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_blank",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unitonly",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_zero",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_explicitunit",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_wrongunit",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_sign",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unknown",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_solelong",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_leftlong",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_rightlong",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_crossrowlong",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remarklong",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_summary_same_row",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remote_same_row",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_nativecol_crossrow",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_duplicate",
+    "stage": 0,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G35_sign",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G36_leftlong",
+    "stage": 0,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "high_normal",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "ordinary_normal",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_blank",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_colon",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_far",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_sole_unlabelled",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_absent",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_blank",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unitonly",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_zero",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_explicitunit",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_wrongunit",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_sign",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unknown",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_solelong",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_leftlong",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_rightlong",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_crossrowlong",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remarklong",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_summary_same_row",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remote_same_row",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_nativecol_crossrow",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_duplicate",
+    "stage": 1,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G35_sign",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G36_leftlong",
+    "stage": 1,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "high_normal",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "ordinary_normal",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_blank",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_colon",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_solecaption_far",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "34000"
+  },
+  {
+    "case": "ordinary_sole_unlabelled",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_absent",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_blank",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unitonly",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_zero",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_explicitunit",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_wrongunit",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_sign",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_unknown",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_solelong",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_leftlong",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_rightlong",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G29_crossrowlong",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remarklong",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_summary_same_row",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_remote_same_row",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_nativecol_crossrow",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G29_duplicate",
+    "stage": 2,
+    "status": "HOLD",
+    "limit": ""
+  },
+  {
+    "case": "G35_sign",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  },
+  {
+    "case": "G36_leftlong",
+    "stage": 2,
+    "status": "PROVISIONAL",
+    "limit": "109000"
+  }
+]

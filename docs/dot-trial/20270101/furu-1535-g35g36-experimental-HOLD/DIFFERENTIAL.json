@@ -1,0 +1,62 @@
+{
+  "dedicated": {
+    "initial": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "0": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "1": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    }
+  },
+  "formal": {
+    "initial": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "0": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "1": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    }
+  },
+  "minimal": {
+    "initial": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "0": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    },
+    "1": {
+      "base_to_hold": 18,
+      "v1_to_hold": 6,
+      "unchanged_normal": 12,
+      "unchanged_old_hold": 2
+    }
+  }
+}

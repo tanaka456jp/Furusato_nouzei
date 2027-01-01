@@ -1,0 +1,24 @@
+dedicated actual exact editor block synthetic XLSX saved/reloaded; OOXML only ["xl/worksheets/sheet2.xml:{'width': '40', 'customWidth': '1', 'min': '35', 'max': '35'}"] cell pairs 3675 frozen D6
+formal actual exact editor block synthetic XLSX saved/reloaded; OOXML only ["xl/worksheets/sheet2.xml:{'width': '40', 'customWidth': '1', 'min': '35', 'max': '35'}"] cell pairs 3675 frozen D6
+pr9 actual exact editor block synthetic XLSX saved/reloaded; OOXML only ["xl/worksheets/sheet2.xml:{'width': '40', 'customWidth': '1', 'min': '35', 'max': '35'}"] cell pairs 3675 frozen H6
+FONT_PROXY (96, 0.8, 6, 46.93, (69, 6, 94.0, True), (175, 2, 34.0, False))
+FONT_PROXY (96, 0.8, 7, 46.93, (83, 4, 64.0, True), (207, 2, 34.0, False))
+FONT_PROXY (96, 0.8, 8, 46.93, (98, 4, 64.0, True), (239, 2, 34.0, False))
+FONT_PROXY (96, 1.0, 6, 58.67, (91, 5, 94.0, True), (223, 2, 40.0, False))
+FONT_PROXY (96, 1.0, 7, 58.67, (109, 4, 76.0, True), (263, 2, 40.0, False))
+FONT_PROXY (96, 1.0, 8, 58.67, (127, 4, 76.0, True), (303, 2, 40.0, False))
+FONT_PROXY (120, 0.8, 6, 58.67, (86, 5, 95.0, True), (218, 2, 41.0, False))
+FONT_PROXY (120, 0.8, 7, 58.67, (104, 4, 77.0, True), (258, 2, 41.0, False))
+FONT_PROXY (120, 0.8, 8, 58.67, (122, 4, 77.0, True), (298, 2, 41.0, False))
+FONT_PROXY (120, 1.0, 6, 73.33, (113, 5, 120.0, True), (278, 2, 51.0, False))
+FONT_PROXY (120, 1.0, 7, 73.33, (136, 4, 97.0, True), (328, 2, 51.0, False))
+FONT_PROXY (120, 1.0, 8, 73.33, (158, 4, 97.0, True), (378, 2, 51.0, False))
+FONT_PROXY (144, 0.8, 6, 70.4, (104, 5, 116.0, True), (262, 2, 50.0, False))
+FONT_PROXY (144, 0.8, 7, 70.4, (125, 4, 94.0, True), (310, 2, 50.0, False))
+FONT_PROXY (144, 0.8, 8, 70.4, (147, 4, 94.0, True), (358, 2, 50.0, False))
+FONT_PROXY (144, 1.0, 6, 88.0, (136, 5, 141.0, True), (334, 2, 60.0, False))
+FONT_PROXY (144, 1.0, 7, 88.0, (163, 4, 114.0, True), (394, 2, 60.0, False))
+FONT_PROXY (144, 1.0, 8, 88.0, (190, 4, 114.0, True), (454, 2, 60.0, False))
+MODELED_FROZEN_PLUS_AI_PX D6 [693.6, 805.2, 916.8]
+MODELED_FROZEN_PLUS_AI_PX H6 [936.0, 1086.0, 1236.0]
+FONT ('Noto Sans CJK JP', 'Bold') cases 18 old clip 18 new clip 0 width only; actual Windows/Excel/PDF/1366x768@150% NOT_RUN

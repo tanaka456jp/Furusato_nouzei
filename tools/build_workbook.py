@@ -762,8 +762,11 @@ def build(source, output, *, integration_review=False):
         cell.fill = PatternFill("solid", fgColor="163A56")
         cell.font = Font(name="Yu Gothic", size=9, bold=True, color="FFFFFF")
         cell.alignment = Alignment(wrap_text=True, vertical="center")
+        # AI is the only optional trial-donation input. Its long wrapped
+        # header explains both the thousand-yen unit and the blank fallback;
+        # retain the existing compact header/frozen columns and widen just AI.
         editor.column_dimensions[letter].width = (
-            25 if idx == 1 else 14 if idx in (2, 3, 4) else 18)
+            40 if letter == "AI" else 25 if idx == 1 else 14 if idx in (2, 3, 4) else 18)
     editor.column_dimensions["F"].hidden = True
     editor.column_dimensions["G"].hidden = True
     editor.row_dimensions[5].height = 44
