@@ -1,0 +1,214 @@
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -361,6 +361,7 @@
+     With Application.WorksheetFunction
+         BatchCopyContainsPersonData = .CountA( _
+             ThisWorkbook.Worksheets("一括計算一覧").Range("A6:V105"), _
++            ThisWorkbook.Worksheets("一括計算一覧").Range("X4"), _
+             ThisWorkbook.Worksheets("一括計算一覧").Range("X6:X105"), _
+             ThisWorkbook.Worksheets("一括入力修正").Range("A6:AI105"), _
+             ThisWorkbook.Worksheets("自動試算根拠").Range("B3:B19"), _
+@@ -372,6 +373,7 @@
+     With ThisWorkbook.Worksheets("一括計算一覧")
+         .Unprotect
+         .Range("A6:V105").ClearContents
++        .Range("X4").ClearContents
+         .Range("X6:X105").ClearContents   ' source provenance, not the W formula
+         .Rows("6:105").RowHeight = 21
+         .Protect AllowFiltering:=True, UserInterfaceOnly:=True
+@@ -967,15 +969,82 @@
+     BatchLegacySourceWarning = warningText
+ End Function
+ 
+-Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
+-        ByVal row As Long, ByVal warningText As String) As String
+-    Dim snapshot As String, previousReason As String
++' New imports bind logical page and opaque source-format/warning metadata.
++' This is not an authenticated PDF signature. Original year and name remain
++' correctable by the user, and legacy saved rows are never backfilled.
++Private Function BatchSourceSnapshotV2(ByVal page As Long, ByVal sourceFormat As String, _
++        ByVal warningText As String) As String
++    BatchSourceSnapshotV2 = "SRC2|" & CStr(page) & "|" & sourceFormat & "|" & warningText
++End Function
++
++Private Function BatchSourceCountV2(ByVal overview As Worksheet) As Long
++    Dim marker As String, countText As String, total As Long
++    If overview.Range("X4").HasFormula Then _
++        Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
++    marker = CStr(overview.Range("X4").Value2)
++    If Len(marker) = 0 Then Exit Function
++    If Left$(marker, 11) <> "SRC2_BATCH|" Then _
++        Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
++    countText = Mid$(marker, 12)
++    If Len(countText) < 1 Or Len(countText) > 3 Or countText Like "*[!0-9]*" Then _
++        Err.Raise vbObjectError + 483, , "原票の人数が不正です。再取込してください。"
++    total = CLng(countText)
++    If total < 1 Or total > 100 Or CStr(total) <> countText Then _
++        Err.Raise vbObjectError + 483, , "原票の人数が不正です。再取込してください。"
++    BatchSourceCountV2 = total
++End Function
++
++Private Function BatchSourceMarkerV2(ByVal overview As Worksheet) As Boolean
++    BatchSourceMarkerV2 = (BatchSourceCountV2(overview) > 0)
++End Function
++
++Private Sub CheckBatchSourcePopulation(ByVal overview As Worksheet, ByVal editor As Worksheet, _
++        ByVal expectedCount As Long)
++    Dim total As Long, i As Long, snapshot As String
++    total = BatchSourceCountV2(overview)
++    If total = 0 Then Exit Sub
++    If expectedCount > 0 And expectedCount <> total Then _
++        Err.Raise vbObjectError + 483, , "原票の人数が不一致です。再取込してください。"
++    For i = 1 To 100
++        If overview.Cells(i + 5, 24).HasFormula Then _
++            Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
++        snapshot = CStr(overview.Cells(i + 5, 24).Value2)
++        If i <= total Then
++            CheckBatchEditorIdentity overview, editor, i + 5, i
++            If Len(snapshot) = 0 Then _
++                Err.Raise vbObjectError + 483, , "原票の照合情報を確認できません。再取込してください。"
++        Else
++            If Len(snapshot) <> 0 Or Len(CStr(overview.Cells(i + 5, 2).Value2)) <> 0 Or _
++               Len(CStr(editor.Cells(i + 5, 2).Value2)) <> 0 Then _
++                Err.Raise vbObjectError + 483, , "原票の人数が不一致です。再取込してください。"
++        End If
++    Next i
++End Sub
++
++Private Sub CheckBatchSourceSnapshot(ByVal overview As Worksheet, ByVal row As Long, _
++        ByVal sourceFormat As String, ByVal warningText As String)
++    Dim snapshot As String, expected As String
+     If overview.Cells(row, 24).HasFormula Then _
+         Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。再取込してください。"
+     snapshot = CStr(overview.Cells(row, 24).Value2)
++    If BatchSourceMarkerV2(overview) Then
++        If row - 5 < 1 Or row - 5 > BatchSourceCountV2(overview) Then _
++            Err.Raise vbObjectError + 483, , "原票の人数が不一致です。再取込してください。"
++        expected = BatchSourceSnapshotV2(row - 5, sourceFormat, warningText)
++    ElseIf Len(snapshot) > 0 Then
++        expected = "SRC1|" & warningText
++    End If
++    If StrComp(snapshot, expected, vbBinaryCompare) <> 0 Then _
++        Err.Raise vbObjectError + 483, , "原票の照合情報が変更されています。再取込してください。"
++End Sub
++
++Private Function BatchSourceMetadataForEdit(ByVal overview As Worksheet, _
++        ByVal row As Long, ByVal sourceFormat As String, ByVal warningText As String) As String
++    Dim snapshot As String, previousReason As String
++    CheckBatchSourceSnapshot overview, row, sourceFormat, warningText
++    snapshot = CStr(overview.Cells(row, 24).Value2)
+     If Len(snapshot) > 0 Then
+-        If StrComp(snapshot, "SRC1|" & warningText, vbBinaryCompare) <> 0 Then _
+-            Err.Raise vbObjectError + 483, , "原票の照合情報が変更されています。再取込してください。"
++        ' New SRC2 and existing SRC1 snapshots have already been checked.
+     ElseIf InStr(1, "|" & warningText, "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then
+         Err.Raise vbObjectError + 483, , "原票の照合情報を確認できません。再取込してください。"
+     ElseIf CStr(overview.Cells(row, 10).Value2) = "HOLD／要確認" Then
+@@ -1032,6 +1101,7 @@
+             Err.Raise vbObjectError + 470, , "氏名に数式を入力できません。"
+         CheckBatchEditorIdentity summary, editor, index + 5, index
+         sourceMeta = BatchSourceMetadataForEdit(summary, index + 5, _
++            BatchEditedValue(editor.Cells(index + 5, 6), 4), _
+             BatchEditedValue(editor.Cells(index + 5, 7), 5))
+     Next index
+     If total < 1 Then Err.Raise vbObjectError + 471, , "修正データがありません。"
+@@ -1040,6 +1110,7 @@
+            Len(CStr(summary.Cells(index + 5, 2).Value2)) > 0 Then _
+             Err.Raise vbObjectError + 472, , "編集行の人数が不正です。"
+     Next index
++    CheckBatchSourcePopulation summary, editor, total
+     Set file = fso.CreateTextFile(outputPath, False, False)
+     file.WriteLine "PAGE" & vbTab & "RECIPIENT_NAME_HEX" & vbTab & _
+                    BatchEditFieldHeaderTrial()
+@@ -1049,6 +1120,7 @@
+         For col = 1 To 33
+             If col = 5 Then
+                 line = line & vbTab & BatchSourceMetadataForEdit(summary, index + 5, _
++                    BatchEditedValue(editor.Cells(index + 5, 6), 4), _
+                     BatchEditedValue(editor.Cells(index + 5, 7), 5))
+             Else
+                 line = line & vbTab & BatchEditedValue(editor.Cells(index + 5, col + 2), col)
+@@ -1273,7 +1345,7 @@
+     Dim rows As Collection, pieces As Variant, record As Variant
+     Dim line As String, requiredHeader As String, status As String
+     Dim page As Long, col As Long, index As Long, oldData As Variant
+-    Dim oldSourceMeta As Variant, snapshot As String
++    Dim oldSourceMeta As Variant, oldSourceMarker As Variant, snapshot As String
+     Dim oldHeights(6 To 105) As Double
+     Dim changed As Boolean, problem As String
+     Dim header As String, reportHeader As String, withReport As Boolean
+@@ -1546,6 +1618,7 @@
+     ' An editor result must not rewrite or drop original source metadata.
+     ' Validate all returned rows before the first mutation.
+     If expectedCount > 0 Then
++        CheckBatchSourcePopulation target, editor, expectedCount
+         If Not withTrial Then _
+             Err.Raise vbObjectError + 483, , "再計算結果の形式が現在の修正欄と一致しません。同梱の読取ツールを確認してください。"
+         For index = 1 To rows.Count
+@@ -1561,9 +1634,10 @@
+             If target.Cells(index + 5, 24).HasFormula Then _
+                 Err.Raise vbObjectError + 483, , "原票の照合情報が不正です。"
+             snapshot = CStr(target.Cells(index + 5, 24).Value2)
+-            If Len(snapshot) > 0 Then
+-                If Not withEdit Or StrComp(snapshot, "SRC1|" & CStr(record(25)), vbBinaryCompare) <> 0 Then _
++            If Len(snapshot) > 0 Or BatchSourceMarkerV2(target) Then
++                If Not withEdit Then _
+                     Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報が不一致です。"
++                CheckBatchSourceSnapshot target, index + 5, CStr(record(24)), CStr(record(25))
+             ElseIf withEdit Then
+                 If InStr(1, "|" & CStr(record(25)), "|EDITOR_ORIG_", vbBinaryCompare) > 0 Then _
+                     Err.Raise vbObjectError + 483, , "再計算結果の原票照合情報を確認できません。"
+@@ -1574,12 +1648,17 @@
+     oldEdit = editor.Range("A6:AI105").Value2
+     oldData = target.Range("A6:V105").Value2
+     oldSourceMeta = target.Range("X6:X105").Value2
++    oldSourceMarker = target.Range("X4").Value2
+     For page = 6 To 105
+         oldHeights(page) = target.Rows(page).RowHeight
+     Next page
+     changed = True
+     target.Range("A6:V105").ClearContents
+-    If expectedCount = 0 Then target.Range("X6:X105").ClearContents
++    If expectedCount = 0 Then
++        target.Range("X4").ClearContents
++        target.Range("X6:X105").ClearContents
++        If withEdit Then target.Range("X4").Value2 = "SRC2_BATCH|" & CStr(rows.Count)
++    End If
+     editor.Range("A6:AI105").ClearContents
+     target.Rows("6:105").RowHeight = 21
+     For index = 1 To rows.Count
+@@ -1592,7 +1671,8 @@
+             target.Cells(index + 5, 22).Value2 = record(55)
+         End If
+         If withEdit Then
+-            If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = "SRC1|" & CStr(record(25))
++            If expectedCount = 0 Then target.Cells(index + 5, 24).Value2 = _
++                BatchSourceSnapshotV2(index, CStr(record(24)), CStr(record(25)))
+             editor.Cells(index + 5, 1).Value2 = record(1)
+             editor.Cells(index + 5, 2).Value2 = record(2)
+             For col = 1 To editFieldCount
+@@ -1633,6 +1713,7 @@
+     If changed Then
+         target.Unprotect
+         target.Range("A6:V105").Value2 = oldData
++        target.Range("X4").Value2 = oldSourceMarker
+         target.Range("X6:X105").Value2 = oldSourceMeta
+         editor.Range("A6:AI105").Value2 = oldEdit
+         For page = 6 To 105
+@@ -2776,6 +2857,7 @@
+     Set extra = ThisWorkbook.Worksheets("例外・分離課税")
+     Set overview = ThisWorkbook.Worksheets("一括計算一覧")
+     r = BatchPersonRow(page)
++    CheckBatchSourcePopulation overview, editor, 0
+     personName = CStr(editor.Cells(r, 1).Value2)
+     ' Validate the whole source row before mutating any single-person input.
+     For i = 1 To 33
+@@ -2783,7 +2865,7 @@
+     Next i
+     ' The individual handoff must not bypass the import-time warning binding.
+     ' Preserve legacy re-import warning and all existing review boundaries.
+-    raw(5) = BatchSourceMetadataForEdit(overview, r, raw(5))
++    raw(5) = BatchSourceMetadataForEdit(overview, r, raw(4), raw(5))
+     If IsBatchDisplayOnlySource(raw(4)) Then _
+         Err.Raise vbObjectError + 482, , "原票を再取込して確認してください。"
+     If (raw(1) <> "2025" And raw(1) <> "2026") Or _
