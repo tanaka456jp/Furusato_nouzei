@@ -1,0 +1,2 @@
+formal f2f184f47c06def31d899617ef995e25501d5aea : static order/claim-before-state/unchanged previous launch path/non-recursive cleanup checked; OS file ownership, privacy inheritance, outstanding leftovers NOT verified.
+minimal 6114836f461b90de9125e73a6807837712bceabe : static order/claim-before-state/unchanged previous launch path/non-recursive cleanup checked; OS file ownership, privacy inheritance, outstanding leftovers NOT verified.

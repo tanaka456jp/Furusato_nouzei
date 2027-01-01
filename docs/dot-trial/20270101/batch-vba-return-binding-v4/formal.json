@@ -1,0 +1,57 @@
+{
+  "branch": "formal",
+  "vba": "9b9b4789a9fe593fcd2557d827a618d142116756",
+  "reader": "9b72fc0d7b41fb67e25d92bc25ca35c9a9f24d2f",
+  "bulk": "2a2d1256a4cbe8fa628a6e96c40cab6aa4bacd85",
+  "counts": {
+    "canonical": 1200,
+    "one_field": 112,
+    "source_6": 6,
+    "duplicate_noncanonical": 4
+  },
+  "status": {
+    "PROVISIONAL": 794,
+    "HOLD": 528
+  },
+  "mismatches": {
+    "duplicate_noncanonical": 4
+  },
+  "actual_file_calls": 14,
+  "source_examples": [
+    [
+      "HOLD",
+      "",
+      true
+    ],
+    [
+      "PROVISIONAL",
+      "33000",
+      true
+    ],
+    [
+      "PROVISIONAL",
+      "41000",
+      true
+    ],
+    [
+      "PROVISIONAL",
+      "41000",
+      true
+    ],
+    [
+      "PROVISIONAL",
+      "41000",
+      true
+    ],
+    [
+      "PROVISIONAL",
+      "41000",
+      true
+    ]
+  ],
+  "comparison_model": {
+    "after_send_replaced_fields": 46130,
+    "current_changed_fields": 46130,
+    "both_changed_original_unchanged": 46130
+  }
+}
