@@ -1,0 +1,499 @@
+{
+ "render_hashes": {
+  "plain": "8a6073e97ecf93be0673b1ae5385a95ce5c2eed0a38b0954829a534d327ec2e8",
+  "textX": "c3416b8f71ea9f0daf459203b36ce72b126ceb1d9812282390423266a3c5305c",
+  "vectorX": "d02c61a8217e9c1e600016b26a963749f364e1e9d001db3bdede6f4686264f06",
+  "invisibleX": "8a6073e97ecf93be0673b1ae5385a95ce5c2eed0a38b0954829a534d327ec2e8",
+  "mixedBoundary": "222dc1738fa41a21d3f19415d99fd05d7e304024aef951287f14b2494534e9bd",
+  "validOne": "a6559dd00b4e0732e054610396423669b128f9c321489368048b912b4e14d4d2"
+ },
+ "pdf": "7173a1558caec67c58a285bf1d346f30f6db0636bb4abfc4e870c3f494439374",
+ "lanes": {
+  "dedicated": {
+   "blob": "4e88c51bf454543ccc2074ab52be240ec7bb59b0",
+   "fixture": "69a9caeb6b659c7a75d4ad8fcd9c1abb5a169fd9",
+   "rows": [
+    {
+     "mode": "plain",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "plain",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "textX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW|INVALID_EDITOR_WARNING_METADATA"
+    },
+    {
+     "mode": "textX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW|INVALID_EDITOR_WARNING_METADATA"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    }
+   ]
+  },
+  "formal": {
+   "blob": "26875981f7d95daad5aca090710119f6e47e01a2",
+   "fixture": "69a9caeb6b659c7a75d4ad8fcd9c1abb5a169fd9",
+   "rows": [
+    {
+     "mode": "plain",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "plain",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "textX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|INVALID_SPOUSE_ELIGIBILITY_FLAG|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "textX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|INVALID_SPOUSE_ELIGIBILITY_FLAG|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    }
+   ]
+  },
+  "minimal": {
+   "blob": "1b7625b354b2d3ee1ada14ff2b2e827fddf4ba40",
+   "fixture": "69a9caeb6b659c7a75d4ad8fcd9c1abb5a169fd9",
+   "rows": [
+    {
+     "mode": "plain",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "plain",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "textX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|INVALID_SPOUSE_ELIGIBILITY_FLAG|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "textX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "vectorX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 0,
+     "imported": [
+      "HOLD",
+      ""
+     ],
+     "replayed": [
+      "HOLD",
+      ""
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|INVALID_SPOUSE_ELIGIBILITY_FLAG|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "invisibleX",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "mixedBoundary",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 0,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    },
+    {
+     "mode": "validOne",
+     "side": 1,
+     "imported": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "replayed": [
+      "PROVISIONAL",
+      "26000"
+     ],
+     "warnings": "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+    }
+   ]
+  }
+ }
+}
