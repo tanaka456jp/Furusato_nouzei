@@ -22,7 +22,7 @@ class LocalEvidenceIntakeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="furusato_local_acceptance_")
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
+        self.root = Path(self.tmp.name).resolve()
         self.manifest = self.root / "private_manifest.json"
         self.sample = self.root / "private_review_evidence.bin"
         self.sample.write_bytes(b"synthetic-proof-no-taxpayer-data")
