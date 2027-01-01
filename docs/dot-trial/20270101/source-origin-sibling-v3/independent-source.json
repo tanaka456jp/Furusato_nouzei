@@ -1,0 +1,21 @@
+{
+  "old_sha": "1c495084c367cd4a8cc82c739e65d6a960ed45ab",
+  "candidate_sha": "d4e719d5f87a7f5c429e4294d9b5494538934335",
+  "fixture_shas": [
+    "55e7127f9b3a379b76256a3fa4f9a314dea760dc",
+    "124a9e2c22711660d959830d89b257e970650150"
+  ],
+  "old_procedures": 110,
+  "changed": [
+    "CheckBatchSourcePopulation",
+    "CheckBatchEditorIdentity"
+  ],
+  "added": [
+    "CheckBatchEditorPage"
+  ],
+  "all_other_source_bytes_preserved": true,
+  "old_name_guard_retained": true,
+  "whole_batch_validation_retained": true,
+  "selected_row_metadata_guard_retained": true,
+  "windows_vba": "NOT_RUN"
+}

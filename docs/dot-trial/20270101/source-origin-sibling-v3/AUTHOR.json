@@ -1,0 +1,16 @@
+{
+  "V2": "1c495084c367cd4a8cc82c739e65d6a960ed45ab",
+  "V3": "d4e719d5f87a7f5c429e4294d9b5494538934335",
+  "inverse_exact_v2": true,
+  "unchanged_source_boundaries": 11,
+  "pinned_python_files": 58,
+  "mixed_name_cases": 144,
+  "old_global_false_stops_restored": 120,
+  "invalid_selected_names_blocked": 24,
+  "global_page_snapshot_corruptions_still_block": 252,
+  "six_actual_PDF_pages": 6,
+  "prior_41k_false_guard_examples": 2,
+  "source_origin_tests_passed": 4,
+  "existing_python_tests_passed": 31,
+  "Excel_VBA_native": "NOT_RUN"
+}
