@@ -640,6 +640,7 @@ jobs:
           }
           $runner | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $work 'release_runner.json') -Encoding UTF8
       - name: Independent PC1 source-only full Excel acceptance (HOLD)
+        timeout-minutes: 30
         if: success()
         shell: powershell
         run: |
@@ -895,6 +896,7 @@ jobs:
           & .\tools\pc1_reader_operator_gate.ps1 -SourceHead (git rev-parse HEAD).Trim()
           if (-not $?) { throw 'PC1_OPERATOR_READY_EXE_GATE_FAILED_RELEASE_HOLD' }
       - name: Complete Excel functional and tax update acceptance
+        timeout-minutes: 30
         if: success()
         shell: powershell
         run: |
