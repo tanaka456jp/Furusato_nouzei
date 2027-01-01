@@ -1,0 +1,30 @@
+[
+  {
+    "case": "sole_long",
+    "warnings": [],
+    "credit": null,
+    "status": "PROVISIONAL",
+    "limit": 34000
+  },
+  {
+    "case": "left_long_duplicate",
+    "warnings": [],
+    "credit": 0,
+    "status": "PROVISIONAL",
+    "limit": 34000
+  },
+  {
+    "case": "after_long_duplicate",
+    "warnings": [],
+    "credit": 0,
+    "status": "PROVISIONAL",
+    "limit": 34000
+  },
+  {
+    "case": "unrelated_long_identifier",
+    "warnings": [],
+    "credit": 0,
+    "status": "PROVISIONAL",
+    "limit": 34000
+  }
+]
