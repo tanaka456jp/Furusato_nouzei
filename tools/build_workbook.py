@@ -644,7 +644,8 @@ def build(source, output, *, integration_review=False):
     batch["D4"] = '=COUNT(B6:B105)'
     batch["E4"] = "参考額あり"
     batch["F4"] = '=COUNTIF(J6:J105,"参考額（仮）")'
-    batch["G4"] = "HOLD"
+    batch["G4"] = "HOLD（橙色・J/K確認）"
+    batch["G4"].alignment = Alignment(wrap_text=True, vertical="center")
     batch["H4"] = '=COUNTIF(J6:J105,"HOLD／要確認")'
     batch["K4"] = "全員分PDF出力"
     batch["K4"].alignment = Alignment(horizontal="center", vertical="center")
@@ -672,6 +673,19 @@ def build(source, output, *, integration_review=False):
         batch[f"{letter}5"].alignment = Alignment(wrap_text=True, vertical="center")
     batch.row_dimensions[5].height = 34
     batch.freeze_panes = "C6"
+    # HOLD remains the existing reader/VBA judgment. Highlight only its exact
+    # canonical status, including frozen identity cells, so a person needing
+    # review is visible before scrolling right to the J/K reason columns.
+    # No green/pass condition: blank or unexpected states gain no assurance.
+    for area in ("A6:B105", "J6:K105"):
+        batch.conditional_formatting.add(area, FormulaRule(
+            formula=['IFERROR(EXACT($J6,"HOLD／要確認"),FALSE)'],
+            fill=PatternFill("solid", fgColor="FFF0C2"),
+            font=Font(bold=True, color="9C4100")))
+    batch.conditional_formatting.add("H4", FormulaRule(
+        formula=['IFERROR($H$4>0,FALSE)'],
+        fill=PatternFill("solid", fgColor="FFF0C2"),
+        font=Font(bold=True, color="9C4100")))
     batch["X5"] = "原票照合情報（内部・編集不可）"
     batch.auto_filter.ref = "A5:X105"  # move trace/provenance with person on sort
     batch.sheet_properties.pageSetUpPr.fitToPage = True
