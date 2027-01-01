@@ -1,0 +1,25 @@
+EE
+======================================================================
+ERROR: test_imported_printed_deduction_hold_survives_recalculation (test_batch_manual_edit.BatchManualEditTests.test_imported_printed_deduction_hold_survives_recalculation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-root/combined/dedicated/tools/test_batch_manual_edit.py", line 56, in test_imported_printed_deduction_hold_survives_recalculation
+    from test_source_salary_high_adjustment import make
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-root/combined/dedicated/tools/test_source_salary_high_adjustment.py", line 8, in <module>
+    from test_source_basic_reference import evidence
+ModuleNotFoundError: No module named 'test_source_basic_reference'
+
+======================================================================
+ERROR: test_original_basic_hold_cannot_be_recalculated_away (test_batch_manual_edit.BatchManualEditTests.test_original_basic_hold_cannot_be_recalculated_away)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-root/combined/dedicated/tools/test_batch_manual_edit.py", line 115, in test_original_basic_hold_cannot_be_recalculated_away
+    from test_source_salary_high_adjustment import make
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-root/combined/dedicated/tools/test_source_salary_high_adjustment.py", line 8, in <module>
+    from test_source_basic_reference import evidence
+ModuleNotFoundError: No module named 'test_source_basic_reference'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.083s
+
+FAILED (errors=2)

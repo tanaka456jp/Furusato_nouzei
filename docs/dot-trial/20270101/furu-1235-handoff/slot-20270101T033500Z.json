@@ -1,0 +1,59 @@
+[
+  {
+    "sha": "5f86f29c3f66a2d1001ab05880753c913fc658d2",
+    "tree": "5f86f29c3f66a2d1001ab05880753c913fc658d2",
+    "productDelta": [
+      "tools/batch_manual_edit.py",
+      "tools/test_batch_manual_edit.py",
+      "tools/test_release_display_matrix.py",
+      "tools/test_two_up_spouse_flag.py",
+      "tools/test_two_up_spouse_mark_boundary.py",
+      "tools/test_withholding_reader.py",
+      "tools/two_up_withholding.py",
+      "tools/verify_release_display_matrix.py"
+    ],
+    "workflowUnchanged": true,
+    "vbaSame": true
+  },
+  {
+    "sha": "a43061d5a54ab46b1eadbc5c8a4a61b4abfc68dd",
+    "tree": "a43061d5a54ab46b1eadbc5c8a4a61b4abfc68dd",
+    "productDelta": [
+      "tools/test_release_display_matrix.py",
+      "tools/test_two_up_spouse_flag.py",
+      "tools/test_two_up_spouse_mark_boundary.py",
+      "tools/test_withholding_reader.py",
+      "tools/two_up_withholding.py",
+      "tools/verify_release_display_matrix.py"
+    ],
+    "workflowUnchanged": true,
+    "vbaSame": true
+  },
+  {
+    "sha": "57b06f3d8dad794203675ce13f37a72ed38c91b6",
+    "tree": "57b06f3d8dad794203675ce13f37a72ed38c91b6",
+    "productDelta": [
+      "tools/batch_manual_edit.py",
+      "tools/test_batch_manual_edit.py",
+      "tools/test_release_display_matrix.py",
+      "tools/test_two_up_spouse_flag.py",
+      "tools/test_two_up_spouse_mark_boundary.py",
+      "tools/test_withholding_reader.py",
+      "tools/two_up_withholding.py",
+      "tools/verify_release_display_matrix.py"
+    ],
+    "workflowUnchanged": true,
+    "vbaSame": true
+  },
+  {
+    "sha": "04fdbaf32529ef737bcc1732b9627365d556ac92",
+    "tree": "04fdbaf32529ef737bcc1732b9627365d556ac92",
+    "productDelta": [
+      "tools/test_vba_source_origin_binding.py",
+      "tools/test_vba_source_origin_sibling_scope.py",
+      "vba/TaxLawUpdater.bas"
+    ],
+    "workflowUnchanged": true,
+    "vbaSame": false
+  }
+]
