@@ -843,6 +843,34 @@ def _native_g09_flag_veto(words, ink_rows, proposed):
     return text not in ("0", "1") or number(text) != proposed
 
 
+G29_UNPARSED = "UNSUPPORTED_G29_UNPARSED_AMOUNT"
+
+
+def _native_g29_credit_veto(words, ink_rows, proposed):
+    """A partial or ambiguously owned applied-credit value is not a blank."""
+    # A short damaged label or joined non-Latin amount-like token is veto
+    # evidence only. Do not treat longer ordinary identifiers as tax codes.
+    codes = [w for w in words if re.fullmatch(r"G29(?:[^A-Za-z].*|[A-Za-z]{1,2})?", w[4])]
+    if not codes:
+        return False
+    if len(codes) != 1 or codes[0][4] != "G29":
+        return True
+    anchors = _native_code_anchors(words, fused_g26_boundary=True,
+                                   strict_native_g46=True, strict_native_g47=True,
+                                   native_g47_ink_rows=ink_rows, strict_native_g20=True)
+    # Other exact form labels fence their own amounts, even if a generic
+    # lookup did not recognize an N/E/L code as a numeric field.
+    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    entries = sorted((w for w in words if _in_code_value_region(codes[0], w, anchors)),
+                     key=lambda w: w[0])
+    if not entries or (len(entries) == 1 and entries[0][4] == "円"):
+        return proposed is not None
+    if len(entries) == 2 and entries[1][4] == "円":
+        entries.pop()
+    value = number(entries[0][4]) if len(entries) == 1 else None
+    return value is None or value != proposed
+
+
 def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
                   strict_native_g47=False, native_g47_ink_rows=None,
                   strict_native_g20=False):
@@ -1664,7 +1692,8 @@ def finish(year,fields,mode,warnings=None):
     if possible>0 and used is None:
         # Infer an applied zero only where both the taxable salary income is
         # proven nonpositive and the slip explicitly states zero tax.
-        if (fields.get("salary_reference") is not None
+        if (G29_UNPARSED not in warnings
+                and fields.get("salary_reference") is not None
                 and fields.get("deductions_reference") is not None
                 and fields["deductions_reference"]>=fields["salary_reference"]
                 and fields.get("income_tax_withheld")==0):
@@ -1936,6 +1965,10 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
         if payment in labels and earthquake_payment_requires_review(
                 {**vals, payment: labels[payment]}):
             flags.append(f"CONFLICT_{payment}")
+    if native_pdf and _native_g29_credit_veto(
+            words, native_g47_ink_rows, vals.get("mortgage_credit")):
+        flags.append(G29_UNPARSED)
+        vals.pop("mortgage_credit", None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

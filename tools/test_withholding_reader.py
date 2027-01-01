@@ -25,6 +25,123 @@ def pdf_fixture_library():
 
 
 class WithholdingTest(unittest.TestCase):
+    def test_native_g29_applied_credit_never_uses_partial_or_borrowed_amount(self):
+        """Actual synthetic native code boundaries and two no-edit replays."""
+        fitz = pdf_fixture_library()
+        from batch_manual_edit import INPUT_COLUMNS, recalculate_file
+        cases = ("absent", "blank", "unit", "zero", "zero_unit", "negative_zero",
+                 "unknown_zero", "unknown", "fused", "duplicate_same",
+                 "duplicate_other", "neighbor", "neighbor_n01", "positive",
+                 "malformed_group", "low_blank", "low_unknown")
+        malformed = {"negative_zero", "unknown_zero", "unknown", "fused",
+                     "duplicate_same", "duplicate_other", "neighbor_n01",
+                     "malformed_group", "low_unknown"}
+        ordinary = {"absent", "blank", "unit", "zero", "zero_unit", "neighbor"}
+        warning = "UNSUPPORTED_G29_UNPARSED_AMOUNT"
+        ordinary_amounts = (("G04",3200000),("G05",2160000),("G06",1350000),
+                            ("G08",41300),("G26",310000),("G46",1040000))
+        low_amounts = (("G04",5000000),("G05",3560000),("G06",3956000),
+                       ("G08",0),("G26",1600000),("G46",680000))
+        def add_page(doc, case):
+            page = doc.new_page(width=595, height=842)
+            def put(x, y, value, size=10):
+                page.insert_text((x,y),value,fontsize=size,
+                             fontname="japan" if any(ord(c)>127 for c in value) else "helv")
+            put(55,60,"令和8年分",12)
+            put(245,62,"給与所得の源泉徴収票",11)
+            put(50,90,"支払を受ける者",8)
+            put(50,120,"氏名",8)
+            put(77,120,"E03",7)
+            put(110,120,"合成名",10)
+            for i,(key,amount) in enumerate(low_amounts if case.startswith("low_") else ordinary_amounts):
+                put(50,150+i*25,key,8)
+                put(110,150+i*25,str(amount),12)
+            if case not in {"absent","fused"}:
+                put(50,340,"G29",8)
+            if case=="unit": put(110,340,"円")
+            if case in {"zero","zero_unit","negative_zero","unknown_zero",
+                        "duplicate_same","duplicate_other"}:
+                put(110,340,"0",12)
+            if case=="zero_unit": put(143,340,"円")
+            if case=="negative_zero": put(90,340,"-")
+            if case=="unknown_zero": put(90,340,"?")
+            if case in {"unknown","low_unknown"}: put(110,340,"X")
+            if case=="fused": put(50,340,"G29?",8)
+            if case in {"duplicate_same","duplicate_other"}:
+                put(50,366,"G29",8)
+                put(110,366,"0" if case=="duplicate_same" else "1",12)
+            if case in {"neighbor","neighbor_n01"}:
+                put(90,340,"G28" if case=="neighbor" else "N01",8)
+                put(130,340,"0",12)
+            if case=="positive": put(110,340,"10000",12)
+            if case=="malformed_group": put(110,340,"1,00",12)
+            if case.startswith("low_"):
+                put(50,365,"G36",8)
+                put(110,365,"300000",12)
+                put(50,390,"G35",8)
+                put(110,390,"1",12)
+            put(50,550,"SYNTHETIC WITHHOLDING FIXTURE - NO PERSONAL DATA",10)
+        def read_rows(path):
+            with path.open(encoding="utf-8-sig",newline="") as stream:
+                return list(csv.DictReader(stream,delimiter="\t"))
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            mixed=root/"mixed.pdf"
+            with fitz.open() as doc:
+                for case in cases:
+                    add_page(doc,case)
+                doc.save(mixed)
+            for index,case in enumerate(cases,1):
+                with self.subTest(stage="extract",case=case):
+                    path=root/f"case-{index}.pdf"
+                    with fitz.open() as doc:
+                        add_page(doc,case)
+                        doc.save(path)
+                    report=extract(path)
+                    fields=report["fields"]
+                    self.assertEqual(fields["salary_gross"],5000000 if case.startswith("low_") else 3200000)
+                    self.assertEqual(fields["income_tax_withheld"],0 if case.startswith("low_") else 41300)
+                    self.assertEqual(fields["social_insurance"],1600000 if case.startswith("low_") else 310000)
+                    if case in malformed:
+                        self.assertEqual(report["status"],"REQUIRES_REVIEW")
+                        self.assertIn(warning,report["warnings"])
+                        self.assertNotIn("mortgage_credit",fields)
+                    else:
+                        self.assertNotIn(warning,report["warnings"])
+                        if case in {"zero","zero_unit","low_blank"}:
+                            self.assertEqual(fields["mortgage_credit"],0)
+                        elif case=="positive":
+                            self.assertEqual(fields["mortgage_credit"],10000)
+                        else:
+                            self.assertNotIn("mortgage_credit",fields)
+                    if case=="low_unknown":
+                        self.assertIn("MORTGAGE_APPLIED_CREDIT_MISSING",report["warnings"])
+                        self.assertNotIn("MORTGAGE_ZERO_FROM_ZERO_TAXABLE_INCOME",report["warnings"])
+                    elif case=="low_blank":
+                        self.assertIn("MORTGAGE_ZERO_FROM_ZERO_TAXABLE_INCOME",report["warnings"])
+            rows=all_page_rows(mixed,target_year=2026)
+            for attempt in range(3):
+                self.assertEqual(len(rows),len(cases))
+                for row,case in zip(rows,cases,strict=True):
+                    with self.subTest(stage=attempt,case=case):
+                        self.assertEqual(str(row["REFERENCE_LIMIT"]), "34000" if case in ordinary else "")
+                        self.assertEqual(row["STATUS"],"PROVISIONAL" if case in ordinary else "HOLD")
+                        if case in malformed:
+                            self.assertIn(warning,row["EDIT_WARNINGS"])
+                            self.assertEqual(str(row["EDIT_MORTGAGE_CREDIT"]),"")
+                        else:
+                            self.assertNotIn(warning,row["EDIT_WARNINGS"])
+                if attempt<2:
+                    source=root/f"edit-{attempt}.tsv"
+                    output=root/f"recalc-{attempt}.tsv"
+                    with source.open("w",encoding="ascii",newline="") as stream:
+                        writer=csv.DictWriter(stream,fieldnames=INPUT_COLUMNS,extrasaction="ignore",
+                                              delimiter="\t",lineterminator="\n")
+                        writer.writeheader()
+                        writer.writerows(rows)
+                    recalculate_file(source,output)
+                    rows=read_rows(output)
+
     def test_multiple_pdf_pages_require_explicit_selection_and_review(self):
         # Two different, synthetic taxpayers in one PDF. No private documents.
         fitz = pdf_fixture_library()
