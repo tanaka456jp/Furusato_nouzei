@@ -1,0 +1,15 @@
+{
+  "sourceBlob": "45ad4735a4e19cb2811540ecccf5502c4c8216c6",
+  "brokenBlob": "9d4c171af237b815ac01af45ef0533d93436f4db",
+  "reproducedBrokenExactly": true,
+  "fixedBlob": "f2dc0592a19ca2af71c354f6538eb0d1356f39a4",
+  "beforeBytes": 187836,
+  "brokenBytes": 255545,
+  "fixedBytes": 188278,
+  "baseLines": 3124,
+  "brokenLines": 4227,
+  "fixedLines": 3130,
+  "recoveredBaseExactly": true,
+  "modelCases": 1176,
+  "nativePowerShellParser": "NOT_RUN"
+}
