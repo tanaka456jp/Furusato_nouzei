@@ -1,0 +1,57 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -407,6 +407,43 @@
+     return value is None or value != proposed
+ 
+ 
++def _native_housing_detail_veto(words, ink_rows, fields):
++    """Review a G35/G36 value lane; never infer a claim count or ceiling."""
++    groups = {}
++    for word in words:
++        match = re.fullmatch(r"(G35|G36)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
++        if match:
++            groups.setdefault(match[1], []).append(word)
++    if not groups:
++        return
++    anchors = _native_code_anchors(words, fused_g26_boundary=True,
++                                   strict_native_g46=True, strict_native_g47=True,
++                                   native_g47_ink_rows=ink_rows)
++    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
++    # A nearby damaged housing anchor cannot lend its value to the other box.
++    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
++    for tag, hits in groups.items():
++        field = CODE_MAP[tag]
++        warning = "AMBIGUOUS_" + field  # existing source/editor warning enum
++        if len(hits) != 1 or hits[0][4] != tag:
++            yield field, warning
++            continue
++        unit = "回" if tag == "G35" else "円"
++        entries = sorted((w for w in words if _in_code_value_region(hits[0], w, anchors)),
++                         key=lambda w: w[0])
++        if not entries or (len(entries) == 1 and entries[0][4] == unit):
++            if field in fields:
++                yield field, warning
++            continue
++        if len(entries) == 2 and entries[1][4] == unit:
++            entries.pop()
++        token = entries[0][4] if len(entries) == 1 else None
++        value = number(token) if token is not None and (
++            tag == "G36" or re.fullmatch(r"[0-9０-９]{1,12}", token)) else None
++        if value is None or value != fields.get(field):
++            yield field, warning
++
++
+ def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
+                   strict_native_g47=False, native_g47_ink_rows=None):
+     """A value must be a *single* numeric token right of its G-code in same row."""
+@@ -1035,6 +1072,10 @@
+     if not vals:
+         vals,label_flags=extract_labelled(text,with_flags=True)
+         flags.extend(label_flags)
++    if native_pdf:
++        for field, warning in _native_housing_detail_veto(words, native_g47_ink_rows, vals):
++            flags.append(warning)
++            vals.pop(field, None)
+     field = "social_insurance"
+     has_g26 = native_pdf and any(w[4] == "G26" for w in words)
+     fused_g26 = native_pdf and any(_fused_g26_token(w[4]) for w in words)
