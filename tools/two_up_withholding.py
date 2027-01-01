@@ -1747,6 +1747,76 @@ def _amount_run_crosses_edge(marks, shift, box, *, salary_columns=None, only_nei
     return False
 
 
+# Veto ambiguous marks in the known printed G09 region only. Nothing
+# in this helper assigns eligibility or changes existing deduction amounts.
+_SPOUSE_MARK_BOX = (31, 161, 85, 171)
+_SPOUSE_MARK_WARNING = "INVALID_spouse_eligibility_flag"
+
+
+def _spouse_mark_text_veto(items, shift, selected):
+    if selected:
+        marks = [g[2] for g in selected]
+        # Use raw glyphs: NFKC can normalize ① and ² into ordinary digits.
+        if not (len(marks) == 1 and marks[0] in ("0", "1", "０", "１")
+                or all(c in ("○", "〇", "◯") for c in marks)):
+            return True
+    left, top, right, bottom = _SPOUSE_MARK_BOX
+    left, right = left + shift, right + shift
+    for g in items:
+        if not top <= g[1] < bottom:
+            continue
+        # A word fragment with ink on both sides of a cell edge cannot
+        # be made valid by omitting the glyph whose centre is outside.
+        if any(g[3] + .05 < edge < g[4] - .05 for edge in (left, right)):
+            return True
+        # A tightly connected same-row fragment can leave a small gap
+        # across the edge (e.g. a '?' just before a retained '1').
+        # Ignore wholly outside, unrelated marks and other rows.
+        if left <= g[0] < right:
+            continue
+        if any(abs(g[1] - k[1]) <= 2.5
+               and max(g[3], k[3]) - min(g[4], k[4]) <= 2.0
+               for k in selected):
+            return True
+    return False
+
+
+def _spouse_mark_graphic_veto(page, height, shift, slot_bounds):
+    left, top, right, bottom = _SPOUSE_MARK_BOX
+    boxes = _slot_boxes([(left + shift, top, right + shift, bottom)], slot_bounds)
+    # Reuse the existing conservative printed cell-rule exception. Unknown
+    # paths/images/forms/annotations can veto only this person's flag; they
+    # do not supply a numeric or legal status.
+    try:
+        if not boxes or _has_relief_graphics(page, height, boxes):
+            return True
+        # The shared rule exception also permits a long thin path through
+        # the *interior* of a cell. Retain the outer rules and a full-height
+        # vertical divider (possible printed subdivision), but a horizontal
+        # interior line or a partial interior upright line is ambiguous.
+        # This does not authenticate full-height dividers or reconstruct ink.
+        import pypdfium2.raw as raw
+        for obj in page.get_objects(filter=[raw.FPDF_PAGEOBJ_PATH], max_depth=1):
+            l, b, r, t = obj.get_bounds()
+            if not all(map(math.isfinite, (l, b, r, t))) or l > r or b > t:
+                return True
+            geometry = (l, height - t, r, height - b)
+            for box in boxes:
+                if not _intersects(geometry, box):
+                    continue
+                width, line_height = r-l, t-b
+                mid_x, mid_y = (l+r)/2, height-(b+t)/2
+                if ((line_height <= 2.5 and width >= .8*(box[2]-box[0])
+                     and box[1]+1.5 < mid_y < box[3]-1.5)
+                    or (width <= 2.5 and line_height >= .8*(box[3]-box[1])
+                        and box[0]+1.5 < mid_x < box[2]-1.5
+                        and (geometry[1] > box[1]+.75 or geometry[3] < box[3]-.75))):
+                    return True
+        return False
+    except (AttributeError, TypeError, ValueError, RuntimeError, OSError, OverflowError):
+        return True
+
+
 def extract_regions(items, shift, *, digit_spaces=(), g46_run_marks=(), g47_run_marks=()):
     fields, flags = {}, []
     for key, box in REGIONS.items():
@@ -1806,8 +1876,10 @@ def extract_regions(items, shift, *, digit_spaces=(), g46_run_marks=(), g47_run_
     # The previous 494–528pt window overlapped the employer postal address.
     if region(items, shift, (31, 481, 201, 494)):
         flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
-    if (region(items, shift, (31, 161, 85, 171))
-            and not fields.get("spouse_deduction_reference")):
+    spouse_marks = region_glyphs(items, shift, _SPOUSE_MARK_BOX)
+    if _spouse_mark_text_veto(items, shift, spouse_marks):
+        flags.append(_SPOUSE_MARK_WARNING)
+    if spouse_marks and not fields.get("spouse_deduction_reference"):
         flags.append("UNSUPPORTED_MULTIFORM_DEDUCTION_REVIEW")
     if any(fields.get(k, 0) for k in
            ("special_relative_deduction_reference", "income_adjustment")):
@@ -2166,6 +2238,9 @@ def extract(page, text_page, shift):
             flags.append("INVALID_MULTIFORM_" + key)
     middle = width / 2
     slot_bounds = (0, middle) if shift < middle / 2 else (middle, width)
+    if (_SPOUSE_MARK_WARNING not in flags
+            and _spouse_mark_graphic_veto(page, height, shift, slot_bounds)):
+        flags.append(_SPOUSE_MARK_WARNING)
     spouse_veto = _panel_spouse_income_veto(
         text_page, items, height, slot_bounds, fields.get("spouse_income_reference"))
     if spouse_veto:

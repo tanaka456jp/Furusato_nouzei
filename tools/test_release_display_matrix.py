@@ -16,18 +16,69 @@ SHA = "a" * 64
 HEAD = "b" * 40
 
 
-def make_png(index):
+def make_png(index, *, filters=(0,), rgba=False, actual_colors=8, alpha=255,
+             broken=None, custom_idat=None):
     def chunk(kind, data):
         return (struct.pack(">I", len(data)) + kind + data +
                 struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
     width, height = 500, 300
-    rows = (b"\x00" + bytes((index, 2, 3)) * width) * height
-    return (b"\x89PNG\r\n\x1a\n" +
-            chunk(b"IHDR", struct.pack(">IIBBBBB", width, height,
-                                       8, 2, 0, 0, 0)) +
+    channels = 4 if rgba else 3
+    # Match the producer's fixed sampling grid. Genuine positive fixtures
+    # have eight distinct sampled colors rather than one solid color and a
+    # self-reported color_count=8.
+    line = bytes(v for x in range(width)
+                 for v in ((index, 2 + (x // 31) % actual_colors, 3, alpha)
+                           if rgba else (index, 2 + (x // 31) % actual_colors, 3)))
+    rows = bytearray()
+    previous = bytes(len(line))
+    for y in range(height):
+        kind = filters[y % len(filters)]
+        rows.append(kind)
+        if kind == 0:
+            rows.extend(line)
+        else:
+            for i, value in enumerate(line):
+                left = line[i - channels] if i >= channels else 0
+                above = previous[i]
+                upper_left = previous[i - channels] if i >= channels else 0
+                p = left + above - upper_left
+                pa, pb, pc = abs(p - left), abs(p - above), abs(p - upper_left)
+                prediction = (left if pa <= pb and pa <= pc else above if pb <= pc else upper_left)
+                prediction = {1: left, 2: above, 3: (left + above) // 2, 4: prediction}.get(kind, 0)
+                rows.append((value - prediction) & 255)
+        previous = line
+    encoded = zlib.compress(rows)
+    if broken == "invalid_zlib":
+        encoded = b"not-a-zlib-stream"
+    elif broken == "truncated_zlib":
+        encoded = encoded[:-1]
+    elif broken == "extra_zlib":
+        encoded += zlib.compress(b"extra")
+    elif broken == "short_raster":
+        encoded = zlib.compress(rows[:-1])
+    elif broken == "long_raster":
+        encoded = zlib.compress(rows + b"x")
+    elif broken == "trailing_zlib":
+        encoded += b"tail"
+    if custom_idat is not None:
+        encoded = custom_idat
+    hdr = chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6 if rgba else 2, 0, 0, 0))
+    data = chunk(b"IDAT", encoded)
+    if broken == "split_idat":
+        mid = len(encoded) // 2
+        data = chunk(b"IDAT", encoded[:mid]) + chunk(b"IDAT", encoded[mid:])
+    elif broken == "noncontiguous_idat":
+        mid = len(encoded) // 2
+        data = chunk(b"IDAT", encoded[:mid]) + chunk(b"tEXt", b"gap") + chunk(b"IDAT", encoded[mid:])
+    elif broken == "duplicate_IHDR":
+        data = hdr + data
+    elif broken == "bad_end":
+        return (bytes.fromhex("89504e470d0a1a0a") + hdr +
+                chunk(b"tEXt", b"synthetic=" + b"x" * 180) +
+                data + chunk(b"IEND", b"wrong"))
+    return (bytes.fromhex("89504e470d0a1a0a") + hdr +
             chunk(b"tEXt", b"synthetic=" + b"x" * 180) +
-            chunk(b"IDAT", zlib.compress(rows)) +
-            chunk(b"IEND", b""))
+            data + chunk(b"IEND", b""))
 
 
 class DisplayMatrixContract(unittest.TestCase):
@@ -142,6 +193,54 @@ class DisplayMatrixContract(unittest.TestCase):
         path.write_bytes(data)
         with self.assertRaisesRegex(ValueError, "SCREENSHOT_PNG_CRC_MISMATCH"):
             inspect_display_matrix(self.folders, SHA, HEAD)
+
+    def _replace_capture(self, data, reported_colors=8):
+        folder = self.folders[0]
+        path = folder / EXPECTED_IMAGES[0]
+        path.write_bytes(data)
+        receipt = folder / "display_review.json"
+        value = json.loads(receipt.read_text())
+        value["screenshots"][0]["sha256"] = hashlib.sha256(data).hexdigest()
+        value["screenshots"][0]["sampled_colors"] = reported_colors
+        receipt.write_text(json.dumps(value))
+
+    def test_png_actual_color_count_and_visible_content(self):
+        for actual in (1, 2, 7):
+            with self.subTest(actual=actual):
+                self._replace_capture(make_png(9, actual_colors=actual))
+                with self.assertRaisesRegex(ValueError, "BLANK_OR_UNRENDERED_SCREENSHOT"):
+                    inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])
+        # Transparency cannot disguise a blank image with eight RGB values.
+        self._replace_capture(make_png(9, rgba=True, alpha=0))
+        with self.assertRaisesRegex(ValueError, "BLANK_OR_UNRENDERED_SCREENSHOT"):
+            inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])
+        self._replace_capture(make_png(9), reported_colors=9)
+        with self.assertRaisesRegex(ValueError, "SAMPLED_COLOR_COUNT_MISMATCH"):
+            inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])
+        self._replace_capture(make_png(9, actual_colors=9), reported_colors=9)
+        self.assertEqual(inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])["image_count"], 4)
+
+    def test_png_pixel_stream_not_just_chunk_crc(self):
+        for mode in ("invalid_zlib", "truncated_zlib", "extra_zlib",
+                     "short_raster", "long_raster", "trailing_zlib",
+                     "noncontiguous_idat", "duplicate_IHDR", "bad_end"):
+            with self.subTest(mode=mode):
+                self._replace_capture(make_png(9, broken=mode))
+                with self.assertRaisesRegex(ValueError, "SCREENSHOT_PNG_"):
+                    inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])
+        self._replace_capture(make_png(9, filters=(5,)))
+        with self.assertRaisesRegex(ValueError, "INVALID_PIXEL_FILTER"):
+            inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])
+        # A complete contiguous IDAT sequence remains admissible.
+        self._replace_capture(make_png(9, broken="split_idat"))
+        self.assertEqual(inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])["image_count"], 4)
+
+    def test_png_real_filter_and_pixel_format_compatibility(self):
+        for rgba in (False, True):
+            for filters in ((0,), (1,), (2,), (3,), (4,), (0, 1, 2, 3, 4)):
+                with self.subTest(rgba=rgba, filters=filters):
+                    self._replace_capture(make_png(9, filters=filters, rgba=rgba))
+                    self.assertEqual(inspect_display_matrix(self.folders[:1], SHA, HEAD, modes=MODES[:1])["image_count"], 4)
 
     def test_no_customer_names_or_filenames_from_private_input_emitted(self):
         report = inspect_display_matrix(self.folders, SHA, HEAD)

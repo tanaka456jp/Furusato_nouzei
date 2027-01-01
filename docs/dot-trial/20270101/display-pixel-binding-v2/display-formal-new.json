@@ -1,0 +1,42 @@
+[
+  {
+    "case": "normal_rgb",
+    "actual_sample_count": 208,
+    "result": "PASS"
+  },
+  {
+    "case": "normal_rgba",
+    "actual_sample_count": 208,
+    "result": "PASS"
+  },
+  {
+    "case": "solid_forged",
+    "actual_sample_count": 1,
+    "result": "HOLD:BLANK_OR_UNRENDERED_SCREENSHOT"
+  },
+  {
+    "case": "unsampled_multicolor",
+    "actual_sample_count": 1,
+    "result": "HOLD:BLANK_OR_UNRENDERED_SCREENSHOT"
+  },
+  {
+    "case": "claimed_mismatch",
+    "actual_sample_count": 208,
+    "result": "HOLD:SCREENSHOT_SAMPLED_COLOR_COUNT_MISMATCH"
+  },
+  {
+    "case": "bad_zlib",
+    "actual_sample_count": 208,
+    "result": "HOLD:SCREENSHOT_PNG_INVALID_PIXEL_DATA"
+  },
+  {
+    "case": "truncated_zlib",
+    "actual_sample_count": 208,
+    "result": "HOLD:SCREENSHOT_PNG_INVALID_PIXEL_DATA"
+  },
+  {
+    "case": "trailing_zlib",
+    "actual_sample_count": 208,
+    "result": "HOLD:SCREENSHOT_PNG_INVALID_PIXEL_DATA"
+  }
+]

@@ -1570,6 +1570,10 @@ def load_tests(loader, tests, pattern):
         tests.addTests(loader.loadTestsFromTestCase(AmountBridgeTests))
         from test_vba_single_warning_bridge import WarningBridgeTests
         tests.addTests(loader.loadTestsFromTestCase(WarningBridgeTests))
+        from test_two_up_spouse_flag import PrintedSpouseFlag
+        from test_two_up_spouse_mark_boundary import SpouseMarkPhysicalBoundary
+        tests.addTests(loader.loadTestsFromTestCase(PrintedSpouseFlag))
+        tests.addTests(loader.loadTestsFromTestCase(SpouseMarkPhysicalBoundary))
     return tests
 
 

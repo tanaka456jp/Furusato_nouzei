@@ -30,53 +30,136 @@ CHECKS = [
 ]
 
 
+def _png_sampled_colors(width, height, channels, idat):
+    # This is the producer's System.Drawing.Bitmap screenshot format: 8-bit
+    # RGB/RGBA, non-interlaced. Decode the exact bounded IDAT data; valid CRCs
+    # alone do not establish that there is a readable or nonblank bitmap.
+    stride = width * channels
+    expected = (stride + 1) * height
+    try:
+        inflater = zlib.decompressobj()
+        rows = inflater.decompress(idat, expected + 1)
+    except zlib.error:
+        raise ValueError("SCREENSHOT_PNG_INVALID_PIXEL_DATA") from None
+    if (len(rows) != expected or not inflater.eof or inflater.unconsumed_tail
+            or inflater.unused_data):
+        raise ValueError("SCREENSHOT_PNG_INVALID_PIXEL_DATA")
+
+    def paeth(left, above, upper_left):
+        p = left + above - upper_left
+        pa, pb, pc = abs(p - left), abs(p - above), abs(p - upper_left)
+        return left if pa <= pb and pa <= pc else above if pb <= pc else upper_left
+
+    previous = bytearray(stride)
+    sampled = set()
+    visible = set()
+    for y in range(height):
+        offset = y * (stride + 1)
+        kind = rows[offset]
+        row = bytearray(rows[offset + 1:offset + 1 + stride])
+        if kind == 1:
+            for i in range(channels, stride):
+                row[i] = (row[i] + row[i - channels]) & 255
+        elif kind == 2:
+            row = bytearray((x + upper) & 255 for x, upper in zip(row, previous))
+        elif kind == 3:
+            for i in range(stride):
+                left = row[i - channels] if i >= channels else 0
+                row[i] = (row[i] + (left + previous[i]) // 2) & 255
+        elif kind == 4:
+            for i in range(stride):
+                left = row[i - channels] if i >= channels else 0
+                upper_left = previous[i - channels] if i >= channels else 0
+                row[i] = (row[i] + paeth(left, previous[i], upper_left)) & 255
+        elif kind != 0:
+            raise ValueError("SCREENSHOT_PNG_INVALID_PIXEL_FILTER")
+        # Reproduce the capture's fixed GetPixel(x,y).ToArgb() sampling grid.
+        if y >= 5 and (y - 5) % 23 == 0:
+            for x in range(5, width, 31):
+                i = x * channels
+                rgb = tuple(row[i:i + 3])
+                alpha = row[i + 3] if channels == 4 else 255
+                sampled.add((*rgb, alpha))
+                # Completely transparent RGB variations or alpha-only labels
+                # must not make an otherwise blank rendered screenshot pass.
+                visible.add(tuple((value * alpha + 255 * (255 - alpha) + 127) // 255
+                                  for value in rgb))
+        previous = row
+    if len(sampled) < 8 or len(visible) < 8:
+        raise ValueError("BLANK_OR_UNRENDERED_SCREENSHOT")
+    return len(sampled)
+
+
 def _safe_png(folder, name):
     if type(name) is not str or name not in EXPECTED_IMAGES:
         raise ValueError("UNEXPECTED_SCREENSHOT_NAME")
     path = folder / name
     if path.is_symlink() or not path.is_file() or not 100 < path.stat().st_size < 25_000_000:
         raise ValueError("SCREENSHOT_MISSING_OR_UNSAFE")
-    # A syntactically valid PNG header alone cannot prove the screenshot
-    # survived transport. Validate every chunk CRC and the IEND marker.
+    # Parse and hash the same bounded captured bytes, never a later pathname
+    # reopen after the CRC/decompression checks.
     with path.open("rb") as f:
-        signature = f.read(8)
-        if signature != b"\x89PNG\r\n\x1a\n":
-            raise ValueError("SCREENSHOT_NOT_PNG")
-        saw_header = saw_idat = saw_end = False
-        chunk_count = 0
-        while True:
-            size_data = f.read(4)
-            if not size_data:
-                break
-            if len(size_data) != 4:
-                raise ValueError("SCREENSHOT_PNG_TRUNCATED")
-            chunk_len = struct.unpack(">I", size_data)[0]
-            if chunk_len > 25_000_000:
-                raise ValueError("SCREENSHOT_PNG_CHUNK_TOO_LARGE")
-            kind = f.read(4)
-            data = f.read(chunk_len)
-            checksum = f.read(4)
-            if len(kind) != 4 or len(data) != chunk_len or len(checksum) != 4:
-                raise ValueError("SCREENSHOT_PNG_TRUNCATED")
-            crc_expected = struct.unpack(">I", checksum)[0]
-            if zlib.crc32(kind + data) & 0xFFFFFFFF != crc_expected:
-                raise ValueError("SCREENSHOT_PNG_CRC_MISMATCH")
-            chunk_count += 1
-            if chunk_count == 1:
-                if kind != b"IHDR" or chunk_len != 13:
-                    raise ValueError("SCREENSHOT_NOT_PNG")
-                width, height = struct.unpack(">II", data[:8])
-                if not 400 <= width <= 6000 or not 240 <= height <= 4000:
-                    raise ValueError("SCREENSHOT_DIMENSIONS_OUT_OF_SCOPE")
-                saw_header = True
-            if kind == b"IDAT":
-                saw_idat = True
-            if kind == b"IEND":
-                saw_end = True
-                break
-        if not (saw_header and saw_idat and saw_end) or f.read(1):
-            raise ValueError("SCREENSHOT_PNG_INCOMPLETE")
-    return [width, height], hashlib.sha256(path.read_bytes()).hexdigest()
+        raw = f.read(25_000_001)
+    if not 100 < len(raw) < 25_000_000:
+        raise ValueError("SCREENSHOT_MISSING_OR_UNSAFE")
+    if raw[:8] != bytes.fromhex("89504e470d0a1a0a"):
+        raise ValueError("SCREENSHOT_NOT_PNG")
+    pos = 8
+    saw_header = saw_idat = saw_end = saw_palette = False
+    closed_idat = False
+    idat = bytearray()
+    while pos < len(raw):
+        if len(raw) - pos < 12:
+            raise ValueError("SCREENSHOT_PNG_TRUNCATED")
+        chunk_len = struct.unpack_from(">I", raw, pos)[0]
+        if chunk_len > 25_000_000:
+            raise ValueError("SCREENSHOT_PNG_CHUNK_TOO_LARGE")
+        end = pos + 12 + chunk_len
+        if end > len(raw):
+            raise ValueError("SCREENSHOT_PNG_TRUNCATED")
+        kind = raw[pos + 4:pos + 8]
+        data = raw[pos + 8:end - 4]
+        crc_expected = struct.unpack_from(">I", raw, end - 4)[0]
+        if zlib.crc32(kind + data) & 0xFFFFFFFF != crc_expected:
+            raise ValueError("SCREENSHOT_PNG_CRC_MISMATCH")
+        if not re.fullmatch(rb"[A-Za-z]{2}[A-Z][A-Za-z]", kind):
+            raise ValueError("SCREENSHOT_PNG_INVALID_CHUNK")
+        if not saw_header:
+            if kind != b"IHDR" or chunk_len != 13:
+                raise ValueError("SCREENSHOT_NOT_PNG")
+            width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", data)
+            if not 400 <= width <= 6000 or not 240 <= height <= 4000:
+                raise ValueError("SCREENSHOT_DIMENSIONS_OUT_OF_SCOPE")
+            if depth != 8 or color not in (2, 6) or (compression, filtering, interlace) != (0, 0, 0):
+                raise ValueError("SCREENSHOT_PNG_UNSUPPORTED_PIXEL_FORMAT")
+            channels = 3 if color == 2 else 4
+            saw_header = True
+        elif kind == b"IHDR":
+            raise ValueError("SCREENSHOT_PNG_DUPLICATE_HEADER")
+        elif kind == b"IDAT":
+            if closed_idat:
+                raise ValueError("SCREENSHOT_PNG_NONCONTIGUOUS_IDAT")
+            idat.extend(data)
+            saw_idat = True
+        elif kind == b"IEND":
+            if chunk_len != 0 or end != len(raw):
+                raise ValueError("SCREENSHOT_PNG_INCOMPLETE")
+            saw_end = True
+            break
+        else:
+            if saw_idat:
+                closed_idat = True
+            if kind == b"PLTE":
+                if saw_palette or saw_idat or not 3 <= chunk_len <= 768 or chunk_len % 3:
+                    raise ValueError("SCREENSHOT_PNG_INVALID_PALETTE")
+                saw_palette = True
+            elif kind in (b"tRNS", b"acTL", b"fcTL", b"fdAT") or 65 <= kind[0] <= 90:
+                raise ValueError("SCREENSHOT_PNG_UNSUPPORTED_PIXEL_FORMAT")
+        pos = end
+    if not (saw_header and saw_idat and saw_end):
+        raise ValueError("SCREENSHOT_PNG_INCOMPLETE")
+    sampled_colors = _png_sampled_colors(width, height, channels, idat)
+    return [width, height], hashlib.sha256(raw).hexdigest(), sampled_colors
 
 
 def _measurements_pass(data):
@@ -169,7 +252,9 @@ def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
                     type(record.get("sampled_colors")) is not int or
                     record["sampled_colors"] < 8):
                 raise ValueError("BLANK_OR_UNBOUND_SCREENSHOT")
-            pixels, sha = _safe_png(folder, name)
+            pixels, sha, actual_colors = _safe_png(folder, name)
+            if record["sampled_colors"] != actual_colors:
+                raise ValueError("SCREENSHOT_SAMPLED_COLOR_COUNT_MISMATCH")
             if record.get("pixels") != pixels or record.get("sha256") != sha or sha in hashes:
                 raise ValueError("SCREENSHOT_HASH_OR_DIMENSIONS_MISMATCH")
             hashes.add(sha)

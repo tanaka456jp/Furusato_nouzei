@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-g09-b/dedicated-v3/tools/test_withholding_reader.py", line 1567, in load_tests
+    from test_vba_single_import_limit_preflight import Tests as SingleImportLimitPreflightTests
+  File "/workspace/scratch/695f3308cb86/furu-01-1235-g09-b/dedicated-v3/tools/test_vba_single_import_limit_preflight.py", line 9, in <module>
+    Path(__file__).resolve().parents[1] / 'vba' / 'TaxLawUpdater.bas')).read_text('utf-8')
+                                                                        ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/695f3308cb86/furu-01-1235-g09-b/dedicated-v3/vba/TaxLawUpdater.bas'
