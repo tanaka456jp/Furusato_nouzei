@@ -222,7 +222,7 @@ jobs:
       - name: Install workbook test dependency
         shell: powershell
         run: |
-          python -m pip install openpyxl==3.1.5
+          python -m pip install openpyxl==3.1.5 pymupdf==1.26.4 pypdfium2==5.15.2 Pillow==13.0.0
           if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed' }
       - name: Parse 41-case Excel/GAS PowerShell using native Windows PowerShell 5.1
         shell: powershell

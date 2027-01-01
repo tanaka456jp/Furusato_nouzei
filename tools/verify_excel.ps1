@@ -2751,7 +2751,9 @@ try {
     $pdf = Join-Path $dir 'FurusatoQA.pdf'
     QA-Stage 'pdf-export-first-start'
     $pdfDiagnostic = [string]($excel.Run('TaxLawUpdater.ExportDetailsDiagnosticForTest', $pdf))
-    if ($pdfDiagnostic -notmatch '^(PASS|HOLD)\|[0-9]+\|-?[0-9]+
+    if ($pdfDiagnostic -notmatch '^(PASS|HOLD)\|[0-9]+\|-?[0-9]+$') { throw 'PDF_EXPORT_DIAGNOSTIC_INVALID' }
+    Write-Host "QA_PDF_EXPORT_DIAGNOSTIC $pdfDiagnostic"
+    Assert-Value $pdfDiagnostic 'PASS|100|0' 'VBA PDF export'
     QA-Stage 'pdf-export-first-done'
     if ((Get-Item -LiteralPath $pdf).Length -lt 500) { throw 'Empty or corrupt PDF' }
     $pdfSignature = -join ((Get-Content -LiteralPath $pdf -Encoding Byte -TotalCount 5) | ForEach-Object { [char]$_ })
@@ -2770,7 +2772,9 @@ try {
     $hiddenPdf = Join-Path $dir 'FurusatoQA_hidden.pdf'
     QA-Stage 'pdf-export-hidden-start'
     $pdfDiagnostic = [string]($excel.Run('TaxLawUpdater.ExportDetailsDiagnosticForTest', $hiddenPdf))
-    if ($pdfDiagnostic -notmatch '^(PASS|HOLD)\|[0-9]+\|-?[0-9]+
+    if ($pdfDiagnostic -notmatch '^(PASS|HOLD)\|[0-9]+\|-?[0-9]+$') { throw 'PDF_EXPORT_DIAGNOSTIC_INVALID' }
+    Write-Host "QA_PDF_EXPORT_DIAGNOSTIC $pdfDiagnostic"
+    Assert-Value $pdfDiagnostic 'PASS|100|0' 'PDF export from home screen'
     QA-Stage 'pdf-export-hidden-done'
     Assert-Value $detail.Visible 2 'Details returned to hidden after home-screen PDF export'
     if (@(Get-ChildItem -LiteralPath $dir -Filter '_furusato_pdf_*.pdf' -File).Count -ne 0) {
