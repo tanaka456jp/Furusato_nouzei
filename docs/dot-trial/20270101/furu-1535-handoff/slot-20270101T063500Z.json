@@ -1,0 +1,59 @@
+{
+  "scheduled_for_utc": "2027-01-01T06:35:00Z",
+  "actual_start_utc": null,
+  "first_explicit_activity_utc": "2027-01-01T06:38:19.794426Z",
+  "last_technical_verification_utc": "2027-01-01T06:44:55Z",
+  "scheduled_to_last_verification_seconds": 595,
+  "pure_active_seconds": null,
+  "actual_elapsed_seconds": null,
+  "reason": "First work began at notification but exact wall-clock start was not captured. Safe independent lanes completed and saved before next Bank slot; no artificial wait.",
+  "result": "LIMITED_REVIEWED; EXPERIMENTAL_HOLD; WINDOWS_NOT_RUN",
+  "candidate_refs": [
+    {
+      "sha": "b5d598704277d4c2669ebe00190a08d6cd52a273",
+      "tree": "83c20e731f48992676d47422e29626b0ff92dadc"
+    },
+    {
+      "sha": "2d58639de9227a3ef068ff98ddf7be6dd70b38d8",
+      "tree": "e5a7b54f874d084751ea3f001727c3f88df8886a"
+    },
+    {
+      "sha": "db7590cfb258f4bf9722be72917a26f3ca911857",
+      "tree": "49eb0a167ec7c932dd777f98dad6bb0147d6d0b4"
+    }
+  ],
+  "actual_pr_head": "98d86fc41bbc166772d563cff1b2522fcacc5903",
+  "main": "7c502c997c2851f50398a9a2df831156c8b3ae51",
+  "actions_new": [
+    0,
+    0,
+    0
+  ],
+  "changed_product_paths": [
+    13,
+    11,
+    11
+  ],
+  "workflow_changed": [
+    [],
+    [],
+    []
+  ],
+  "actual_other_run": {
+    "id": 53100564226,
+    "head": "98d86fc41bbc166772d563cff1b2522fcacc5903",
+    "status": "in_progress",
+    "excel_step": 12,
+    "apex": "pending",
+    "duplicate_start": false
+  },
+  "internal_agents_requested": 6,
+  "requested_model": "6.2 Astra Ultra for internal agents; root task configured 6.3 Ultra",
+  "actual_model": "unconfirmed",
+  "shared_usage": "unconfirmed",
+  "external_delegation": false,
+  "additional_charge_initiated": false,
+  "real_customer_data": false,
+  "pc_runner_workflow_action": false,
+  "next": "Recheck actual run only when outcome changes, maintain gates; finish remaining independent source/visual verification and native acceptance with separate approvals."
+}
