@@ -1552,6 +1552,8 @@ def load_tests(loader, tests, pattern):
     # workbook.yml runs this file directly. Native discovery already finds
     # test_native_personal_relief.py, so append it only for explicit runs.
     if pattern is None:
+        from test_native_l01_year import NativeL01SourceYear
+        tests.addTests(loader.loadTestsFromTestCase(NativeL01SourceYear))
         from test_native_personal_relief import NativePersonalReliefMarks
         from test_native_g26_included import NativeG26Included
         from test_native_withholding_remarks import NativeWithholdingRemarks

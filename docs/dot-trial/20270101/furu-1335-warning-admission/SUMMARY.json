@@ -1,0 +1,101 @@
+{
+  "formal": {
+    "counts": {
+      "all_nonwarning_fields_same": 4128,
+      "auto_cases": 4128,
+      "both_hold": 3552,
+      "both_auto": 272,
+      "old_auto_to_hold": 304,
+      "wire_canonical_diff": 176,
+      "direct_diff": 32,
+      "physical_rounds": 506,
+      "both_wire_hold": 443,
+      "both_prov": 34,
+      "old_provisional_to_hold": 29
+    },
+    "auto_suppressed_cases": {
+      "OCR_REQUIRES_VERIFICATION": 16,
+      "UNVERIFIED_SOURCE_ONLY": 16,
+      "UNVERIFIED_TERMINAL_FIELD_LAYOUT": 16,
+      "UNVERIFIED_TERMINAL_OPPOSITE_HALF": 16,
+      "UNVERIFIED_TERMINAL_PARTIAL_PAIR": 16,
+      "UNVERIFIED_TERMINAL_PRINT": 16,
+      "PDF_G26_INCLUDED_REVIEW": 16,
+      "FUTURE_DIAGNOSTIC": 16,
+      "SOURCE_APPROVED": 16,
+      "AUTO_SOURCE_ASSUMPTION": 16,
+      "MORTGAGE_APPROVED": 16,
+      "UNVERIFIED_FAKE": 16,
+      "unknown_with_nonnumeric": 16,
+      "casefold_fatal": 16,
+      "malformed_container_none": 16,
+      "malformed_container_empty": 16,
+      "missing_warning": 16,
+      "malformed_empty": 16,
+      "malformed_pipe": 16
+    },
+    "g06_source": [
+      [
+        "generated",
+        "INVALID_EDITOR_ORIG_G06_2026_1670000"
+      ],
+      [
+        "injected",
+        "INVALID_EDITOR_WARNING_METADATA"
+      ],
+      [
+        "injected_plus_known",
+        "UNVERIFIED_SOURCE_ONLY|INVALID_EDITOR_WARNING_METADATA"
+      ],
+      [
+        "no_tag_structured",
+        ""
+      ]
+    ],
+    "raw_outputs": {
+      "formal": "fcf25236a59f5776ab881018520773ae72859d77",
+      "formal-v2": "427a270ef2edc9f5e6d879e5233ad5bebb79701f"
+    }
+  },
+  "pr9": {
+    "counts": {
+      "all_nonwarning_fields_same": 4128,
+      "auto_cases": 4128,
+      "both_hold": 3552,
+      "both_auto": 272,
+      "old_auto_to_hold": 304,
+      "wire_canonical_diff": 176,
+      "direct_diff": 32,
+      "physical_rounds": 496,
+      "both_wire_hold": 438,
+      "both_prov": 32,
+      "old_provisional_to_hold": 26
+    },
+    "auto_suppressed_cases": {
+      "OCR_REQUIRES_VERIFICATION": 16,
+      "UNVERIFIED_SOURCE_ONLY": 16,
+      "UNVERIFIED_TERMINAL_FIELD_LAYOUT": 16,
+      "UNVERIFIED_TERMINAL_OPPOSITE_HALF": 16,
+      "UNVERIFIED_TERMINAL_PARTIAL_PAIR": 16,
+      "UNVERIFIED_TERMINAL_PRINT": 16,
+      "PDF_G26_INCLUDED_REVIEW": 16,
+      "FUTURE_DIAGNOSTIC": 16,
+      "SOURCE_APPROVED": 16,
+      "AUTO_SOURCE_ASSUMPTION": 16,
+      "MORTGAGE_APPROVED": 16,
+      "UNVERIFIED_FAKE": 16,
+      "unknown_with_nonnumeric": 16,
+      "casefold_fatal": 16,
+      "malformed_container_none": 16,
+      "malformed_container_empty": 16,
+      "missing_warning": 16,
+      "malformed_empty": 16,
+      "malformed_pipe": 16
+    },
+    "g06_source": [],
+    "raw_outputs": {
+      "pr9": "d6fa7a541288287a3ed42487ead13c25493d635b",
+      "pr9-v2": "f12ade7365f6146b7da1820b6c849b5b7df67348"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 """Offline tests for the packaged notice: actual generator, synthetic licenses."""
 
+import csv
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -41,6 +43,14 @@ class ReaderNoticeTest(unittest.TestCase):
                 files=list(entries), version=version,
                 locate_file=lambda entry, root=wheelroot: root / entry,
             )
+            wheel = self.wheels[name]
+            def record_text(filename, wheel=wheel):
+                if filename != "RECORD":
+                    return None
+                record = io.StringIO()
+                csv.writer(record).writerows((x.as_posix(), "", "") for x in wheel.files)
+                return record.getvalue()
+            wheel.read_text = record_text
         self.head = "a" * 40
         dist = patch.object(notices, "distribution", side_effect=self.wheels.__getitem__)
         self.dist = dist.start()

@@ -704,13 +704,16 @@ def build(source, output, *, integration_review=False):
     # another person's record. The opaque provenance columns stay hidden.
     editor.sheet_view.showGridLines = False
     editor.sheet_view.zoomScale = 80
-    editor.freeze_panes = "H6"
+    # Keep the selected person's name, original slip number/year and the
+    # C4 "recalculate" control visible while scrolling to later deductions.
+    # Target year/municipality and hidden provenance need not use fixed width.
+    editor.freeze_panes = "D6"
     editor["A1"] = "源泉徴収票｜各人の入力値を修正（所得控除合計は自動算出）"
     editor.merge_cells("A1:AI1")
     editor["A1"].font = Font(name="Yu Gothic", size=14, bold=True, color="FFFFFF")
     editor["A1"].fill = PatternFill("solid", fgColor="163A56")
     editor.row_dimensions[1].height = 29
-    editor["A2"] = "原票番号はページ順（左右並びは左→右）です。同じ行の数字のみ修正してください。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
+    editor["A2"] = "氏名・原票番号・原票年は左に固定。試算対象年・自治体を確認し、右へスクロールして同じ行の数字のみ修正してください。原票番号はページ順（左右並びは左→右）です。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
     editor.merge_cells("A2:AI2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[2].height = 33

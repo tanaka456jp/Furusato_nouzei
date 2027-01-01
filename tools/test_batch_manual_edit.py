@@ -736,6 +736,10 @@ class MissingG26SourceGuidance(unittest.TestCase):
                         self.assertEqual(rows,read(Path(d)/"repeat-out.tsv"))
 
 
+# Keep the warning-boundary regressions in the existing batch test entry.
+from test_warning_source_admission import WarningSourceAdmissionTests
+
+
 if __name__ == "__main__":
     from test_batch_recalculate_create_only import BatchEditPublishTests
     from test_recovered_input_boundaries import RecoveredInputBoundaries

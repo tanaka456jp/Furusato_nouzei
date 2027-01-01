@@ -1,9 +1,11 @@
 """Collect verbatim license texts from the Windows reader's pinned build environment."""
 
 import argparse
+import csv
+import io
 import sys
 from importlib.metadata import distribution
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 RUNTIME_WHEELS = ("pypdfium2", "Pillow", "pytesseract", "packaging")
 NOTICE_NAME = "THIRD_PARTY_NOTICES.txt"
@@ -37,11 +39,52 @@ or determination of tax eligibility. Only public municipality names are used."""
 
 
 def license_text(path):
-    raw = path.read_bytes()
+    # The distribution inventory is not evidence that its files exist.
+    # A missing/empty declared license cannot produce a complete notice.
+    if not path.is_file():
+        raise ValueError("READER_LICENSE_FILE_MISSING")
+    with path.open("rb") as license_file:
+        raw = license_file.read(NOTICE_LIMIT + 1)
+    if len(raw) > NOTICE_LIMIT:
+        raise ValueError("READER_THIRD_PARTY_NOTICES_TOO_LARGE")
     try:
-        return raw.decode("utf-8-sig")
+        text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return raw.decode("cp1252")
+        text = raw.decode("cp1252")
+    if not text.replace('\ufeff', '').strip():
+        raise ValueError("READER_LICENSE_FILE_EMPTY")
+    return text
+
+
+def declared_license_entries(wheel, name):
+    # Distribution.files may filter missing on-disk entries. Use the wheel's
+    # declared RECORD inventory instead so missing license files cannot vanish.
+    inventory = wheel.read_text("RECORD")
+    if not inventory or len(inventory) > NOTICE_LIMIT:
+        raise ValueError("READER_WHEEL_RECORD_INVALID:" + name)
+    entries = []
+    seen = set()
+    try:
+        for row in csv.reader(io.StringIO(inventory), strict=True):
+            if len(row) != 3 or not row[0] or "\\" in row[0]:
+                raise ValueError("READER_WHEEL_RECORD_INVALID:" + name)
+            raw = row[0]
+            part = PurePosixPath(raw)
+            if not (any(segment.endswith(".dist-info") for segment in part.parts)
+                    and ("licenses" in part.parts or part.name.lower().startswith(
+                        ("license", "notice", "copying")))):
+                continue
+            # Installed scripts may legitimately use relative paths elsewhere
+            # in RECORD. License entries must identify a canonical wheel file.
+            if (part.is_absolute() or ".." in part.parts or str(part) != raw
+                    or any(c == ":" or ord(c) < 32 or ord(c) == 127 for c in raw)
+                    or raw in seen):
+                raise ValueError("READER_WHEEL_RECORD_INVALID:" + name)
+            seen.add(raw)
+            entries.append(part)
+    except csv.Error:
+        raise ValueError("READER_WHEEL_RECORD_INVALID:" + name) from None
+    return sorted(entries)
 
 
 def build_notice(head, output):
@@ -51,20 +94,14 @@ def build_notice(head, output):
                 license_text(python_license)]
     for name in RUNTIME_WHEELS:
         wheel = distribution(name)
-        entries = sorted(
-            part for part in (wheel.files or ())
-            if any(segment.endswith(".dist-info") for segment in part.parts)
-            and ("licenses" in part.parts or part.name.lower().startswith(
-                ("license", "notice", "copying")))
-        )
+        entries = declared_license_entries(wheel, name)
         if not entries or name == "pypdfium2" and not any("BUILD_LICENSES" in e.parts for e in entries):
             raise ValueError("READER_WHEEL_LICENSES_MISSING:" + name)
         sections.append(f"{name} {wheel.version}")
         for entry in entries:
             path = wheel.locate_file(entry)
-            if path.is_file():
-                relative = "/".join(entry.parts[1:])
-                sections.append(f"--- {relative} ---\n" + license_text(path))
+            relative = "/".join(entry.parts[1:])
+            sections.append(f"--- {relative} ---\n" + license_text(path))
     sections.append(MUNICIPALITY_DATA_NOTICE)
     payload = ("\n\n".join(sections) + "\n").encode("utf-8")
     if len(payload) > NOTICE_LIMIT:

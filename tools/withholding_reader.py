@@ -129,6 +129,53 @@ def _year_candidates_by_geometry(words):
     return found
 
 
+def _native_l01_year_agrees(words, detected):
+    """An extracted L01 locator binds an approved year to its own printed cell.
+
+    Veto only: never promote a new year. Other dates elsewhere on a native
+    sheet cannot complete a blank, damaged or ambiguous L01 header.
+    """
+    headers = [w for w in words if w[4] == "L01"
+               and 0 <= w[0] <= 250 and 0 <= w[1] <= 120]
+    if not headers:
+        return True  # Non-L01 form; preserve the existing route.
+    if len(headers) != 1 or detected not in (2025, 2026):
+        return False
+    label = headers[0]
+    # Reuse the existing row and inter-word gap limits; unlike the permissive
+    # geometry fallback, do not jump over a damaged token in the year cell.
+    def same_row(a, b):
+        return abs((a[1]+a[3]-b[1]-b[3])/2) <= 12
+    row = sorted((w for w in words if w is not label
+                  and w[2] > label[0] and same_row(label, w)),
+                 key=lambda w: (w[0], w[2]))
+    expected = {"令和" + n + "年分" for n in
+                (str(detected-2018), f"{detected-2018:02d}")}
+    # The form title may share the last text token; accept only that exact
+    # known title and never arbitrary adjoining text.
+    known_complete = expected | {v+"給与所得の源泉徴収票" for v in expected}
+    observed = ""
+    previous = label
+    for word in row[:5]:
+        if not (previous[2] <= word[0] < previous[2]+75
+                and same_row(previous, word)):
+            return False
+        token = word[4].translate(DIGITS)
+        if not token:
+            return False
+        if observed and observed[-1].isdigit() and token[0].isdigit():
+            return False  # Two separately printed year-number fragments.
+        observed += token
+        if observed in known_complete:
+            # Refuse a second word whose box overlaps the final year token.
+            return not any(w is not word and w[0] >= word[0]
+                           and w[0] < word[2] for w in row)
+        if not any(v.startswith(observed) for v in known_complete):
+            return False
+        previous = word
+    return False
+
+
 def detect_year(text, words=None):
     """Accept only one consistent source income year across text and layout."""
     found = {2018 + int(x.translate(DIGITS)) for x in YEAR.findall(text)}
@@ -1922,7 +1969,12 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
         vals.pop("mortgage_occupancy_year",None)
     elif occupancy:
         vals.update(occupancy)
-    report = finish(detect_year(text, words),vals,mode,flags)
+    source_year = detect_year(text, words)
+    if native_pdf and not _native_l01_year_agrees(words, source_year):
+        # Existing YEAR_NOT_APPROVED gate remains the single source of
+        # downstream HOLD for this unresolved original income year.
+        source_year = None
+    report = finish(source_year,vals,mode,flags)
     if g26_review is not None:
         report["g26_review"] = g26_review
     # Only batch mode opts into E03; default JSON stays identifier-free.

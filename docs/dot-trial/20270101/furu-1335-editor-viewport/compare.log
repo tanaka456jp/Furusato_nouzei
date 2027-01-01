@@ -1,0 +1,136 @@
+{"base_exact": 3, "cells_compared": 11025, "synthetic_inputs_retained": 10500, "width_model_controls": 12, "xlsx_xml_equal_except_2_fields": 3}
+{
+  "dedicated": {
+    "cells": 3675,
+    "synthetic_inputs": 3500,
+    "nominal_fixed_width_96dpi": [
+      620,
+      386
+    ],
+    "view_models": [
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.0,
+        "zoom": 0.8,
+        "old_fixed_px": 496.0,
+        "new_fixed_px": 308.8,
+        "nominal_scroll_gain_px": 187.2
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.25,
+        "zoom": 0.8,
+        "old_fixed_px": 620.0,
+        "new_fixed_px": 386.0,
+        "nominal_scroll_gain_px": 234.0
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      },
+      {
+        "screen_width": 1920,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      }
+    ],
+    "source_sha": "249d3c324be4bcdea9be1384c4a173f4b3cffef2",
+    "vba_sha": "9a0d037ef07ec32a19e5f74155cc047e5e91bd18"
+  },
+  "formal": {
+    "cells": 3675,
+    "synthetic_inputs": 3500,
+    "nominal_fixed_width_96dpi": [
+      620,
+      386
+    ],
+    "view_models": [
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.0,
+        "zoom": 0.8,
+        "old_fixed_px": 496.0,
+        "new_fixed_px": 308.8,
+        "nominal_scroll_gain_px": 187.2
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.25,
+        "zoom": 0.8,
+        "old_fixed_px": 620.0,
+        "new_fixed_px": 386.0,
+        "nominal_scroll_gain_px": 234.0
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      },
+      {
+        "screen_width": 1920,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      }
+    ],
+    "source_sha": "9216764401abdb9f2487f2456a6bf16dca1e798b",
+    "vba_sha": "954176427294d9fa63abd906dae02f04fd2dda9c"
+  },
+  "pr9": {
+    "cells": 3675,
+    "synthetic_inputs": 3500,
+    "nominal_fixed_width_96dpi": [
+      620,
+      386
+    ],
+    "view_models": [
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.0,
+        "zoom": 0.8,
+        "old_fixed_px": 496.0,
+        "new_fixed_px": 308.8,
+        "nominal_scroll_gain_px": 187.2
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.25,
+        "zoom": 0.8,
+        "old_fixed_px": 620.0,
+        "new_fixed_px": 386.0,
+        "nominal_scroll_gain_px": 234.0
+      },
+      {
+        "screen_width": 1366,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      },
+      {
+        "screen_width": 1920,
+        "dpi_model": 1.5,
+        "zoom": 0.8,
+        "old_fixed_px": 744.0,
+        "new_fixed_px": 463.2,
+        "nominal_scroll_gain_px": 280.8
+      }
+    ],
+    "source_sha": "9216764401abdb9f2487f2456a6bf16dca1e798b",
+    "vba_sha": "9a7558be2a70034c950aac1d76a81225e9ed7c5d"
+  }
+}
+PASS (actual synthetic XLSX; Excel/VBA/DPI NOT_RUN)

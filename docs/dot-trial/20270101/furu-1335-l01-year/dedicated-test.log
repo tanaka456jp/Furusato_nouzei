@@ -1,0 +1,8 @@
+test_labelled_fallback_has_same_boundary (test_native_l01_year.NativeL01SourceYear.test_labelled_fallback_has_same_boundary) ... ok
+test_normal_headers_and_no_l01_controls (test_native_l01_year.NativeL01SourceYear.test_normal_headers_and_no_l01_controls) ... ok
+test_original_header_not_reference_note (test_native_l01_year.NativeL01SourceYear.test_original_header_not_reference_note) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.417s
+
+OK

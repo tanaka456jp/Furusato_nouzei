@@ -1,0 +1,20 @@
+test_changed_after_publication_preserved_for_inspection (test_release_candidate_branding.CandidateSourceAndPublication.test_changed_after_publication_preserved_for_inspection) ... ok
+test_corrupt_staged_member_stops_before_publication (test_release_candidate_branding.CandidateSourceAndPublication.test_corrupt_staged_member_stops_before_publication) ... ok
+test_create_only_late_peer_survives (test_release_candidate_branding.CandidateSourceAndPublication.test_create_only_late_peer_survives) ... ok
+test_each_source_changed_after_branding_never_publishes (test_release_candidate_branding.CandidateSourceAndPublication.test_each_source_changed_after_branding_never_publishes) ... ok
+test_exact_verified_archive_bytes (test_release_candidate_branding.CandidateSourceAndPublication.test_exact_verified_archive_bytes) ... ok
+test_linked_source_rejected (test_release_candidate_branding.CandidateSourceAndPublication.test_linked_source_rejected) ... ok
+test_oversize_rejected (test_release_candidate_branding.CandidateSourceAndPublication.test_oversize_rejected) ... ok
+test_source_replaced_between_stat_and_read_is_rejected (test_release_candidate_branding.CandidateSourceAndPublication.test_source_replaced_between_stat_and_read_is_rejected) ... ok
+test_ambiguous_or_traversal_ooxml_members_fail_closed (test_release_candidate_branding.ReleaseCandidateBranding.test_ambiguous_or_traversal_ooxml_members_fail_closed) ... ok
+test_ambiguous_workbook_versions_and_readme_versions_fail_closed (test_release_candidate_branding.ReleaseCandidateBranding.test_ambiguous_workbook_versions_and_readme_versions_fail_closed) ... ok
+test_assembler_only_stage_copy_preserving_bytes (test_release_candidate_branding.ReleaseCandidateBranding.test_assembler_only_stage_copy_preserving_bytes) ... ok
+test_old_and_review_labels_rejected (test_release_candidate_branding.ReleaseCandidateBranding.test_old_and_review_labels_rejected) ... ok
+test_release_instructions_match_candidate_version (test_release_candidate_branding.ReleaseCandidateBranding.test_release_instructions_match_candidate_version) ... ok
+test_source_head_is_bound_to_release_candidate_readme (test_release_candidate_branding.ReleaseCandidateBranding.test_source_head_is_bound_to_release_candidate_readme) ... ok
+test_verified_workbook_labels_and_readme (test_release_candidate_branding.ReleaseCandidateBranding.test_verified_workbook_labels_and_readme) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.223s
+
+OK

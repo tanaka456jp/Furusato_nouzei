@@ -1,0 +1,1586 @@
+{
+  "ded": {
+    "conditions": 56,
+    "old_false_admits_fixed": 32,
+    "both_blocked": 12,
+    "normal_retained_exact": 12,
+    "cases": [
+      {
+        "wheel": "pypdfium2",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      }
+    ]
+  },
+  "formal": {
+    "conditions": 56,
+    "old_false_admits_fixed": 32,
+    "both_blocked": 12,
+    "normal_retained_exact": 12,
+    "cases": [
+      {
+        "wheel": "pypdfium2",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pypdfium2",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "Pillow",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "pytesseract",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "record_missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "record_empty",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "short_row",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "overlong_row",
+        "old": [
+          false,
+          "TypeError",
+          "Distribution.files.<locals>.make_file() takes from 1 to 3 positional arguments but 4 were given"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "malformed_quote",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "duplicate_selected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "duplicate_nonselected",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "valid_relative_script",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "valid_quoted_comma_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_drive",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_control",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_backslash",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_duplicate_alias",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      },
+      {
+        "wheel": "packaging",
+        "case": "selected_parent",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_WHEEL_RECORD_INVALID"
+        ]
+      }
+    ]
+  }
+}

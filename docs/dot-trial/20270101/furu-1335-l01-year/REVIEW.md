@@ -1,0 +1,2 @@
+専用/累積正式/実PR9最小のL01原票年局所照合veto。元のdetect_yearは変えず、新たな年を推定しない。元の認識結果と表示L01セルの年の語順・連続・許容ギャップ・重なりを照合。不明時の既存YEAR_NOT_APPROVEDからHOLD、数字欄・税額式・他の枝の安全条件は不変。root独立8実合成PDF：正常fused/split/fullwidth3件の仮34,000円維持、R7とsplitdigitの従前HOLD維持、blank/bad/mixedの旧仮34,000円3件→HOLD/年None、全給与値不変。作者各17比較（18旧誤→HOLD、33正常と旧HOLD一致）。L01自体欠落・印字不可視/実二人組/年の真正性・原票全項目は別課題。Windows/実原票11/Excel未。
+変更候補最終専用ab6495d4/formal708e89e4/min1f69b90a、共通test7e17e962。3系統×3新規testと既存年度3×3、独立root8実PDF。対象yearが不明なら元のyear-warningでHOLDのみ、別年の属性を推測しない。

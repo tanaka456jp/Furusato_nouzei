@@ -1,0 +1,4 @@
+base source replacement: mixed candidate 3 HOLD/no local archive 0
+base late exclusive create: peer preserved False
+candidate source replacement: mixed candidate 0 HOLD/no local archive 3
+candidate late exclusive create: peer preserved True

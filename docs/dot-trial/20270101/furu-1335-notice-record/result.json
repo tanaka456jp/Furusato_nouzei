@@ -1,0 +1,3380 @@
+{
+  "ded": {
+    "conditions": 120,
+    "old_false_admits_fixed": 75,
+    "both_blocked": 15,
+    "normal_retained_exact": 30,
+    "multi_bom_rejected": 20,
+    "cases": [
+      {
+        "index": 0,
+        "mode": "missing",
+        "old": [
+          false,
+          "FileNotFoundError",
+          "[Errno 2] No such file or directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "directory",
+        "old": [
+          false,
+          "IsADirectoryError",
+          "[Errno 21] Is a directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "dangling_link",
+        "old": [
+          false,
+          "FileNotFoundError",
+          "[Errno 2] No such file or directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "dangling_link",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      }
+    ]
+  },
+  "formal": {
+    "conditions": 120,
+    "old_false_admits_fixed": 75,
+    "both_blocked": 15,
+    "normal_retained_exact": 30,
+    "multi_bom_rejected": 20,
+    "cases": [
+      {
+        "index": 0,
+        "mode": "missing",
+        "old": [
+          false,
+          "FileNotFoundError",
+          "[Errno 2] No such file or directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "directory",
+        "old": [
+          false,
+          "IsADirectoryError",
+          "[Errno 21] Is a directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "dangling_link",
+        "old": [
+          false,
+          "FileNotFoundError",
+          "[Errno 2] No such file or directory"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 0,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 1,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "missing",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "dangling_link",
+        "old": [
+          false,
+          "ValueError",
+          "READER_WHEEL_LICENSES_MISSING"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 2,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 3,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 4,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 5,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 6,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 7,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 8,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "missing",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "directory",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "empty",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "one_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "unicode_space",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "oversize",
+        "old": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_THIRD_PARTY_NOTICES_TOO_LARGE"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "dangling_link",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_MISSING"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "bom_twice",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "bom_space_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          false,
+          "ValueError",
+          "READER_LICENSE_FILE_EMPTY"
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "cp1252",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "utf8_bom",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      },
+      {
+        "index": 9,
+        "mode": "explicit_whitespace_in_license",
+        "old": [
+          true,
+          "",
+          ""
+        ],
+        "new": [
+          true,
+          "",
+          ""
+        ]
+      }
+    ]
+  }
+}
