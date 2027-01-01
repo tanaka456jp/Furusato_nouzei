@@ -692,6 +692,50 @@ class BatchManualEditTests(unittest.TestCase):
         self.assertFalse(output.exists())
 
 
+class MissingG26SourceGuidance(unittest.TestCase):
+    def test_known_g26_missing_only_retains_source_reason(self):
+        from bulk_salary_only import REPORT_COLUMNS, source_deduction_guard_tags
+        codes=("UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED",
+               "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW","UNSUPPORTED_G26_UNPARSED_AMOUNT")
+        for fmt in ("PDF_TEXT","PDF_PAGE_SELECTED","STRUCTURED_JSON"):
+            for warning in codes:
+                for variant in ("only-g26","other-missing","guarded"):
+                    with self.subTest(fmt=fmt,warning=warning,variant=variant), TemporaryDirectory(
+                            prefix="synthetic_g26_guidance_") as d:
+                        item=source()
+                        item["format"]=fmt
+                        item["warnings"]=[warning]
+                        item["fields"].pop("social_insurance")
+                        if variant=="other-missing":
+                            item["fields"].pop("salary_reference")
+                        if variant=="guarded":
+                            item["fields"].update(deductions_reference=1670000,life_deduction_reference=10000)
+                            item["source_guard_tags"]=source_deduction_guard_tags(
+                                item,"MORTGAGE_LIFE_PREMIUM_REVIEW")
+                        src=Path(d)/"edit.tsv";out=Path(d)/"out.tsv";repeat=Path(d)/"repeat.tsv"
+                        def write(path, rows):
+                            with path.open("x",encoding="ascii",newline="") as handle:
+                                writer=csv.DictWriter(handle,fieldnames=INPUT_COLUMNS,delimiter="\t",lineterminator="\n")
+                                writer.writeheader();writer.writerows(rows)
+                        def read(path):
+                            with path.open(encoding="ascii",newline="") as stream:
+                                return list(csv.DictReader(stream,delimiter="\t"))
+                        write(src,[data_row(1,item),data_row(2,source())])
+                        before=src.read_bytes()
+                        self.assertEqual(recalculate_file(src,out),2)
+                        self.assertEqual(src.read_bytes(),before)
+                        rows=read(out);r,normal=rows
+                        precise=fmt!="STRUCTURED_JSON" and variant=="only-g26"
+                        self.assertEqual(r["STATUS"],"HOLD")
+                        self.assertEqual(r["REASON"]=="PDF_G26_INCLUDED_REVIEW",precise)
+                        self.assertEqual(r["SOCIAL_INSURANCE"],"")
+                        self.assertTrue(all(r[k]=="" for k in ("REFERENCE_LIMIT","FILING_LIMIT",*REPORT_COLUMNS)))
+                        self.assertEqual(normal["STATUS"],"PROVISIONAL")
+                        write(repeat,[{k:row[k] for k in INPUT_COLUMNS} for row in rows])
+                        self.assertEqual(recalculate_file(repeat,Path(d)/"repeat-out.tsv"),2)
+                        self.assertEqual(rows,read(Path(d)/"repeat-out.tsv"))
+
+
 if __name__ == "__main__":
     from test_batch_recalculate_create_only import BatchEditPublishTests
     from test_recovered_input_boundaries import RecoveredInputBoundaries

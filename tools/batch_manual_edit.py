@@ -301,10 +301,14 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
     # If a known malformed G26 left only social insurance unreadable,
     # keep that source diagnostic through the missing-field gate as well.
     # Other missing required fields, invalid provenance or unrelated reasons
-    # remain under the existing input/error policy.
+    # remain under the existing input/error policy. The same existing
+    # classifier also recognizes unreadable or unverified G26 total/inner amounts.
     if (total is None and reason == "EDIT_REQUIRED_FIELDS_MISSING"
             and record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
-            and "INVALID_MULTIFORM_SOCIAL_INSURANCE" in record["warnings"]
+            and set(record["warnings"]) & {"INVALID_MULTIFORM_SOCIAL_INSURANCE",
+                                           "UNSUPPORTED_G26_INCLUDED_AMOUNT_UNVERIFIED",
+                                           "UNSUPPORTED_G26_INCLUDED_AMOUNT_REVIEW",
+                                           "UNSUPPORTED_G26_UNPARSED_AMOUNT"}
             and record.get("source_deduction_guard") is None
             and all(type(fields.get(k)) is int for k in
                     ("salary_gross", "salary_reference", "income_tax_withheld"))

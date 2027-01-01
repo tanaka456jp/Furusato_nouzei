@@ -1,0 +1,25 @@
+{
+  "result": "LIMITED_REVIEWED",
+  "original_formal": "0ba2563c2beb477281e6099c22ee1547b7c7abd7",
+  "candidate": "4ee57e137e594721483abe30c12cfa40eabb46f6",
+  "dedicated": "b108fc611aad6d2b4f7ea1bc7106163125df4fc4",
+  "formal_rows": 55,
+  "only_reason_changes": 40,
+  "formal_unchanged": 15,
+  "invalid_files": 3,
+  "dedicated_rows": 81,
+  "new_reasons": [
+    "PDF_FORM_BUDGET_REVIEW",
+    "PDF_FORM_DEPTH_REVIEW",
+    "PDF_FORM_SCOPE_REVIEW",
+    "PDF_G26_INCLUDED_REVIEW",
+    "PDF_G46_AMOUNT_REVIEW",
+    "PDF_G47_AMOUNT_REVIEW",
+    "PDF_MULTIPLE_SOURCE_REVIEW",
+    "PDF_RELIEF_TEXT_REVIEW",
+    "PDF_REMARKS_TEXT_REVIEW"
+  ],
+  "new_codes_existing_vba": true,
+  "known_preexisting_unknown_nonfatal": "formal PROVISIONAL; dedicated HOLD",
+  "windows_actual": "NOT_RUN"
+}

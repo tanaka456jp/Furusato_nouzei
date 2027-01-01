@@ -1,0 +1,18 @@
+# 一括修正・再計算後のHOLD理由保持（2027-01-01）
+固定専用 aba3187019108710fb04c3d28b1388abb65646f8、正式PR9 27fe85e281253269d3427e63cbf2249402ae6c94、CI試験修復の別候補 d083beb79866009b5f0c1b59307b37a1afe93a69。正式PR9とd083候補のbatch_manual_edit.py、bulk_salary_only.py、TaxLawUpdater.bas、既存fixtureは同一blob。別累積df395d636dcdac2adacdaa5c11fa6da0283f8899は既存診断保持があり、今回の正式最小差分をそこへ上書きしない。
+
+## 実務上の問題
+正式版は初回のPDF由来HOLDに基礎控除、社会保険内書き、所得金額調整控除、扶養、PDF内部構造等の特定理由を付けて既存VBAが表示する。しかし同じ一括修正欄を無修正で再計算するとfatal源票warningを汎用のEDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEWに変え、利用者の原票確認箇所が消える。専用版には既にその主要な理由保持を実装済みだが、G26だけ欠落したときの既知3コードにも同様の理由消失が残っている。いずれも正しいHOLDを消す問題ではなく、ユーザーの確認/修正判断を妨げる問題。
+
+## 固定提案
+- 正式：batch_manual_edit.py 0ba2563c2beb477281e6099c22ee1547b7c7abd7 → 4ee57e137e594721483abe30c12cfa40eabb46f6。既存のfatal warning条件を変更せず例外種別を限定し、既存native_hold_reasonへ表示理由のみ引き渡す。TSVのuppercase版は既知reader enumの元表記へ限定的に戻す。未知・非PDF・別計算失敗の既存保留理由は維持。G26単独欠落時は3既知コード＋他3必須欄がintの場合だけ具体的理由を表示する。
+- 正式テスト：既存tools/test_batch_manual_edit.py 9f0f921655d2a04b8f979c75ff77914936608d8d → 8415e90c20ce827a138769a3ce174849548e4d9c（hooked/formal）。旧26テストとmain入口は一字不変、新3テスト追記のみ。既存Workflow明示試験で実行でき、新規standalone fixtureは正式へ追加しない。
+- 専用：batch_manual_edit.py b108fc611aad6d2b4f7ea1bc7106163125df4fc4 →29afe28d42eda0b3704cef4950f5b9117afde763。既存のG26単独不足分岐に入力warning3コードのみ追加。source_deduction_guardなし、PDF限定、他3必須欄確認、G26欠落の既存条件維持。既存のINVALID_MULTIFORM_SOCIAL_INSURANCE及びG08診断を変更しない。
+- 専用テスト：既存test_batch_manual_edit.py 68c63dedb43954c1b399d4fa55688b80cff0fd4e → 66673873976fb3a8bddc1671c65cd31a630e1d8f。新1テストmethod、27subtests。
+- 両者ともVBA/reader/tax法令マスタ/計算式/Workflow/既存の禁止条件は無変更。初回の診断と再計算で既存VBAが表示可能なコードのみ。正常条件の計算可否/金額/追加申告条件・その他属性は変更しない。2クリック以内の実Excel操作自体は未実証。
+
+## 実行試験（Linux）
+実際の合成ASCII TSVを作成し、既存製品recalculate_fileと書込検査で再計算。2回目は初回出力の編集欄から直接再入力し、理由を含むすべてのセルが一致することを確認。初回のsource理由についてのみPDF acquisitionをmockにし、実際のbulk/reference診断経路を使用。実PDF抽出試験とは混同しない。
+- 正式の新旧220合成行：169件REASONのみ具体化、51件全セル不変。全非REASONセル完全一致、HOLD維持、参考/申告限度額なし。構造化45件、未知、不足理由・正常人の影響なし。旧26＋新3の29/29、native hold labels4/4、field-number bridge1/1 Linux PASS。
+- 専用の新旧27合成行：既知3コード×PDF2種/structured×単独欠落/他欠除/元資料guard。6件REASONのみ具体化、21件全セル同一（9件実source_guard_tags含む）。全金額/報告セル不変。既存＋追加32/32 Linux unittest discovery PASS。
+- compare_rows.py、dedicated_compare.py及び各比較JSON、hooked-test.log、dedicated-test.log、existing-*.logを保存。合成文字・数値のみ、実顧客原本なし。実Windows/Excel/VBA/既存実機合格基準・製品納品はNOT_RUN/HOLD。実行済CIを起動せず、runner/PC/Workflow/外部API/追加費用/GitHub書込みなし。別担当の固定SHAに同じ合格を移さない。
