@@ -1,0 +1,5 @@
+# PR #9 新CI障害の引渡し
+正式PR9 27fe85e281253269d3427e63cbf2249402ae6c94 および実CI Run53073111665（静的・Windows互換FAIL、PC① Excel SKIPPED）。
+独立した最小修復候補 d083beb79866009b5f0c1b59307b37a1afe93a69 (親27fe85e2、verify_excel.ps1とtest_collect_local_release_evidence.pyのみ変更、Actions0)。正式PRに無断反映していない。
+旧累積候補 df395d636dcdac2adacdaa5c11fa6da0283f8899、旧基点の最小候補260f82bb78b38b49b4a8cd5e6c38bd6bf4db92f9 は既存安全改良を保持するが、最新PRへの全面統合候補ではない。
+プロジェクトチャット側では最新PRが変わっていないかまず照合し、修復済みであれば重複しない。別の未修正Workflow問題（pypdfium2等の依存・13箇所の即時exit判定）を安全に解消した後、対象SHAを固定して既存の承認済み実機経路で必要な再試験。Linuxの成功をWindows合格と判定しない。既存の短期候補の実機合格、実11名、Excel/WEB、正式配布までHOLD。
