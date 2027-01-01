@@ -195,26 +195,46 @@ class LocalEvidenceIntakeTest(unittest.TestCase):
                                     explicitly_reviewed=True)
         self.assertEqual(res["release_decision"], "HOLD")
 
-    def test_unlock_error_after_replace_requires_read_only_reconciliation(self):
+    def _assert_unlock_error_after_replace(self, manifest_path):
         gate = tuple(REQUIRED)[0]
-        lock = self.root / ("." + self.manifest.name + ".record.lock")
+        # The product resolves manifest_path before deriving the lock. On
+        # Windows a temporary path may have a different spelling (e.g. a
+        # short name); compare the exact canonical target, not raw TMPDIR.
+        resolved_manifest = manifest_path.resolve()
+        lock = resolved_manifest.with_name("." + resolved_manifest.name + ".record.lock")
         original = Path.rmdir
+        injected = []
 
         def refuse_lock_release(path):
             if path == lock:
+                injected.append(path)
                 raise PermissionError("fixture failure")
             return original(path)
 
         with patch.object(Path, "rmdir", refuse_lock_release):
             with self.assertRaisesRegex(ValueError, "MANIFEST_LOCK_RELEASE_HOLD_CHECK_RECORD_BEFORE_RETRY"):
-                record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+                record_local_evidence(manifest_path, gate, self.sample, REVIEWER_ROLES[gate][0],
                                       explicitly_reviewed=True)
+        self.assertEqual(injected, [lock])
         self.assertTrue(lock.is_dir())
         self.assertIn(gate, json.loads(self.manifest.read_text(encoding="utf-8"))["checks"])
-        self.assertEqual(check_local_manifest(self.manifest, HEAD)["release_decision"], "HOLD")
+        self.assertEqual(check_local_manifest(manifest_path, HEAD)["release_decision"], "HOLD")
         with self.assertRaisesRegex(ValueError, "MANIFEST_WRITE_BUSY_OR_ABANDONED"):
-            record_local_evidence(self.manifest, gate, self.sample, REVIEWER_ROLES[gate][0],
+            record_local_evidence(manifest_path, gate, self.sample, REVIEWER_ROLES[gate][0],
                                   explicitly_reviewed=True)
+
+    def test_unlock_error_after_replace_requires_read_only_reconciliation(self):
+        self._assert_unlock_error_after_replace(self.manifest)
+
+    def test_unlock_injection_with_noncanonical_parent(self):
+        # Exercise multiple spellings without requiring symlink privileges on
+        # Windows. The final file itself is still regular and private.
+        child = self.root / "existing_child"
+        child.mkdir()
+        alias = child / ".." / self.manifest.name
+        self.assertNotEqual(alias, self.manifest.resolve())
+        self.assertEqual(alias.resolve(), self.manifest.resolve())
+        self._assert_unlock_error_after_replace(alias)
 
 
 if __name__ == "__main__":

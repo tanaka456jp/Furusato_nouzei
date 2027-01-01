@@ -1,0 +1,1 @@
+{"native_linux_conditions": 60, "passed": {"success": 15, "post_replace_not_empty": 15, "pre_replace_not_empty": 15, "abandoned": 15}, "rmdir_mocked": false, "release_authorized": false, "windows_native": false}

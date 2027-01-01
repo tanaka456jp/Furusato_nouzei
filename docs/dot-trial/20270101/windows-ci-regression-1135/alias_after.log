@@ -1,0 +1,7 @@
+test_unlock_error_after_replace_requires_read_only_reconciliation (test_collect_local_release_evidence.LocalEvidenceIntakeTest.test_unlock_error_after_replace_requires_read_only_reconciliation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+same_target= True unresolved_path_differs= True returncode= 0

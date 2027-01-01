@@ -1,0 +1,3 @@
+# Windows互換試験の故障注入不一致（限定修正）
+2027-01-01 11:35枠。PR #9 actual 27fe85e281253269d3427e63cbf2249402ae6c94, Run 53073111665 attempt1, windows_compat job 164344986485, step8 はSUCCESSと表示されていたが、ログで test_unlock_error_after_replace_requires_read_only_reconciliation line209 AssertionError: ValueError not raised / 11件中1FAIL。Ubuntuでは同試験成功。故障注入先をmanifest未解決パスから求めた試験と、製品が正規化実パスからロック名を作ることとの不一致。実WindowsのTEMP別名の具体的方式は未確認。
+Linuxの合成シンボリックリンクTMPDIRで旧失敗を同じ例外で再現。新試験はresolve()したロックを対象として注入1回を明示検証、child/..を独立追加。製品collector 7ec88e6bf33b30fad579a4c531ecc664dc8555b2 は変更なし、試験 1b346744→c16658cb1df96de929e99ba29c3f9a261538b68e。作者/root 通常12/12、別名1/1（作者全12/12）、root 独立同一inodeを用いた実ファイル4/4（通常・別名×正常終了・故障注入）、既存manifestの記録を保持し二重記録拒否。作者追加実OSロック60/60。Native Windows/ACL/Excel NOT_RUN。正式採用・試験起動・配布の権限なし。
