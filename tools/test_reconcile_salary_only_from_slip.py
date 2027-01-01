@@ -219,5 +219,12 @@ class SalaryOnlySlipReconciliationTest(unittest.TestCase):
 
 
 
+def load_tests(loader, tests, pattern):
+    if pattern is None:
+        from test_salary_reconciliation_io import SalaryReviewIO
+        tests.addTests(loader.loadTestsFromTestCase(SalaryReviewIO))
+    return tests
+
+
 if __name__=="__main__":
     unittest.main(verbosity=2)

@@ -302,11 +302,18 @@ def validate_github(run, jobs, head, run_id):
                     for step in steps)
             and len({step["number"] for step in steps}) == len(steps),
             "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE")
+    # Validate physical order by step number, not response-array order. In
+    # particular, both operator gates must precede the functional acceptance
+    # that can launch the reader. Every existing required step stays mandatory.
+    required_numbers = []
     for name in EXCEL_RELEASE_STEPS:
         exact = [step for step in steps if step["name"] == name]
         require(len(exact) == 1 and exact[0].get("status") == "completed"
                 and exact[0].get("conclusion") == "success",
                 "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE")
+        required_numbers.append(exact[0]["number"])
+    require(all(left < right for left, right in zip(required_numbers, required_numbers[1:])),
+            "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID")
     return {job: "success" for job in RELEASE_JOBS}
 
 def read_evidence(path):

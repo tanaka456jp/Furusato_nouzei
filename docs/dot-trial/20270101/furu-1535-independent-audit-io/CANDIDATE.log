@@ -1,0 +1,8 @@
+test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) ... ok
+test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) ... ok
+test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.847s
+
+OK

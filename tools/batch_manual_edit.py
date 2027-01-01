@@ -250,6 +250,15 @@ def scenario_for_edit(record):
     housing = any(fields.get(k) not in (None, 0) for k in (
         "mortgage_credit", "mortgage_possible_credit",
         "mortgage_occupancy_year", "mortgage_claim_count"))
+    # A missing printed/applied G29 is not an entered zero. In the
+    # native PDF route, a blank housing field (or retained missing-credit
+    # warning) must remain review-only until an actual numeric correction
+    # or a fresh original read is available. Inferred zero explicitly
+    # established by the reader and normal non-housing blanks stay valid.
+    if (record["format"] in ("PDF_TEXT", "PDF_PAGE_SELECTED")
+            and "mortgage_credit" not in fields
+            and (housing or "MORTGAGE_APPLIED_CREDIT_MISSING" in warnings)):
+        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     if housing:
         possible = fields.get("mortgage_possible_credit")
         # A blank allowable amount can mean the applied credit was fully

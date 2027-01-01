@@ -32,11 +32,19 @@ class WithholdingTest(unittest.TestCase):
         cases = ("absent", "blank", "unit", "zero", "zero_unit", "negative_zero",
                  "unknown_zero", "unknown", "fused", "duplicate_same",
                  "duplicate_other", "neighbor", "neighbor_n01", "positive",
-                 "malformed_group", "low_blank", "low_unknown")
+                 "malformed_group", "low_blank", "low_unknown",
+                 "long_sole", "long_before", "long_after", "long_after_far",
+                 "long_remarks", "long_samecol_remarks", "long_only_remarks",
+                 "long_caption_same_row", "long_caption_colon", "long_caption_parenthesized",
+                 "sole_caption")
         malformed = {"negative_zero", "unknown_zero", "unknown", "fused",
                      "duplicate_same", "duplicate_other", "neighbor_n01",
-                     "malformed_group", "low_unknown"}
-        ordinary = {"absent", "blank", "unit", "zero", "zero_unit", "neighbor"}
+                     "malformed_group", "low_unknown", "long_sole",
+                     "long_before", "long_after", "long_after_far"}
+        ordinary = {"absent", "blank", "unit", "zero", "zero_unit", "neighbor",
+                    "long_remarks", "long_samecol_remarks", "long_only_remarks",
+                    "long_caption_same_row", "long_caption_colon", "long_caption_parenthesized",
+                    "sole_caption"}
         warning = "UNSUPPORTED_G29_UNPARSED_AMOUNT"
         ordinary_amounts = (("G04",3200000),("G05",2160000),("G06",1350000),
                             ("G08",41300),("G26",310000),("G46",1040000))
@@ -56,8 +64,35 @@ class WithholdingTest(unittest.TestCase):
             for i,(key,amount) in enumerate(low_amounts if case.startswith("low_") else ordinary_amounts):
                 put(50,150+i*25,key,8)
                 put(110,150+i*25,str(amount),12)
-            if case not in {"absent","fused"}:
+            if case not in {"absent","fused","long_sole","long_before","long_only_remarks","sole_caption"}:
                 put(50,340,"G29",8)
+            if case=="long_sole":
+                put(50,340,"G29ABC",8)
+                put(110,340,"0",12)
+            if case=="long_before":
+                put(50,340,"G29ABC",8)
+                put(105,340,"G29",8)
+                put(180,340,"0",12)
+            if case=="long_after":
+                put(90,340,"G29ABC",8)
+                put(180,340,"0",12)
+            if case=="long_after_far":
+                put(110,340,"0",12)
+                put(230,340,"G29ABC",8)
+            if case=="sole_caption":
+                put(28,340,"摘要",8)
+                put(50,340,"G29ABC",8)
+                put(110,340,"0",12)
+            if case.startswith("long_caption"):
+                put(110,340,"0",12)
+                put(195,340,{"long_caption_same_row":"摘要","long_caption_colon":"摘要欄：",
+                             "long_caption_parenthesized":"（摘要）"}[case],8)
+                put(240,340,"G29ABC",8)
+            if case in {"long_remarks","long_samecol_remarks","long_only_remarks"}:
+                if case!="long_only_remarks":
+                    put(110,340,"0",12)
+                put(250 if case=="long_remarks" else 50,500,"G29ABC",8)
+                put(305 if case=="long_remarks" else 110,500,"0",12)
             if case=="unit": put(110,340,"円")
             if case in {"zero","zero_unit","negative_zero","unknown_zero",
                         "duplicate_same","duplicate_other"}:
@@ -108,7 +143,8 @@ class WithholdingTest(unittest.TestCase):
                         self.assertNotIn("mortgage_credit",fields)
                     else:
                         self.assertNotIn(warning,report["warnings"])
-                        if case in {"zero","zero_unit","low_blank"}:
+                        if case in {"zero","zero_unit","low_blank","long_remarks","long_samecol_remarks",
+                                    "long_caption_same_row","long_caption_colon","long_caption_parenthesized"}:
                             self.assertEqual(fields["mortgage_credit"],0)
                         elif case=="positive":
                             self.assertEqual(fields["mortgage_credit"],10000)
@@ -1669,6 +1705,10 @@ def load_tests(loader, tests, pattern):
     # workbook.yml runs this file directly. Native discovery already finds
     # test_native_personal_relief.py, so append it only for explicit runs.
     if pattern is None:
+        from test_native_g29_edit_replay import G29Replay
+        tests.addTests(loader.loadTestsFromTestCase(G29Replay))
+        from test_audit_withholding_snapshot import AuditSnapshot
+        tests.addTests(loader.loadTestsFromTestCase(AuditSnapshot))
         from test_native_l01_year import NativeL01SourceYear
         tests.addTests(loader.loadTestsFromTestCase(NativeL01SourceYear))
         from test_native_personal_relief import NativePersonalReliefMarks

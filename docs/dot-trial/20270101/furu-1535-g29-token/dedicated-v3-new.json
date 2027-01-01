@@ -1,0 +1,552 @@
+{
+  "single": [
+    {
+      "case": "long_sole",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "long_before",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "long_after",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "long_after_far",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "long_remarks",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "long_samecol_remarks",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "long_only_remarks",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": null
+    },
+    {
+      "case": "explicit_zero",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "zero_unit",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "blank",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": null
+    },
+    {
+      "case": "unit",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": null
+    },
+    {
+      "case": "low_blank",
+      "status": "REQUIRES_REVIEW",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "low_long_sole",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "low_long_duplicate",
+      "status": "REQUIRES_REVIEW",
+      "warning": true,
+      "credit": null
+    },
+    {
+      "case": "positive",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 10000
+    },
+    {
+      "case": "neighbor",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": null
+    },
+    {
+      "case": "long_caption_same_row",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "long_caption_colon",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "long_caption_parenthesized",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": 0
+    },
+    {
+      "case": "sole_caption",
+      "status": "READY_FOR_EXCEL_CROSSCHECK",
+      "warning": false,
+      "credit": null
+    }
+  ],
+  "stages": [
+    [
+      {
+        "case": "long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_before",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after_far",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_samecol_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_only_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "explicit_zero",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "zero_unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "blank",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "low_blank",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "low_long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "low_long_duplicate",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "positive",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "10000"
+      },
+      {
+        "case": "neighbor",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "long_caption_same_row",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_colon",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_parenthesized",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "sole_caption",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      }
+    ],
+    [
+      {
+        "case": "long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_before",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after_far",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_samecol_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_only_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "explicit_zero",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "zero_unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "blank",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "low_blank",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "low_long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "low_long_duplicate",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "positive",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "10000"
+      },
+      {
+        "case": "neighbor",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "long_caption_same_row",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_colon",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_parenthesized",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "sole_caption",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      }
+    ],
+    [
+      {
+        "case": "long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_before",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_after_far",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "long_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_samecol_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_only_remarks",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "explicit_zero",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "zero_unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "blank",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "unit",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "low_blank",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "low_long_sole",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "low_long_duplicate",
+        "status": "HOLD",
+        "limit": "",
+        "warning": true,
+        "credit": ""
+      },
+      {
+        "case": "positive",
+        "status": "HOLD",
+        "limit": "",
+        "warning": false,
+        "credit": "10000"
+      },
+      {
+        "case": "neighbor",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      },
+      {
+        "case": "long_caption_same_row",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_colon",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "long_caption_parenthesized",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": "0"
+      },
+      {
+        "case": "sole_caption",
+        "status": "PROVISIONAL",
+        "limit": "34000",
+        "warning": false,
+        "credit": ""
+      }
+    ]
+  ]
+}

@@ -1,0 +1,189 @@
+[
+  {
+    "lane": "dedicated",
+    "items": [
+      {
+        "path": "tools/withholding_reader.py",
+        "sha": "71193ad137961956302a5f6d85459a0b4c4305f2"
+      },
+      {
+        "path": "tools/bulk_salary_only.py",
+        "sha": "c988e1673ca855bde11b5bc21d53cf813cf2e7d6"
+      },
+      {
+        "path": "tools/recipient_name.py",
+        "sha": "7c87f6aba1f48e5407b507705350c078003e367e"
+      },
+      {
+        "path": "tools/batch_manual_edit.py",
+        "sha": "29afe28d42eda0b3704cef4950f5b9117afde763"
+      },
+      {
+        "path": "tools/automatic_slip_reference.py",
+        "sha": "56f11ae06f94f57f172ffdc7f9c81f38883d9087"
+      },
+      {
+        "path": "tools/batch_source_deductions.py",
+        "sha": "0f471bbe1844df2af74a85b7536f816f7f7135cd"
+      },
+      {
+        "path": "tools/audit_salary_donation_limit.py",
+        "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+      },
+      {
+        "path": "tools/audit_withholding_reconciliation.py",
+        "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+      },
+      {
+        "path": "tools/audit_insurance_deductions.py",
+        "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+      },
+      {
+        "path": "tools/municipality_hint.py",
+        "sha": "dc48e995e0c22e8407e07b02dd42e354f8c7e1e3"
+      },
+      {
+        "path": "tools/two_up_withholding.py",
+        "sha": "a9f6690b22d0276efee8133f3329bc47bbf0e695"
+      },
+      {
+        "path": "tools/municipality_names.py",
+        "sha": "f4f6a21e5d9d3f631f96714b0f0e3d4f4e666e61"
+      },
+      {
+        "path": "tools/audit_salary_filing.py",
+        "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+      },
+      {
+        "path": "tools/batch_mortgage_one_stop.py",
+        "sha": "31cdca4e34894ac5a049a863ec037018553f7805"
+      },
+      {
+        "path": "tools/audit_mortgage_filing.py",
+        "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "items": [
+      {
+        "path": "tools/withholding_reader.py",
+        "sha": "8942783e01870e5513e0c91cc1043d65d5516380"
+      },
+      {
+        "path": "tools/bulk_salary_only.py",
+        "sha": "45223b558fa588b4b411c0345fcb8dd76f714424"
+      },
+      {
+        "path": "tools/recipient_name.py",
+        "sha": "e54756a53755b64aed43f14551c6e283e951bd0c"
+      },
+      {
+        "path": "tools/batch_manual_edit.py",
+        "sha": "2a396151866a5e1f6a59ac80c913e3b1b589eb23"
+      },
+      {
+        "path": "tools/automatic_slip_reference.py",
+        "sha": "1b03d4defab1fe349b5ff08fbf06a0b9da1cd4ff"
+      },
+      {
+        "path": "tools/batch_source_deductions.py",
+        "sha": "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c"
+      },
+      {
+        "path": "tools/audit_salary_donation_limit.py",
+        "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+      },
+      {
+        "path": "tools/audit_withholding_reconciliation.py",
+        "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+      },
+      {
+        "path": "tools/audit_insurance_deductions.py",
+        "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+      },
+      {
+        "path": "tools/municipality_hint.py",
+        "sha": "f6df4883075c802f7f1813c77396afa44cd70559"
+      },
+      {
+        "path": "tools/two_up_withholding.py",
+        "sha": "e00a1dce0c58a0938b52f7443d06b07c2a8b805e"
+      },
+      {
+        "path": "tools/audit_salary_filing.py",
+        "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+      },
+      {
+        "path": "tools/batch_mortgage_one_stop.py",
+        "sha": "df9476a6eaab93b989a77053aa30144821b24c3a"
+      },
+      {
+        "path": "tools/audit_mortgage_filing.py",
+        "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+      }
+    ]
+  },
+  {
+    "lane": "pr9",
+    "items": [
+      {
+        "path": "tools/withholding_reader.py",
+        "sha": "f479e3ba4768cb430ae7bcd500dad008a6210097"
+      },
+      {
+        "path": "tools/bulk_salary_only.py",
+        "sha": "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f"
+      },
+      {
+        "path": "tools/recipient_name.py",
+        "sha": "e54756a53755b64aed43f14551c6e283e951bd0c"
+      },
+      {
+        "path": "tools/batch_manual_edit.py",
+        "sha": "0ba2563c2beb477281e6099c22ee1547b7c7abd7"
+      },
+      {
+        "path": "tools/automatic_slip_reference.py",
+        "sha": "970d7bdd3078655c95c1d24711d6f71e5905059e"
+      },
+      {
+        "path": "tools/batch_source_deductions.py",
+        "sha": "feccfeadf24b12c0b23842aba8f93805ba06d2fd"
+      },
+      {
+        "path": "tools/audit_salary_donation_limit.py",
+        "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+      },
+      {
+        "path": "tools/audit_withholding_reconciliation.py",
+        "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+      },
+      {
+        "path": "tools/audit_insurance_deductions.py",
+        "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+      },
+      {
+        "path": "tools/municipality_hint.py",
+        "sha": "f6df4883075c802f7f1813c77396afa44cd70559"
+      },
+      {
+        "path": "tools/two_up_withholding.py",
+        "sha": "381b5258208771a7c8f48a66a41f4933af3fec75"
+      },
+      {
+        "path": "tools/audit_salary_filing.py",
+        "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+      },
+      {
+        "path": "tools/batch_mortgage_one_stop.py",
+        "sha": "df9476a6eaab93b989a77053aa30144821b24c3a"
+      },
+      {
+        "path": "tools/audit_mortgage_filing.py",
+        "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+      }
+    ]
+  }
+]

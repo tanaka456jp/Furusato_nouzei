@@ -261,6 +261,16 @@ def evaluate(cases, min_cases=5):
     }
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            # Do not echo private keys or values in diagnostic output.
+            raise ValueError("DUPLICATE_CASE_FIELD")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(epilog=(
         "R8_NEW_LIFE_DECLARATION_AND_DEPENDENT_REVIEW: 令和8年分の新一般生命保険料、"
@@ -275,13 +285,17 @@ def main():
     args = parser.parse_args()
     if args.summary is not None and args.input.resolve() == args.summary.resolve():
         raise ValueError("OUTPUT_MUST_NOT_OVERWRITE_PRIVATE_SOURCE")
-    cases = json.loads(args.input.read_text(encoding="utf-8-sig"))
+    cases = json.loads(args.input.read_text(encoding="utf-8-sig"),
+                       object_pairs_hook=_unique_json_object)
     result = evaluate(cases, min_cases=args.min_cases)
     if args.summary:
-        if args.summary.exists():
-            raise ValueError("REFUSE_TO_OVERWRITE_EXISTING_REPORT")
-        args.summary.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n",
-                                encoding="utf-8")
+        # The existing path check cannot reserve the destination. Open it
+        # exclusively so a late peer or a symlink is never overwritten.
+        try:
+            with args.summary.open("x", encoding="utf-8") as destination:
+                destination.write(json.dumps(result, ensure_ascii=False, indent=2)+"\n")
+        except FileExistsError:
+            raise ValueError("REFUSE_TO_OVERWRITE_EXISTING_REPORT") from None
     print("SALARY_ONLY_REFERENCE="+result["review_stage"]+
           " MATCH="+str(result["totals"]["MATCH_REFERENCE"])+
           " MISMATCH="+str(result["totals"]["MISMATCH"])+

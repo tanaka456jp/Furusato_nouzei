@@ -1,0 +1,107 @@
+test_broken_symlink_is_not_followed (test_salary_reconciliation_io.SalaryReviewIO.test_broken_symlink_is_not_followed) ... FAIL
+test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) ... 
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year_end_adjusted"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"salary_reference"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"donation_limit"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"spouse"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"municipality"') ... FAIL
+  test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"salary_reference"') ... FAIL
+test_existing_and_late_peer_are_never_replaced (test_salary_reconciliation_io.SalaryReviewIO.test_existing_and_late_peer_are_never_replaced) ... FAIL
+test_normal_unique_source_returns_unchanged_hold_report (test_salary_reconciliation_io.SalaryReviewIO.test_normal_unique_source_returns_unchanged_hold_report) ... ok
+
+======================================================================
+FAIL: test_broken_symlink_is_not_followed (test_salary_reconciliation_io.SalaryReviewIO.test_broken_symlink_is_not_followed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 85, in test_broken_symlink_is_not_followed
+    with self.assertRaisesRegex(ValueError,"^REFUSE_TO_OVERWRITE_EXISTING_REPORT$"):self.run_cli()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"year_end_adjusted"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"salary_reference"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"donation_limit"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"spouse"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"municipality"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_conflicting_or_equal_raw_duplicate_cannot_become_match (test_salary_reconciliation_io.SalaryReviewIO.test_conflicting_or_equal_raw_duplicate_cannot_become_match) (key='"salary_reference"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 43, in test_conflicting_or_equal_raw_duplicate_cannot_become_match
+    with self.assertRaisesRegex(ValueError,"^DUPLICATE_CASE_FIELD$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_existing_and_late_peer_are_never_replaced (test_salary_reconciliation_io.SalaryReviewIO.test_existing_and_late_peer_are_never_replaced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_salary_reconciliation_io.py", line 75, in test_existing_and_late_peer_are_never_replaced
+    with self.assertRaisesRegex(ValueError,"^REFUSE_TO_OVERWRITE_EXISTING_REPORT$"):self.run_cli()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+FAILED (failures=10)

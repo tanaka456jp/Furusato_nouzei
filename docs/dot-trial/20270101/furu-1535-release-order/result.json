@@ -1,0 +1,6068 @@
+[
+  {
+    "lane": "dedicated",
+    "label": "normal",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal reverse payload presentation",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal shuffled presentation 0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal shuffled presentation 1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal shuffled presentation 2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal shuffled presentation 3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "normal shuffled presentation 4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 0/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 1/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 2/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 3/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 4/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 5/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 6/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 7/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 7/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 7/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 7/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 7/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 8/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 8/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 8/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 8/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 9/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 9/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 9/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 10/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 10/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "number swaps 11/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 2",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 3",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 4",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 5",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 6",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 7",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 8",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 9",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 11",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "duplicate failed name 12",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID None",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID True",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID False",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID -1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID '7'",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID 7.0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "invalid ID 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 2",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 3",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 4",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 5",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 6",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 7",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 8",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 9",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 11",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "dedicated",
+    "label": "missing 12",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal reverse payload presentation",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal shuffled presentation 0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal shuffled presentation 1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal shuffled presentation 2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal shuffled presentation 3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "normal shuffled presentation 4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 0/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 1/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 2/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 3/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 4/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 5/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 6/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 7/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 7/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 7/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 7/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 7/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 8/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 8/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 8/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 8/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 9/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 9/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 9/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 10/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 10/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "number swaps 11/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "duplicate failed name 12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID None",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID True",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID False",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID 0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID -1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID '7'",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID 7.0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "invalid ID 10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 2",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 3",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 4",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 5",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 6",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 7",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 8",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 9",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 11",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "formal",
+    "label": "missing 12",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal reverse payload presentation",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal shuffled presentation 0",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal shuffled presentation 1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal shuffled presentation 2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal shuffled presentation 3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "normal shuffled presentation 4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/1",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 0/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/2",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 1/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/3",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 2/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/4",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 3/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/5",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 4/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/6",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 5/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/7",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 6/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 7/8",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 7/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 7/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 7/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 7/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 8/9",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 8/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 8/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 8/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 9/10",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 9/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 9/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 10/11",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 10/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "number swaps 11/12",
+    "old": [
+      "PASS",
+      {
+        "static": "success",
+        "windows_compat": "success",
+        "document_reader": "success",
+        "excel": "success",
+        "ready_to_use_review": "success"
+      }
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_ORDER_INVALID"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 2",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 3",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 4",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 5",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 6",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 7",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 8",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 9",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 11",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "duplicate failed name 12",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID None",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID True",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID False",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID -1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID '7'",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID 7.0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "invalid ID 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 0",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 1",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 2",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 3",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 4",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 5",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 6",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 7",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 8",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 9",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 10",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 11",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  },
+  {
+    "lane": "actual",
+    "label": "missing 12",
+    "old": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ],
+    "new": [
+      "HOLD",
+      "GITHUB_MANUAL_OPERATOR_OR_EXCEL_MANDATORY_STEP_INCOMPLETE"
+    ]
+  }
+]

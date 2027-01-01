@@ -96,15 +96,22 @@ def main() -> int:
     args = parser.parse_args()
     # Deferred import allows the pure tax oracle to be tested without OCR.
     from withholding_reader import extract, pdf_page_count
+    snapshot = None
     if args.all_pages:
         if args.input.suffix.lower() != ".pdf":
             parser.error("--all-pages requires PDF")
-        pages = range(1, pdf_page_count(args.input)+1)
+        # Count and all reads belong to one bounded, captured byte image.
+        # A new file at the same path must not substitute different slips
+        # midway through this independent arithmetic audit.
+        from withholding_reader import PdfBatchSnapshot
+        snapshot = PdfBatchSnapshot(args.input)
+        pages = range(1, pdf_page_count(args.input, pdf_snapshot=snapshot)+1)
     else:
         pages = [args.page]
     results = []
     for page in pages:
-        evidence = extract(args.input, page_number=page)
+        evidence = (extract(args.input, page_number=page, pdf_snapshot=snapshot)
+                    if snapshot is not None else extract(args.input, page_number=page))
         verdict = reconcile(evidence["year"], evidence["fields"])
         results.append(verdict["source_tax"])
         page_id = str(page) if page is not None else "single"

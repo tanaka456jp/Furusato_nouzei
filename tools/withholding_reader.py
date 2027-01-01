@@ -849,18 +849,67 @@ G29_UNPARSED = "UNSUPPORTED_G29_UNPARSED_AMOUNT"
 def _native_g29_credit_veto(words, ink_rows, proposed):
     """A partial or ambiguously owned applied-credit value is not a blank."""
     # A short damaged label or joined non-Latin amount-like token is veto
-    # evidence only. Do not treat longer ordinary identifiers as tax codes.
+    # evidence only. Longer identifiers require separate geometry below.
     codes = [w for w in words if re.fullmatch(r"G29(?:[^A-Za-z].*|[A-Za-z]{1,2})?", w[4])]
-    if not codes:
-        return False
-    if len(codes) != 1 or codes[0][4] != "G29":
+    # A longer ASCII suffix can be an ordinary identifier outside the form
+    # cell. Recognize it only as local veto evidence, never as a tax-code anchor.
+    long_tokens = [w for w in words if w not in codes and re.match(r"G29[A-Za-z]", w[4])]
+    if codes and (len(codes) != 1 or codes[0][4] != "G29"):
         return True
+    if not codes and not long_tokens:
+        return False
     anchors = _native_code_anchors(words, fused_g26_boundary=True,
                                    strict_native_g46=True, strict_native_g47=True,
                                    native_g47_ink_rows=ink_rows, strict_native_g20=True)
     # Other exact form labels fence their own amounts, even if a generic
     # lookup did not recognize an N/E/L code as a numeric field.
     anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
+    def same_row(a, b):
+        return abs(a[1]+a[3]-b[1]-b[3]) <= 18
+
+    remarks = [w for w in words if re.fullmatch(
+        r"(?:摘要(?:欄)?|\(摘要(?:欄)?\)):?",
+        unicodedata.normalize("NFKC", w[4]))]
+    if codes:
+        exact = codes[0]
+        for token in long_tokens:
+            # A declared remarks column outside the established amount lane
+            # is a separate observation, even when on the same physical row.
+            # Do not let a caption inside that lane erase a damaged G29 cell.
+            if any(exact[2]+_NATIVE_VALUE_SPAN < label[0] < token[0]
+                   and same_row(exact, label) for label in remarks):
+                continue
+            # Allow either order around the existing G29 amount cell; do not
+            # steal a separate exact form field or a distant remarks identifier.
+            left, right = sorted((exact, token), key=lambda w: w[0])
+            if (same_row(exact, token)
+                    and right[0]-left[2] <= 2*_NATIVE_VALUE_SPAN
+                    and not any(left[0] < anchor[0] < right[0] and same_row(exact, anchor)
+                                for anchor in anchors)):
+                return True
+    else:
+        # Without an exact label, require an observed code column (two other
+        # exact G labels on different rows, one nearby) and a numeric token
+        # inside this damaged label's own bounded amount lane. No global
+        # G29-prefix search across free text or invented zero is permitted.
+        for token in long_tokens:
+            # A nearby preceding, nonoverlapping explicit remarks caption on
+            # this row owns its own identifier; a distinct form label between
+            # them prevents that exception. The geometry alone is review evidence.
+            if any(0 <= token[0]-label[2] <= _NATIVE_VALUE_SPAN and same_row(token, label)
+                   and not any(label[0] < anchor[0] < token[0] and same_row(token, anchor)
+                               for anchor in anchors) for label in remarks):
+                continue
+            peers = [anchor for anchor in anchors if re.fullmatch(r"G[0-9]{2}", anchor[4])
+                     and abs(anchor[0]-token[0]) <= 9 and not same_row(anchor, token)]
+            centers = [anchor[1]+anchor[3] for anchor in peers]
+            if (len(centers) >= 2 and max(centers)-min(centers) > 18
+                    and any(abs(anchor[1]+anchor[3]-token[1]-token[3]) <= 2*_NATIVE_VALUE_SPAN
+                            for anchor in peers)
+                    and any(number(w[4]) is not None and _in_code_value_region(token, w, anchors)
+                            for w in words)):
+                return True
+        return False
     entries = sorted((w for w in words if _in_code_value_region(codes[0], w, anchors)),
                      key=lambda w: w[0])
     if not entries or (len(entries) == 1 and entries[0][4] == "円"):

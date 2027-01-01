@@ -83,6 +83,20 @@ class ReleaseAutomationTest(unittest.TestCase):
             steps=[{"number": 2*i+1, "name": name, "status": "completed", "conclusion": "success"}
                    for i, name in enumerate(EXCEL_RELEASE_STEPS)])
         self.assertEqual(len(validate_github(run, jobs, HEAD, RUN_ID)), 5)
+        # Physical step numbering must demonstrate the exact approved sequence.
+        # Response ordering and omitted optional step numbers are not evidence of failure.
+        reordered = copy.deepcopy(jobs)
+        gate = next(x for x in reordered if x["name"] == "excel")
+        gate["steps"].reverse()
+        self.assertEqual(len(validate_github(run, reordered, HEAD, RUN_ID)), 5)
+        for i in range(len(EXCEL_RELEASE_STEPS)):
+            for j in range(i+1, len(EXCEL_RELEASE_STEPS)):
+                with self.subTest(out_of_order=(EXCEL_RELEASE_STEPS[i], EXCEL_RELEASE_STEPS[j])):
+                    changed = copy.deepcopy(jobs)
+                    steps = next(x for x in changed if x["name"] == "excel")["steps"]
+                    steps[i]["number"], steps[j]["number"] = steps[j]["number"], steps[i]["number"]
+                    with self.assertRaisesRegex(ValueError, "MANDATORY_STEP_ORDER_INVALID"):
+                        validate_github(run, changed, HEAD, RUN_ID)
         with self.assertRaisesRegex(ValueError, "MANUAL_DISPATCH"):
             validate_github({**run, "event": "pull_request"}, jobs, HEAD, RUN_ID)
         with self.assertRaisesRegex(ValueError, "MANUAL_OPERATOR_IDENTITY"):

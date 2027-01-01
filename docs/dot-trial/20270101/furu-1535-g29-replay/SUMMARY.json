@@ -1,0 +1,23 @@
+[
+  {
+    "lane": "dedicated",
+    "physical_slips": 13,
+    "unchanged_import": 13,
+    "unchanged_people": 9,
+    "former_false_replay_hold": 8
+  },
+  {
+    "lane": "formal",
+    "physical_slips": 13,
+    "unchanged_import": 13,
+    "unchanged_people": 9,
+    "former_false_replay_hold": 8
+  },
+  {
+    "lane": "pr9",
+    "physical_slips": 13,
+    "unchanged_import": 13,
+    "unchanged_people": 9,
+    "former_false_replay_hold": 8
+  }
+]

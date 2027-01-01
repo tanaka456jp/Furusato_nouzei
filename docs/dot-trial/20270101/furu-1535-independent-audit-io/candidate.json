@@ -1,0 +1,22 @@
+{
+  "remove_after_count:2:0": "EXACT_ORIGINAL",
+  "remove_after_count:2:1": "EXACT_ORIGINAL",
+  "remove_after_count:3:0": "EXACT_ORIGINAL",
+  "remove_after_count:3:1": "EXACT_ORIGINAL",
+  "replace_after_count:2:0": "EXACT_ORIGINAL",
+  "replace_after_count:2:1": "EXACT_ORIGINAL",
+  "replace_after_count:3:0": "EXACT_ORIGINAL",
+  "replace_after_count:3:1": "EXACT_ORIGINAL",
+  "replace_after_first:2:0": "EXACT_ORIGINAL",
+  "replace_after_first:2:1": "EXACT_ORIGINAL",
+  "replace_after_first:3:0": "EXACT_ORIGINAL",
+  "replace_after_first:3:1": "EXACT_ORIGINAL",
+  "rewrite_after_first:2:0": "EXACT_ORIGINAL",
+  "rewrite_after_first:2:1": "EXACT_ORIGINAL",
+  "rewrite_after_first:3:0": "EXACT_ORIGINAL",
+  "rewrite_after_first:3:1": "EXACT_ORIGINAL",
+  "stable:2:0": "EXACT_ORIGINAL",
+  "stable:2:1": "EXACT_ORIGINAL",
+  "stable:3:0": "EXACT_ORIGINAL",
+  "stable:3:1": "EXACT_ORIGINAL"
+}

@@ -1,0 +1,250 @@
+test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) ... 
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 0)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 1000, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 0, 0)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 0)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 1000, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 0, 0)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 0)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 1000, 1000)) ... FAIL
+  test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 0, 0)) ... FAIL
+test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) ... 
+  test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) (values=(0, 0)) ... ERROR
+  test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) (values=(0, 1000)) ... ERROR
+test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) ... 
+  test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(0, 0)) ... FAIL
+  test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(0, 1000)) ... FAIL
+  test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(1000, 0)) ... FAIL
+  test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(1000, 1000)) ... FAIL
+
+======================================================================
+ERROR: test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) (values=(0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 101, in test_source_removed_after_count
+    self.run_audit(values,(0,0),"remove_after_count")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 66, in run_audit
+    result=audit.main()
+           ^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/audit_withholding_reconciliation.py", line 107, in main
+    evidence = extract(args.input, page_number=page)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 59, in extract
+    row=extract0(path,**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/withholding_reader.py", line 1755, in extract
+    elif path.stat().st_size>25*1024*1024:
+         ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmplebrl_f2/source.pdf'
+
+======================================================================
+ERROR: test_source_removed_after_count (test_audit_withholding_snapshot.AuditSnapshot.test_source_removed_after_count) (values=(0, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 101, in test_source_removed_after_count
+    self.run_audit(values,(0,0),"remove_after_count")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 66, in run_audit
+    result=audit.main()
+           ^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/audit_withholding_reconciliation.py", line 107, in main
+    evidence = extract(args.input, page_number=page)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 59, in extract
+    row=extract0(path,**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/withholding_reader.py", line 1755, in extract
+    elif path.stat().st_size>25*1024*1024:
+         ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmplebrl_f2/source.pdf'
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 1000, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_count', original=(0, 0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 1000, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='replace_after_first', original=(0, 0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 1000, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_no_false_match_or_false_mismatch_when_replaced (test_audit_withholding_snapshot.AuditSnapshot.test_no_false_match_or_false_mismatch_when_replaced) (mode='rewrite_after_first', original=(0, 0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 97, in test_no_false_match_or_false_mismatch_when_replaced
+    self.run_audit(original,replacement,mode)
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(0, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 90, in test_stable_and_single_entry
+    self.run_audit(values,(0,0),"stable")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(0, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 90, in test_stable_and_single_entry
+    self.run_audit(values,(0,0),"stable")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(1000, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 90, in test_stable_and_single_entry
+    self.run_audit(values,(0,0),"stable")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_stable_and_single_entry (test_audit_withholding_snapshot.AuditSnapshot.test_stable_and_single_entry) (values=(1000, 1000))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 90, in test_stable_and_single_entry
+    self.run_audit(values,(0,0),"stable")
+  File "/workspace/scratch/695f3308cb86/furu-01-1535-root/dedicated/base/tools/test_audit_withholding_snapshot.py", line 70, in run_audit
+    self.assertIsNotNone(snapshots[0])
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.509s
+
+FAILED (failures=16, errors=2)
