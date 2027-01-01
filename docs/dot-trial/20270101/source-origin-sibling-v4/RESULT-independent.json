@@ -1,0 +1,12 @@
+{
+  "actual_xlsx": 293,
+  "bulk_invariant": 293,
+  "single_cases": 1172,
+  "other_SRC2_invariant": 300,
+  "physical_blank_erasure": 48,
+  "only_plain_invalid_sibling_restored": 60,
+  "actual_formula_vs_text": 54,
+  "v3_formula_regression_removed": 36,
+  "unused_tail_formula_residual": 8,
+  "legacy_route_unchanged": 776
+}

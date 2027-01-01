@@ -1,0 +1,19 @@
+{
+  "withholding_reader.py": "f4ec3b3ffc4238596fb2835f9084547d21393811",
+  "two_up_withholding.py": "d770d316d73193adb96b8aaf9156ade6d2a0d2cd",
+  "municipality_hint.py": "dc48e995e0c22e8407e07b02dd42e354f8c7e1e3",
+  "municipality_names.py": "f4f6a21e5d9d3f631f96714b0f0e3d4f4e666e61",
+  "recipient_name.py": "7c87f6aba1f48e5407b507705350c078003e367e",
+  "bulk_salary_only.py": "065e61d6bd478b33c7cb3c2d2f17c8ad2652745c",
+  "batch_manual_edit.py": "b108fc611aad6d2b4f7ea1bc7106163125df4fc4",
+  "batch_mortgage_one_stop.py": "31cdca4e34894ac5a049a863ec037018553f7805",
+  "batch_source_deductions.py": "0f471bbe1844df2af74a85b7536f816f7f7135cd",
+  "audit_mortgage_filing.py": "26474b7c359c6c1a424c13edc5f20f637b206bc4",
+  "audit_withholding_reconciliation.py": "a0ed345a01e7b7a9808244cfb8e6b1093356296a",
+  "audit_insurance_deductions.py": "94476824c3541f1488af18a1438e86ed0d90a785",
+  "audit_salary_donation_limit.py": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135",
+  "audit_salary_filing.py": "5141159d46f88390a306d14d7babd10087c4b2b5",
+  "automatic_slip_reference.py": "56f11ae06f94f57f172ffdc7f9c81f38883d9087",
+  "test_batch_manual_edit.py": "68c63dedb43954c1b399d4fa55688b80cff0fd4e",
+  "research_insurance_deductions.py": "8038cb201551086e06cfde7e9d897d16b1e32972"
+}

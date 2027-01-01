@@ -1,0 +1,5860 @@
+{
+  "cases": 584,
+  "old_false_stops_restored": 72,
+  "v3_formula_false_admits_to_hold": 12,
+  "old_pass_retained": 139,
+  "both_blocked": 373,
+  "full_batch_decisions_unchanged": true,
+  "groups": {
+    "global_structure": 96,
+    "legacy": 12,
+    "marker_damage": 32,
+    "mixed_names": 336,
+    "other_local_residual": 12,
+    "tail_damage": 16,
+    "target_binding": 44,
+    "valid_name_edits": 36
+  },
+  "records": [
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:1-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:3-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other2",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other2",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:1-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:4-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other3",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherFalse",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherFalse",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherTrue",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:1-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:5-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other4",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other4",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:2-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:2-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other1",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other1",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:2-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:4-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other3",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherFalse",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherFalse",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherTrue",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:2-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:5-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other4",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other4",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:3-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:2-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other1",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other1",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:3-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:3-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other2",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other2",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherFalse",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetFalse-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherFalse",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling4-targetTrue-otherTrue",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:3-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:5-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other4",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other4",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling1-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:4-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:2-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other1",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other1",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling2-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:4-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:3-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other2",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other2",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "blank-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "digit-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "formula-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "forbidden-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "overlong-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "hyphen-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherFalse",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetFalse-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherFalse",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "mixed_names",
+      "case": "newline-sibling3-targetTrue-otherTrue",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "氏名未判読",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "架空 修正",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "valid_name_edits",
+      "case": "ALPHA",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:4-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "epage:-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "page:4-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "pformula:True-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "eformula:True-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "x:-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "global_structure",
+      "case": "xformula:True-other3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "other_local_residual",
+      "case": "other3",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:INVALID",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "xformula:True",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "gformula:True",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "ffmula:True",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:MUTATED",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "format:PDF_TEXT",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "epage:",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "pformula:True",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "eformula:True",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|0",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|01",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|101",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|5",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|3",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "INVALID",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "formula",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "erased",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "x",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "xformula",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "epage",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "page",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_intact",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_warning_erased",
+      "target": 1,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "empty_snapshot",
+      "target": 1,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:INVALID",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "xformula:True",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "gformula:True",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "ffmula:True",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:MUTATED",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "format:PDF_TEXT",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "epage:",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "pformula:True",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "eformula:True",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|0",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|01",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|101",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|5",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|3",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "INVALID",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "formula",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "erased",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "x",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "xformula",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "epage",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "page",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_intact",
+      "target": 2,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_warning_erased",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "empty_snapshot",
+      "target": 2,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:INVALID",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "xformula:True",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "gformula:True",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "ffmula:True",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:MUTATED",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "format:PDF_TEXT",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "epage:",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "pformula:True",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "eformula:True",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|0",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|01",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|101",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|5",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|3",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "INVALID",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "formula",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "erased",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "x",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "xformula",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "epage",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "page",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_intact",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_warning_erased",
+      "target": 3,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "empty_snapshot",
+      "target": 3,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "x:INVALID",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "xformula:True",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "gformula:True",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "ffmula:True",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "warning:MUTATED",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "format:PDF_TEXT",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "epage:",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "pformula:True",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "target_binding",
+      "case": "eformula:True",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|0",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|01",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|101",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|5",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "SRC2_BATCH|3",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "INVALID",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "formula",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "marker_damage",
+      "case": "erased",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "x",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "xformula",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "epage",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "tail_damage",
+      "case": "page",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_intact",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": true,
+      "full_after": true
+    },
+    {
+      "group": "legacy",
+      "case": "SRC1_warning_erased",
+      "target": 4,
+      "old": false,
+      "v3": false,
+      "new": false,
+      "full_before": false,
+      "full_after": false
+    },
+    {
+      "group": "legacy",
+      "case": "empty_snapshot",
+      "target": 4,
+      "old": true,
+      "v3": true,
+      "new": true,
+      "full_before": false,
+      "full_after": false
+    }
+  ]
+}
