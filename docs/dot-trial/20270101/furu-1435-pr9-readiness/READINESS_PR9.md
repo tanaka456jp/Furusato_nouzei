@@ -1,0 +1,5 @@
+# PR9 minimal release evidence fix — limited independent review
+
+Actual PR9 baseline 98d86fc41bbc166772d563cff1b2522fcacc5903; tools/release_readiness.py a1a495a607fafcfece65066b18bd301ac1862d12. Dedicated existing donor 2d10ed2617283ad3f66911ef90a5b1ea9c5ba407. Candidate 6e27ddf87c0aee8953ce9e59c4d7ee3d5678e332; test 08f028ee500be46c2785e7999c7730d77bfa2c21.
+Only job/step identity and completion checks ported. PR9 owner/triggering actor exact login, workflow_dispatch, repository/ref/head/run/attempt, five jobs, PC1 label and mandatory steps remain; no change to workflow, human consent, or execution.
+Independent root actual Python function fixture 50 previously accepted malformed job/step conditions now refused (duplicate IDs, missing IDs, zero IDs, noncompleted statuses, boolean attempt, duplicate/missing step number and duplicate failed/skipped/running mandatory step). One valid fixture and five existing wrong-event/head/conclusion/actor/PR-head controls unchanged. Repro independent_gate.py. No live metadata mutation/actions, Windows or product release acceptance. Real PR/event 53090844392 remains HOLD.
