@@ -70,6 +70,7 @@ class PhysicalScopeFixture:
             "candidate_verified": True, "display_modes": ["1920x1080@125"],
             "unverified_display_modes": list(MODES), "head_sha": HEAD,
             "workbook_sha256": BOOK, "archive_sha256": digest_file(self.candidate / RELEASE_ZIP),
+            "candidate_receipt_sha256": digest_file(self.candidate / "candidate.json"),
         }
 
     def manifest(self, *, folders=None, overrides=None):

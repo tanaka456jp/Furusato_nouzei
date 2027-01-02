@@ -467,6 +467,7 @@ class ReleaseAutomationTest(unittest.TestCase):
                         "display_modes": ["1920x1080@125"],
                         "unverified_display_modes": ["1920x1080@100", "1366x768@150"],
                         "head_sha": HEAD, "workbook_sha256": BOOK,
+                        "candidate_receipt_sha256": actual["ci_exact_commit"],
                         "archive_sha256": actual["distribution_integrity_and_sha256"]}
             with patch("publish_excel_release.inspect_display_matrix",
                        return_value=accepted) as verify:

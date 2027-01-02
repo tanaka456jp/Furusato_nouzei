@@ -1723,6 +1723,8 @@ def load_tests(loader, tests, pattern):
         tests.addTests(loader.loadTestsFromTestCase(NativeLifeG30LabelConflict))
         from test_native_life_g31_g34_labels import NativeLifeG31G34Labels
         tests.addTests(loader.loadTestsFromTestCase(NativeLifeG31G34Labels))
+        from test_native_basic_reimport import NativeBasicReimport
+        tests.addTests(loader.loadTestsFromTestCase(NativeBasicReimport))
         tests.addTests(loader.loadTestsFromTestCase(NativeSpouseIncomeIntegrity))
         tests.addTests(loader.loadTestsFromTestCase(NativeMedicalPremiumIntegrity))
         from test_native_quake_amount_integrity import NativeQuakeAmountIntegrity

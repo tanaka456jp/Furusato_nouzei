@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from collect_reader_notices import NOTICE_NAME, notice_matches_source
 from record_ci_acceptance import digest_file
 from release_readiness import (
     BRANCH, RELEASE_ARTIFACT, RELEASE_PR, RELEASE_ZIP, RELEASE_JOBS, REPOSITORY, VERSION,
-    REQUIRED, SCHEMA, evaluate, read_evidence, require,
+    REQUIRED, SCHEMA, evaluate, parse_evidence_json, read_evidence, require,
     validate_candidate_report, validate_github, valid_sha,
 )
 from verify_excel_release_candidate import verify_distribution
@@ -34,6 +35,35 @@ class PublisherApproval:
 
 def local_interactive():
     return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+MAX_CI_RECEIPT_BYTES = 2_000_000  # Existing release evidence limit.
+
+
+def capture_ci_candidate_receipt(path):
+    """Capture the bounded candidate receipt from one selected regular file."""
+    path = Path(path)
+    def state(info):
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                info.st_mtime_ns, info.st_ctime_ns)
+    try:
+        selected = path.lstat()
+        require(stat.S_ISREG(selected.st_mode) and
+                0 < selected.st_size <= MAX_CI_RECEIPT_BYTES,
+                "RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED")
+        flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0) |
+                 getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(os.open(path, flags), "rb") as handle:
+            require(state(os.fstat(handle.fileno())) == state(selected),
+                    "CI_CANDIDATE_RECEIPT_CHANGED")
+            raw = handle.read(MAX_CI_RECEIPT_BYTES + 1)
+            require(len(raw) == selected.st_size and
+                    state(os.fstat(handle.fileno())) == state(selected) and
+                    state(path.lstat()) == state(selected),
+                    "CI_CANDIDATE_RECEIPT_CHANGED")
+        return raw
+    except OSError:
+        raise ValueError("RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED") from None
 
 
 def apply_private_display_and_scope(report, folder_100, folder_150, manifest, candidate_folder):
@@ -70,7 +100,12 @@ def apply_private_display_and_scope(report, folder_100, folder_150, manifest, ca
             for folder, mode in ((folder_100, "1920x1080@100"), (folder_150, "1366x768@150"))),
         "PRIVATE_V6_MANIFEST_HASH_NOT_BOUND_TO_ACTUAL_EVIDENCE")
     candidate_folder = Path(candidate_folder)
-    receipt_sha = digest_file(candidate_folder / "candidate.json")
+    # The receipt hash was established from the bytes actually parsed and
+    # verified during acquisition, not from a substituted file after review.
+    receipt_sha = report.get("candidate_receipt_sha256")
+    require(valid_sha(receipt_sha) and
+            hashlib.sha256(capture_ci_candidate_receipt(candidate_folder / "candidate.json")).hexdigest()
+            == receipt_sha, "PRIVATE_V6_MANIFEST_HASH_NOT_BOUND_TO_ACTUAL_EVIDENCE")
     expected_hashes = {
         "ci_exact_commit": receipt_sha,
         "screen_1920x1080_100pct": hashes["1920x1080@100"],
@@ -172,7 +207,10 @@ def pull_verified_candidate(run_id, head, out):
     gh("run", "download", run_id, "--repo", REPOSITORY, "--name", name, "--dir", out)
     require({p.name for p in out.iterdir()} == {RELEASE_ZIP, NOTICE_NAME, "candidate.json"},
             "GITHUB_RELEASE_ARTIFACT_UNEXPECTED_FILES")
-    report = validate_candidate_report(read_evidence(out / "candidate.json"), head, run_id, attempt)
+    raw_receipt = capture_ci_candidate_receipt(out / "candidate.json")
+    receipt_sha = hashlib.sha256(raw_receipt).hexdigest()
+    evidence = parse_evidence_json(raw_receipt.decode("utf-8-sig"))
+    report = validate_candidate_report(evidence, head, run_id, attempt)
     payload = verify_distribution(out / RELEASE_ZIP, head, VERSION, report["workbook_sha256"],
                                   report["reader_sha256"], report["signing_state"],
                                   report["signing_evidence"])
@@ -186,7 +224,10 @@ def pull_verified_candidate(run_id, head, out):
     notice = out / NOTICE_NAME
     require(notice_matches_source(notice, head, report.get("third_party_notices_sha256")),
             "GITHUB_CANDIDATE_THIRD_PARTY_NOTICES_MISMATCH")
+    require(hashlib.sha256(capture_ci_candidate_receipt(out / "candidate.json")).hexdigest()
+            == receipt_sha, "CI_CANDIDATE_RECEIPT_CHANGED")
     report.update(release_decision="HOLD", candidate_verified=True, required_jobs=success,
+                  candidate_receipt_sha256=receipt_sha,
                   github_run_url=f"https://github.com/{REPOSITORY}/actions/runs/{run_id}",
                   github_artifact_id=matches[0]["id"])
     (out / SUMS).write_text(
