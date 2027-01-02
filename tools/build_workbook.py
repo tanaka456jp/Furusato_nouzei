@@ -657,10 +657,19 @@ def build(source, output, *, integration_review=False):
     batch["C4"] = "読取人数"
     batch["D4"] = '=COUNT(B6:B105)'
     batch["E4"] = "参考額あり"
-    batch["F4"] = '=COUNTIF(J6:J105,"参考額（仮）")'
-    batch["G4"] = "HOLD（橙色・J/K確認）"
+    # Count only numbered people and exact canonical states. Unexpected
+    # or missing states must not be hidden by a misleading complete count.
+    def batch_status_count(status):
+        return (f'=SUMPRODUCT(--ISNUMBER($B$6:$B$105),'
+                f'--IFERROR(EXACT($J$6:$J$105,"{status}"),FALSE))')
+    batch["F4"] = batch_status_count("参考額（仮）")
+    batch["G4"] = ('=IF(IFERROR(OR(D4<>F4+H4,'
+                   'COUNTA($B$6:$B$105)<>D4,'
+                   'SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),'
+                   '--IFERROR((($A$6:$A$105<>"")+($J$6:$J$105<>""))>0,TRUE))>0),'
+                   'TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）")')
     batch["G4"].alignment = Alignment(wrap_text=True, vertical="center")
-    batch["H4"] = '=COUNTIF(J6:J105,"HOLD／要確認")'
+    batch["H4"] = batch_status_count("HOLD／要確認")
     batch["K4"] = "全員分PDF出力"
     batch["K4"].alignment = Alignment(horizontal="center", vertical="center")
     for cell in ("D4", "F4", "H4"):

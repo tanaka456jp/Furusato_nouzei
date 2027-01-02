@@ -12,7 +12,7 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 
 NS={"s":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 HOLD="HOLD／要確認"
-LEGEND="HOLD（橙色・J/K確認）"
+LEGEND='=IF(IFERROR(OR(D4<>F4+H4,COUNTA($B$6:$B$105)<>D4,SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),--IFERROR((($A$6:$A$105<>"")+($J$6:$J$105<>""))>0,TRUE))>0),TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）")'
 RULE='IFERROR(EXACT($J6,"HOLD／要確認"),FALSE)'
 
 def build_slice(source, path):
@@ -93,9 +93,9 @@ class HoldVisibility(unittest.TestCase):
             self.assertTrue(s.cell(row,11).protection.locked)
             self.assertEqual(s[f"W{row}"].value,f'=IF(ISNUMBER(V{row}),MAX(0,V{row}-2000),"")')
         self.assertTrue(s.protection.sheet)
-        self.assertEqual(s["H4"].value,'=COUNTIF(J6:J105,"HOLD／要確認")')
+        self.assertEqual(s["H4"].value,'=SUMPRODUCT(--ISNUMBER($B$6:$B$105),--IFERROR(EXACT($J$6:$J$105,"HOLD／要確認"),FALSE))')
         self.assertEqual(s["D4"].value,'=COUNT(B6:B105)')
-        self.assertEqual(s["F4"].value,'=COUNTIF(J6:J105,"参考額（仮）")')
+        self.assertEqual(s["F4"].value,'=SUMPRODUCT(--ISNUMBER($B$6:$B$105),--IFERROR(EXACT($J$6:$J$105,"参考額（仮）"),FALSE))')
         self.assertIn(s.auto_filter.ref,("A5:W105","A5:X105"))
         self.assertTrue(s.column_dimensions["L"].hidden)
         self.assertTrue(s.column_dimensions["S"].hidden)
