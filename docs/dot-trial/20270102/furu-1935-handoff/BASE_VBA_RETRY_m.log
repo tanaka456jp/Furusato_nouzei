@@ -1,0 +1,7 @@
+test_special_relative_vba_bridge_contract (test_withholding_reader.WithholdingTest.test_special_relative_vba_bridge_contract) ... ok
+test_vba_skips_warning_metadata_for_numeric_import (test_withholding_reader.WithholdingTest.test_vba_skips_warning_metadata_for_numeric_import) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+OK

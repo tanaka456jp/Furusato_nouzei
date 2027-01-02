@@ -1,0 +1,5585 @@
+{
+  "dedicated": {
+    "physical_multipage": 112,
+    "physical_single": 112,
+    "old_false_provisional": 56,
+    "new_HOLD": 56,
+    "import_and_two_tsv_HOLD": 168,
+    "single_old_auto_to_HOLD": 56,
+    "normal_byte_exact": 56,
+    "changed": {
+      "2025-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      }
+    },
+    "unchanged": {
+      "2025-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      }
+    }
+  },
+  "formal": {
+    "physical_multipage": 112,
+    "physical_single": 112,
+    "old_false_provisional": 56,
+    "new_HOLD": 56,
+    "import_and_two_tsv_HOLD": 168,
+    "single_old_auto_to_HOLD": 56,
+    "normal_byte_exact": 56,
+    "changed": {
+      "2025-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      }
+    },
+    "unchanged": {
+      "2025-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      }
+    }
+  },
+  "pr9": {
+    "physical_multipage": 112,
+    "physical_single": 112,
+    "old_false_provisional": 56,
+    "new_HOLD": 56,
+    "import_and_two_tsv_HOLD": 168,
+    "single_old_auto_to_HOLD": 56,
+    "normal_byte_exact": 56,
+    "changed": {
+      "2025-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2025-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G31-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G31_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G32-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G32_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G33-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G33_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_zero": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-positive_vs_missing": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-different_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-zero_vs_positive": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-invalid": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-negative": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      },
+      "2026-G34-ambiguous": {
+        "old": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "new": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "new_replay": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "warning": "UNSUPPORTED_G34_UNPARSED_AMOUNT"
+      }
+    },
+    "unchanged": {
+      "2025-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2025-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G31-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G32-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G33-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-baseline": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-missing_zero": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-valid_positive_full": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-blank": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-remark": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      },
+      "2026-G34-similar_unrelated": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "single": "AUTO_REFERENCE"
+      }
+    }
+  }
+}

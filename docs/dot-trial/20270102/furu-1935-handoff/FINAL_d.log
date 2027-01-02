@@ -1,0 +1,10 @@
+test_actual_pdf_and_two_tsv_recalculations (test_native_life_g30_label.NativeLifeG30LabelConflict.test_actual_pdf_and_two_tsv_recalculations) ... ok
+test_actual_pdf_replay_subtype_contradictions (test_native_life_g31_g34_labels.NativeLifeG31G34Labels.test_actual_pdf_replay_subtype_contradictions) ... ok
+test_label_only_pages_and_replay (test_native_label_only_g13.NativeLabelOnlyG13.test_label_only_pages_and_replay) ... ok
+test_single_pdf_native_label_only (test_native_label_only_g13.NativeLabelOnlyG13.test_single_pdf_native_label_only) ... ok
+test_missing_native_applied_credit_is_not_a_zero_scenario (test_native_g29_edit_replay.G29Replay.test_missing_native_applied_credit_is_not_a_zero_scenario) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 65.396s
+
+OK

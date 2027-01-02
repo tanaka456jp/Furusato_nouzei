@@ -1,0 +1,16 @@
+test_actual_pdf_and_two_tsv_recalculations (test_native_life_g30_label.NativeLifeG30LabelConflict.test_actual_pdf_and_two_tsv_recalculations) ... ok
+test_label_only_pages_and_replay (test_native_label_only_g13.NativeLabelOnlyG13.test_label_only_pages_and_replay) ... ok
+test_single_pdf_native_label_only (test_native_label_only_g13.NativeLabelOnlyG13.test_single_pdf_native_label_only) ... ok
+test_missing_native_applied_credit_is_not_a_zero_scenario (test_native_g29_edit_replay.G29Replay.test_missing_native_applied_credit_is_not_a_zero_scenario) ... ok
+test_complete_employer_role_inside_candidate_is_unreadable (test_recipient_name.NameTests.test_complete_employer_role_inside_candidate_is_unreadable) ... ok
+test_e03_anchored_not_dependents_or_employer (test_recipient_name.NameTests.test_e03_anchored_not_dependents_or_employer) ... ok
+test_formula_and_address_injection_rejected (test_recipient_name.NameTests.test_formula_and_address_injection_rejected) ... ok
+test_hex_carries_no_plain_name (test_recipient_name.NameTests.test_hex_carries_no_plain_name) ... ok
+test_native_word_geometry_veto_keeps_separate_legitimate_runs (test_recipient_name.NameTests.test_native_word_geometry_veto_keeps_separate_legitimate_runs) ... ok
+test_split_surname_and_given_name_native_text_gap (test_recipient_name.NameTests.test_split_surname_and_given_name_native_text_gap) ... ok
+test_vba_updater_decimal_long_suffix_round_trip (test_recipient_name.NameTests.test_vba_updater_decimal_long_suffix_round_trip) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 55.169s
+
+OK

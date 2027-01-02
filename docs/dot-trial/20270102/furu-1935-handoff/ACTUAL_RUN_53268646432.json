@@ -1,0 +1,497 @@
+{
+  "at": "2027-01-02T10:42Z",
+  "run": 53268646432,
+  "head": "8f7b94f5f960f327b39306994a1ddaf0cf96780c",
+  "status": "in_progress",
+  "conclusion": null,
+  "attempt": 1,
+  "jobs": [
+    {
+      "id": 164963863610,
+      "name": "windows_compat",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Install workbook test dependency",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Parse 41-case Excel/GAS PowerShell using native Windows PowerShell 5.1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Parse local Excel VBA signer and verify fail-closed safeguards",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Parse local EXE signer and enforce CI signing prohibition",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Parse desktop evidence collector in native Windows PowerShell 5.1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Rebuild workbook and review ZIP on Windows",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "Reject synthetic unsigned VBA in native Windows PowerShell 5.1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 11,
+          "name": "Verify native PowerShell 5.1 and Japanese-path extraction",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Record clear separation from Excel COM acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 23,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 24,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 25,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 164963863834,
+      "name": "document_reader",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Build offline reader executable for end-user PDFs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Assemble Python-free Windows review ZIP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Upload distribution integrity and unsigned/release HOLD evidence",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Upload Python-free Windows review ZIP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Record exact-build offline reader identity and Authenticode state",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Upload standalone local PDF reader",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 17,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 18,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 19,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 164963863925,
+      "name": "static",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Run python -m pip install openpyxl==3.1.5 pymupdf==1.26.4 pypdfium2==5.15.2 Pillow==13.0.0",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Run python tools/audit_pdf_layout.py --self-test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Parse split Excel acceptance and runner bootstrap before physical job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Parse shared-PC Windows PowerShell setup (static syntax)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Parse private local display wrapper (syntax only)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Parse PC1 operator pre-EXE notification gate (syntax only)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "Parse local signed-release verifier (syntax only)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 11,
+          "name": "Parse consent-gated local physical printer verifier (syntax only)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Verify local physical printer operation is blocked under CI",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Attach one-click diagnostic launcher",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Upload XLSX opening diagnostics (not production)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 15,
+          "name": "Upload reproducible review ZIP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 29,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 30,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 31,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 164965036104,
+      "name": "excel",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Download exact-run offline reader for batch correction Excel test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Resolve existing Python and create isolated job environment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Build, install and verify stale-results safety (isolated Excel)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Compile the source project and select a verified VBA signing route",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Independent PC1 source-only full Excel acceptance (HOLD)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 9,
+          "name": "Preserve integrated pre-parity receipt before Excel comparison (REVIEW HOLD only)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 10,
+          "name": "Read back preserved pre-parity receipt (REVIEW HOLD only)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 11,
+          "name": "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 12,
+          "name": "Independent VBAUpdater sandbox project push (HOLD diagnostic)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Checkout exact pinned GAS PR",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Compare independent 41 Excel / GAS synthetic cases (HOLD diagnostic)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 15,
+          "name": "Apex One operator confirmation gate (reader EXE not started)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 16,
+          "name": "Notify PC1 operator and require fresh pre-EXE readiness acknowledgment",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "number": 17,
+          "name": "Complete Excel functional and tax update acceptance",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 18,
+          "name": "Capture isolated desktop Excel window and observed DPI",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 19,
+          "name": "Upload isolated Excel display evidence",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 20,
+          "name": "Verify synthetic Excel PDF layout and render evidence",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 21,
+          "name": "Upload synthetic PDF visual evidence",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 22,
+          "name": "VBAUpdater isolated read-only preflight and diff",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 23,
+          "name": "VBAUpdater staged project-push (mandatory acceptance)",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 24,
+          "name": "Report mandatory VBAUpdater staging failure",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 25,
+          "name": "Compare 41 synthetic cases in actual Excel vs pinned GAS engine",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 26,
+          "name": "Upload verified review XLSM",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 27,
+          "name": "Upload setup diagnostics",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 28,
+          "name": "Clean temporary acceptance data",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 55,
+          "name": "Post Checkout exact pinned GAS PR",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 56,
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "pr9": {
+    "sha": "8f7b94f5f960f327b39306994a1ddaf0cf96780c",
+    "draft": true
+  },
+  "dedicated": "0a8fa52d49e41cabab96a133d9a2f552f07a162a"
+}

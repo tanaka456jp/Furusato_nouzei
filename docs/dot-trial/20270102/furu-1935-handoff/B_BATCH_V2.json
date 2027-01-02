@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "lane": "formal",
+      "case": "overlap_reverse",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "overlap_same_start",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "overlap_one_glyph",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "normal_split",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "normal_latin_tight",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "known_role",
+      "old_hex_present": false,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "formal",
+      "case": "adjacent_ambiguous",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "overlap_reverse",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "overlap_same_start",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "overlap_one_glyph",
+      "old_hex_present": true,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "normal_split",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "normal_latin_tight",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "known_role",
+      "old_hex_present": false,
+      "new_hex_present": false,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    },
+    {
+      "lane": "pr9",
+      "case": "adjacent_ambiguous",
+      "old_hex_present": true,
+      "new_hex_present": true,
+      "two_replays_same": true,
+      "batch_nonname_equal": true,
+      "replay_nonname_equal": true
+    }
+  ],
+  "pairs": 14,
+  "new_blank": 6
+}

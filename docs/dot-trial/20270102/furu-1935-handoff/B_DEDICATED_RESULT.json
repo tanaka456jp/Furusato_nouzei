@@ -1,0 +1,32 @@
+[
+  {
+    "case": "overlap_reverse",
+    "name_present": false,
+    "recipient_review_flag": true
+  },
+  {
+    "case": "overlap_same_start",
+    "name_present": false,
+    "recipient_review_flag": true
+  },
+  {
+    "case": "overlap_one_glyph",
+    "name_present": false,
+    "recipient_review_flag": true
+  },
+  {
+    "case": "normal_split",
+    "name_present": true,
+    "recipient_review_flag": false
+  },
+  {
+    "case": "normal_latin_tight",
+    "name_present": true,
+    "recipient_review_flag": false
+  },
+  {
+    "case": "adjacent_ambiguous",
+    "name_present": true,
+    "recipient_review_flag": false
+  }
+]

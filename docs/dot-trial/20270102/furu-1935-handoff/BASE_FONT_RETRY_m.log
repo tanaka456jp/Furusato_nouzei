@@ -1,0 +1,6 @@
+test_nonembedded_cjk_loss_cannot_become_ready (test_native_font_profile.NativeFontProfile.test_nonembedded_cjk_loss_cannot_become_ready) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 146.748s
+
+OK
