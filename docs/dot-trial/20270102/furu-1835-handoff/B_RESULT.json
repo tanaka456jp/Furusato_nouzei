@@ -1,0 +1,588 @@
+{
+  "summary": {
+    "paired_pdfs": 72,
+    "new_known_role_hold": 30,
+    "actual_fused_word_known_role_held": 12,
+    "normal_preserved": 18,
+    "prior_hold_preserved": 18,
+    "generic_fused_residual_unchanged": 6
+  },
+  "cases": [
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 7,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 10,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "formal",
+      "size": 12,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 7,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 10,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 3,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "suffix",
+      "gap": 12,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "prefix",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": true
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "split_role",
+      "gap": 0,
+      "result": "new_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "normal",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "partial1",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "partial2",
+      "gap": 0,
+      "result": "normal_preserved",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "invalid",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "missing_heading",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "missing_mark",
+      "gap": 0,
+      "result": "prior_hold",
+      "fused_known_role": false
+    },
+    {
+      "lane": "pr9",
+      "size": 12,
+      "kind": "ordinary_fused_names",
+      "gap": 0,
+      "result": "residual_ambiguous",
+      "fused_known_role": true
+    }
+  ]
+}

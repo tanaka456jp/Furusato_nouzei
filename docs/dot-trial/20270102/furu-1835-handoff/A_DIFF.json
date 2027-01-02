@@ -1,0 +1,17 @@
+{
+  "dedicated": {
+    "unchanged": 14,
+    "false_auto_to_hold": 18,
+    "replay_false_to_hold": 54
+  },
+  "formal": {
+    "unchanged": 14,
+    "false_auto_to_hold": 18,
+    "replay_false_to_hold": 54
+  },
+  "pr9": {
+    "unchanged": 14,
+    "false_auto_to_hold": 18,
+    "replay_false_to_hold": 54
+  }
+}
