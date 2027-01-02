@@ -764,13 +764,17 @@ def build(source, output, *, integration_review=False):
     editor["A1"].fill = PatternFill("solid", fgColor="163A56")
     editor.row_dimensions[1].height = 29
     editor["A2"] = "原票番号（B列）で対象者を照合。並べ替えた場合は再計算前に一覧・修正表の両方を原票番号の昇順（1から）に戻してください。行番号・氏名だけで判断しないでください。氏名・原票番号・原票年は左に固定。試算対象年・自治体を確認し、右へスクロールして照合済みの対象者の数字のみ修正してください。原票番号はページ順（左右並びは左→右）です。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
-    editor.merge_cells("A2:AI2")
+    # The full-width AI merge leaves most guidance off the initial viewport
+    # because wrapping follows the entire 35-column merge. Keep the same
+    # instructions within the visible initial input columns, with room for
+    # actual wrapped Japanese lines. No input, source, or calculation change.
+    editor.merge_cells("A2:I2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
-    editor.row_dimensions[2].height = 33
+    editor.row_dimensions[2].height = 68
     editor["A3"] = "HOLD理由は一括計算一覧のJ/K列で確認。原票番号で照合して対象値を修正。両表の原票番号順を確認後、C4「修正値で全員再計算」。修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件はHOLDのまま。対象者の行を選択して個別試算できます。住宅控除初年度は可能額を入力し確定申告欄を確認してください。"
-    editor.merge_cells("A3:AI3")
+    editor.merge_cells("A3:I3")
     editor["A3"].alignment = Alignment(wrap_text=True, vertical="center")
-    editor.row_dimensions[3].height = 31
+    editor.row_dimensions[3].height = 56
     editor["A4"] = "一覧へ戻る"
     editor["A4"].hyperlink = Hyperlink(ref="A4", location="'一括計算一覧'!A1")
     editor["A4"].style = "Hyperlink"
