@@ -1,0 +1,32 @@
+{
+  "scheduled_for": "2026-12-19T07:54:27Z",
+  "outcome": "COMPLETED",
+  "actual_work_started_utc": "2026-12-19T07:53:19.993Z",
+  "prepublish_verified_through_utc": "2026-12-19T07:54:14.814Z",
+  "source_parent": "3d90d4743fdb5a89e4655a6135c2a164dd330d66",
+  "completed_stages": 3,
+  "stages": [
+    "Isolated the exact integration step from neighboring successes on official fixed head",
+    "Implemented read-only receipt identity and scope check that never grants release or runner authority",
+    "Ran eight Linux tests and replayed the real observed failing job in the CLI"
+  ],
+  "linux_regression_passed": 8,
+  "linux_fixed_github_observation_cli_passed": 1,
+  "official_run": {
+    "sha": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+    "id": 50263773882,
+    "attempt": 1,
+    "job": 155029962784,
+    "step": "failure"
+  },
+  "product": "HOLD",
+  "windows_this_slot": "NOT_RUN",
+  "tax_logic_changed": false,
+  "runner_starts": 0,
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "subagents_used": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "early_stop_reason": "The useful read-only receipt boundary and real prior failure replay are complete; configured native path excludes this test branch and re-running would involve a separately approved fixed candidate.",
+  "next": "Use exact candidate success receipt only after an authorized isolated run exists. No synthetic fallback qualifies as Excel or release acceptance."
+}

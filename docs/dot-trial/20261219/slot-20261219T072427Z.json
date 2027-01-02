@@ -1,0 +1,38 @@
+{
+  "scheduled_for": "2026-12-19T07:24:27Z",
+  "outcome": "COMPLETED",
+  "source_parent": "b932471d4d42b33b948d257bd7f54cf101ba28ae",
+  "actual_work_started_utc": "2026-12-19T07:26:06.333Z",
+  "prepublish_verified_through_utc": "2026-12-19T07:28:06.331Z",
+  "completed_stages": 3,
+  "stages": [
+    "Reproduced duplicate or missing case inputs despite unchanged group counts and checked package read consistency",
+    "Added case coverage validation and use of one immutable workbook snapshot for scope/ZIP checks and recorded SHA; kept compare-only semantics",
+    "Verified complete placeholder workbook staging with genuine test-fixture producer and both manifests plus frozen official Run status"
+  ],
+  "baseline_regressions": 3,
+  "linux_regression_passed": 14,
+  "linux_pipeline_passed": 1,
+  "expected_input_group_counts": [
+    30,
+    52,
+    12,
+    24,
+    48
+  ],
+  "official_run": {
+    "id": 50263773882,
+    "head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+    "conclusion": "failure"
+  },
+  "windows": "NOT_RUN",
+  "powershell_runtime": "NOT_RUN",
+  "actual_tax_or_vba": "NOT_RUN",
+  "product": "HOLD",
+  "tax_logic_changed": false,
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "elapsed_metric_note": "Wall clock includes opening the subsequent ADT task; not pure active time.",
+  "early_stop_reason": "Synthetic binder and both generated manifests verified. Native PC1 workflow on the official draft branch cannot be launched from this independent branch, and no approved exact candidate route was verified.",
+  "next": "If approved exact native evidence becomes available use that, not synthetic success; otherwise check new independent readback evidence boundaries only."
+}

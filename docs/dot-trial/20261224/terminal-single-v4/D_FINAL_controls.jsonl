@@ -1,0 +1,10 @@
+{"kind": "eleven", "side": 0, "slots": 11, "rows": [["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000]], "source_unchanged": true, "cli": 0, "prior_output_preserved": false}
+{"kind": "eleven", "side": 1, "slots": 11, "rows": [["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000], ["PROVISIONAL", 34000]], "source_unchanged": true, "cli": 0, "prior_output_preserved": false}
+{"kind": "shifted", "side": 0, "slots": "UNSUPPORTED_MULTIFORM_MARGIN", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "shifted", "side": 1, "slots": "UNSUPPORTED_MULTIFORM_MARGIN", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "nonzero_box", "side": 0, "slots": "UNVERIFIED_TERMINAL_OPPOSITE_HALF", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "nonzero_box", "side": 1, "slots": "UNVERIFIED_TERMINAL_OPPOSITE_HALF", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "opposite_annot", "side": 0, "slots": "UNVERIFIED_TERMINAL_OPPOSITE_HALF", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "opposite_annot", "side": 1, "slots": "UNVERIFIED_TERMINAL_OPPOSITE_HALF", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "mixed_names", "side": 0, "slots": "UNVERIFIED_TERMINAL_FIELD_LAYOUT", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}
+{"kind": "mixed_names", "side": 1, "slots": "UNVERIFIED_TERMINAL_FIELD_LAYOUT", "rows": [], "source_unchanged": true, "cli": 2, "prior_output_preserved": true}

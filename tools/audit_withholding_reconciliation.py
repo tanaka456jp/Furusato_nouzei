@@ -62,19 +62,19 @@ def reconcile(year, fields: dict) -> dict:
     if type(possible) is not int or possible < 0:
         result["reason"] = "INVALID_HOUSING_CREDIT"
         return result
+    taxable = max(0, salary_income-fields["deductions_reference"]) // 1000 * 1000
+    income_tax = progressive_income_tax(taxable)
     if possible > 0 and "mortgage_credit" not in fields:
-        # Only zero taxable income and source tax zero prove that the
-        # mortgage credit did not reduce ordinary national income tax.
-        if (fields["deductions_reference"] >= salary_income
-                and fields["income_tax_withheld"] == 0):
+        # NTA No.2662: truncate the taxable base to 1,000 yen BEFORE
+        # computing ordinary tax. Final withholding of zero by itself does
+        # not rule out a positive pre-credit tax or an applied credit.
+        if income_tax == 0 and fields["income_tax_withheld"] == 0:
             applied = 0
         else:
             result["reason"] = "HOUSING_APPLIED_CREDIT_MISSING"
             return result
     else:
         applied = fields.get("mortgage_credit", 0)
-    taxable = max(0, salary_income-fields["deductions_reference"]) // 1000 * 1000
-    income_tax = progressive_income_tax(taxable)
     if applied > income_tax or (possible > 0 and applied > possible):
         result["reason"] = "INVALID_HOUSING_CREDIT"
         return result

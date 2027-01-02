@@ -1,0 +1,24 @@
+{
+  "scheduled_for": "2026-12-19T16:24:27Z",
+  "started_utc": "2026-12-19T16:25:22.579Z",
+  "verified_utc": "2026-12-19T16:26:52.004Z",
+  "elapsed_seconds": 89.425,
+  "active_only": "NOT_MEASURED",
+  "source_parent": "447015b44520946f3fccc589f0984ecbda942dcf",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "changes": [
+    "tools/integrated_excel_review.py",
+    "tools/test_integrated_fixture_binding.py"
+  ],
+  "scope": "Synthetic integrated evidence refuses external workbook references in existing package metadata. Test uses mock metadata only, no remote path or outbound traffic. Not external connection detection generally; no normal workbook tax formula, VBA, release, or permission changes.",
+  "linux_fixture_passed": 39,
+  "linux_pipeline_passed": 1,
+  "new_controls": 1,
+  "windows": "NOT_RUN",
+  "excel_recalculation": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Actual approved Excel isolation still needed. Keep fixed SHA and captured staged bytes."
+}

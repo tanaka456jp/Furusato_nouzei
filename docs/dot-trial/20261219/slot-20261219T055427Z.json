@@ -1,0 +1,24 @@
+{
+  "scheduled_for": "2026-12-19T05:54:27Z",
+  "outcome": "COMPLETED",
+  "branch": "dots/furusato-excel-autonomous-20261219",
+  "source_parent": "d3030f5cc04b5556859ff6abadc709dd877527a2",
+  "actual_work_started_utc": "2026-12-19T05:57:50.233Z",
+  "prepublish_verified_through_utc": "2026-12-19T05:59:25.602Z",
+  "completed_stages": 3,
+  "stages": [
+    "Reproduced four previously accepted ambiguous oracle inputs",
+    "Added strict parsing before either bound output is written",
+    "Verified valid mock workbook and dual fixture binding remain HOLD"
+  ],
+  "linux_regression_passed": 6,
+  "negative_cases_reproduced": 4,
+  "early_stop_reason": "Bounded independent validation finished; native or product work remains gated, without extending or padding this slot.",
+  "next": "Excel/Windows still requires fixed candidate and approved route; real workbook not used.",
+  "execution_authority": "NONE",
+  "runner_authority": "NONE",
+  "windows": "NOT_RUN",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0
+}

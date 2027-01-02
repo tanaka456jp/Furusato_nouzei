@@ -1,0 +1,20 @@
+{
+  "scheduledAt": "2026-12-20T02:54:27Z",
+  "startedAt": "2026-12-20T02:53:04.104Z",
+  "finishedVerificationAt": "2026-12-20T02:54:19.350Z",
+  "elapsedSeconds": 75,
+  "activeSeconds": null,
+  "reason": "固定候補向け操作案内の実装・再適用まで完了。PR #9・Windows Excel・Readerの許可経路が揃っておらず、目標時間に含む待機を行わない。",
+  "base": "5c86c716c6667ae95f4a8ae576ee9e489054b5d0",
+  "officialPR9": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "fixtureTests": {
+    "pass": 4,
+    "oldFailures": 3
+  },
+  "windowsExcel": "NOT_RUN",
+  "reader": "NOT_RUN",
+  "independentReview": "NOT_RUN",
+  "workflowChange": false,
+  "formalDistribution": "HOLD",
+  "next": "固定候補への反映は別判定。画面全体・1366x768/150%・Windows Excelの実表示を別試験にする。植え込み済み税額式は変更しない。"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "USER_REQUESTED_MANUAL",
+  "request_received_utc": "2026-12-19T10:16:38.727234Z",
+  "source_parent": "dc3e9982bd407120336bf2195dd5b0411fc73564",
+  "automatic_slot": false,
+  "individual_elapsed": "NOT_MEASURED_MULTIPLE_PROJECTS",
+  "prepublish_verified_at_utc": "2026-12-19T10:18:26.595Z",
+  "outcome": "COMPLETED",
+  "linux_regression_passed": 17,
+  "baseline_failure_reproduced": 1,
+  "change": "Normalize numeric fixture identity so numerically equal 45 and 45.0 cannot count as two cases. Keep boolean distinct and reject nonfinite values.",
+  "existing_official_windows_job": "FAILURE",
+  "windows": "NOT_RUN",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "subagents_used": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED"
+}

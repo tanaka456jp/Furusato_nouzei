@@ -1,0 +1,137 @@
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -233,8 +233,12 @@
+         else:
+             specific = {"EDIT_MORTGAGE_POSSIBLE_REQUIRED", "MORTGAGE_OCCUPANCY_CLASS_REVIEW",
+                         "MORTGAGE_LOCAL_TAX_REVIEW", "MORTGAGE_FIRST_YEAR_FILING_REVIEW"}
+-            row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
+-                             else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
++            if (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
++                    and record["year"] == 2026 and target == 2025):
++                row["REASON"] = "EDIT_SOURCE_YEAR_AFTER_TARGET"
++            else:
++                row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
++                                 else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+     row.update(pack_editor_source(record, target))
+     # Preserve the user's independent donation scenario across re-import.
+     trial = record.get("filing_trial_donation")
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -443,6 +443,11 @@
+                 raise ValueError("INVALID_BATCH_STATUS")
+             if status == "HOLD" and row.get("REFERENCE_LIMIT") not in ("", None):
+                 raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
++            if row.get("REASON") == "EDIT_SOURCE_YEAR_AFTER_TARGET" and (
++                    status != "HOLD" or not with_edit or
++                    (row.get("EDIT_SOURCE_YEAR"), row.get("EDIT_TARGET_YEAR"), row.get("YEAR"))
++                    != (2026, 2025, 2025)):
++                raise ValueError("INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC")
+             filing_only = row.get("REASON") == "EDIT_FIRST_YEAR_FILING_ONLY"
+             if filing_only and (status != "PROVISIONAL" or not with_edit or
+                     not with_filing or row.get("REFERENCE_LIMIT") not in ("", None) or
+--- a/vba/TaxLawUpdater.bas
++++ b/vba/TaxLawUpdater.bas
+@@ -747,6 +747,8 @@
+             BatchReasonLabel = "手修正欄による試算／住宅控除の所得税・住民税配分を再計算"
+         Case "EDIT_MORTGAGE_POSSIBLE_REQUIRED"
+             BatchReasonLabel = "手修正試算の住宅控除可能額を入力・確認してください"
++        Case "EDIT_SOURCE_YEAR_AFTER_TARGET"
++            BatchReasonLabel = "原票の年分が計算対象年より後です。「一括入力修正」で原票年・対象年を確認し再計算"
+         Case "EDIT_SOURCE_TAX_MISMATCH"
+             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
+         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+@@ -1147,6 +1149,12 @@
+         End If
+         If status = "HOLD" And Len(CStr(pieces(7))) > 0 Then
+             Err.Raise vbObjectError + 355, , "保留行に限度額が含まれています。"
++        End If
++        If CStr(pieces(9)) = "EDIT_SOURCE_YEAR_AFTER_TARGET" Then
++            If status <> "HOLD" Or Not withEdit Then _
++                Err.Raise vbObjectError + 357, , "修正年分の確認理由が不正です。"
++            If pieces(20) <> "2026" Or pieces(21) <> "2025" Or pieces(1) <> "2025" Then _
++                Err.Raise vbObjectError + 357, , "修正年分の確認理由と入力年が一致しません。"
+         End If
+         If CStr(pieces(9)) = "EDIT_FIRST_YEAR_FILING_ONLY" Then
+             If status <> "PROVISIONAL" Or Not withEdit Or Not withFiling Or _
+--- /dev/null
++++ b/tools/test_edit_year_order_diagnostic.py
+@@ -0,0 +1,79 @@
++"""No customer inputs; exercise the real manual TSV in/out and guarded reason."""
++import csv
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from batch_manual_edit import (INPUT_COLUMNS, evidence_from_edit, evaluated_row,
++                               recalculate_file, reconstruct_total)
++from bulk_salary_only import COLUMNS, REPORT_COLUMNS, write_batch_bridge
++from test_batch_manual_edit import source, data_row
++
++
++CODE = "EDIT_SOURCE_YEAR_AFTER_TARGET"
++
++
++class EditYearDiagnosticTests(unittest.TestCase):
++    def exercise(self, rows):
++        with TemporaryDirectory() as tmp:
++            i, o = (Path(tmp)/s for s in ("in.tsv", "out.tsv"))
++            with i.open("w", encoding="ascii", newline="") as f:
++                w = csv.DictWriter(f, INPUT_COLUMNS, delimiter="\t", lineterminator="\n")
++                w.writeheader()
++                w.writerows(rows)
++            self.assertEqual(recalculate_file(i, o), len(rows))
++            with o.open(encoding="ascii", newline="") as f:
++                return list(csv.DictReader(f, delimiter="\t"))
++
++    def test_real_recalc_uses_reason_only_on_affected_row(self):
++        for housing in (False, True):
++            for pos in range(3):
++                inp = [data_row(i, source(mortgage=housing)) for i in (1, 2, 3)]
++                controls = self.exercise(inp)
++                self.assertTrue(all(r["STATUS"] == "PROVISIONAL" for r in controls))
++                inp[pos]["EDIT_TARGET_YEAR"] = 2025
++                rows = self.exercise(inp)
++                self.assertEqual(rows[pos]["REASON"], CODE)
++                self.assertEqual(rows[pos]["STATUS"], "HOLD")
++                for field in REPORT_COLUMNS + ("FILING_LIMIT", "REFERENCE_LIMIT",
++                                               "FILING_TRIAL_DONATION", "FILING_TRIAL_BURDEN"):
++                    self.assertEqual(rows[pos][field], "")
++                for ix in range(3):
++                    if ix != pos:
++                        self.assertEqual(rows[ix], controls[ix])
++                inp[pos]["EDIT_TARGET_YEAR"] = 2026
++                self.assertEqual(self.exercise(inp), controls)
++
++    def test_generic_problem_not_mislabelled_even_for_reverse_years(self):
++        r = data_row(1, source()); r["EDIT_TARGET_YEAR"] = 2025
++        r["EDIT_WARNINGS"] = "CONFLICT_SOCIAL_INSURANCE"
++        out, = self.exercise([r])
++        self.assertEqual((out["STATUS"], out["REASON"]),
++                         ("HOLD", "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"))
++
++    def test_inconsistent_diagnostic_cannot_be_serialized(self):
++        raw = {k:str(v) for k,v in data_row(1, source()).items()}
++        raw["EDIT_TARGET_YEAR"] = "2025"
++        e, t = evidence_from_edit(raw)
++        row = evaluated_row(1, raw["RECIPIENT_NAME_HEX"], e, t, reconstruct_total(e, t))
++        self.assertEqual(row["REASON"], CODE)
++        invalid = [{**row, "STATUS":"PROVISIONAL"}, {**row, "EDIT_SOURCE_YEAR":2025},
++                   {**row, "EDIT_TARGET_YEAR":2026}, {**row, "YEAR":2026},
++                   {k:row[k] for k in COLUMNS}]
++        for altered in invalid:
++            with TemporaryDirectory() as tmp:
++                out = Path(tmp)/"never.tsv"
++                with self.assertRaisesRegex(ValueError, "INVALID_EDIT_YEAR_ORDER_DIAGNOSTIC"):
++                    write_batch_bridge([altered], out)
++                self.assertFalse(out.exists())
++
++    def test_vba_has_fail_closed_label_and_checks_before_render(self):
++        src = (Path(__file__).resolve().parents[1]/"vba"/"TaxLawUpdater.bas").read_text()
++        guard = src.index('If CStr(pieces(9)) = "' + CODE + '" Then')
++        exit_guard = src.index('        End If', guard)
++        part = src[guard:exit_guard]
++        self.assertIn('If status <> "HOLD" Or Not withEdit Then', part)
++        self.assertIn('pieces(20) <> "2026" Or pieces(21) <> "2025" Or pieces(1) <> "2025"', part)
++        self.assertEqual(part.count("Err.Raise"), 2)
++        self.assertLess(exit_guard, src.index('record(11) = BatchReasonLabel', guard))
++        self.assertIn('原票年・対象年を確認し再計算', src.split('Case "' + CODE + '"')[1].split('Case ')[0])

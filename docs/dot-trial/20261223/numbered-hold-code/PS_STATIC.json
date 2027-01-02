@@ -1,0 +1,11 @@
+{
+  "base_sha": "399149445b69fa41f182195c666d53a77f92868b",
+  "candidate_sha": "c135f4e5cd1c329510525a0a1674273018e51c3e",
+  "delta_added_lines": 41,
+  "exact_old_script_if_block_removed": true,
+  "fixed_normal_plus_four_known_holds": true,
+  "unknown_and_nonhold_negative_with_rollback_assertions": true,
+  "all_four_expected_display_fragments_match_vba": true,
+  "new_paths": "one ASCII synthetic TSV under existing unique temporary QA directory; existing finally cleanup unchanged",
+  "checks_scope": "static source only; no Windows PowerShell/Excel/VBA or real data, no new process, no privilege changes, existing source only policy unchanged"
+}

@@ -1,0 +1,12 @@
+{
+  "slot": "2026-12-20T06:54:27Z",
+  "start": "2026-12-20T06:54:55.816Z",
+  "end": "2026-12-20T06:56:16.290Z",
+  "elapsedSeconds": 80,
+  "activeSeconds": null,
+  "baseline": "22ee0678f0533777b70bea67a5d833caf205258a",
+  "linux": 63,
+  "independent": 5,
+  "excel": "NOT_RUN",
+  "actionsStarted": 0
+}

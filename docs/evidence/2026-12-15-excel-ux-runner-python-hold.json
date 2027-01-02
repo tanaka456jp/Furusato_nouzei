@@ -1,0 +1,12 @@
+{
+  "schema": "furusato-excel-ux-runner-diagnostic/v1",
+  "sourceSha": "886ea1a17cf4cc15248ecf22a15a0fbcad12c467",
+  "runId": 49473553797,
+  "jobId": 152300434143,
+  "static": "PASS",
+  "windowsCompat": "PASS",
+  "documentReader": "PASS",
+  "physicalExcel": "NOT_STARTED_PYTHON_COMMAND_NOT_FOUND",
+  "repair": "Use existing workflow's Python 3.11 setup for the self-hosted job and check interpreter before build; no release gate changes.",
+  "release": "HOLD"
+}

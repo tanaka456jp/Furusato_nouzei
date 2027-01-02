@@ -1,0 +1,19 @@
+2026-12-19T01:24:49Z
+Before change: existing direct-taxable research test collides with HOME.
+test_keeps_key_input_and_limit_checks (test_salary_source_free_home_variable.SourceFreeWorksheetHandleTests.test_keeps_key_input_and_limit_checks) ... ok
+test_no_home_assignment (test_salary_source_free_home_variable.SourceFreeWorksheetHandleTests.test_no_home_assignment) ... ok
+test_releases_the_same_worksheet (test_salary_source_free_home_variable.SourceFreeWorksheetHandleTests.test_releases_the_same_worksheet) ... ok
+test_all_four_success_are_mandatory (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_all_four_success_are_mandatory) ... ok
+test_duplicate_or_extra_members_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_duplicate_or_extra_members_rejected) ... ok
+test_forged_report_status_and_checksums_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_forged_report_status_and_checksums_rejected) ... ok
+test_matching_archive_is_ci_pass_but_release_hold (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_matching_archive_is_ci_pass_but_release_hold) ... ok
+test_missing_review_warning_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_missing_review_warning_rejected) ... ok
+test_tampered_archive_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_tampered_archive_rejected) ... ok
+test_wrong_head_and_run_rejected (test_ci_acceptance_receipt.CiAcceptanceReceiptTests.test_wrong_head_and_run_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.011s
+
+OK
+Existing run 50263773882: correctly blocked by failed Excel prerequisite
+2026-12-19T01:24:49Z

@@ -1,0 +1,24 @@
+{
+  "scheduled_for": "2026-12-19T05:24:27Z",
+  "actual_work_started_utc": "2026-12-19T05:25:57.457Z",
+  "prepublish_verified_through_utc": "2026-12-19T05:27:18.393Z",
+  "prepublish_elapsed_seconds": 80.936,
+  "final_postpublish_end": "Activity after GitHub reread",
+  "outcome": "COMPLETED",
+  "completed_stages": 3,
+  "source_ref": "665316d386159036f656743888e7690f715629e8",
+  "source_pr_head": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "stages": [
+    "Compared the producer, binder and Windows consumer: three additional arrays were required downstream but not checked before binding.",
+    "Reproduced 12 invalid combinations; require every expected case array and count before either output is written.",
+    "Ran existing fixture generator and verified exact preservation of all five case groups with the fixed binder; candidate workbook was mock."
+  ],
+  "linux_regressions_pass": 16,
+  "linux_suite_seconds": 0.212,
+  "fixture_generator_wall_elapsed_seconds": 17.7,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "early_stop_reason": "Completed independent receipt boundary and producer comparison. Additional real Excel acceptance still requires a confirmed route.",
+  "next": "Use other non-overlapping offline acceptance work, or the exact Windows route when eligible."
+}

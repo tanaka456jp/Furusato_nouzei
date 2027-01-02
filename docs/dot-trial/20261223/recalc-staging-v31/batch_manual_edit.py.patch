@@ -1,0 +1,91 @@
+diff --git a/tools/batch_manual_edit.py b/tools/batch_manual_edit.py
+--- a/tools/batch_manual_edit.py
++++ b/tools/batch_manual_edit.py
+@@ -266,35 +266,58 @@
+             destination.exists() or source.resolve() == destination.resolve()):
+         fail("EDIT_FILES_INVALID")
+     with source.open("r", encoding="ascii", newline="") as handle:
+-        results = []
+-        for record in _edit_records(handle):
+-            if len(results) == 100:
+-                fail("EDIT_ROW_COLUMNS_INVALID")
+-            page = parse_integer(record["PAGE"])
+-            if page != len(results) + 1:
+-                fail("EDIT_PAGE_ORDER_INVALID")
+-            hex_name = record["RECIPIENT_NAME_HEX"]
+-            if len(hex_name) > 160:
+-                fail("EDIT_NAME_TOO_LONG")
+-            if hex_name:
+-                decode_name(hex_name)
+-            evidence, target_year = evidence_from_edit(record)
+-            total = None
+-            reason = "EDIT_INPUT_REVIEW_REQUIRED"
+-            if evidence is not None:
+-                try:
+-                    total = reconstruct_total(evidence, target_year)
+-                except ValueError as exc:
+-                    candidate = str(exc)
+-                    reason = (candidate if len(candidate) <= 64 and
+-                              CODE.fullmatch(candidate) and
+-                              candidate.startswith("EDIT_")
+-                              else "EDIT_DEDUCTIONS_NOT_RECONCILED")
+-                except (TypeError, KeyError):
+-                    reason = "EDIT_DEDUCTIONS_NOT_RECONCILED"
+-            results.append(evaluated_row(page, hex_name, evidence,
+-                                          target_year, total, reason))
++        results = _recalculate_rows(handle)
++    write_batch_bridge(results, destination)
++    return len(results)
++
++
++def _recalculate_rows(handle):
++    results = []
++    for record in _edit_records(handle):
++        if len(results) == 100:
++            fail("EDIT_ROW_COLUMNS_INVALID")
++        page = parse_integer(record["PAGE"])
++        if page != len(results) + 1:
++            fail("EDIT_PAGE_ORDER_INVALID")
++        hex_name = record["RECIPIENT_NAME_HEX"]
++        if len(hex_name) > 160:
++            fail("EDIT_NAME_TOO_LONG")
++        if hex_name:
++            decode_name(hex_name)
++        evidence, target_year = evidence_from_edit(record)
++        total = None
++        reason = "EDIT_INPUT_REVIEW_REQUIRED"
++        if evidence is not None:
++            try:
++                total = reconstruct_total(evidence, target_year)
++            except ValueError as exc:
++                candidate = str(exc)
++                reason = (candidate if len(candidate) <= 64 and
++                          CODE.fullmatch(candidate) and
++                          candidate.startswith("EDIT_")
++                          else "EDIT_DEDUCTIONS_NOT_RECONCILED")
++            except (TypeError, KeyError):
++                reason = "EDIT_DEDUCTIONS_NOT_RECONCILED"
++        results.append(evaluated_row(page, hex_name, evidence,
++                                      target_year, total, reason))
+     if not results:
+         fail("EDIT_EMPTY")
+-    write_batch_bridge(results, destination)
++    return results
++
++
++def recalculate_stdio(input_bytes, output_bytes):
++    """Bounded ASCII wire. Never publish partial validation or touch the filesystem."""
++    import io
++    from bulk_salary_only import render_batch_bridge
++    data = input_bytes.read(LIMIT_BYTES + 1)
++    if not 20 <= len(data) <= LIMIT_BYTES:
++        fail("EDIT_FILES_INVALID")
++    with io.StringIO(data.decode("ascii"), newline="") as handle:
++        results = _recalculate_rows(handle)
++    payload = render_batch_bridge(results).encode("ascii")
++    if not payload or len(payload) > 128000:
++        fail("EDIT_RESULT_TOO_LARGE")
++    if output_bytes.write(payload) != len(payload):
++        fail("EDIT_RESULT_INCOMPLETE")
++    output_bytes.flush()
+     return len(results)

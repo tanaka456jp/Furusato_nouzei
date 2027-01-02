@@ -1,0 +1,27 @@
+{
+  "scheduled_for": "2026-12-19T13:24:27Z",
+  "actual_work_started_utc": "2026-12-19T13:23:09.575Z",
+  "prepublish_verified_through_utc": "2026-12-19T13:24:52.295Z",
+  "source_parent": "0bcab7a64a03187cda6a6c155a83ea21c781320a",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "COMPLETED",
+  "completed_stages": 3,
+  "new_code_this_slot": true,
+  "stages": [
+    "Reproduced unbound direct-taxable cases that omit a required expected amount, omit a fallback grid value, or supply a boolean expectation.",
+    "Before binding, verify the exact direct-taxable inputs, fixed expected cells and both grids without changing tax formulas or existing blanks.",
+    "Linux 30 fixture cases and the exact synthetic generation-to-binding pipeline passed."
+  ],
+  "linux_regression_passed": 30,
+  "linux_pipeline_passed": 1,
+  "baseline_failed_cases": 3,
+  "windows_this_slot": "NOT_RUN",
+  "official_windows_run": 50263773882,
+  "official_windows_result": "FAIL",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "subagents_used": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "early_stop_reason": "Exact direct-test contract now verified; native Excel parity and independent release gates remain outside the Linux slot."
+}

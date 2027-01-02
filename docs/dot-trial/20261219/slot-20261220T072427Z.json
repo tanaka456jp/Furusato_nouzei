@@ -1,0 +1,13 @@
+{
+  "slot": "2026-12-20T07:24:27Z",
+  "start": "2026-12-20T07:23:43.073Z",
+  "end": "2026-12-20T07:25:00.099Z",
+  "elapsedSeconds": 77,
+  "activeSeconds": null,
+  "baseline": "a26e7bccd22b328f83b1a514e188e26a47d59222",
+  "linux": 70,
+  "independent": 11,
+  "readerExe": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "actionsStarted": 0
+}

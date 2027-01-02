@@ -1,0 +1,12 @@
+{
+  "schema": "furusato-excel-runner-python-setup-failure/v1",
+  "sourceSha": "6ab7762ce2322986fa759b7ce8bbfcbe45d050f3",
+  "runId": 49527067039,
+  "jobId": 152482319740,
+  "static": "PASS",
+  "windowsCompat": "PASS",
+  "documentReader": "PASS",
+  "observed": "setup-python Windows registry access denied; interpreter absent; no Excel execution",
+  "next": "Read-only discovery of existing 64-bit Python 3.11, isolated venv, fail closed if absent. No installer, elevation, security or machine PATH change.",
+  "release": "HOLD"
+}

@@ -1,0 +1,32 @@
+START=2026-12-19T02:26:54Z
+Python 3.12.16
+ORIGINAL_SUITE
+test_all_four_success_are_mandatory (__main__.CiAcceptanceReceiptTests.test_all_four_success_are_mandatory) ... ok
+test_duplicate_or_extra_members_rejected (__main__.CiAcceptanceReceiptTests.test_duplicate_or_extra_members_rejected) ... ok
+test_forged_report_status_and_checksums_rejected (__main__.CiAcceptanceReceiptTests.test_forged_report_status_and_checksums_rejected) ... ok
+test_matching_archive_is_ci_pass_but_release_hold (__main__.CiAcceptanceReceiptTests.test_matching_archive_is_ci_pass_but_release_hold) ... ok
+test_missing_review_warning_rejected (__main__.CiAcceptanceReceiptTests.test_missing_review_warning_rejected) ... ok
+test_tampered_archive_rejected (__main__.CiAcceptanceReceiptTests.test_tampered_archive_rejected) ... ok
+test_wrong_head_and_run_rejected (__main__.CiAcceptanceReceiptTests.test_wrong_head_and_run_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.012s
+
+OK
+EXPANDED_SUITE
+test_all_four_success_are_mandatory (__main__.CiAcceptanceReceiptTests.test_all_four_success_are_mandatory) ... ok
+test_cli_failed_excel_job_does_not_create_receipt (__main__.CiAcceptanceReceiptTests.test_cli_failed_excel_job_does_not_create_receipt) ... ok
+test_cli_synthetic_receipt_stays_on_release_hold_and_is_not_overwritten (__main__.CiAcceptanceReceiptTests.test_cli_synthetic_receipt_stays_on_release_hold_and_is_not_overwritten) ... ok
+test_duplicate_member_rejected (__main__.CiAcceptanceReceiptTests.test_duplicate_member_rejected) ... ok
+test_extra_member_rejected (__main__.CiAcceptanceReceiptTests.test_extra_member_rejected) ... ok
+test_forged_report_status_and_checksums_rejected (__main__.CiAcceptanceReceiptTests.test_forged_report_status_and_checksums_rejected) ... ok
+test_matching_archive_is_ci_pass_but_release_hold (__main__.CiAcceptanceReceiptTests.test_matching_archive_is_ci_pass_but_release_hold) ... ok
+test_missing_review_warning_rejected (__main__.CiAcceptanceReceiptTests.test_missing_review_warning_rejected) ... ok
+test_tampered_archive_rejected (__main__.CiAcceptanceReceiptTests.test_tampered_archive_rejected) ... ok
+test_wrong_head_and_run_rejected (__main__.CiAcceptanceReceiptTests.test_wrong_head_and_run_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.179s
+
+OK
+END=2026-12-19T02:26:55Z

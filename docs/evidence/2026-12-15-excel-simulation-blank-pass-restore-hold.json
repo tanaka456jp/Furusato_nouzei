@@ -1,0 +1,8 @@
+{
+  "sourceSha": "590a0b155b7e6c8d0459fcbe6f558df302a5bffa",
+  "runId": 49544787831,
+  "jobId": 152544662787,
+  "observed": "EXCEL_SIMULATION_INPUT_BLANK_AND_LEGACY_HOLD_PASS; subsequent fixture restoration InvalidCastException at line 151",
+  "repair": "Use explicit Double assignment to local COM range; verify restoration of every input and original result. No tax formula changes.",
+  "release": "HOLD"
+}

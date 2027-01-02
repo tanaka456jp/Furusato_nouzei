@@ -1,0 +1,15 @@
+{
+  "scheduled_for_utc": "2026-12-20T01:54:27Z",
+  "actual_started_utc": "2026-12-20T01:54:29.507Z",
+  "through_local_verification_utc": "2026-12-20T01:55:22.032Z",
+  "parent_sha": "8f4c31a496fe17108dec07319866d2b4c562a16f",
+  "official_pr9_sha": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "linux_synthetic_cases": 10,
+  "old_regression_failures_reproduced": 2,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "official_previous_excel": "FAIL",
+  "next": "independent review, then rank Windows same-candidate checklist without running it",
+  "delegation": "no external",
+  "actual_model": "UNCONFIRMED"
+}

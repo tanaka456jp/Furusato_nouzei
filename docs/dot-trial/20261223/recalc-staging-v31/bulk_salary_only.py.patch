@@ -1,0 +1,25 @@
+diff --git a/tools/bulk_salary_only.py b/tools/bulk_salary_only.py
+--- a/tools/bulk_salary_only.py
++++ b/tools/bulk_salary_only.py
+@@ -396,7 +396,7 @@
+     return rows
+ 
+ 
+-def write_batch_bridge(rows: list[dict], output: Path) -> None:
++def render_batch_bridge(rows: list[dict]) -> str:
+     """Fixed ASCII TSV v1/v2 schema; excludes identities, paths and source text.
+ 
+     v2 is emitted only if ALL page records carry an explicit report schema.
+@@ -512,7 +512,11 @@
+                             type(value) is not int or not 0 <= value <= 10**12):
+                         raise ValueError("INVALID_EDIT_NUMERIC")
+             writer.writerow([row.get(key, "") for key in columns])
+-        serialized = handle.getvalue()
++        return handle.getvalue()
++
++
++def write_batch_bridge(rows: list[dict], output: Path) -> None:
++    serialized = render_batch_bridge(rows)
+     # Replace in the same directory only after the complete bridge has passed
+     # validation and a temporary file has been flushed to disk.
+     temporary = None

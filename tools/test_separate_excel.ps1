@@ -94,6 +94,8 @@
             }
             $results.Add([ordered]@{id=$fixture.id; input=$inputCase; expected=$fixture.expected; observed=$actual; exact_expected=$edge; exact_observed=$exact; differences=0; verdict='PASS'; calculationState=0})
         }
+        if ($results.Count -ne 70) { throw 'Expected 70 complete split fixture comparisons' }
+        Write-Output "EXCEL_STATUTORY_SPLIT_70_CASES_PASS" | Out-Host
         foreach ($case in @(@('D44','ワンストップ','SAFE-TAX-012'),@('D49','特例あり','SAFE-TAX-013'),@('D45',0,'SAFE-TAX-015'),@('D51','条例差・不明','SAFE-TAX-019'),@('D72',2027,'SAFE-TAX-020'),@('D75',10000000,'SAFE-TAX-023'),@('D77',100000,'SAFE-TAX-023'))) {
             $cell = $screen.Range($case[0])
             $previous = $cell.Value2
@@ -115,6 +117,60 @@
             if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or $null -eq $screen.Range('B56').Value2) {
                 throw "Recovery failed: $($case[2])"
             }
+        }
+        # Preserve the fixture while exercising optional blanks and legacy conflict.
+        $legacy = $Book.Worksheets.Item('例外・分離課税')
+        $saved = @{}
+        foreach ($addr in @('B45','B46','B47','B48','B49','B50','B51','D45','D48')) {
+            $saved[$addr] = $screen.Range($addr).Value2
+        }
+        $old24 = $legacy.Range('B24').Value2
+        try {
+            $priorLimit = [double]$screen.Range('B56').Value2
+            foreach ($addr in @('B45','B46','B47','B48','B49','B50','B51')) {
+                if ([double]$saved[$addr] -eq 0) { [void]$screen.Range($addr).ClearContents() }
+            }
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [double]$screen.Range('B56').Value2 -ne $priorLimit) { throw 'Optional blank income differs from zero' }
+            [void]$screen.Range('D48').ClearContents()
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [string]$screen.Range('D56').Value2 -ne '') { throw 'Optional donation blank failed' }
+            $legacy.Range('B24').Value2 = [double]1000000
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-016*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Legacy conflict did not HOLD' }
+            if ([double]$legacy.Range('B24').Value2 -ne 1000000) { throw 'Legacy value was changed' }
+            if ($null -eq $old24) { [void]$legacy.Range('B24').ClearContents() } elseif ($old24 -is [string]) { $legacy.Range('B24').Value2 = [string]$old24 } else { $legacy.Range('B24').Value2 = [double]$old24 }
+            [void]$screen.Range('D45').ClearContents()
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-011*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'Required deductions missing did not HOLD' }
+            $screen.Range('D45').Value2 = [double]$saved['D45']
+            $screen.Range('B47').Value2 = [double]30000000
+            $Excel.Calculate()
+            if ([string]$screen.Range('B55').Value2 -notlike 'SAFE-TAX-014*' -or [string]$screen.Range('B56').Value2 -ne '') { throw 'High income boundary did not HOLD' }
+            Write-Output "EXCEL_SIMULATION_INPUT_BLANK_AND_LEGACY_HOLD_PASS" | Out-Host
+        } finally {
+            foreach ($addr in $saved.Keys) {
+                $restoreCell = $screen.Range([string]$addr)
+                if ($null -eq $saved[$addr]) { [void]$restoreCell.ClearContents() }
+                else { $restoreCell.Value2 = [double]$saved[$addr] }
+            }
+            $restoreLegacy = $legacy.Range('B24')
+            if ($null -eq $old24) { [void]$restoreLegacy.ClearContents() }
+            elseif ($old24 -is [string]) { $restoreLegacy.Value2 = [string]$old24 }
+            else { $restoreLegacy.Value2 = [double]$old24 }
+            $Excel.Calculate()
+            foreach ($addr in $saved.Keys) {
+                $restored = $screen.Range([string]$addr).Value2
+                if ($null -eq $saved[$addr]) {
+                    if ($null -ne $restored) { throw 'Blank test input restoration failed' }
+                } elseif ($null -eq $restored -or [double]$restored -ne [double]$saved[$addr]) {
+                    throw 'Numeric test input restoration failed'
+                }
+            }
+            if ([string]$screen.Range('B55').Value2 -ne '計算可能' -or [double]$screen.Range('B56').Value2 -ne $priorLimit) {
+                throw 'Original fixture result not restored'
+            }
+            Write-Output "EXCEL_SIMULATION_INPUT_RESTORE_PASS" | Out-Host
         }
         # Second print page starts at row 80. Verify its computed revision
         # and tax year in actual Excel before exporting the synthetic PDF.
@@ -149,8 +205,17 @@
                 throw ('Split print source mismatch: ' + $copyPair[0] + ' / ' + $copyPair[1])
             }
         }
+        # The input section title is also a VBA layout discriminator.
+        # Verify a valid split case cannot route to the ordinary report.
+        if ([string]$screen.Range('A42').Value2 -cne '源泉票なし | 課税自治体・所得・分離課税（条件限定）') { throw 'Split layout header mismatch' }
+        if ([string]$screen.Range('B44').Value2 -cne '申告分離') { throw 'Split mode mismatch' }
         $area = [string]$screen.PageSetup.PrintArea
-        if (-not $Excel.Run('TaxLawUpdater.ExportDetailsToFile', $PdfPath)) { throw 'Split PDF export failed' }
+        $currentBeforeExport = [bool]$Excel.Run('TaxLawUpdater.ResultsAreCurrent')
+        Write-Output ("EXCEL_SPLIT_PDF_BEFORE current=" + $currentBeforeExport + " calcState=" + [int]$Excel.CalculationState + " calcMode=" + [int]$Excel.Calculation) | Out-Host
+        $diagnostic = [string]$Excel.Run('TaxLawUpdater.ExportDetailsDiagnosticForTest', $PdfPath)
+        if ($diagnostic -notmatch '^(PASS|HOLD)\|\d+\|-?\d+$') { throw 'Invalid split PDF diagnostic' }
+        Write-Output ("EXCEL_SPLIT_PDF_DIAGNOSTIC " + $diagnostic) | Out-Host
+        if ($diagnostic -cne 'PASS|100|0') { throw ('Split PDF export failed: ' + $diagnostic) }
         $pdf = [System.IO.File]::ReadAllBytes($PdfPath)
         if ($pdf.Length -lt 500 -or [Text.Encoding]::ASCII.GetString($pdf, 0, 5) -ne '%PDF-') { throw 'Split PDF is invalid' }
         if ([string]$screen.PageSetup.PrintArea -ne $area) { throw 'Split PDF changed original print area' }

@@ -1,0 +1,12 @@
+{
+  "slot": "2026-12-20T06:24:27Z",
+  "start": "2026-12-20T06:24:44.083Z",
+  "end": "2026-12-20T06:26:01.160Z",
+  "elapsedSeconds": 77,
+  "activeSeconds": null,
+  "baseline": "71a0b05daabfafb6c0b14b3eaac2a0368c91e2ed",
+  "linux": 58,
+  "oldFailedSubcases": 8,
+  "excel": "NOT_RUN",
+  "reasonForShortSlot": "Windows/Excel and PR #9 action gates preserved; diagnosis, correction, multi-format/PDF replay and review executed"
+}

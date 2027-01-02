@@ -1,0 +1,22 @@
+{
+  "request_kind": "USER_MANUAL",
+  "request_received_utc": "2026-12-19T10:19:28.109898Z",
+  "source_parent": "932e2fef0ecad53189d957448b515f647ae393e9",
+  "outcome": "VERIFICATION_ONLY",
+  "linux_full_staging_pipeline_passed": 1,
+  "fixture_groups": [
+    30,
+    52,
+    12,
+    24,
+    48
+  ],
+  "changes": "Staged synthetic book, generated oracle input and verified both manifests bound to same test XLSM after the numeric-identity change. Old attempt remains rejected.",
+  "windows": "NOT_RUN",
+  "excel_recalculated": false,
+  "original_unchanged": true,
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "subagents_used": 0,
+  "work_codex_delegation_count": 0
+}

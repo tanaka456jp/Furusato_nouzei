@@ -1,0 +1,21 @@
+{
+  "scheduled_for": "2026-12-19T19:54:27Z",
+  "actual_start_utc": "2026-12-19T19:55:36.852Z",
+  "prepublish_verified_through_utc": "2026-12-19T19:56:17.459Z",
+  "prepublish_wall_seconds": 40.607,
+  "parent": "f5d800c193b2f2223adf406ec86aa29485c135e2",
+  "official_pr9": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "outcome": "PASS_LINUX_EVIDENCE_TOOL_ONLY",
+  "change": "Optional distinct pretest witness binds exact checkout, run, attempt, job and workbook role/digest to the later synthetic receipt; reject mismatches; never grant authenticity, native pass or release.",
+  "new_linux_controls": 3,
+  "linux_total": 17,
+  "earlier_failed_run_still_failed": true,
+  "windows": "NOT_RUN",
+  "release": "HOLD",
+  "workflow_changed": false,
+  "source_data": "SYNTHETIC_ONLY",
+  "actions_dispatched": 0,
+  "external_delegation": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Independent review; producer for a separate genuine pretest observation is not implemented or authorized. Existing native gate unchanged."
+}

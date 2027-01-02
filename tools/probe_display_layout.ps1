@@ -40,19 +40,20 @@ function Measure-Commands($book, [double]$pixelsPerPoint) {
         @{ Sheet = 1; Cell = 'B3'; Macro = 'ImportWithholding' },
         @{ Sheet = 1; Cell = 'C3'; Macro = 'ReviewWithholding' },
         @{ Sheet = 1; Cell = 'D3'; Macro = 'ImportWithholdingBatch' },
-        @{ Sheet = 2; Cell = 'A17'; Macro = 'ReturnHome' },
-        @{ Sheet = 2; Cell = 'B17'; Macro = 'PrintDetails' },
-        @{ Sheet = 2; Cell = 'C17'; Macro = 'ExportDetails' },
+        @{ Sheet = 2; Cell = 'A4'; Macro = 'ReturnHome' },
+        @{ Sheet = 2; Cell = 'B4'; Macro = 'PrintDetails' },
+        @{ Sheet = 2; Cell = 'C4'; Macro = 'ExportDetails' },
         @{ Sheet = 3; Cell = 'B2'; Macro = 'ReturnFromAdvanced' },
         @{ Sheet = 4; Cell = 'B4'; Macro = 'ClearBatchOverviewWithConfirm' },
-        @{ Sheet = 4; Cell = 'K4'; Macro = 'ExportAllBatchReferencePDFs' }
+        @{ Sheet = 4; Cell = 'K4'; Macro = 'ExportAllBatchReferencePDFs' },
+        @{ Sheet = 4; Cell = 'J4'; Macro = 'SimulateSelectedBatchPerson' }
     )
     $sheets = @($book.Worksheets.Item(1), $book.Worksheets.Item('計算根拠'),
         $book.Worksheets.Item('例外・分離課税'),
         $book.Worksheets.Item('一括計算一覧'))
     if ($sheets[0].Name -cne '操作画面' -or
         $sheets[0].Buttons().Count -ne 9 -or $sheets[1].Buttons().Count -ne 3 -or
-        $sheets[2].Buttons().Count -ne 1 -or $sheets[3].Buttons().Count -ne 2) {
+        $sheets[2].Buttons().Count -ne 1 -or $sheets[3].Buttons().Count -ne 3) {
         throw 'UNEXPECTED_WORKSHEET_COMMAND_COUNT'
     }
     $surface = [Drawing.Bitmap]::new(1,1)
@@ -240,7 +241,7 @@ public static class FurusatoWindowCapture {
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
             $commands = @(Measure-Commands $book ($dpi * 0.85 / 72))
-            if ($commands.Count -ne 15) {
+            if ($commands.Count -ne 16) {
                 throw 'DISPLAY_COMMAND_MEASUREMENT_INCOMPLETE'
             }
             break
@@ -253,11 +254,11 @@ public static class FurusatoWindowCapture {
         }
     }
     $link = $homeSheet.Range('A2').Hyperlinks.Item(1)
-    if ([string]$link.Address -or [string]$link.SubAddress -cne "'操作画面'!A42") {
+    if ([string]$link.Address -or [string]$link.SubAddress -cne "'操作画面'!A95") {
         throw 'UNEXPECTED_WORKSHEET_LINK_TARGET'
     }
     $link.Follow()
-    if ([int]$excel.ActiveCell.Row -ne 42 -or [int]$excel.ActiveCell.Column -ne 1) {
+    if ([int]$excel.ActiveCell.Row -ne 95 -or [int]$excel.ActiveCell.Column -ne 1) {
         throw 'WORKSHEET_LINK_DID_NOT_NAVIGATE'
     }
     # On this runner a 180px crop left the ribbon and formula bar visible.
@@ -405,7 +406,7 @@ public static class FurusatoWindowCapture {
         commands = @($commands)
         worksheet_readback = @($worksheetReadback)
         screenshots = @($pictures)
-        inside_workbook_link = if ($status -eq 'MEASURED') { 'A2->A42' } else { $null }
+        inside_workbook_link = if ($status -eq 'MEASURED') { 'A2->A95' } else { $null }
         failure_category = if ($reason) { ($reason -replace '[^A-Z0-9_]','_').Substring(0,[Math]::Min(80,($reason -replace '[^A-Z0-9_]','_').Length)) } else { '' }
     }
     $json = $report | ConvertTo-Json -Depth 6

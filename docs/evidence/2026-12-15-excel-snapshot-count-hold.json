@@ -1,0 +1,14 @@
+{
+  "schema": "furusato-excel-snapshot-test-diagnostic/v1",
+  "sourceSha": "39af8708492ce6485feb6d22e389eb3151064eb9",
+  "runId": 49543165099,
+  "jobId": 152538428906,
+  "python": "PASS",
+  "staleResults": "PASS",
+  "batchSourceBridge": "PASS",
+  "priorYearProjection": "PASS_2",
+  "sourceOnlyAcceptance": "FAIL",
+  "observed": "Source review snapshot missing length-prefixed fields",
+  "analysis": "Builder generates 102 segments including F49/F50; verifier still expected 100. Formula unchanged; require exact 102 and parse actual length-prefixed segments instead of naive split.",
+  "release": "HOLD"
+}

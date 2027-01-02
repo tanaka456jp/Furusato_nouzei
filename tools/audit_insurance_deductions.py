@@ -67,15 +67,14 @@ def _insurance_category(new_paid, old_paid, *, resident,
              eligible_2026_under23=eligible_2026_under23)
     o = _old(old_paid, resident=resident)
     if new_paid and old_paid:
-        # NTA No.1140: old-contract premiums above 60,000 yen cannot
-        # be added to new-contract premiums as the combined option.
-        # Single-contract choices remain available independently.
-        # This matters in 2026 when the new-life combined cap is 60,000
-        # instead of 40,000: unconditional n+o would overstate relief.
+        # NTA 1140 table (3): the under-23 enhanced NEW general-life
+        # column spans BOTH old-premium rows. Ordinary/pension and local
+        # categories retain their old-only advantage above the threshold.
+        if not resident and eligible_2026_under23:
+            return min(n + o, 60_000)
         if old_paid > 60_000:
             return max(n, o)
-        combined_cap = (28_000 if resident else
-                        60_000 if eligible_2026_under23 else 40_000)
+        combined_cap = 28_000 if resident else 40_000
         return max(n, o, min(n + o, combined_cap))
     return n if new_paid else o
 

@@ -1,0 +1,23 @@
+{
+  "result": "REVIEWED",
+  "target_ids": [
+    "test_terminal_single_spread.TerminalSingleSpread.test_eleven_fictional_people_final_left_and_right",
+    "test_terminal_single_spread.TerminalSingleSpread.test_final_person_tax_hold_not_a_count_error",
+    "test_terminal_single_spread.TerminalSingleSpread.test_hidden_occupied_value_holds_that_slip_only",
+    "test_terminal_single_spread.TerminalSingleSpread.test_opt_in_only_last_after_a_real_pair",
+    "test_terminal_single_spread.TerminalSingleSpread.test_transformed_ink_intersections_and_readable_rule_controls",
+    "test_terminal_single_spread.TerminalSingleSpread.test_unknown_opposite_half_is_structural_hold_never_legacy_single"
+  ],
+  "explicit_total": 102,
+  "discovery_collected": 410,
+  "target_count_explicit": 6,
+  "target_count_discovery": 6,
+  "discovery_loader_errors": 2,
+  "hashes": [
+    "381b5258208771a7c8f48a66a41f4933af3fec75",
+    "86cb56b5c075ec1037cca6da56e75876fb0ef782",
+    "f9a5cf751020763f219e1cc8fe289a0e0531bf2a",
+    "73fa76b90fa4059bdf97206d38e723dd3ebedcaa"
+  ],
+  "note": "enumeration (NOT an execution of all discovered tests)"
+}

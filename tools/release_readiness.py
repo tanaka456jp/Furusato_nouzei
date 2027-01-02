@@ -121,9 +121,9 @@ def main():
 # historical evidence and its callers, but cannot authorize a distribution.
 AUTOMATED_SCHEMA = "furusato-excel-release-readiness/v5"
 REPOSITORY = "tanaka456jp/Furusato_nouzei"
-BRANCH = "fix/excel-2026-salary-nta-20261107"
+BRANCH = "feature/excel-simulation-ux-20261215"
 VERSION = "v4.18.36"
-RELEASE_PR = 5
+RELEASE_PR = 9
 RELEASE_JOBS = ("static", "windows_compat", "document_reader", "excel", "ready_to_use_review")
 # Require actual success of the security approval step and all final Excel
 # acceptance steps. A job-level success cannot replace skipped validation.
@@ -270,13 +270,14 @@ def validate_github(run, jobs, head, run_id):
     actor = run.get("actor") or {}
     triggering_actor = run.get("triggering_actor") or {}
     require(actor.get("type") == "User" and triggering_actor.get("type") == "User"
-            and isinstance(actor.get("login"), str) and actor["login"]
-            and isinstance(triggering_actor.get("login"), str) and triggering_actor["login"],
+            and actor.get("login") == "tanaka456jp"
+            and triggering_actor.get("login") == "tanaka456jp",
             "GITHUB_MANUAL_OPERATOR_IDENTITY_MISSING")
     require(any(pr.get("number") == RELEASE_PR
                 and (pr.get("head") or {}).get("ref") == BRANCH
+                and (pr.get("head") or {}).get("sha") == head
                 and ((pr.get("head") or {}).get("repo") or {}).get("name") == "Furusato_nouzei"
-                for pr in run.get("pull_requests", [])), "GITHUB_RUN_NOT_FROM_PR5")
+                for pr in run.get("pull_requests", [])), "GITHUB_RUN_NOT_FROM_PR9")
     require(len(jobs) == len(RELEASE_JOBS)
             and {job.get("name") for job in jobs} == set(RELEASE_JOBS)
             and type(run.get("run_attempt")) is int

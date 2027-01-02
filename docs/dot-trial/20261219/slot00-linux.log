@@ -1,0 +1,11 @@
+Before: exact static read-only variable collision reproduced.
+test_does_not_assign_read_only_home (__main__.SourceFreeWorksheetHandleTests.test_does_not_assign_read_only_home) ... ok
+test_keeps_key_input_and_limit_checks (__main__.SourceFreeWorksheetHandleTests.test_keeps_key_input_and_limit_checks) ... ok
+test_releases_the_same_worksheet (__main__.SourceFreeWorksheetHandleTests.test_releases_the_same_worksheet) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+Python 3.12.16
+DOTNET_SDK_NOT_FOUND

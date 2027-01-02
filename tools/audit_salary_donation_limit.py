@@ -87,6 +87,54 @@ def independent_under23_salary_adjustment(salary_gross, *, has_eligible_under23)
     return (amount + 9) // 10
 
 
+def independent_family_salary_adjustment(year, salary_gross, *,
+                                         has_eligible_under23, verified_special_disability):
+    """NTA 1411 / resident salary adjustment; no eligibility inference.
+
+    True is independently confirmed for the income year. None is unknown.
+    Disability means a statutory special disability of taxpayer, same-
+    livelihood spouse or dependent, not a generic disability deduction.
+    """
+    if type(year) is not int or year not in (2025, 2026):
+        raise ValueError("UNAPPROVED_YEAR")
+    if type(salary_gross) is not int or not 0 <= salary_gross <= 20_000_000:
+        raise ValueError("INVALID_YEAR_END_SALARY_GROSS")
+    if any(v is not None and type(v) is not bool
+           for v in (has_eligible_under23, verified_special_disability)):
+        raise ValueError("INVALID_ADJUSTMENT_EVIDENCE")
+    if salary_gross <= 8_500_000:
+        return 0
+    if has_eligible_under23 is True or verified_special_disability is True:
+        return independent_under23_salary_adjustment(salary_gross, has_eligible_under23=True)
+    if has_eligible_under23 is False and verified_special_disability is False:
+        return 0
+    raise ValueError("UNVERIFIED_ADJUSTMENT_ELIGIBILITY")
+
+
+def standard_resident_levy_parts(*, taxable, personal_difference, municipality):
+    """R8/R9 salary-only reference under confirmed standard component rates.
+
+    Taxable base has already been floored to 1,000 yen. This primitive never
+    computes donation capacity or decides personal/family exemption. Callers
+    must resolve both first. The two component levies can legitimately sum
+    to zero even for a nonzero taxable base because each is truncated.
+    """
+    if (type(taxable) is not int or not 0 <= taxable <= 10**12 or taxable % 1000
+            or type(personal_difference) is not int or not 0 <= personal_difference <= 10**12
+            or municipality not in ("standard", "designated")):
+        raise ValueError("INVALID_STANDARD_RESIDENT_LEVY_INPUT")
+    adjustment_basis = (min(personal_difference, taxable)
+                        if taxable <= 2000000 else
+                        max(50000,personal_difference - taxable + 2000000))
+    adjustment = min(Fraction(taxable,10), Fraction(adjustment_basis,20))
+    gross = Fraction(taxable,10)
+    city_share = Fraction(3,5) if municipality == "standard" else Fraction(4,5)
+    shares = (city_share, 1-city_share)
+    # City/prefecture levies are floored to ¥100 separately.
+    parts = tuple(int((gross - adjustment)*share // 100)*100 for share in shares)
+    return parts
+
+
 def independent_salary_ceiling(*, year, salary_income, resident_deductions,
                                personal_difference=50000, municipality="standard"):
     """Exact rational reference for a limited salary-only synthetic scenario.
@@ -118,15 +166,8 @@ def independent_salary_ceiling(*, year, salary_income, resident_deductions,
     taxable = max(0, salary_income - resident_deductions) // 1000 * 1000
     if taxable <= 0:
         raise ValueError("ZERO_RESIDENT_TAXABLE_INCOME")
-    adjustment_basis = (min(personal_difference, taxable)
-                        if taxable <= 2000000 else
-                        max(50000,personal_difference - taxable + 2000000))
-    adjustment = min(Fraction(taxable,10), Fraction(adjustment_basis,20))
-    gross = Fraction(taxable,10)
-    city_share = Fraction(3,5) if municipality == "standard" else Fraction(4,5)
-    shares = (city_share, 1-city_share)
-    # City/prefecture levies are floored to ¥100 separately.
-    parts = tuple(int((gross - adjustment)*share // 100)*100 for share in shares)
+    parts = standard_resident_levy_parts(taxable=taxable, personal_difference=personal_difference,
+                                        municipality=municipality)
     levy = sum(parts)
     if levy <= 0:
         raise ValueError("NO_REMAINING_INCOME_LEVY")
@@ -229,7 +270,12 @@ def verified_family_deductions(*, year, salary_income, social_insurance,
                       ("dependent_cohabiting_elderly",cohabiting_elderly)):
         components.extend([FAMILY[key]]*count)
     national=social_insurance+basic+sum(item[0] for item in components)
-    resident=social_insurance+430_000+sum(item[1] for item in components)
+    # Kyoto City's resident basic deduction is a different table from NTA
+    # No.1199: inclusive thresholds for the prior calendar year's total income.
+    # The independent salary-only oracle already rejects income above 25m.
+    resident_basic = (430_000 if salary_income <= 24_000_000 else
+                      290_000 if salary_income <= 24_500_000 else 150_000)
+    resident=social_insurance+resident_basic+sum(item[1] for item in components)
     difference=50_000+sum(item[2] for item in components)
     family_count=(int(spouse!="none")+general+special+elderly+
                   cohabiting_elderly+under16)

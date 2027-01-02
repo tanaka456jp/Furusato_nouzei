@@ -1,0 +1,766 @@
+--- a/docs/dot-trial/20261219/join_pretest_jobs.py
++++ b/docs/dot-trial/20261219/join_pretest_jobs.py
+@@ -20,6 +20,16 @@
+ LOGICAL_JOB = "excel"  # Existing job uses the key as its display name.
+ RUNNER_NAME = "PC1-Furusato-Excel"
+ STEP = "Integrated candidate XLSM synthetic parity (REVIEW HOLD only)"
++CAPTURE_STEPS = (
++    ("prepare", "Prepare integrated candidate and capture pre-parity evidence (REVIEW HOLD only)"),
++    ("upload", "Preserve integrated pre-parity receipt before Excel comparison (REVIEW HOLD only)"),
++    ("readback", "Read back preserved pre-parity receipt (REVIEW HOLD only)"),
++    ("parity", STEP),
++)
++ENTERED = (("in_progress", None), ("completed", "success"),
++           ("completed", "failure"), ("completed", "timed_out"))
++RECOGNIZED = ENTERED + (("queued", None), ("pending", None), ("completed", "skipped"),
++                        ("completed", "cancelled"))
+ RAW_FIELDS = {"schema", "phase", "workbook_role", "source_head", "run_id",
+               "run_attempt", "job_key", "workbook_sha256", "repository", "workflow"}
+ SHA = re.compile(r"[0-9a-f]{40}\Z")
+@@ -40,8 +50,8 @@
+     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+ 
+ 
+-def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
+-    """Return the existing witness format; refuse ambiguity and missing fields."""
++def _bound_excel_job(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
++    """Validate the request, raw receipt and independent attempt/job identity."""
+     if not all(type(v) is str and p.fullmatch(v) for v, p in (
+         (source_head, SHA), (run_id, ID), (run_attempt, ID),
+     )):
+@@ -50,11 +60,11 @@
+     if (type(run) is not dict or type(run.get("id")) is not int or run["id"] != int(run_id)
+             or type(run.get("run_attempt")) is not int or run["run_attempt"] != int(run_attempt)
+             or run.get("head_sha") != source_head or run.get("event") != "pull_request"
+-            or run.get("workflow_id") != WORKFLOW_ID or run.get("path") != WORKFLOW
++            or type(run.get("workflow_id")) is not int or run.get("workflow_id") != WORKFLOW_ID or run.get("path") != WORKFLOW
+             or type(run.get("repository")) is not dict
+             or run["repository"].get("full_name") != REPOSITORY
+             or type(prs) is not list or len(prs) != 1 or type(prs[0]) is not dict
+-            or prs[0].get("number") != 9 or type(prs[0].get("head")) is not dict
++            or type(prs[0].get("number")) is not int or prs[0].get("number") != 9 or type(prs[0].get("head")) is not dict
+             or prs[0]["head"].get("sha") != source_head):
+         raise ValueError("UNEXPECTED_REPOSITORY_WORKFLOW_OR_PR_ATTEMPT")
+     if (type(raw) is not dict or set(raw) != RAW_FIELDS
+@@ -91,15 +101,61 @@
+     job = candidates[0]
+     if job.get("head_sha") != source_head or job.get("runner_name") != RUNNER_NAME or job.get("workflow_name") != WORKFLOW_NAME:
+         raise ValueError("JOB_SHA_OR_RUNNER_MISMATCH")
++    return job
++
++
++def _valid_step_numbers(steps):
++    return (type(steps) is list and
++            all(type(s) is dict and type(s.get("number")) is int and s["number"] > 0 for s in steps)
++            and len({s["number"] for s in steps}) == len(steps))
++
++
++def join_pretest(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
++    """Return the existing witness format; refuse ambiguity and missing fields."""
++    job = _bound_excel_job(raw, run, observed_jobs, source_head=source_head,
++                          run_id=run_id, run_attempt=run_attempt)
+     steps = job.get("steps")
+-    if (type(steps) is not list or any(type(s) is not dict or type(s.get("number")) is not int
+-                                      or s["number"] <= 0 for s in steps)
+-            or len({s["number"] for s in steps}) != len(steps)
+-            or sum(s.get("name") == STEP for s in steps) != 1):
++    if not _valid_step_numbers(steps) or sum(s.get("name") == STEP for s in steps) != 1:
+         raise ValueError("MISSING_OR_AMBIGUOUS_PARITY_STEP")
++    step = next(s for s in steps if s.get("name") == STEP)
++    state = step.get("status"), step.get("conclusion")
++    if "conclusion" not in step or state not in ENTERED:
++        raise ValueError("PARITY_STEP_NOT_OBSERVED_EXECUTING")
+     return {"schema": JOINED_SCHEMA, "phase": PHASE, "workbook_role": ROLE,
+             "source_head": source_head, "run_id": run_id, "run_attempt": run_attempt,
+             "job_id": job["id"], "workbook_sha256": raw["workbook_sha256"]}
++
++
++def diagnose_capture(raw, run, observed_jobs, *, source_head, run_id, run_attempt):
++    """Describe R2 step metadata without creating a parity-linked witness."""
++    job = _bound_excel_job(raw, run, observed_jobs, source_head=source_head,
++                          run_id=run_id, run_attempt=run_attempt)
++    steps = job.get("steps")
++    if not _valid_step_numbers(steps):
++        raise ValueError("MISSING_OR_AMBIGUOUS_CAPTURE_STEP")
++    diagnostics = {}
++    previous = 0
++    prereqs_succeeded = True
++    for role, name in CAPTURE_STEPS:
++        hits = [s for s in steps if s.get("name") == name]
++        if len(hits) != 1 or hits[0]["number"] <= previous:
++            raise ValueError("MISSING_AMBIGUOUS_OR_OUT_OF_ORDER_CAPTURE_STEP")
++        step = hits[0]
++        previous = step["number"]
++        state = step.get("status"), step.get("conclusion")
++        if "conclusion" not in step or state not in RECOGNIZED:
++            raise ValueError("UNRECOGNIZED_CAPTURE_STEP_STATE")
++        if state in ENTERED and not prereqs_succeeded:
++            raise ValueError("CAPTURE_STEP_PREREQUISITE_CONTRADICTION")
++        diagnostics[role] = {"status": state[0], "conclusion": state[1],
++                             "execution_observed_in_metadata": state in ENTERED}
++        prereqs_succeeded = prereqs_succeeded and state == ("completed", "success")
++    return {"classification": "CAPTURE_STEP_DIAGNOSTIC_ONLY", "gate": "HOLD",
++            "source_head": source_head, "run_id": run_id, "run_attempt": run_attempt,
++            "job_id": job["id"], "steps": diagnostics,
++            "observation_authenticity": "NOT_VERIFIED",
++            "artifact_presence_and_authenticity": "NOT_VERIFIED",
++            "excel_acceptance": "NOT_VERIFIED", "release_allowed": False}
+ 
+ 
+ if __name__ == "__main__":
+@@ -111,11 +167,15 @@
+     p.add_argument("--head", required=True)
+     p.add_argument("--run", required=True)
+     p.add_argument("--attempt", required=True)
++    p.add_argument("--capture-diagnostic", action="store_true",
++                   help="describe R2 capture/upload/readback metadata without a parity witness")
+     a = p.parse_args()
++    operation = diagnose_capture if a.capture_diagnostic else join_pretest
+     try:
+-        result = join_pretest(load(a.runner_pretest), load(a.attempt_run), load(a.observed_attempt_jobs),
++        result = operation(load(a.runner_pretest), load(a.attempt_run), load(a.observed_attempt_jobs),
+                               source_head=a.head, run_id=a.run, run_attempt=a.attempt)
+     except (OSError, ValueError) as error:
+         p.exit(2, "HOLD: " + (str(error) if str(error).isupper() and " " not in str(error)
+                               else "INVALID_OR_UNAVAILABLE_INPUT") + "\n")
+     print(json.dumps(result, ensure_ascii=False, indent=2))
++
+--- a/docs/dot-trial/20261219/test_capture_integration_pretest.py
++++ b/docs/dot-trial/20261219/test_capture_integration_pretest.py
+@@ -55,7 +55,7 @@
+                "pull_requests": [{"number": 9, "head": {"sha": HEAD}}]}
+         j = {"id": 7, "run_id": 12, "run_attempt": 2, "name": "excel", "head_sha": HEAD,
+              "runner_name": "PC1-Furusato-Excel", "workflow_name": WORKFLOW_NAME,
+-             "steps": [{"number": 8, "name": STEP}]}
++             "steps": [{"number": 8, "name": STEP, "status":"in_progress", "conclusion":None}]}
+         observed = {"url": f"https://api.github.com/repos/{REPOSITORY}/actions/runs/12/attempts/2/jobs?page=1&per_page=100",
+                     "status": 200, "has_next": False, "body": {"total_count": 1, "jobs": [j]}}
+         result = join_pretest(x, run, observed, source_head=HEAD, run_id="12", run_attempt="2")
+--- a/docs/dot-trial/20261219/test_join_pretest_jobs.py
++++ b/docs/dot-trial/20261219/test_join_pretest_jobs.py
+@@ -20,7 +20,7 @@
+            pull_requests=[{"number": 9, "head": {"sha": H}}])
+ JOB = {"id": 17, "name": "excel", "run_id": 43, "run_attempt": 2, "head_sha": H,
+        "runner_name": join.RUNNER_NAME, "workflow_name": join.WORKFLOW_NAME,
+-       "steps": [{"number": 8, "name": join.STEP}]}
++       "steps": [{"number": 8, "name": join.STEP, "status":"completed", "conclusion":"success"}]}
+ LISTING = {"total_count": 2, "jobs": [JOB, {"id": 18, "name": "static", "run_id": 43, "run_attempt": 2}]}
+ 
+ 
+@@ -90,6 +90,34 @@
+             with self.subTest(steps=steps), self.assertRaisesRegex(ValueError, "MISSING_OR_AMBIGUOUS_PARITY_STEP"):
+                 join.join_pretest(RAW, RUN, observe({"total_count": 1, "jobs": [JOB | {"steps":steps}]}), **KEYS)
+ 
++    def test_skipped_missing_and_inconsistent_step_has_no_witness(self):
++        for patch in ({}, {"status":"completed","conclusion":"skipped"},
++                      {"status":"completed","conclusion":"cancelled"},
++                      {"status":"queued","conclusion":None},
++                      {"status":"in_progress"}, {"status":"in_progress","conclusion":"success"},
++                      {"status":"completed","conclusion":None}):
++            v = deepcopy(LISTING)
++            v["jobs"][0]["steps"] = [dict(number=8,name=join.STEP,**patch)]
++            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, "NOT_OBSERVED_EXECUTING"):
++                join.join_pretest(RAW, RUN, observe(v), **KEYS)
++
++    def test_entered_step_does_not_imply_parity_pass(self):
++        for status, conclusion in (("in_progress",None),("completed","failure"),("completed","timed_out")):
++            v = deepcopy(LISTING)
++            v["jobs"][0]["steps"][0].update(status=status,conclusion=conclusion)
++            with self.subTest(status=status,conclusion=conclusion):
++                w = join.join_pretest(RAW, RUN, observe(v), **KEYS)
++                self.assertEqual((w["phase"],w["job_id"]), (join.PHASE,17))
++                evidence = dict(KEYS,job_id=17,job_status=status,job_conclusion=conclusion,
++                                observed_steps=v["jobs"][0]["steps"])
++                self.assertEqual(receipt.inspect(evidence, rec(D), w)["gate"],"HOLD")
++
++    def test_integral_workflow_and_pr_identity_required(self):
++        for patch in ({"workflow_id": float(join.WORKFLOW_ID)},
++                      {"pull_requests":[{"number":9.0,"head":{"sha":H}}]}):
++            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError,"UNEXPECTED_REPOSITORY"):
++                join.join_pretest(RAW,RUN | patch,observe(LISTING),**KEYS)
++
+     def test_raw_mismatch_has_no_witness(self):
+         for patch in ({ "run_attempt": "1"}, {"job_key": "17"}, {"job_id": 17}, {"phase": "AFTER_PARITY"},
+                       {"workbook_sha256": "x"*64}, {"workbook_role": "SOURCE_ONLY"}):
+--- /dev/null
++++ b/docs/dot-trial/20261219/test_pretest_capture_diagnostic.py
+@@ -0,0 +1,79 @@
++"""R2 metadata-only diagnostics. No authentic files or Actions execution."""
++from copy import deepcopy
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++import join_pretest_jobs as join
++from test_join_pretest_jobs import JOB, KEYS, RAW, RUN, observe
++
++S=("completed","success")
++F=("completed","failure")
++K=("completed","skipped")
++Q=("queued",None)
++A=("in_progress",None)
++
++def jobs(states):
++    steps=[{"number": 21+i, "name": name, "status": st, "conclusion": result}
++           for i, ((_,name),(st,result)) in enumerate(zip(join.CAPTURE_STEPS,states))]
++    return observe({"total_count":1,"jobs":[JOB | {"steps":steps}]})
++
++class CaptureOnly(unittest.TestCase):
++    def test_readback_failure_can_report_upload_but_never_parity_witness(self):
++        listing=jobs((S,S,F,K))
++        result=join.diagnose_capture(RAW,RUN,listing,**KEYS)
++        self.assertEqual(result["steps"]["upload"]["conclusion"],"success")
++        self.assertEqual(result["steps"]["readback"]["conclusion"],"failure")
++        self.assertFalse(result["steps"]["parity"]["execution_observed_in_metadata"])
++        self.assertEqual(result["artifact_presence_and_authenticity"],"NOT_VERIFIED")
++        self.assertEqual((result["gate"],result["release_allowed"]),("HOLD",False))
++        self.assertNotIn("schema",result)
++        self.assertNotIn("workbook_sha256",result)
++        with self.assertRaisesRegex(ValueError,"PARITY_STEP_NOT_OBSERVED_EXECUTING"):
++            join.join_pretest(RAW,RUN,listing,**KEYS)
++
++    def test_completed_prechecks_not_a_report_or_acceptance(self):
++        for result_state in (Q,A,S,F,("completed","timed_out"),("completed","cancelled")):
++            with self.subTest(result_state=result_state):
++                result=join.diagnose_capture(RAW,RUN,jobs((S,S,S,result_state)),**KEYS)
++                self.assertEqual(result["excel_acceptance"],"NOT_VERIFIED")
++                self.assertEqual(result["gate"],"HOLD")
++                self.assertFalse(result["release_allowed"])
++
++    def test_rejects_downstream_started_with_missing_success(self):
++        for states in ((A,A,Q,Q),(S,F,S,Q),(S,S,F,A),(K,K,K,S)):
++            with self.subTest(states=states),self.assertRaisesRegex(ValueError,"PREREQUISITE"):
++                join.diagnose_capture(RAW,RUN,jobs(states),**KEYS)
++
++    def test_observation_is_still_bound(self):
++        for raw,run,patch in ((RAW | {"workbook_sha256":"x"},RUN,{}),
++                              (RAW,RUN | {"run_attempt":4},{}),(RAW,RUN,{"has_next":True})):
++            with self.subTest(raw=raw,run=run,patch=patch),self.assertRaises(ValueError):
++                join.diagnose_capture(raw,run,jobs((S,S,S,Q)) | patch,**KEYS)
++
++    def test_requires_exact_unique_ordered_steps_and_pairs(self):
++        for transform in (lambda s:s.pop(0),lambda s:s[0].update(number=30),
++                          lambda s:s[1].update(name=s[0]["name"]),
++                          lambda s:s[0].update(conclusion=None),
++                          lambda s:s[1].pop("conclusion")):
++            listing=jobs((S,S,S,Q))
++            transform(listing["body"]["jobs"][0]["steps"])
++            with self.assertRaises(ValueError): join.diagnose_capture(RAW,RUN,listing,**KEYS)
++
++    def test_cli_opt_in_and_default_exit_diverge(self):
++        with tempfile.TemporaryDirectory() as temp:
++            tmp=Path(temp)
++            files=[tmp/n for n in ("raw.json","run.json","jobs.json")]
++            for path,value in zip(files,(RAW,RUN,jobs((S,S,F,K))),strict=True):
++                path.write_text(json.dumps(value),encoding="utf-8")
++            cmd=[sys.executable,str(Path(join.__file__)),*map(str,files),"--head",KEYS["source_head"],
++                 "--run",KEYS["run_id"],"--attempt",KEYS["run_attempt"]]
++            def call(*flags): return subprocess.run(cmd+list(flags),text=True,capture_output=True)
++            default, diagnostic=call(),call("--capture-diagnostic")
++            self.assertEqual((default.returncode,default.stdout),(2,""))
++            self.assertEqual((diagnostic.returncode,diagnostic.stderr),(0,""))
++            self.assertEqual(json.loads(diagnostic.stdout)["classification"],"CAPTURE_STEP_DIAGNOSTIC_ONLY")
++
+--- /dev/null
++++ b/tools/test_withholding_bridge_atomic.py
+@@ -0,0 +1,54 @@
++"""Synthetic fault-injection for one local bridge TSV, not JSON pair atomicity."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from unittest.mock import patch
++import unittest
++
++import withholding_reader as reader
++
++DATA = {"status":"READY_FOR_CROSSCHECK", "year":2025, "warnings":[],
++        "fields":{"income_tax_withheld":0,"salary_gross":5000000}}
++OLD = b"existing complete independent bridge\n"
++
++
++class AtomicBridge(unittest.TestCase):
++    def test_invalid_automatic_reference_leaves_absent_target_absent(self):
++        with TemporaryDirectory() as root:
++            p=Path(root)/"bridge.tsv"
++            with self.assertRaisesRegex(ValueError,"INVALID_AUTOMATIC_LIMIT"):
++                reader.write_bridge(DATA | {"automatic_reference":{
++                    "status":"AUTO_REFERENCE","limit":True,"target_year":2025}},p)
++            self.assertEqual(list(Path(root).iterdir()),[])
++
++    def test_late_metadata_failure_preserves_preexisting_target_and_no_scratch(self):
++        with TemporaryDirectory() as root:
++            p=Path(root)/"bridge.tsv"
++            p.write_bytes(OLD)
++            with self.assertRaises(KeyError):
++                reader.write_bridge(DATA | {"municipality_hint":{"class":"STANDARD"}},p)
++            self.assertEqual(p.read_bytes(),OLD)
++            self.assertEqual(list(Path(root).iterdir()),[p])
++
++    def test_failed_final_replace_preserves_preexisting_target_and_no_scratch(self):
++        with TemporaryDirectory() as root:
++            p=Path(root)/"bridge.tsv"
++            p.write_bytes(OLD)
++            with patch("os.replace", side_effect=PermissionError("synthetic locked target")), self.assertRaises(PermissionError):
++                reader.write_bridge(DATA,p)
++            self.assertEqual(p.read_bytes(),OLD)
++            self.assertEqual(list(Path(root).iterdir()),[p])
++
++    def test_sync_failure_does_not_publish_or_leave_staging_file(self):
++        with TemporaryDirectory() as root:
++            p=Path(root)/"bridge.tsv"
++            with patch("os.fsync", side_effect=OSError("synthetic write barrier")), self.assertRaises(OSError):
++                reader.write_bridge(DATA,p)
++            self.assertEqual(list(Path(root).iterdir()),[])
++
++    def test_success_retains_tsv_contract_and_replaces_target(self):
++        with TemporaryDirectory() as root:
++            p=Path(root)/"bridge.tsv"
++            p.write_bytes(OLD)
++            reader.write_bridge(DATA,p)
++            self.assertEqual(p.read_bytes(),b"STATUS\tREADY_FOR_CROSSCHECK\r\nYEAR\t2025\r\nWARNINGS\t\r\nincome_tax_withheld\t0\r\nsalary_gross\t5000000\r\n")
++            self.assertEqual(list(Path(root).iterdir()),[p])
+--- /dev/null
++++ b/tools/test_withholding_cli_atomic.py
+@@ -0,0 +1,99 @@
++"""One-output atomicity only: no real data or multi-file commit claim."""
++from contextlib import redirect_stderr, redirect_stdout
++import io
++import json
++import os
++from pathlib import Path
++import runpy
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++import pymupdf
++import withholding_reader as reader
++
++OLD = b"previous successful output\n"
++FIXTURE = b'{"schema":"furusato-withholding/v1","year":2025,"fields":{"salary_gross":5000000,"income_tax_withheld":0,"social_insurance":700000}}'
++
++
++class AtomicCliOutput(unittest.TestCase):
++    def setUp(self):
++        scope = TemporaryDirectory()
++        self.addCleanup(scope.cleanup)
++        self.root = Path(scope.name)
++        self.src = self.root/"synthetic.json"
++        self.src.write_bytes(FIXTURE)
++        self.pdf = self.root/"synthetic.pdf"
++        with pymupdf.open() as doc:
++            doc.new_page()
++            doc.save(self.pdf)
++        self.output = self.root/"output"
++        self.output.write_bytes(OLD)
++
++    def invoke(self, *args, src=None):
++        out, err = io.StringIO(), io.StringIO()
++        argv = [str(reader.__file__), "--input", str(src or self.src),
++                "--output", str(self.output), *args]
++        with patch.object(sys, "argv", argv), redirect_stdout(out), redirect_stderr(err):
++            try:
++                runpy.run_path(str(reader.__file__), run_name="__main__")
++            except SystemExit as exc:
++                return exc.code, out.getvalue(), err.getvalue()
++        return 0, out.getvalue(), err.getvalue()
++
++    def assert_clean(self):
++        self.assertEqual(sorted(p.name for p in self.root.iterdir()),
++                         ["output", "synthetic.json", "synthetic.pdf"])
++        self.assertEqual(self.src.read_bytes(), FIXTURE)
++
++    def test_json_sync_failure_preserves_old_and_skips_bridge(self):
++        with patch.object(os, "fsync", side_effect=OSError("simulated sync failure")):
++            result = self.invoke("--bridge", str(self.root/"handoff.tsv"))
++        self.assertEqual(result, (2, "", "READ_ERROR_OSError\n"))
++        self.assertEqual(self.output.read_bytes(), OLD)
++        self.assert_clean()
++
++    def test_json_final_replace_failure_leaves_old_and_no_temp(self):
++        with patch.object(os, "replace", side_effect=PermissionError("simulated file lock")):
++            result = self.invoke()
++        self.assertEqual(result, (2, "", "READ_ERROR_PermissionError\n"))
++        self.assertEqual(self.output.read_bytes(), OLD)
++        self.assert_clean()
++
++    def test_page_count_replace_failure_preserves_previous_result(self):
++        with patch.object(os, "replace", side_effect=PermissionError("simulated file lock")):
++            result = self.invoke("--page-count", src=self.pdf)
++        self.assertEqual(result, (2, "", "READ_ERROR_PermissionError\n"))
++        self.assertEqual(self.output.read_bytes(), OLD)
++        self.assert_clean()
++
++    def test_page_count_success_preserves_ascii_contract(self):
++        self.assertEqual(self.invoke("--page-count", src=self.pdf), (0, "PAGE_COUNT_READY\n", ""))
++        self.assertEqual(self.output.read_text(encoding="ascii"), "1\n")
++        self.assert_clean()
++
++    def test_later_bridge_failure_is_not_a_two_file_transaction(self):
++        bridge = self.root/"existing.tsv"
++        bridge.write_bytes(OLD)
++        replace = os.replace
++
++        def replace_except_bridge(staged, target):
++            if Path(target) == bridge:
++                raise PermissionError("simulated bridge file lock")
++            return replace(staged, target)
++
++        with patch.object(os, "replace", side_effect=replace_except_bridge):
++            result = self.invoke("--bridge", str(bridge))
++        self.assertEqual(result, (2, "", "READ_ERROR_PermissionError\n"))
++        self.assertEqual(json.loads(self.output.read_text(encoding="utf-8"))["fields"]["salary_gross"], 5000000)
++        self.assertEqual(bridge.read_bytes(), OLD)
++        bridge.unlink()
++        self.assert_clean()
++
++    def test_json_success_preserves_schema_and_original(self):
++        rc, out, err = self.invoke()
++        self.assertEqual((rc, err), (0, ""))
++        self.assertTrue(out.startswith("READER_"))
++        self.assertEqual(json.loads(self.output.read_text(encoding="utf-8"))["fields"]["salary_gross"], 5000000)
++        self.assert_clean()
+--- /dev/null
++++ b/tools/test_withholding_distinct_outputs.py
+@@ -0,0 +1,78 @@
++"""Use CLI with scratch synthetic documents only; no original business files."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++
++import withholding_reader as reader
++
++FIXTURE=b'{"schema":"furusato-withholding/v1","year":2025,"fields":{"salary_gross":5000000,"income_tax_withheld":0,"social_insurance":700000}}'
++CLI=Path(reader.__file__)
++
++def run(src,out,bridge=None):
++    cmd=[sys.executable,"-B",str(CLI),"--input",str(src),"--output",str(out)]
++    if bridge is not None:
++        cmd+=["--bridge",str(bridge)]
++    return subprocess.run(cmd,text=True,capture_output=True,check=False,timeout=10)
++
++class OriginalProtection(unittest.TestCase):
++    def setUp(self):
++        tmp=TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root=Path(tmp.name)
++        self.src=self.root/"original.json"
++        self.src.write_bytes(FIXTURE)
++        self.out=self.root/"report.json"
++        self.bridge=self.root/"bridge.tsv"
++
++    def assertRejected(self,r):
++        self.assertEqual((r.returncode,r.stdout,r.stderr.strip()),(2,"","READ_ERROR_ValueError"))
++        self.assertEqual(self.src.read_bytes(),FIXTURE)
++
++    def test_same_literal_input_and_output_is_rejected(self):
++        self.assertRejected(run(self.src,self.src))
++        self.assertFalse(self.bridge.exists())
++
++    def test_same_input_as_bridge_is_rejected_before_creating_other_output(self):
++        self.assertRejected(run(self.src,self.out,self.src))
++        self.assertFalse(self.out.exists())
++
++    def test_same_two_outputs_are_rejected_before_creating_either(self):
++        self.assertRejected(run(self.src,self.out,self.out))
++        self.assertFalse(self.out.exists())
++
++    def test_normalized_aliases_rejected(self):
++        (self.root/"sub").mkdir()
++        aliased=self.root/"sub"/".."/self.src.name
++        self.assertRejected(run(self.src,aliased,self.bridge))
++        self.assertFalse(self.bridge.exists())
++
++    def test_hard_link_to_input_is_rejected(self):
++        link=self.root/"hard.json"
++        os.link(self.src,link)
++        self.assertRejected(run(self.src,link,self.bridge))
++        self.assertFalse(self.bridge.exists())
++
++    def test_symbolic_link_to_input_is_rejected(self):
++        link=self.root/"symlink.json"
++        try:
++            link.symlink_to(self.src)
++        except OSError as exc:
++            if os.name=="nt" and getattr(exc,"winerror",None)==1314:
++                self.skipTest("Windows symbolic-link privilege unavailable")
++            raise
++        self.assertRejected(run(self.src,link,self.bridge))
++        self.assertFalse(self.bridge.exists())
++
++    def test_distinct_targets_publish_same_report_shapes_normally(self):
++        r=run(self.src,self.out,self.bridge)
++        self.assertEqual(r.returncode,0,r.stderr)
++        self.assertEqual(self.src.read_bytes(),FIXTURE)
++        self.assertEqual(json.loads(self.out.read_text())["fields"]["salary_gross"],5000000)
++        self.assertIn("salary_gross\t5000000",self.bridge.read_text())
++
++if __name__=="__main__":
++    unittest.main()
+--- /dev/null
++++ b/tools/test_withholding_structured_allowlist.py
+@@ -0,0 +1,66 @@
++"""Cross-format synthetic withholding field contract, no real worksheet or PDF."""
++import csv
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from withholding_reader import extract, write_bridge
++
++BASIC={"salary_gross":5000000,"income_tax_withheld":0,"social_insurance":700000}
++OPTIONAL={"earthquake_paid":12345,"mortgage_occupancy_year":2023}
++
++
++class StructuredAllowlist(unittest.TestCase):
++    def collect(self, fields, fmt):
++        with TemporaryDirectory() as tmp:
++            p=Path(tmp)/("slip."+fmt)
++            if fmt=="json":
++                p.write_text(json.dumps({"schema":"furusato-withholding/v1","year":2025,"fields":fields}),encoding="utf-8")
++            else:
++                with p.open("w",encoding="utf-8",newline="") as stream:
++                    writer=csv.writer(stream,delimiter="\t" if fmt=="tsv" else ",")
++                    writer.writerows([("field","value"),("year","2025"),*fields.items()])
++            report=extract(p)
++            bridge=Path(tmp)/"bridge.tsv"
++            write_bridge(report,bridge)
++            return report,bridge.read_text(encoding="utf-8")
++
++    def test_valid_optional_source_fields_match_all_formats(self):
++        fields=BASIC | OPTIONAL
++        reference,_=self.collect(fields,"json")
++        self.assertTrue(OPTIONAL.items() <= reference["fields"].items())
++        for fmt in ("csv","tsv"):
++            with self.subTest(fmt=fmt):
++                r,b=self.collect(fields,fmt)
++                self.assertEqual(r["fields"],reference["fields"])
++                self.assertEqual((r["status"],r["warnings"]),(reference["status"],reference["warnings"]))
++                self.assertIn("earthquake_paid\t12345",b)
++                self.assertIn("mortgage_occupancy_year\t2023",b)
++
++    def test_invalid_recognized_optional_value_does_not_disappear(self):
++        for fmt in ("csv","tsv","json"):
++            for key in OPTIONAL:
++                with self.subTest(fmt=fmt,key=key):
++                    report,bridge=self.collect(BASIC | {key:"invalid"},fmt)
++                    self.assertEqual(report["status"],"REQUIRES_REVIEW")
++                    self.assertIn("INVALID_STRUCTURED_FIELD",report["warnings"])
++                    self.assertNotIn(key,report["fields"])
++                    self.assertNotIn("invalid",bridge)
++
++    def test_future_occupancy_routes_to_existing_review(self):
++        for fmt in ("json","csv","tsv"):
++            with self.subTest(fmt=fmt):
++                report,_=self.collect(BASIC | {"mortgage_occupancy_year":2026},fmt)
++                self.assertEqual(report["status"],"REQUIRES_REVIEW")
++                self.assertIn("INVALID_MORTGAGE_OCCUPANCY_YEAR",report["warnings"])
++
++    def test_unrecognized_identifier_not_in_bridge(self):
++        for fmt in ("json","csv","tsv"):
++            with self.subTest(fmt=fmt):
++                report,bridge=self.collect(BASIC | {"personal_name":"SYNTHETIC PRIVATE TOKEN"},fmt)
++                self.assertNotIn("personal_name",report["fields"])
++                self.assertNotIn("SYNTHETIC PRIVATE TOKEN",bridge)
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -6,9 +6,11 @@
+ import csv
+ import json
+ import math
++import os
+ from pathlib import Path
+ import re
+ import sys
++import tempfile
+ from municipality_hint import recipient_municipality_hint, encode_municipality_name
+ from recipient_name import from_e03, encode as encode_name
+ 
+@@ -43,6 +45,7 @@
+     "住宅借入金等特別控除適用数":"mortgage_claim_count",
+     "住宅借入金等特別控除居住開始年":"mortgage_occupancy_year",
+ }
++STRUCTURED_FIELDS = frozenset(CODE_MAP.values()) | frozenset(TEXT_MAP.values())
+ AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,12})$")
+ YEAR = re.compile(r"令和\s*([0-9０-９]{1,2})\s*年分")
+ DIGITS = str.maketrans("０１２３４５６７８９","0123456789")
+@@ -403,15 +406,14 @@
+         year=None
+     if not isinstance(fields,dict):
+         raise ValueError("Malformed structured fields")
+-    allowed=set(CODE_MAP.values())|set(TEXT_MAP.values())
+     # A recognized optional field with an invalid numeric value must not
+     # disappear while the remaining fields are marked crosscheck-ready.
+     # Unknown identifier-like keys are never transferred to Excel.
+-    if any(k in allowed and (type(v) is not int or not 0<=v<=10**12)
++    if any(k in STRUCTURED_FIELDS and (type(v) is not int or not 0<=v<=10**12)
+            for k,v in fields.items()):
+         warnings.append("INVALID_STRUCTURED_FIELD")
+     fields={k:v for k,v in fields.items()
+-            if k in allowed and type(v) is int and 0<=v<=10**12}
++            if k in STRUCTURED_FIELDS and type(v) is int and 0<=v<=10**12}
+     needed={"salary_gross","income_tax_withheld","social_insurance"}
+     enough=type(year) is int and year in (2025,2026) and needed.issubset(fields)
+     if fields.get("salary_reference",0)>fields.get("salary_gross",0):
+@@ -503,7 +505,7 @@
+         try: year=int(raw.get("year",""))
+         except ValueError: year=None
+         fields={k:number(v) for k,v in raw.items()
+-                if k!="year" and k in CODE_MAP.values()}
++                if k in STRUCTURED_FIELDS}
+         return finish(year,fields,"STRUCTURED_TEXT")
+     content = document_content(path, page_number=page_number)
+     if isinstance(content, dict):
+@@ -598,37 +600,81 @@
+     return report
+ 
+ 
++def _write_bridge_rows(result,writer):
++    writer.writerow(["STATUS",result["status"]])
++    writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
++    # ASCII warnings, not raw personal data. The VBA UI can show precisely
++    # why the extracted document is only a *provisional* import.
++    writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
++    auto = result.get("automatic_reference")
++    if auto is not None:
++        if auto.get("status") == "AUTO_REFERENCE":
++            amount, year = auto["limit"], auto["target_year"]
++            if type(amount) is not int or not 0 <= amount <= 10**9:
++                raise ValueError("INVALID_AUTOMATIC_LIMIT")
++            if type(year) is not int or year not in (2025, 2026):
++                raise ValueError("INVALID_AUTOMATIC_YEAR")
++            writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
++            writer.writerow(["AUTO_LIMIT", amount])
++            writer.writerow(["AUTO_YEAR", year])
++            writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
++            writer.writerow(["AUTO_WARNINGS", auto["reason"]])
++        else:
++            writer.writerow(["AUTO_STATUS", "HOLD"])
++    hint = result.get("municipality_hint")
++    if isinstance(hint, dict) and hint.get("class") in (
++            "STANDARD", "DESIGNATED", "SPECIAL"):
++        writer.writerow(["MUNI_CLASS", hint["class"]])
++        writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
++    for key,val in sorted(result["fields"].items()):
++        writer.writerow([key,val])
++
++
++def _write_atomic(output, writer, *, encoding, prefix, newline=None):
++    """Replace one output only after a complete same-directory staged write."""
++    target = Path(output)
++    opened = tempfile.NamedTemporaryFile(
++        mode="w", encoding=encoding, newline=newline, dir=target.parent,
++        prefix=prefix, suffix=".tmp", delete=False,
++    )
++    staged = Path(opened.name)
++    try:
++        with opened:
++            writer(opened)
++            opened.flush()
++            os.fsync(opened.fileno())
++        # The file is closed before replacement for Windows compatibility.
++        os.replace(staged, target)
++    finally:
++        staged.unlink(missing_ok=True)
++
++
+ def write_bridge(result,output):
+-    """Allowlisted numeric rows only. Explicit status prevents implicit OCR use."""
+-    with Path(output).open("w",encoding="utf-8",newline="") as f:
+-        writer=csv.writer(f,delimiter="\t")
+-        writer.writerow(["STATUS",result["status"]])
+-        writer.writerow(["YEAR",result["year"] if result["year"] is not None else ""])
+-        # ASCII warnings, not raw personal data. The VBA UI can show precisely
+-        # why the extracted document is only a *provisional* import.
+-        writer.writerow(["WARNINGS",";".join(result.get("warnings",[]))])
+-        auto = result.get("automatic_reference")
+-        if auto is not None:
+-            if auto.get("status") == "AUTO_REFERENCE":
+-                amount, year = auto["limit"], auto["target_year"]
+-                if type(amount) is not int or not 0 <= amount <= 10**9:
+-                    raise ValueError("INVALID_AUTOMATIC_LIMIT")
+-                if type(year) is not int or year not in (2025, 2026):
+-                    raise ValueError("INVALID_AUTOMATIC_YEAR")
+-                writer.writerow(["AUTO_STATUS", "AUTO_REFERENCE"])
+-                writer.writerow(["AUTO_LIMIT", amount])
+-                writer.writerow(["AUTO_YEAR", year])
+-                writer.writerow(["AUTO_SCOPE", "UNVERIFIED_SOURCE_ONLY"])
+-                writer.writerow(["AUTO_WARNINGS", auto["reason"]])
+-            else:
+-                writer.writerow(["AUTO_STATUS", "HOLD"])
+-        hint = result.get("municipality_hint")
+-        if isinstance(hint, dict) and hint.get("class") in (
+-                "STANDARD", "DESIGNATED", "SPECIAL"):
+-            writer.writerow(["MUNI_CLASS", hint["class"]])
+-            writer.writerow(["MUNI_NAME_HEX", encode_municipality_name(hint["name"])])
+-        for key,val in sorted(result["fields"].items()):
+-            writer.writerow([key,val])
++    """Publish a complete TSV of allowlisted fields, never a partial target."""
++    def write_rows(stream):
++        _write_bridge_rows(result, csv.writer(stream, delimiter="\t"))
++    _write_atomic(output, write_rows, encoding="utf-8",
++                  prefix=".withholding-bridge-", newline="")
++
++
++def require_distinct_io_paths(input_path, output_path, bridge_path=None):
++    """Reject accidental aliases before any CLI output, not a concurrent lock."""
++    declared = [input_path, output_path]
++    if bridge_path is not None:
++        declared.append(bridge_path)
++    seen = []
++    for entry in declared:
++        current = Path(entry).resolve()
++        for older in seen:
++            equal = current == older
++            if not equal:
++                try:
++                    equal = current.samefile(older)
++                except FileNotFoundError:
++                    pass  # A not-yet-created path cannot be an existing hard link.
++            if equal:
++                raise ValueError("INPUT_AND_OUTPUT_PATHS_MUST_BE_DISTINCT")
++        seen.append(current)
+ 
+ 
+ if __name__=="__main__":
+@@ -648,6 +694,7 @@
+                     help="automatic provisional per-page target year")
+     args=ap.parse_args()
+     try:
++        require_distinct_io_paths(args.input,args.output,args.bridge)
+         if args.batch_recalculate:
+             if (args.batch_bridge or args.page is not None or
+                     args.bridge is not None or args.page_count or
+@@ -671,7 +718,9 @@
+         if args.page_count:
+             if args.page is not None or args.bridge is not None:
+                 raise ValueError("Page-count mode does not accept --page or --bridge")
+-            args.output.write_text(str(pdf_page_count(args.input))+"\n",encoding="ascii")
++            count = str(pdf_page_count(args.input))+"\n"
++            _write_atomic(args.output, lambda stream: stream.write(count),
++                          encoding="ascii", prefix=".withholding-count-")
+             print("PAGE_COUNT_READY")
+             sys.exit(0)
+         data=extract(args.input,page_number=args.page)
+@@ -681,7 +730,9 @@
+             from automatic_slip_reference import make_automatic_reference
+             data["automatic_reference"] = make_automatic_reference(
+                 data,args.auto_reference_year)
+-        args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
++        report = json.dumps(data,ensure_ascii=False,indent=2)+"\n"
++        _write_atomic(args.output, lambda stream: stream.write(report),
++                      encoding="utf-8", prefix=".withholding-json-")
+         if args.bridge: write_bridge(data,args.bridge)
+         print("READER_"+data["status"])
+     except Exception as exc:

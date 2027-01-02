@@ -1,0 +1,24 @@
+{
+  "scheduled_for": "2026-12-19T14:54:27Z",
+  "started_utc": "2026-12-19T14:53:05.437Z",
+  "verified_utc": "2026-12-19T14:54:41.993Z",
+  "elapsed_seconds": 96.556,
+  "active_only": "NOT_MEASURED",
+  "source_parent": "718939d6b74904bedf1b5d6f860256316eb75843",
+  "official_candidate": "4c1c45cb0fe0a4ad3c044c736528b02a88dcb74f",
+  "changes": [
+    "tools/integrated_excel_review.py",
+    "tools/test_integrated_fixture_binding.py"
+  ],
+  "scope": "Before binding fixtures, read the existing workbook snapshot's single VBA member to check ZIP CRC and size under a 25-MiB review-only limit; a damaged member creates no receipt. Inert synthetic marker accepted by ordinary pipeline. This verifies storage integrity, not content, authenticity, signing, or execution. No taxes, real inputs, official workbook, workflow or Runner modifications.",
+  "linux_regression_passed": 36,
+  "linux_pipeline_passed": 1,
+  "new_controls": 2,
+  "windows": "NOT_RUN",
+  "excel_macros": "NOT_RUN",
+  "release": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "shared_usage_attribution": "UNCONFIRMED",
+  "next": "Existing native run still failed integrated path. Use fixed candidate in the approved Apex-isolated Excel route only once it is available; do not claim Excel or signature acceptance from these checks."
+}

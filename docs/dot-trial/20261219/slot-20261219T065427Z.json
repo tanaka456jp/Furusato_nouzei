@@ -1,0 +1,23 @@
+{
+  "scheduled_for": "2026-12-19T06:54:27Z",
+  "outcome": "COMPLETED",
+  "actual_work_started_utc": "2026-12-19T06:54:22.847Z",
+  "prepublish_verified_through_utc": "2026-12-19T06:57:42.060Z",
+  "source_parent": "3a4a782a6bf532b1ef65ea44be75c127acca6460",
+  "completed_stages": 3,
+  "stages": [
+    "Reproduced cross-attempt acceptance in the existing fixture binder",
+    "Bound producer and binder to exact run attempt and added matching pre-COM checks to both consumers",
+    "Built ordinary and review editions from a non-customer placeholder and ran real synthetic oracle generation and exact attempt binding"
+  ],
+  "linux_regression_passed": 11,
+  "linux_pipeline_passed": 1,
+  "powershell_static_guards_checked": 2,
+  "powershell_runtime": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "product": "HOLD",
+  "actions_dispatched": 0,
+  "work_codex_delegation_count": 0,
+  "early_stop_reason": "Independent synthetic full structure and pre-COM boundary checks finished; actual Excel/VBA approval remains gated; no idle padding.",
+  "next": "Native validated rerun on eligible fixed candidate only. No release or product acceptance based on mocked XLSM."
+}
