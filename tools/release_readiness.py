@@ -212,16 +212,20 @@ def validate_runner(head, book_sha, runner, functional, compile_original, compil
                 and equal_sha(report.get("workbook_sha256"), expected_hash)
                 and report.get("status") in ("VBE_COMPILE_EXECUTED", "VBE_ALREADY_COMPILED")
                 and report.get("command_enabled_after") is False, "VBE_COMPILE_INCOMPLETE")
+    # The display verifier emits a JSON array of successful check names,
+    # not an object whose keys merely name checks. Order is immaterial.
+    expected_checks = {"command_bounds", "command_captions", "no_command_overlap",
+                       "focus_and_scroll", "visible_content_bounds", "rendered_worksheet"}
+    checks = display.get("checks")
     require(display.get("schema") == "furusato-excel-display-acceptance/v2"
             and display.get("status") == "PASS" and display.get("source_head") == head
             and display.get("workbook_sha256") == book_sha
             and display.get("verified_modes") == VERIFIED_DISPLAY_MODES
             and display.get("unverified_modes") == UNVERIFIED_DISPLAY_MODES
-            and display.get("image_count") == 4
-            and set(display.get("checks", ())) == {
-                "command_bounds", "command_captions", "no_command_overlap",
-                "focus_and_scroll", "visible_content_bounds", "rendered_worksheet",
-            }, "EXCEL_DISPLAY_SCOPE_INCOMPLETE")
+            and type(display.get("image_count")) is int and display["image_count"] == 4
+            and isinstance(checks, list) and len(checks) == len(expected_checks)
+            and all(isinstance(name, str) for name in checks)
+            and set(checks) == expected_checks, "EXCEL_DISPLAY_SCOPE_INCOMPLETE")
     require(pdf.get("schema") == "furusato-excel-pdf-acceptance/v2"
             and pdf.get("status") == "PASS" and pdf.get("source_head") == head
             and pdf.get("workbook_sha256") == book_sha and pdf.get("revision") == VERSION

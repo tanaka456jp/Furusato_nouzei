@@ -93,6 +93,22 @@ class WarningBridgeTests(unittest.TestCase):
             self.assertTrue(model(w))
             self.assertFalse(model({**wire(), 'WARNINGS': code}))
 
+    def test_g29_mortgage_credit_source_hold_is_transport_only(self):
+        # A native G29 warning is a valid diagnostic, never permission for a limit.
+        from withholding_reader import G29_UNPARSED, _native_g29_credit_veto
+        self.assertTrue(_native_g29_credit_veto([(1, 1, 9, 9, 'G29?')], [], None))
+        self.assertEqual(G29_UNPARSED, 'UNSUPPORTED_G29_UNPARSED_AMOUNT')
+        for other in ([], ['YEAR_NOT_APPROVED']):
+            response = wire([G29_UNPARSED] + other)
+            self.assertEqual(response['AUTO_STATUS'], 'HOLD')
+            self.assertEqual(response['WARNINGS'].split(';'), [G29_UNPARSED] + other)
+            self.assertNotIn('AUTO_LIMIT', response)
+            self.assertTrue(model(response))
+            self.assertFalse(model({**response, 'AUTO_LIMIT': '0'}))
+            self.assertFalse(model({**wire(), 'WARNINGS': response['WARNINGS']}))
+        for invalid in (G29_UNPARSED + '_X', 'UNSUPPORTED_G29_UNOBSERVED_AMOUNT'):
+            self.assertFalse(model({'WARNINGS': invalid, 'AUTO_STATUS': 'HOLD'}))
+
     def test_actual_emittable_automatic_codes_not_lookalike_conditions(self):
         nodes = ast.walk(ast.parse(inspect.getsource(auto.make_automatic_reference)))
         values = []

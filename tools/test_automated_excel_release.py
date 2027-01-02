@@ -198,6 +198,29 @@ class ReleaseAutomationTest(unittest.TestCase):
                 gh.assert_not_called()
                 self.assertEqual(list(Path(temp).iterdir()),[])
 
+    def test_display_receipt_requires_six_distinct_names_and_integer_image_count(self):
+        from release_readiness import read_evidence
+        from verify_release_display_matrix import CHECKS
+        records = runner_records()
+        reference = records[4]
+        expected = validate_runner(HEAD, BOOK, *records)
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "display_acceptance.json"
+            for names in (CHECKS, list(reversed(CHECKS))):
+                path.write_text(json.dumps(dict(reference, checks=names)), encoding="utf-8")
+                records[4] = read_evidence(path)
+                self.assertEqual(validate_runner(HEAD, BOOK, *records), expected)
+            for changes in ([{"checks": dict.fromkeys(CHECKS, value)}
+                             for value in (True, False, "FAIL", None)]
+                            + [{"checks": CHECKS + [name]} for name in CHECKS]
+                            + [{"checks": CHECKS[:-1]}, {"checks": None},
+                               {"checks": CHECKS[:-1] + [{}]}, {"image_count": 4.0}]):
+                with self.subTest(changes=changes):
+                    path.write_text(json.dumps(dict(reference, **changes)), encoding="utf-8")
+                    records[4] = read_evidence(path)
+                    with self.assertRaisesRegex(ValueError, "EXCEL_DISPLAY_SCOPE_INCOMPLETE"):
+                        validate_runner(HEAD, BOOK, *records)
+
     def test_real_runner_records_and_fail_closed(self):
         records = runner_records()
         self.assertEqual(validate_runner(HEAD, BOOK, *records)["signing_state"], "UNSIGNED")
