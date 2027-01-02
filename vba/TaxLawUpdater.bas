@@ -687,6 +687,8 @@ Private Function BatchWireReasonAllowed(ByVal status As String, ByVal code As St
     End If
     If StrComp(status, "HOLD", vbBinaryCompare) <> 0 Then Exit Function
     Select Case code
+        Case "EDIT_G08_SOURCE_REIMPORT_REQUIRED"
+            BatchWireReasonAllowed = True
         Case "PDF_G26_INCLUDED_REVIEW", "PDF_G46_AMOUNT_REVIEW", _
              "PDF_G47_AMOUNT_REVIEW", "PDF_G20_COUNT_REVIEW", "UNDER16_REVIEW_REQUIRED"
             BatchWireReasonAllowed = True
@@ -847,6 +849,8 @@ Private Function BatchReasonLabel(ByVal code As String) As String
             BatchReasonLabel = "原票の年分が計算対象年より後です。「一括入力修正」で原票年・対象年を確認し再計算"
         Case "EDIT_SOURCE_TAX_MISMATCH"
             BatchReasonLabel = "修正後の給与・控除・住宅ローン控除と源泉徴収税額が不一致"
+        Case "EDIT_G08_SOURCE_REIMPORT_REQUIRED"
+            BatchReasonLabel = "源泉徴収税額（G08）の原票照合情報を復元できません。原票を再取込してください"
         Case "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
             BatchReasonLabel = "修正後の源泉徴収税額・控除額・税制条件を再確認"
         Case "EDIT_YEAR_INVALID"

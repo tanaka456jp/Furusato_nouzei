@@ -547,6 +547,17 @@ def recalculate_file(source: Path, destination: Path):
                 try:
                     if "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT" in evidence["warnings"]:
                         fail("EDIT_SOURCE_REIMPORT_REQUIRED")
+                    # A captured invalid/legacy G08 token is an original-
+                    # reimport requirement, not a scenario. For the sole
+                    # native source marker, do not display a model-derived G06
+                    # before rejecting the uncertain source. Additional source
+                    # warnings or original deduction guards keep their existing
+                    # priority; normal V2 source reconciliation is unchanged.
+                    if (evidence.get("original_g08_guard") == G08_GUARD_REIMPORT
+                            and evidence.get("format") in ("PDF_TEXT", "PDF_PAGE_SELECTED")
+                            and not evidence.get("warnings")
+                            and evidence.get("source_deduction_guard") is None):
+                        fail("EDIT_G08_SOURCE_REIMPORT_REQUIRED")
                     total = reconstruct_total(evidence, target_year)
                     source_hold = source_deduction_hold(evidence)
                     if source_hold is not None:

@@ -3,8 +3,12 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
+import stat
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
@@ -16,6 +20,8 @@ HEAD_RE = re.compile(r"[0-9a-f]{40}\Z")
 HASH_RE = re.compile(r"[0-9a-f]{64}\Z")
 VERSION_RE = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+\Z")
 MEMBERS = {"Furusato_nouzei.xlsm", "FurusatoDocumentReader.exe", "README.txt"}
+MAX_ARCHIVE_BYTES = 150_000_000
+CAPTURE_MEMORY_BYTES = 8 * 1024 * 1024
 
 
 def sha256(path):
@@ -25,6 +31,55 @@ def sha256(path):
 def _require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def _file_state(st):
+    return (st.st_dev, st.st_ino, st.st_mode, st.st_size,
+            st.st_mtime_ns, st.st_ctime_ns)
+
+
+@contextmanager
+def _capture_archive(path):
+    """One bounded private byte capture; no path reopen for member checks."""
+    try:
+        selected = path.stat()
+    except (FileNotFoundError, NotADirectoryError) as error:
+        raise ValueError("INVALID_RELEASE_ARCHIVE") from error
+    _require(stat.S_ISREG(selected.st_mode) and
+             0 < selected.st_size <= MAX_ARCHIVE_BYTES, "INVALID_RELEASE_ARCHIVE")
+    # O_NONBLOCK avoids blocking on a replaced FIFO on platforms providing it.
+    # Actual descriptor type/identity are still checked before reading bytes.
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        source = os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+    with source, tempfile.SpooledTemporaryFile(max_size=CAPTURE_MEMORY_BYTES, mode="w+b") as capture:
+        initial = _file_state(selected)
+        def ensure_same():
+            try:
+                current = _file_state(path.stat())
+            except OSError as error:
+                raise ValueError("RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION") from error
+            _require(_file_state(os.fstat(source.fileno())) == current == initial,
+                     "RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION")
+        ensure_same()
+        h = hashlib.sha256()
+        remaining = selected.st_size
+        while remaining:
+            data = source.read(min(1024 * 1024, remaining))
+            _require(bool(data), "RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION")
+            capture.write(data)
+            h.update(data)
+            remaining -= len(data)
+        _require(not source.read(1), "RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION")
+        ensure_same()
+        capture.seek(0)
+        yield capture, h.hexdigest()
+        # Detection of observable changes, not proof of future path custody.
+        ensure_same()
 
 
 def verify(head, run_id, version, archive, expected_hash, ci, manifest, signature, *, preprint_only=False):
@@ -40,13 +95,17 @@ def verify(head, run_id, version, archive, expected_hash, ci, manifest, signatur
              version != "v4.18.2", "INVALID_NEXT_RELEASE_VERSION")
     _require(isinstance(expected_hash, str) and HASH_RE.fullmatch(expected_hash) and
              expected_hash != "0" * 64, "INVALID_INDEPENDENT_ARCHIVE_HASH")
-    archive = Path(archive)
-    _require(archive.is_file() and 0 < archive.stat().st_size <= 150_000_000,
-             "INVALID_RELEASE_ARCHIVE")
-    actual_hash = sha256(archive)
+    with _capture_archive(Path(archive)) as (captured, actual_hash):
+        return _verify_captured(head, run_id, version, captured, expected_hash,
+                                actual_hash, ci, manifest, signature,
+                                preprint_only=preprint_only)
+
+
+def _verify_captured(head, run_id, version, captured, expected_hash, actual_hash,
+                     ci, manifest, signature, *, preprint_only):
     _require(actual_hash == expected_hash, "INDEPENDENT_ARCHIVE_SHA256_MISMATCH")
     try:
-        with ZipFile(archive) as z:
+        with ZipFile(captured) as z:
             infos = z.infolist()
             _require(len(infos) == 3 and {info.filename for info in infos} == MEMBERS and
                      all(not info.is_dir() and 0 < info.file_size <= 125_000_000
@@ -56,8 +115,8 @@ def verify(head, run_id, version, archive, expected_hash, ci, manifest, signatur
                      "INVALID_RELEASE_ZIP_ENTRIES")
             _require(z.testzip() is None, "RELEASE_ZIP_CRC_FAILURE")
             reader_sha = hashlib.sha256(z.read("FurusatoDocumentReader.exe")).hexdigest()
-            workbook_sha = hashlib.sha256(z.read("Furusato_nouzei.xlsm")).hexdigest()
             workbook_bytes = z.read("Furusato_nouzei.xlsm")
+            workbook_sha = hashlib.sha256(workbook_bytes).hexdigest()
             readme = z.read("README.txt")
             _require(version.encode("ascii") in readme and
                      b"NOT FOR PUBLIC DISTRIBUTION" not in readme and

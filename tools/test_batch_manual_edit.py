@@ -746,6 +746,8 @@ def load_tests(loader, tests, pattern):
     if pattern is None:
         from test_g08_source_replay import OriginalG08ReplayTests
         tests.addTests(loader.loadTestsFromTestCase(OriginalG08ReplayTests))
+        from test_legacy_g08_marker import LegacyG08MarkerTests
+        tests.addTests(loader.loadTestsFromTestCase(LegacyG08MarkerTests))
     return tests
 
 

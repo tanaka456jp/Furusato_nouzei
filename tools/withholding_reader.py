@@ -846,15 +846,15 @@ def _native_g09_flag_veto(words, ink_rows, proposed):
 G29_UNPARSED = "UNSUPPORTED_G29_UNPARSED_AMOUNT"
 
 
-def _native_g29_credit_veto(words, ink_rows, proposed):
-    """A partial or ambiguously owned applied-credit value is not a blank."""
+def _native_optional_amount_veto(words, ink_rows, proposed, tag):
+    """A partial or ambiguously owned optional amount is not a blank."""
     # A short damaged label or joined non-Latin amount-like token is veto
     # evidence only. Longer identifiers require separate geometry below.
-    codes = [w for w in words if re.fullmatch(r"G29(?:[^A-Za-z].*|[A-Za-z]{1,2})?", w[4])]
+    codes = [w for w in words if re.fullmatch(tag + r"(?:[^A-Za-z].*|[A-Za-z]{1,2})?", w[4])]
     # A longer ASCII suffix can be an ordinary identifier outside the form
     # cell. Recognize it only as local veto evidence, never as a tax-code anchor.
-    long_tokens = [w for w in words if w not in codes and re.match(r"G29[A-Za-z]", w[4])]
-    if codes and (len(codes) != 1 or codes[0][4] != "G29"):
+    long_tokens = [w for w in words if w not in codes and re.match(tag + r"[A-Za-z]", w[4])]
+    if codes and (len(codes) != 1 or codes[0][4] != tag):
         return True
     if not codes and not long_tokens:
         return False
@@ -875,11 +875,11 @@ def _native_g29_credit_veto(words, ink_rows, proposed):
         for token in long_tokens:
             # A declared remarks column outside the established amount lane
             # is a separate observation, even when on the same physical row.
-            # Do not let a caption inside that lane erase a damaged G29 cell.
+            # Do not let a caption inside that lane erase a damaged amount cell.
             if any(exact[2]+_NATIVE_VALUE_SPAN < label[0] < token[0]
                    and same_row(exact, label) for label in remarks):
                 continue
-            # Allow either order around the existing G29 amount cell; do not
+            # Allow either order around the existing amount cell; do not
             # steal a separate exact form field or a distant remarks identifier.
             left, right = sorted((exact, token), key=lambda w: w[0])
             if (same_row(exact, token)
@@ -891,7 +891,7 @@ def _native_g29_credit_veto(words, ink_rows, proposed):
         # Without an exact label, require an observed code column (two other
         # exact G labels on different rows, one nearby) and a numeric token
         # inside this damaged label's own bounded amount lane. No global
-        # G29-prefix search across free text or invented zero is permitted.
+        # code-prefix search across free text or invented zero is permitted.
         for token in long_tokens:
             # A nearby preceding, nonoverlapping explicit remarks caption on
             # this row owns its own identifier; a distinct form label between
@@ -919,6 +919,10 @@ def _native_g29_credit_veto(words, ink_rows, proposed):
     value = number(entries[0][4]) if len(entries) == 1 else None
     return value is None or value != proposed
 
+
+
+def _native_g29_credit_veto(words, ink_rows, proposed):
+    return _native_optional_amount_veto(words, ink_rows, proposed, "G29")
 
 def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
                   strict_native_g47=False, native_g47_ink_rows=None,
@@ -2018,6 +2022,16 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
             words, native_g47_ink_rows, vals.get("mortgage_credit")):
         flags.append(G29_UNPARSED)
         vals.pop("mortgage_credit", None)
+    # G28 and G45 are optional printed amount boxes, not a license
+    # to ignore a malformed label or accept only its surviving zero.
+    # Use the established bounded native geometry and fatal field-warning
+    # vocabulary. No values are supplied, and a genuine blank stays blank.
+    if native_pdf:
+        for tag in ("G28", "G45"):
+            field = CODE_MAP[tag]
+            if _native_optional_amount_veto(words, native_g47_ink_rows, vals.get(field), tag):
+                flags.append("AMBIGUOUS_" + field)
+                vals.pop(field, None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

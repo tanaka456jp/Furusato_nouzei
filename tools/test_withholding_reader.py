@@ -1705,6 +1705,8 @@ def load_tests(loader, tests, pattern):
     # workbook.yml runs this file directly. Native discovery already finds
     # test_native_personal_relief.py, so append it only for explicit runs.
     if pattern is None:
+        from test_native_quake_amount_integrity import NativeQuakeAmountIntegrity
+        tests.addTests(loader.loadTestsFromTestCase(NativeQuakeAmountIntegrity))
         from test_native_g29_edit_replay import G29Replay
         tests.addTests(loader.loadTestsFromTestCase(G29Replay))
         from test_audit_withholding_snapshot import AuditSnapshot

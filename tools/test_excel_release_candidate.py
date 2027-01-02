@@ -1,11 +1,12 @@
 """Only invented fixtures: candidate checks never approve a release."""
 import copy
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
-from io import BytesIO
+from io import BytesIO, StringIO
 from openpyxl import Workbook
 from make_excel_release_readme import render
 
@@ -88,6 +89,160 @@ class ExcelPrepublicationTests(unittest.TestCase):
                  ci=self.ci, manifest=self.manifest, signature=self.signature)
         x.update(overrides)
         return verify(**x)
+
+    def _candidate_cli(self, expected_hash, ci, signature, *, hook=None):
+        # Real CLI parser/evidence JSON/exclusive receipt path; all files synthetic.
+        import contextlib
+        import json
+        from unittest.mock import patch
+        import verify_excel_release_candidate as candidate
+        folder = Path(self.tmp.name)
+        receipt = folder / "cli-evidence.json"
+        if receipt.exists():
+            receipt.unlink()
+        inputs = (("ci-receipt", ci), ("manifest", self.manifest),
+                  ("signature-evidence", signature))
+        argv = ["verify_excel_release_candidate", "--head", HEAD,
+                "--run-id", str(RUN), "--version", VERSION, "--archive",
+                str(self.archive), "--expected-archive-sha256", expected_hash,
+                "--output", str(receipt)]
+        for name, data in inputs:
+            if data is not None:
+                path = folder / (name + ".json")
+                path.write_text(json.dumps(data), encoding="utf-8")
+                argv.extend(("--" + name, str(path)))
+        stdout = StringIO()
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(candidate.sys, "argv", argv))
+            stack.enter_context(contextlib.redirect_stdout(stdout))
+            if hook is not None:
+                stack.enter_context(patch.object(candidate, "ZipFile", side_effect=hook))
+            code = candidate.main()
+        result = json.loads(receipt.read_text(encoding="utf-8")) if receipt.is_file() else None
+        return code, stdout.getvalue(), result
+
+    def test_cli_replaced_archive_cannot_mix_hash_and_member_evidence(self):
+        old = self.archive.read_bytes()
+        old_hash = digest(old)
+        changed_reader = self.reader[:-1] + b"X"
+        # Another physical ZIP, same size, valid workbook/readme but different EXE.
+        for signed in (False, True):
+            with self.subTest(signed=signed):
+                self.archive.write_bytes(old)
+                replacement = Path(self.tmp.name) / "replacement.zip"
+                with ZipFile(replacement, "w") as z:
+                    z.writestr("Furusato_nouzei.xlsm", self.book_bytes)
+                    z.writestr("FurusatoDocumentReader.exe", changed_reader)
+                    z.writestr("README.txt", self.readme)
+                self.assertEqual(replacement.stat().st_size, len(old))
+                self.assertNotEqual(sha256(replacement), old_hash)
+                ci = dict(self.ci, accepted_workbook_sha256=digest(self.book_bytes),
+                          reader_sha256=digest(changed_reader))
+                sign = (dict(self.signature, archive_sha256=old_hash,
+                             reader_exe_sha256=digest(changed_reader)) if signed else None)
+                swaps = []
+                def on_zip_open(source, *args, **kwargs):
+                    if not swaps:
+                        try:
+                            replacement.replace(self.archive)
+                        except PermissionError:
+                            swaps.append(False)  # actual OS denial is safe
+                        else:
+                            swaps.append(True)
+                    return ZipFile(source, *args, **kwargs)
+                rc, diagnostic, report = self._candidate_cli(old_hash, ci, sign, hook=on_zip_open)
+                self.assertTrue(swaps)
+                self.assertEqual(rc, 2, (diagnostic, report, swaps))
+                self.assertIsNone(report)
+                self.assertIn("CANDIDATE_REJECTED=", diagnostic)
+
+    def test_cli_rejects_observed_growth_even_with_valid_captured_evidence(self):
+        old_hash = sha256(self.archive)
+        writes = []
+        def on_zip_open(source, *args, **kwargs):
+            if not writes:
+                try:
+                    with self.archive.open("ab") as output:
+                        output.write(b"synthetic concurrent append")
+                except PermissionError:
+                    writes.append(False)
+                else:
+                    writes.append(True)
+            return ZipFile(source, *args, **kwargs)
+        rc, diagnostic, report = self._candidate_cli(old_hash, self.ci, self.signature,
+                                                      hook=on_zip_open)
+        self.assertTrue(writes)
+        if writes[0]:
+            self.assertEqual(rc, 2, (diagnostic, report))
+            self.assertIn("RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION", diagnostic)
+            self.assertIsNone(report)
+        else:
+            self.assertEqual(rc, 0, diagnostic)
+            self.assertEqual(report["candidate_archive_sha256"], old_hash)
+            self.assertEqual(sha256(self.archive), old_hash)
+
+    def test_captured_bytes_spool_bound_and_normal_cli_receipt(self):
+        import verify_excel_release_candidate as candidate
+        from unittest.mock import patch
+        actual = sha256(self.archive)
+        states = []
+        def on_zip_open(source, *args, **kwargs):
+            if not states:
+                states.append((source, source._rolled))
+            return ZipFile(source, *args, **kwargs)
+        with patch.object(candidate, "CAPTURE_MEMORY_BYTES", 1), \
+             patch.object(candidate, "MAX_ARCHIVE_BYTES", self.archive.stat().st_size):
+            rc, diagnostic, report = self._candidate_cli(actual, self.ci, self.signature,
+                                                          hook=on_zip_open)
+        self.assertEqual(rc, 0, diagnostic)
+        self.assertEqual(report["candidate_archive_sha256"], actual)
+        self.assertEqual(report["candidate_workbook_sha256"], digest(self.book_bytes))
+        self.assertEqual(report["candidate_reader_sha256"], digest(self.reader))
+        self.assertEqual(report["release_decision"], "HOLD")
+        self.assertEqual(len(states), 1)
+        self.assertTrue(states[0][1] and states[0][0].closed)
+        with patch.object(candidate, "MAX_ARCHIVE_BYTES", self.archive.stat().st_size - 1):
+            rc, diagnostic, report = self._candidate_cli(actual, self.ci, self.signature)
+        self.assertEqual(rc, 2)
+        self.assertIn("INVALID_RELEASE_ARCHIVE", diagnostic)
+        self.assertIsNone(report)
+        self.assertEqual(sha256(self.archive), actual)
+
+    def test_initial_missing_empty_or_directory_archive_refused_as_before(self):
+        expected = sha256(self.archive)
+        self.archive.unlink()
+        for kind in ("missing", "empty", "directory"):
+            with self.subTest(kind=kind):
+                if kind == "empty":
+                    self.archive.touch()
+                if kind == "directory":
+                    self.archive.unlink()
+                    self.archive.mkdir()
+                rc, diagnostic, report = self._candidate_cli(expected, self.ci, self.signature)
+                self.assertEqual(rc, 2, diagnostic)
+                self.assertIn("INVALID_RELEASE_ARCHIVE", diagnostic)
+                self.assertIsNone(report)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo") and hasattr(os, "O_NONBLOCK"),
+                         "POSIX FIFO replacement control")
+    def test_nonregular_descriptor_substitution_refused_before_read(self):
+        import verify_excel_release_candidate as candidate
+        from unittest.mock import patch
+        real_open = os.open
+        events = []
+        def on_open(path, flags, *args, **kwargs):
+            if Path(path) == self.archive and not events:
+                self.archive.unlink()
+                os.mkfifo(self.archive)
+                events.append(flags)
+            return real_open(path, flags, *args, **kwargs)
+        # Only open syscall is instrumented; actual file substitution and
+        # descriptor are real, and no FIFO read is attempted.
+        with patch.object(candidate.os, "open", side_effect=on_open):
+            with self.assertRaisesRegex(ValueError, "RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION"):
+                with candidate._capture_archive(self.archive):
+                    self.fail("non-regular archive yielded captured bytes")
+        self.assertTrue(events[0] & os.O_NONBLOCK)
 
     def test_unsigned_candidate_requires_same_ci_binary_sha256(self):
         ci = dict(self.ci,

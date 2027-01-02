@@ -619,15 +619,29 @@ def build(source, output, *, integration_review=False):
     # The hidden numerical trace keeps source year per person; the visible
     # summary derives its years from that trace and the target-year column.
     # A previous year's source is NEVER displayed as target-year evidence.
-    batch["A3"] = ('="原票年分："&IF(COUNT(L6:L105)=0,"未確認",'
-                   'IF(COUNTIF(L6:L105,2025)=COUNT(L6:L105),"2025年（令和7年）",'
-                   'IF(COUNTIF(L6:L105,2026)=COUNT(L6:L105),'
-                   '"2026年（令和8年）","2025/2026年混在")))&'
-                   '" ｜ 試算対象："&IF(COUNT(C6:C105)=0,"未取込",'
-                   'IF(COUNTIF(C6:C105,2026)=COUNT(C6:C105),'
-                   '"2026年（令和8年）",IF(COUNTIF(C6:C105,2025)=COUNT(C6:C105),'
-                   '"2025年（令和7年）","年分混在")))&'
-                   '" ｜ 試算対象年の法令を適用（参考額・未確定）"')
+    # Bind year summaries to the same numbered person rows as D4.
+    # A missing/unsupported year or text-only identity must not make the
+    # remaining valid years look like the complete imported population.
+    def batch_year_summary(column, empty):
+        people = "COUNT($B$6:$B$105)"
+        incomplete_identity = (
+            'OR(COUNTA($B$6:$B$105)<>COUNT($B$6:$B$105),'
+            'SUMPRODUCT(--IFERROR($A$6:$A$105<>"",TRUE),'
+            '1- --ISNUMBER($B$6:$B$105))>0)')
+        def count(year):
+            years = f"${column}$6:${column}$105"
+            return (f'SUMPRODUCT(--ISNUMBER($B$6:$B$105),--ISNUMBER({years}),'
+                    f'--IFERROR({years}={year},FALSE))')
+        old_year, new_year = count(2025), count(2026)
+        return (f'IF({incomplete_identity},"未確認・対象外あり",'
+                f'IF({people}=0,"{empty}",'
+                f'IF({old_year}={people},"2025年（令和7年）",'
+                f'IF({new_year}={people},"2026年（令和8年）",'
+                f'IF({old_year}+{new_year}={people},"2025/2026年混在",'
+                '"未確認・対象外あり")))))')
+    batch["A3"] = ('="原票年分："&' + batch_year_summary("L", "未確認") +
+                   '&" ｜ 試算対象："&' + batch_year_summary("C", "未取込") +
+                   '&" ｜ 試算対象年の法令を適用（参考額・未確定）"')
     batch["A3"].font = Font(name="Yu Gothic", bold=True, color="163A56")
     batch["A1"].font = Font(name="Yu Gothic", size=14, bold=True, color="FFFFFF")
     batch["A1"].fill = PatternFill("solid", fgColor="163A56")
