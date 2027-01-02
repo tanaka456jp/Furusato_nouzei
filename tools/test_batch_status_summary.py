@@ -19,6 +19,16 @@ CASES={
  "row_error":([("A",1,"#VALUE!")],(1,0,0,alert)),
  "mixed":([("A",1,H),("B",2,P),("C",3,None)],(3,1,1,alert)),
  "no_name_number":([(None,1,H)],(1,0,1,normal)), # identity authenticity separate
+ "orphan_amount":([("A",1,P)],(1,1,0,alert)),
+ "orphan_zero":([],(0,0,0,alert)),
+ "orphan_trace":([],(0,0,0,alert)),
+ "orphan_error":([],(0,0,0,alert)),
+ "isolated_x":([],(0,0,0,alert)), # dedicated has X provenance; formal/min stop at W
+}
+EXTRA_CELLS={
+ "orphan_amount":{"I7":9000}, "orphan_zero":{"I6":0},
+ "orphan_trace":{"P104":0}, "orphan_error":{"I6":"#REF!"},
+ "isolated_x":{"X104":"synthetic-source-marker"},
 }
 def formulas(src):
     lines=Path(src).read_text().splitlines()
@@ -36,6 +46,9 @@ def make(src,out):
     for title,(rows,_) in CASES.items():
         s=b.create_sheet(title)
         for k,v in f.items():s[k]=v
+        # The permanent trial formula is not an imported person record.
+        s["W105"]='=IF(ISNUMBER(V105),MAX(0,V105-2000),"")'
+        for k,v in EXTRA_CELLS.get(title,{}).items():s[k]=v
         for r,(name,num,status) in enumerate(rows,6):
             for c,v in ((1,name),(2,num),(10,status)):
                 if v is not None:s.cell(r,c,v)
@@ -50,6 +63,23 @@ class Summary(unittest.TestCase):
         for k,v in (("F4",P),("H4",H)):
             self.assertEqual(f[k],f'=SUMPRODUCT(--ISNUMBER($B$6:$B$105),--IFERROR(EXACT($J$6:$J$105,"{v}"),FALSE))')
         self.assertIn("D4<>F4+H4",f["G4"]);self.assertIn(alert,f["G4"])
+        for c in "ACDEFGHIJKLMNOPQRSTUVX":
+            self.assertIn(f'(${c}$6:${c}$105<>"")',f["G4"])
+        self.assertNotIn("$W$6:$W$105",f["G4"])
+
+    def test_orphan_cases_build_physical_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"source.xlsx"
+            make(Path(__file__).with_name("build_workbook.py"),path)
+            with path.open("rb") as f:
+                book=load_workbook(f)
+                for title,cells in EXTRA_CELLS.items():
+                    for address,value in cells.items():
+                        self.assertEqual(book[title][address].value,value)
+                    self.assertEqual(book[title]["W105"].data_type,"f")
+                    self.assertIn(alert,book[title]["G4"].value)
+                self.assertEqual(book["empty"]["W105"].data_type,"f")
+                book.close()
 if __name__=="__main__":
     if len(sys.argv)>1 and sys.argv[1]=="make":make(sys.argv[2],sys.argv[3])
     elif len(sys.argv)>1 and sys.argv[1]=="verify":

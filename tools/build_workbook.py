@@ -663,10 +663,15 @@ def build(source, output, *, integration_review=False):
         return (f'=SUMPRODUCT(--ISNUMBER($B$6:$B$105),'
                 f'--IFERROR(EXACT($J$6:$J$105,"{status}"),FALSE))')
     batch["F4"] = batch_status_count("参考額（仮）")
+    # Preserve the alert even when an interrupted import leaves only an
+    # amount or hidden numerical trace. W is a permanent trial formula;
+    # exclude it from person-data observations, and do not count traces.
+    orphan_observations = "+".join(
+        f'(${column}$6:${column}$105<>"")' for column in "ACDEFGHIJKLMNOPQRSTUVX")
     batch["G4"] = ('=IF(IFERROR(OR(D4<>F4+H4,'
                    'COUNTA($B$6:$B$105)<>D4,'
                    'SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),'
-                   '--IFERROR((($A$6:$A$105<>"")+($J$6:$J$105<>""))>0,TRUE))>0),'
+                   f'--IFERROR(({orphan_observations})>0,TRUE))>0),'
                    'TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）")')
     batch["G4"].alignment = Alignment(wrap_text=True, vertical="center")
     batch["H4"] = batch_status_count("HOLD／要確認")
