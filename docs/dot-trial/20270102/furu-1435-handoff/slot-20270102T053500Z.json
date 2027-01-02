@@ -1,0 +1,73 @@
+{
+  "scheduled_for": "2027-01-02T05:35:00Z",
+  "actual_start_exact": null,
+  "activity_created": "2027-01-02T05:34:15Z",
+  "technical_end_approx": "2027-01-02T05:42:00Z",
+  "net_development_seconds": null,
+  "target_20_min": "NOT_ESTABLISHED",
+  "scope": "four distinct product improvements; status V2 follows V1",
+  "product": {
+    "sha": "4ac3053a1fbbe429cf55b72fbac7853a2bc5a50e",
+    "tree": "2f61c296f151e786da826e958292d873c7eb447d",
+    "paths": [
+      "tools/build_workbook.py",
+      "tools/test_workbook.py",
+      "tools/test_batch_hold_visibility.py",
+      "tools/test_batch_status_summary.py"
+    ]
+  },
+  "formal_detached": {
+    "sha": "a5ca3351672f2645de2aead54b6de6ad4ead81c9",
+    "tree": "8cb4274dd9e2b0d57c07fc031d81bf125bdc734e",
+    "paths": [
+      "tools/build_workbook.py",
+      "tools/test_workbook.py",
+      "tools/test_batch_hold_visibility.py",
+      "tools/test_batch_status_summary.py"
+    ]
+  },
+  "pr9_min_detached": {
+    "sha": "7b826b72359af932a0768d1c4f85ddd160faa16a",
+    "tree": "db2c720ff73d734c3e930f6b65f0765bb8953487",
+    "paths": [
+      "tools/build_workbook.py",
+      "tools/test_workbook.py",
+      "tools/test_batch_hold_visibility.py",
+      "tools/test_batch_status_summary.py"
+    ]
+  },
+  "results": {
+    "linux_integrated": {
+      "dedicated": {
+        "pass": 61,
+        "skip": 1
+      },
+      "formal": 56,
+      "pr9": 51
+    },
+    "workbook_final": {
+      "dedicated": 39,
+      "formal": 40,
+      "pr9": 40
+    },
+    "independent": "LIMITED_REVIEWED",
+    "windows": "NOT_RUN",
+    "formal_release": "HOLD"
+  },
+  "model": {
+    "internal_agents": 4,
+    "requested": "GPT-6.2 Astra / Ultra",
+    "actual_backend": "UNVERIFIED",
+    "shared_quota": "UNVERIFIED"
+  },
+  "operations": {
+    "runner": 0,
+    "actions": 0,
+    "external_delegation": 0,
+    "extra_charge_operations": 0,
+    "customer_data": 0,
+    "workflow_changes": 0,
+    "main_merge": 0
+  },
+  "next": "Observe independent release route approval changes only; continue distinct source quality, not duplicate prior tests."
+}
