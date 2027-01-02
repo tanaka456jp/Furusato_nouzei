@@ -169,5 +169,12 @@ class DistributionIntegrityTest(unittest.TestCase):
                 inspect_package(self.package)
 
 
+def load_tests(loader, tests, pattern):
+    if pattern is None:
+        from test_distribution_integrity_output import OutputSafety
+        tests.addTests(loader.loadTestsFromTestCase(OutputSafety))
+    return tests
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

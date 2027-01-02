@@ -141,8 +141,13 @@ def main():
     args = parser.parse_args()
     report = inspect_package(args.package, args.expected_sha256)
     if args.output:
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                               encoding="utf-8")
+        # Evidence emission must never replace the verified ZIP, a linked
+        # name, a previously verified receipt, or a late-arriving peer.
+        try:
+            with args.output.open("x", encoding="utf-8") as target:
+                target.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        except FileExistsError:
+            raise ValueError("REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT") from None
     print("DISTRIBUTION_INTEGRITY_CHECKED_RELEASE_HOLD")
     return 0
 

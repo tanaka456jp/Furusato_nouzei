@@ -1,0 +1,55 @@
+test_alias_and_dangling_links_rejected (test_distribution_integrity_output.OutputSafety.test_alias_and_dangling_links_rejected) ... 
+  test_alias_and_dangling_links_rejected (test_distribution_integrity_output.OutputSafety.test_alias_and_dangling_links_rejected) (kind='hard') ... FAIL
+  test_alias_and_dangling_links_rejected (test_distribution_integrity_output.OutputSafety.test_alias_and_dangling_links_rejected) (kind='sym') ... skipped 'symlink unavailable'
+  test_alias_and_dangling_links_rejected (test_distribution_integrity_output.OutputSafety.test_alias_and_dangling_links_rejected) (kind='dangling') ... skipped 'symlink unavailable'
+test_invalid_input_does_not_create_output (test_distribution_integrity_output.OutputSafety.test_invalid_input_does_not_create_output) ... ok
+test_late_peer_during_open_not_overwritten (test_distribution_integrity_output.OutputSafety.test_late_peer_during_open_not_overwritten) ... FAIL
+test_normal_output_and_no_output (test_distribution_integrity_output.OutputSafety.test_normal_output_and_no_output) ... ok
+test_source_and_existing_receipt_preserved (test_distribution_integrity_output.OutputSafety.test_source_and_existing_receipt_preserved) ... 
+  test_source_and_existing_receipt_preserved (test_distribution_integrity_output.OutputSafety.test_source_and_existing_receipt_preserved) (out=PosixPath('/tmp/tmpuvvjt0lm/synthetic.zip')) ... FAIL
+  test_source_and_existing_receipt_preserved (test_distribution_integrity_output.OutputSafety.test_source_and_existing_receipt_preserved) (out=PosixPath('/tmp/tmpuvvjt0lm/receipt.json')) ... FAIL
+
+======================================================================
+FAIL: test_alias_and_dangling_links_rejected (test_distribution_integrity_output.OutputSafety.test_alias_and_dangling_links_rejected) (kind='hard')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/package-output/base/tools/test_distribution_integrity_output.py", line 45, in test_alias_and_dangling_links_rejected
+    with self.assertRaisesRegex(ValueError,'^REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT$'):self.cli(self.output)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_late_peer_during_open_not_overwritten (test_distribution_integrity_output.OutputSafety.test_late_peer_during_open_not_overwritten)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/package-output/base/tools/test_distribution_integrity_output.py", line 55, in test_late_peer_during_open_not_overwritten
+    with self.assertRaisesRegex(ValueError,'^REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT$'):self.cli(self.output)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source_and_existing_receipt_preserved (test_distribution_integrity_output.OutputSafety.test_source_and_existing_receipt_preserved) (out=PosixPath('/tmp/tmpuvvjt0lm/synthetic.zip'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/package-output/base/tools/test_distribution_integrity_output.py", line 31, in test_source_and_existing_receipt_preserved
+    with self.assertRaisesRegex(ValueError,'^REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT$'):self.cli(out)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source_and_existing_receipt_preserved (test_distribution_integrity_output.OutputSafety.test_source_and_existing_receipt_preserved) (out=PosixPath('/tmp/tmpuvvjt0lm/receipt.json'))
+----------------------------------------------------------------------
+ValueError: PACKAGE_SHA256_MISMATCH
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/package-output/base/tools/test_distribution_integrity_output.py", line 31, in test_source_and_existing_receipt_preserved
+    with self.assertRaisesRegex(ValueError,'^REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT$'):self.cli(out)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "^REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT$" does not match "PACKAGE_SHA256_MISMATCH"
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+FAILED (failures=4, skipped=2)

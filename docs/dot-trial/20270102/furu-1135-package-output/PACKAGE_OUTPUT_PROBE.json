@@ -1,0 +1,46 @@
+{
+  "sha": "f4ba4338d3cfe14ce0bc986364fb754d46a0b2c3",
+  "results": [
+    {
+      "mode": "fresh",
+      "code": "FRESH_HOLD_RECEIPT",
+      "original_preserved": true
+    },
+    {
+      "mode": "self",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "relative-self",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "symlink-to-source",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "dangling-symlink",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "hardlink-source",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "existing-peer",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    },
+    {
+      "mode": "late-peer",
+      "code": "REFUSE_TO_OVERWRITE_EXISTING_INTEGRITY_OUTPUT",
+      "original_preserved": true
+    }
+  ],
+  "windows": "NOT_RUN"
+}
