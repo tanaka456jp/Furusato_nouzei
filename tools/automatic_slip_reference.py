@@ -350,6 +350,9 @@ def make_automatic_reference(extracted, target_year, filing_trial_donation=None,
             # Only immutable, reviewed reason codes can travel to the Excel
             # bridge; never carry document text or personal identifiers.
             distinctions = {
+                # Preserve the original printed withholding contradiction;
+                # the editor must not silently replace it by a modeled tax.
+                "MORTGAGE_SOURCE_TAX_NOT_RECONCILED": "SOURCE_TAX_NOT_RECONCILED",
                 "MORTGAGE_POSSIBLE_CREDIT_REQUIRED":
                     "MORTGAGE_POSSIBLE_AMOUNT_MISSING",
                 "MORTGAGE_OCCUPANCY_OR_CLASS_UNVERIFIED":

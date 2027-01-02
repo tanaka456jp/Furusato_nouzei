@@ -2,7 +2,9 @@
 
 import argparse
 import csv
+import hashlib
 import io
+import re
 import sys
 from importlib.metadata import distribution
 from pathlib import Path, PurePosixPath
@@ -10,6 +12,32 @@ from pathlib import Path, PurePosixPath
 RUNTIME_WHEELS = ("pypdfium2", "Pillow", "pytesseract", "packaging")
 NOTICE_NAME = "THIRD_PARTY_NOTICES.txt"
 NOTICE_LIMIT = 4_000_000
+
+def notice_matches_source(path, head, expected_sha256):
+    """Check the separate notice's exact producer HEAD and bounded bytes.
+
+    This is release artifact consistency, not legal sufficiency or proof of
+    independent provenance. Hash and header must describe the same content.
+    """
+    if (not isinstance(head, str) or re.fullmatch(r"[0-9a-f]{40}", head) is None
+        or not isinstance(expected_sha256, str)
+        or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
+        or expected_sha256 == "0" * 64):
+        return False
+    path = Path(path)
+    try:
+        if path.is_symlink() or not path.is_file():
+            return False
+        with path.open("rb") as source:
+            data = source.read(NOTICE_LIMIT + 1)
+        if not 0 < len(data) <= NOTICE_LIMIT:
+            return False
+        text = data.decode("utf-8")
+        return (text.startswith(f"FurusatoDocumentReader.exe third-party notices\nSource HEAD: {head}\n")
+                and hashlib.sha256(data).hexdigest() == expected_sha256)
+    except (OSError, UnicodeError):
+        return False
+
 
 # The bundled closed-name table is our transformed public-reference data;
 # no full address, recipient data, or runtime lookup is used as a source.

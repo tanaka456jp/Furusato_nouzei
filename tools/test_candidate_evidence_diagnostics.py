@@ -189,4 +189,137 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             validate_github(run,read_evidence(jobs_path)["jobs"],HEAD,1)
 
+    def test_notice_must_match_source_before_smoke_reader_boundary(self):
+        from types import SimpleNamespace
+        from collect_reader_notices import NOTICE_NAME,NOTICE_LIMIT
+        import smoke_excel_release as smoke
+        # The artificial PE has no code. Only the subprocess boundary is
+        # simulated, explicitly not an actual Windows execution or approval.
+        def reader(argv,**kwargs):
+            Path(argv[argv.index("--output")+1]).write_text(json.dumps({
+                "status":"READY_FOR_EXCEL_CROSSCHECK","fields":{"salary_gross":7000000}}))
+            return SimpleNamespace(returncode=0)
+        for mode in ('valid','missing','empty','bad_digest','wrong_head_same_digest',
+                     'bad_header_same_digest','invalid_utf8_same_digest','oversized','directory'):
+            with self.subTest(mode=mode), TemporaryDirectory() as root:
+                out,run=self.full_synthetic_candidate(root);receipt=run()
+                notice=out/NOTICE_NAME
+                if mode=='missing':notice.unlink()
+                elif mode=='empty':notice.write_bytes(b"")
+                elif mode=='bad_digest':notice.write_bytes(notice.read_bytes()+b"changed")
+                elif mode=='wrong_head_same_digest':
+                    notice.write_bytes(notice.read_bytes().replace(HEAD.encode(),b'b'*40))
+                elif mode=='bad_header_same_digest':
+                    notice.write_bytes(b"another notice\nSource HEAD: "+HEAD.encode()+b"\n")
+                elif mode=='invalid_utf8_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b"\xff")
+                elif mode=='oversized':
+                    with notice.open('wb') as f:f.truncate(NOTICE_LIMIT+1)
+                elif mode=='directory':notice.unlink();notice.mkdir()
+                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest'):
+                    receipt['third_party_notices_sha256']=sha(notice)
+                    (out/'candidate.json').write_text(json.dumps(receipt))
+                archive_bytes=(out/'candidate.json').read_bytes()
+                with patch.object(smoke.subprocess,"run",side_effect=reader) as invoke:
+                    if mode=='valid':
+                        smoke.smoke(out)
+                        invoke.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(ValueError,"RELEASE_SMOKE_THIRD_PARTY_NOTICES_MISMATCH"):
+                            smoke.smoke(out)
+                        invoke.assert_not_called()
+                self.assertEqual((out/'candidate.json').read_bytes(),archive_bytes)
+
+    def test_notice_source_binding_in_candidate_acquisition(self):
+        from collect_reader_notices import NOTICE_NAME,NOTICE_LIMIT
+        from release_readiness import (BRANCH,REPOSITORY,RELEASE_PR,PC1,EXCEL_RELEASE_STEPS,
+                                       RELEASE_ARTIFACT)
+        import shutil
+        import publish_excel_release as publication
+        run_meta={"id":1,"run_attempt":1,"head_sha":HEAD,"head_branch":BRANCH,
+             "event":"workflow_dispatch","path":".github/workflows/workbook.yml",
+             "status":"completed","conclusion":"success",
+             "repository":{"full_name":REPOSITORY},"head_repository":{"full_name":REPOSITORY},
+             "actor":{"type":"User","login":"tanaka456jp"},
+             "triggering_actor":{"type":"User","login":"tanaka456jp"},
+             "pull_requests":[{"number":RELEASE_PR,"head":{"ref":BRANCH,"sha":HEAD,
+                                "repo":{"name":"Furusato_nouzei"}}}]}
+        jobs=[{"id":100+i,"name":name,"run_id":1,"run_attempt":1,"head_sha":HEAD,
+               "status":"completed","conclusion":"success"} for i,name in enumerate(RELEASE_JOBS)]
+        excel=next(job for job in jobs if job['name']=='excel')
+        excel.update(runner_name=PC1,labels=["Windows","furusato-excel","self-hosted"],
+                     steps=[{"number":i+1,"name":name,"status":"completed","conclusion":"success"}
+                            for i,name in enumerate(EXCEL_RELEASE_STEPS)])
+        artifact={"total_count":1,"artifacts":[{"id":1000,"name":f"{RELEASE_ARTIFACT}_1-1",
+                   "expired":False,"workflow_run":{"id":1,"head_sha":HEAD,"head_branch":BRANCH}}]}
+        for mode in ('valid','wrong_head_same_digest','bad_header_same_digest',
+                     'invalid_utf8_same_digest','bad_digest','empty','oversized'):
+            with self.subTest(mode=mode), TemporaryDirectory() as root:
+                out,run=self.full_synthetic_candidate(root);receipt=run()
+                notice=out/NOTICE_NAME
+                if mode=='wrong_head_same_digest':
+                    notice.write_bytes(notice.read_bytes().replace(HEAD.encode(),b'b'*40))
+                elif mode=='bad_header_same_digest':
+                    notice.write_bytes(b"another notice\nSource HEAD: "+HEAD.encode()+b"\n")
+                elif mode=='invalid_utf8_same_digest':notice.write_bytes(notice.read_bytes()+b"\xff")
+                elif mode=='bad_digest':notice.write_bytes(notice.read_bytes()+b"changed")
+                elif mode=='empty':notice.write_bytes(b"")
+                elif mode=='oversized':
+                    with notice.open('wb') as f:f.truncate(NOTICE_LIMIT+1)
+                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest'):
+                    receipt['third_party_notices_sha256']=sha(notice)
+                    (out/'candidate.json').write_text(json.dumps(receipt))
+                received=Path(root)/"mock-download"
+                def download(*args):
+                    self.assertEqual(args[:3],("run","download",1))
+                    shutil.copytree(out,received)
+                with patch.object(publication,"approved_head"), \
+                     patch.object(publication,"api",side_effect=[run_meta,{"total_count":5,"jobs":jobs},artifact]), \
+                     patch.object(publication,"gh",side_effect=download) as gh:
+                    if mode=='valid':
+                        verified=publication.pull_verified_candidate(1,HEAD,received)
+                        self.assertEqual(verified['release_decision'],'HOLD')
+                        self.assertTrue((received/'release-report.json').is_file())
+                    else:
+                        with self.assertRaisesRegex(ValueError,"GITHUB_CANDIDATE_THIRD_PARTY_NOTICES_MISMATCH"):
+                            publication.pull_verified_candidate(1,HEAD,received)
+                        self.assertFalse((received/'release-report.json').exists())
+                        self.assertFalse((received/'SHA256SUMS.txt').exists())
+                    gh.assert_called_once()
+
+    def test_notice_preflight_at_publication_boundary(self):
+        import publish_excel_release as publication
+        from collect_reader_notices import NOTICE_NAME
+        from release_readiness import RELEASE_ZIP
+        # Publication approval is mocked only to isolate the local file
+        # gate. The very next step raises a sentinel; no external side
+        # effect, no actual approval, and no real publish can occur.
+        for mode in ('valid','wrong_head_same_digest','bad_header_same_digest','bad_digest'):
+            with self.subTest(mode=mode),TemporaryDirectory() as root:
+                out,run=self.full_synthetic_candidate(root);receipt=run()
+                notice=out/NOTICE_NAME
+                if mode=='wrong_head_same_digest':
+                    notice.write_bytes(notice.read_bytes().replace(HEAD.encode(),b'b'*40))
+                elif mode=='bad_header_same_digest':
+                    notice.write_bytes(b"another notice\nSource HEAD: "+HEAD.encode()+b"\n")
+                elif mode=='bad_digest':notice.write_bytes(notice.read_bytes()+b"changed")
+                if mode in ('wrong_head_same_digest','bad_header_same_digest'):
+                    receipt['third_party_notices_sha256']=sha(notice)
+                (out/'SHA256SUMS.txt').write_text(
+                    f'{receipt["archive_sha256"]}  {RELEASE_ZIP}\n'
+                    f'{receipt["third_party_notices_sha256"]}  {NOTICE_NAME}\n',encoding='ascii')
+                with patch.object(publication,"require_publication_clearance") as clearance, \
+                     patch.object(publication,"approved_head",side_effect=RuntimeError("synthetic cutoff")) as boundary, \
+                     patch.object(publication,"gh") as gh,patch.object(publication,"api") as api:
+                    if mode=='valid':
+                        with self.assertRaisesRegex(RuntimeError,"synthetic cutoff"):
+                            publication.publish(out,receipt)
+                        boundary.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(ValueError,"APPROVED_ZIP_OR_CHECKSUM_CHANGED"):
+                            publication.publish(out,receipt)
+                        boundary.assert_not_called()
+                    clearance.assert_called_once()
+                    gh.assert_not_called();api.assert_not_called()
+
 if __name__=='__main__':unittest.main()

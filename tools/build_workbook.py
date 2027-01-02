@@ -541,10 +541,15 @@ def build(source, output, *, integration_review=False):
     home["A26"] = "計算可否（入力から自動判定）"
     home["A26"].alignment = Alignment(wrap_text=True, vertical="center")
     home.row_dimensions[26].height = 27
-    home["B26"] = ('=IF(COUNT(B12,B15,B16)<3,"入力待ち",'
-                    'IF(B28="正常","計算可能","追加確認"))')
-    home["B26"].fill = PatternFill("solid", fgColor="EAF3EA")
-    home["B26"].font = Font(name="Yu Gothic", color="226044", bold=True)
+    # B28 distinguishes genuinely absent input from malformed or unsupported
+    # input. Present that same reason category instead of re-counting cells.
+    # Unexpected error states also remain visibly pending. This is display
+    # only; no change to B28 or any eligibility/calculation formula.
+    home["B26"] = ('=IFERROR(IF(LEFT(B28,4)="入力待ち","入力待ち",'
+                    'IF(B28="正常","計算可能","追加確認")),"追加確認")')
+    # Neutral read-only indicator: pending states must not look green/pass.
+    home["B26"].fill = PatternFill("solid", fgColor="E8EEF4")
+    home["B26"].font = Font(name="Yu Gothic", color="163A56", bold=True)
     home["B26"].alignment = Alignment(horizontal="right", vertical="center")
     home["B26"].protection = Protection(locked=True)
     for row, label in enumerate(("一般扶養（人数）", "同居老親（人数）", "その他の老人扶養（人数）"), 11):
@@ -755,11 +760,11 @@ def build(source, output, *, integration_review=False):
     editor["A1"].font = Font(name="Yu Gothic", size=14, bold=True, color="FFFFFF")
     editor["A1"].fill = PatternFill("solid", fgColor="163A56")
     editor.row_dimensions[1].height = 29
-    editor["A2"] = "氏名・原票番号・原票年は左に固定。試算対象年・自治体を確認し、右へスクロールして同じ行の数字のみ修正してください。原票番号はページ順（左右並びは左→右）です。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
+    editor["A2"] = "原票番号（B列）で対象者を照合。並べ替えた場合は再計算前に一覧・修正表の両方を原票番号の昇順（1から）に戻してください。行番号・氏名だけで判断しないでください。氏名・原票番号・原票年は左に固定。試算対象年・自治体を確認し、右へスクロールして照合済みの対象者の数字のみ修正してください。原票番号はページ順（左右並びは左→右）です。所得控除合計は編集せず「修正値で全員再計算」を押すと自動で再算出します。"
     editor.merge_cells("A2:AI2")
     editor["A2"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[2].height = 33
-    editor["A3"] = "修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件はHOLD。対象者の行を選択して個別試算できます。住宅控除初年度は可能額を入力し確定申告欄を確認してください。"
+    editor["A3"] = "HOLD理由は一括計算一覧のJ/K列で確認。原票番号で照合して対象値を修正。両表の原票番号順を確認後、C4「修正値で全員再計算」。修正値で試算します。源泉徴収税額は原票参考値のまま、税額を再計算します。未対応条件はHOLDのまま。対象者の行を選択して個別試算できます。住宅控除初年度は可能額を入力し確定申告欄を確認してください。"
     editor.merge_cells("A3:AI3")
     editor["A3"].alignment = Alignment(wrap_text=True, vertical="center")
     editor.row_dimensions[3].height = 31

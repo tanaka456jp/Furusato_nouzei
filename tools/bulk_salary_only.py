@@ -168,7 +168,10 @@ def original_g08_guard(evidence, reference):
     if any(fields.get(k) not in (None, 0) for k in
            ("mortgage_credit", "mortgage_possible_credit",
             "mortgage_occupancy_year", "mortgage_claim_count")):
-        return None
+        # The existing nonhousing token cannot establish the housing
+        # deduction/withholding relationship. Require a fresh original
+        # rather than projecting a new G08 from the incorrect source.
+        return G08_GUARD_REIMPORT
     year, observed = evidence.get("year"), fields.get("income_tax_withheld")
     total = fields.get("deductions_reference")
     life = fields.get("life_deduction_reference") if "life_deduction_reference" in fields else None
@@ -819,18 +822,35 @@ def _validate_batch_base(row):
         raise ValueError("INVALID_BATCH_REASON")
     if reason in _BATCH_FIELD_HOLD_REASONS and status != "HOLD":
         raise ValueError("FIELD_DIAGNOSTIC_REQUIRES_HOLD")
+    _validate_core_numeric(row)
+
+
+def _validate_core_numeric(row):
+    """Keep the core TSV fields typed; never coerce an uncertain amount."""
+    status, reason = row.get("STATUS"), row.get("REASON")
     year = row.get("YEAR", "")
     if not (type(year) is int and year in (2025, 2026)) and not (
             status == "HOLD" and year in ("", None)):
         raise ValueError("INVALID_BATCH_YEAR")
-    for key in COLUMNS[2:8]:
+    for key in COLUMNS[2:7]:
         value = row.get(key, "")
         if type(value) is int and 0 <= value <= 10**12:
             continue
-        if value in ("", None) and (status == "HOLD" or (
-                key == "REFERENCE_LIMIT" and reason == "EDIT_FIRST_YEAR_FILING_ONLY")):
+        if value in ("", None) and status == "HOLD":
             continue
         raise ValueError("INVALID_BATCH_AMOUNT")
+    reference = row.get("REFERENCE_LIMIT", "")
+    if status == "HOLD":
+        if reference not in ("", None):
+            raise ValueError("HOLD_WITH_REFERENCE_LIMIT")
+    elif reason == "EDIT_FIRST_YEAR_FILING_ONLY":
+        # The existing filing-only gate below checks the blank reference
+        # against the exact source/target and filing comparison conditions.
+        if reference not in ("", None):
+            raise ValueError("INVALID_FIRST_YEAR_FILING_ONLY")
+    elif (type(reference) is not int or not 0 <= reference <= 10**9
+          or reference % 1000):
+        raise ValueError("INVALID_BATCH_REFERENCE_LIMIT")
 
 
 def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = False) -> None:

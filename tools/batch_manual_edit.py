@@ -555,7 +555,8 @@ def recalculate_file(source: Path, destination: Path):
                     # priority; normal V2 source reconciliation is unchanged.
                     if (evidence.get("original_g08_guard") == G08_GUARD_REIMPORT
                             and evidence.get("format") in ("PDF_TEXT", "PDF_PAGE_SELECTED")
-                            and not evidence.get("warnings")
+                            and set(evidence.get("warnings", ())) <= {
+                                "INCOMPLETE_OR_UNVERIFIED", "MULTIPAGE_SELECTED_PAGE_REVIEW"}
                             and evidence.get("source_deduction_guard") is None):
                         fail("EDIT_G08_SOURCE_REIMPORT_REQUIRED")
                     total = reconstruct_total(evidence, target_year)

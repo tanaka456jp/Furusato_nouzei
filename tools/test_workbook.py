@@ -1014,6 +1014,20 @@ class WorkbookTest(unittest.TestCase):
         self.assertEqual(home["B26"].data_type, "f")
         self.assertTrue(home["B26"].protection.locked)
         self.assertIn('IF(B28="正常","計算可能","追加確認")',home["B26"].value)
+        self.assertEqual(home["B26"].value,
+            '=IFERROR(IF(LEFT(B28,4)="入力待ち","入力待ち",IF(B28="正常","計算可能","追加確認")),"追加確認")')
+        self.assertEqual(home["B26"].fill.fgColor.rgb, "00E8EEF4")
+        self.assertNotIn("COUNT(",home["B26"].value)
+        editor=self.book["一括入力修正"]
+        self.assertTrue(editor["A2"].value.startswith("原票番号（B列）で対象者を照合。"))
+        self.assertIn("行番号・氏名だけで判断しない",editor["A2"].value)
+        self.assertIn("再計算前に一覧・修正表の両方を原票番号の昇順（1から）に戻",editor["A2"].value)
+        self.assertIn("両表の原票番号順を確認後",editor["A3"].value)
+        self.assertTrue(editor["A3"].value.startswith("HOLD理由は一括計算一覧のJ/K列で確認。"))
+        self.assertIn('C4「修正値で全員再計算」',editor["A3"].value)
+        self.assertIn("未対応条件はHOLDのまま",editor["A3"].value)
+        self.assertEqual(editor["A4"].hyperlink.location,"'一括計算一覧'!A1")
+        self.assertEqual(self.book["一括計算一覧"]["I4"].hyperlink.location,"'一括入力修正'!A1")
         self.assertNotIn('B26="該当あり"',home["B28"].value)
         self.assertNotIn('B26<>"該当なし"',home["B28"].value)
         for rule in home.data_validations.dataValidation:

@@ -8,7 +8,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from collect_reader_notices import NOTICE_LIMIT, NOTICE_NAME
+from collect_reader_notices import NOTICE_NAME, notice_matches_source
 from record_ci_acceptance import digest_file
 from release_readiness import (
     BRANCH, RELEASE_ARTIFACT, RELEASE_PR, RELEASE_ZIP, RELEASE_JOBS, REPOSITORY, VERSION,
@@ -171,8 +171,7 @@ def pull_verified_candidate(run_id, head, out):
             report["source_workbook_sha256"] != payload["workbook_sha256"],
             "GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID")
     notice = out / NOTICE_NAME
-    require(notice.is_file() and 0 < notice.stat().st_size <= NOTICE_LIMIT
-            and report.get("third_party_notices_sha256") == digest_file(notice),
+    require(notice_matches_source(notice, head, report.get("third_party_notices_sha256")),
             "GITHUB_CANDIDATE_THIRD_PARTY_NOTICES_MISMATCH")
     report.update(release_decision="HOLD", candidate_verified=True, required_jobs=success,
                   github_run_url=f"https://github.com/{REPOSITORY}/actions/runs/{run_id}",
@@ -269,7 +268,7 @@ def publish(out, report, approval=None):
     # No GitHub write may precede exact authorization and the five automated gates.
     require_publication_clearance(report, approval)
     require(digest_file(out / RELEASE_ZIP) == report["archive_sha256"]
-            and digest_file(out / NOTICE_NAME) == report["third_party_notices_sha256"]
+            and notice_matches_source(out / NOTICE_NAME, report["head_sha"], report.get("third_party_notices_sha256"))
             and (out / SUMS).read_text(encoding="ascii") ==
                 (f'{report["archive_sha256"]}  {RELEASE_ZIP}\n'
                  f'{report["third_party_notices_sha256"]}  {NOTICE_NAME}\n'),

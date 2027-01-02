@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+from collect_reader_notices import NOTICE_NAME, notice_matches_source
 from record_ci_acceptance import digest_file
 from release_readiness import RELEASE_ZIP, read_evidence, require, validate_candidate_report
 from verify_excel_release_candidate import verify_distribution
@@ -17,6 +18,8 @@ def smoke(bundle):
     candidate = read_evidence(bundle / "candidate.json")
     head, run_id, attempt = (candidate[key] for key in ("head_sha", "run_id", "run_attempt"))
     validate_candidate_report(candidate, head, run_id, attempt)
+    require(notice_matches_source(bundle / NOTICE_NAME, head, candidate.get("third_party_notices_sha256")),
+            "RELEASE_SMOKE_THIRD_PARTY_NOTICES_MISMATCH")
     archive = bundle / RELEASE_ZIP
     checked = verify_distribution(
         archive, head, candidate["version"], candidate["workbook_sha256"],
