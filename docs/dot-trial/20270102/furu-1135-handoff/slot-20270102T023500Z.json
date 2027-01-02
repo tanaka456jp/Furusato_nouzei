@@ -1,0 +1,97 @@
+{
+  "scheduled_for_utc": "2027-01-02T02:35:00Z",
+  "actual_start_utc": null,
+  "first_clock_observation_utc": "2027-01-02T02:33:56Z",
+  "activity_start_utc": "2027-01-02T02:35:29.801044Z",
+  "last_technical_verification_utc": "2027-01-02T02:44:29Z",
+  "scheduled_to_technical_seconds": 569,
+  "actual_elapsed_seconds": null,
+  "pure_active_seconds": null,
+  "reason": "Four limited candidate improvements and one dedicated-only experiment completed; no further startup, avoid collision next Bank slot; clock first observation before scheduled marker, exact start unmeasured.",
+  "refs": [
+    {
+      "sha": "31ade8e48f0920d767ac9cc0c40e80692f709c3b",
+      "tree": "e27960664b272adc5314a84a6fd17516678afe66"
+    },
+    {
+      "sha": "68cc91e2b69b8dd705f282c3cd7b07e45acddf46",
+      "tree": "7c453b2fce84e12e0ed63e59d2fc2db9d05aa4f4"
+    },
+    {
+      "sha": "fffe154be135d586ae8980702726c122e6b98dab",
+      "tree": "41e15c683aa24e8f8e138e317cef569942f719e6"
+    }
+  ],
+  "delta": [
+    {
+      "product": [
+        "tools/batch_manual_edit.py",
+        "tools/bulk_salary_only.py",
+        "tools/prepare_official_excel_release.py",
+        "tools/test_batch_manual_edit.py",
+        "tools/test_distribution_integrity.py",
+        "tools/test_prepare_official_excel_release.py",
+        "tools/verify_distribution_integrity.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/test_distribution_integrity_output.py",
+        "tools/test_g08_source_replay.py"
+      ],
+      "wf": [],
+      "wfCount": 2,
+      "truncated": false
+    },
+    {
+      "product": [
+        "tools/batch_manual_edit.py",
+        "tools/bulk_salary_only.py",
+        "tools/prepare_official_excel_release.py",
+        "tools/test_batch_manual_edit.py",
+        "tools/test_distribution_integrity.py",
+        "tools/test_prepare_official_excel_release.py",
+        "tools/verify_distribution_integrity.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/test_distribution_integrity_output.py",
+        "tools/test_g08_source_replay.py"
+      ],
+      "wf": [],
+      "wfCount": 3,
+      "truncated": false
+    },
+    {
+      "product": [
+        "tools/batch_manual_edit.py",
+        "tools/bulk_salary_only.py",
+        "tools/prepare_official_excel_release.py",
+        "tools/test_batch_manual_edit.py",
+        "tools/test_distribution_integrity.py",
+        "tools/test_prepare_official_excel_release.py",
+        "tools/verify_distribution_integrity.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/test_distribution_integrity_output.py",
+        "tools/test_g08_source_replay.py"
+      ],
+      "wf": [],
+      "wfCount": 3,
+      "truncated": false
+    }
+  ],
+  "actions_new": [
+    0,
+    0,
+    0
+  ],
+  "actual_pr9": "98d86fc41bbc166772d563cff1b2522fcacc5903",
+  "main": "7c502c997c2851f50398a9a2df831156c8b3ae51",
+  "release_fix": "8f7b94f5f960f327b39306994a1ddaf0cf96780c",
+  "release_fix_pr": "none; separate approval pending",
+  "approved_trial_consumed": false,
+  "independent_internal_agents_requested": 4,
+  "model_requested": "6.2 Astra Ultra per standing instructions",
+  "actual_backend_and_usage": "unconfirmed",
+  "native": "NOT_RUN",
+  "external_delegation": false,
+  "extra_charge_initiated": false,
+  "customer_data": false,
+  "pc_runner_actions": false,
+  "next": "Existing independent Draft PR approval and exact owner gate; no duplicate actual runs; fresh source reimport for old G08 HOLD, review raw evidence custody and G35/G36 experiment without assuming native universality."
+}
