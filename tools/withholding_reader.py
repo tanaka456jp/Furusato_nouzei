@@ -1051,6 +1051,29 @@ def _spouse_income_label_veto(text, proposed):
     return "CONFLICT_spouse_income_reference" if mismatch else None
 
 
+
+def _spouse_deduction_label_veto(text, proposed):
+    """An explicit G13 amount label is independent conflicting evidence only."""
+    mismatch = False
+    for row in text.splitlines():
+        match = re.fullmatch(
+            r"[ \u3000]*配偶者(?:（特別）|\(特別\))控除の額[ \u3000]*[:：\t](.*)", row)
+        if not match:
+            continue
+        payload = match[1].strip(" \t\u3000")
+        if not payload or payload == "円":
+            continue  # unused printed caption, not an observed amount
+        if payload.endswith("円"):
+            payload = payload[:-1].strip(" \t\u3000")
+        numeric = payload.translate(DIGITS).replace("，", ",")
+        amount = number(payload) if AMOUNT.fullmatch(numeric) else None
+        if amount is None:
+            return "INVALID_LABELLED_spouse_deduction_reference"
+        if amount != proposed and not (proposed is None and amount == 0):
+            mismatch = True
+    return "CONFLICT_spouse_deduction_reference" if mismatch else None
+
+
 def extract_labelled(text,with_flags=False):
     """Refuse invalid or conflicting labelled amounts before Excel crosscheck.
 
@@ -2075,6 +2098,14 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
             if _native_optional_amount_veto(words, native_g47_ink_rows, vals.get(field), tag):
                 flags.append("AMBIGUOUS_" + field)
                 vals.pop(field, None)
+    if native_pdf and from_codes:
+        # A separately printed G13 label cannot establish a spouse claim or
+        # repair the coordinate value. Retain conflicting source provenance.
+        spouse_amount_veto = _spouse_deduction_label_veto(
+            text, vals.get("spouse_deduction_reference"))
+        if spouse_amount_veto:
+            flags.append(spouse_amount_veto)
+            vals.pop("spouse_deduction_reference", None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

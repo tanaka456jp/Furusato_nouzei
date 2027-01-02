@@ -349,6 +349,18 @@ def validate_candidate_report(candidate, expected_head, run_id, run_attempt):
             and candidate.get("reader_authenticode") == "UNSIGNED"
             and candidate.get("signing_state") in ("SIGNED", "UNSIGNED"),
             "CANDIDATE_SCOPE_OR_SIGNATURE_INVALID")
+    # The producer copies these summary fields from the signing receipt.
+    # A different, well-formed pre-signing digest must not be certified as
+    # the source of the same signed workbook. The archive verifier still
+    # independently checks the detailed signing and final workbook evidence.
+    signing = candidate.get("signing_evidence")
+    source_sha = candidate.get("source_workbook_sha256")
+    availability = candidate.get("signing_availability")
+    require(isinstance(signing, dict) and valid_sha(source_sha)
+            and source_sha == signing.get("source_workbook_sha256")
+            and isinstance(availability, str) and bool(availability)
+            and availability == signing.get("availability"),
+            "CANDIDATE_SIGNING_SUMMARY_MISMATCH")
     return candidate
 
 
