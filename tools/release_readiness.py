@@ -263,7 +263,7 @@ def validate_github(run, jobs, head, run_id):
             "INVALID_RELEASE_REFERENCE")
     # PR CI must fail at the Apex One gate before running an unsigned EXE.
     # Only the intentionally operator-dispatched run can finish all five jobs.
-    require(run.get("id") == run_id and run.get("head_sha") == head
+    require(type(run.get("id")) is int and run["id"] == run_id and run.get("head_sha") == head
             and run.get("head_branch") == BRANCH
             and run.get("event") == "workflow_dispatch"
             and run.get("path") == ".github/workflows/workbook.yml"
@@ -329,7 +329,11 @@ def read_evidence(path):
 
 
 def validate_candidate_report(candidate, expected_head, run_id, run_attempt):
-    require(candidate.get("schema") == AUTOMATED_SCHEMA
+    require(isinstance(candidate, dict) and type(run_id) is int and run_id > 0
+            and type(run_attempt) is int and run_attempt > 0
+            and type(candidate.get("run_id")) is int
+            and type(candidate.get("run_attempt")) is int
+            and candidate.get("schema") == AUTOMATED_SCHEMA
             and candidate.get("head_sha") == expected_head
             and candidate.get("version") == VERSION
             and candidate.get("run_id") == run_id

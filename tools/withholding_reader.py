@@ -854,8 +854,8 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
     # A longer ASCII suffix can be an ordinary identifier outside the form
     # cell. Recognize it only as local veto evidence, never as a tax-code anchor.
     long_tokens = [w for w in words if w not in codes and re.match(tag + r"[A-Za-z]", w[4])]
-    if tag == "G13":
-        # An optional spouse-deduction tag in free text is not a form field.
+    if tag in ("G13", "G43"):
+        # An optional spouse-related tag in free text is not a form field.
         # Subject even short damaged tokens to the existing local row/column
         # corroboration; never turn them into values or use a global veto.
         long_tokens.extend(w for w in codes if w[4] != tag)
@@ -874,11 +874,11 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
     remarks = [w for w in words if re.fullmatch(
         r"(?:摘要(?:欄)?|\(摘要(?:欄)?\)):?",
         unicodedata.normalize("NFKC", w[4]))]
-    if tag == "G13" and remarks:
-        # An exact-looking G13 may be prose underneath an explicit remarks
+    if tag in ("G13", "G43") and remarks:
+        # An exact-looking spouse tag may be prose underneath an explicit remarks
         # heading. Ignore only a separate right-hand remarks column, outside
         # the amount lane of two observed left-column tags on distinct rows.
-        # Never discard a printed numeric G13 amount or infer one from a note.
+        # Never discard a printed numeric amount or infer one from a note.
         def separate_remarks(code):
             if any(number(w[4]) is not None and _in_code_value_region(code, w, anchors)
                    for w in words):
@@ -937,12 +937,18 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
             peers = [anchor for anchor in anchors if re.fullmatch(r"G[0-9]{2}", anchor[4])
                      and abs(anchor[0]-token[0]) <= 9 and not same_row(anchor, token)]
             centers = [anchor[1]+anchor[3] for anchor in peers]
+            # A G43 amount may be fused into the code token itself, leaving
+            # no separate numeric glyph to inspect. Veto only a leading
+            # numeric/sign/question continuation in the observed code lane,
+            # not a bare alphabetic identifier or a remote remarks token.
+            fused_g43_amount = (tag == "G43" and
+                                re.match(r"G43[0-9０-９.,，+＋\-－−?？]", token[4]) is not None)
             if (len(centers) >= 2 and max(centers)-min(centers) > 18
                     and any(abs(anchor[1]+anchor[3]-token[1]-token[3]) <= 2*_NATIVE_VALUE_SPAN
                             for anchor in peers)
-                    and any((number(w[4]) is not None or
-                             (tag == "G13" and w[4] in {"?", "？"}))
-                            and _in_code_value_region(token, w, anchors) for w in words)):
+                    and (fused_g43_amount or any((number(w[4]) is not None or
+                             (tag in ("G13", "G43") and w[4] in {"?", "？"}))
+                            and _in_code_value_region(token, w, anchors) for w in words))):
                 return True
         return False
     entries = sorted((w for w in words if _in_code_value_region(codes[0], w, anchors)),
@@ -2057,12 +2063,12 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
             words, native_g47_ink_rows, vals.get("mortgage_credit")):
         flags.append(G29_UNPARSED)
         vals.pop("mortgage_credit", None)
-    # G13, G28 and G45 are optional printed amount boxes, not a license
+    # G13, G28, G43 and G45 are optional printed amount boxes, not a license
     # to ignore a malformed label or accept only its surviving zero.
     # Use the established bounded native geometry and fatal field-warning
     # vocabulary. No values are supplied, and a genuine blank stays blank.
     if native_pdf:
-        for tag in ("G13", "G28", "G45"):
+        for tag in ("G13", "G28", "G43", "G45"):
             field = CODE_MAP[tag]
             if _native_optional_amount_veto(words, native_g47_ink_rows, vals.get(field), tag):
                 flags.append("AMBIGUOUS_" + field)

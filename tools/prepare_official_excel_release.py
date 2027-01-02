@@ -199,7 +199,12 @@ def build_automated_candidate(head, run_id, run_attempt, jobs, book, reader, exc
     require(notice.read_bytes().startswith(
                 f"FurusatoDocumentReader.exe third-party notices\nSource HEAD: {head}\n".encode("ascii")),
             "THIRD_PARTY_NOTICES_HEAD_MISMATCH")
-    require(reader_evidence == {
+    # JSON booleans and floating-point numbers compare equal to Python ints.
+    # Require the physical evidence types, not merely numerically equal values.
+    require(type(reader_evidence.get("run_id")) is int
+            and type(reader_evidence.get("run_attempt")) is int
+            and reader_evidence.get("windows_cli_accepted") is True
+            and reader_evidence == {
         "schema": "furusato-reader-build/v1", "head_sha": head, "run_id": run_id,
         "run_attempt": run_attempt, "exe_sha256": reader_sha,
         "exe_authenticode": "UNSIGNED", "windows_cli_accepted": True, "pdf_backend": "pypdfium2",
@@ -213,7 +218,8 @@ def build_automated_candidate(head, run_id, run_attempt, jobs, book, reader, exc
                excel_dir, excel_dir, excel_dir, excel_dir)
     reports = [_candidate_evidence(folder / name, name) for name, folder in zip(names, folders)]
     runner = reports[0]
-    require(runner.get("run_id") == run_id and runner.get("run_attempt") == run_attempt,
+    require(type(runner.get("run_id")) is int and type(runner.get("run_attempt")) is int
+            and runner.get("run_id") == run_id and runner.get("run_attempt") == run_attempt,
             "EXCEL_RUNNER_WRONG_RUN_ATTEMPT")
     scope = validate_runner(head, book_sha, *reports)
     if scope["signing_state"] == "SIGNED":

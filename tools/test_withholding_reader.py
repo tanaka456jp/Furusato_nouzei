@@ -1705,8 +1705,12 @@ def load_tests(loader, tests, pattern):
     # workbook.yml runs this file directly. Native discovery already finds
     # test_native_personal_relief.py, so append it only for explicit runs.
     if pattern is None:
+        from test_report_year_binding import ReportYearBinding
+        tests.addTests(loader.loadTestsFromTestCase(ReportYearBinding))
         from test_native_g13_amount_integrity import NativeSpouseAmountIntegrity
+        from test_native_g43_amount_integrity import NativeSpouseIncomeIntegrity
         tests.addTests(loader.loadTestsFromTestCase(NativeSpouseAmountIntegrity))
+        tests.addTests(loader.loadTestsFromTestCase(NativeSpouseIncomeIntegrity))
         from test_native_quake_amount_integrity import NativeQuakeAmountIntegrity
         tests.addTests(loader.loadTestsFromTestCase(NativeQuakeAmountIntegrity))
         from test_native_g29_edit_replay import G29Replay

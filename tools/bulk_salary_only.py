@@ -915,6 +915,16 @@ def write_batch_bridge(rows: list[dict], output: Path, *, create_only: bool = Fa
                       or trace[5] > 900000
                       or trace[6] != trace[4] // 5):
                     raise ValueError("INVALID_REPORT_TRACE")
+                elif with_edit and (
+                        type(row.get("EDIT_SOURCE_YEAR")) is not int
+                        or type(row.get("EDIT_TARGET_YEAR")) is not int
+                        or row["EDIT_SOURCE_YEAR"] != trace[0]
+                        or row["EDIT_TARGET_YEAR"] != row["YEAR"]
+                        or trace[0] > row["YEAR"]):
+                    # Source-year evidence and target-year calculation must
+                    # remain aligned when the full editor wire is present.
+                    # Reject inconsistent output before publishing any rows.
+                    raise ValueError("INVALID_REPORT_YEAR_BINDING")
             if with_name:
                 encoded = row["RECIPIENT_NAME_HEX"]
                 if encoded:
