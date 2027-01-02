@@ -1,0 +1,428 @@
+{
+  "lane": "pr9",
+  "mechanism": "Physical synthetic candidate receipts, XLSM+reader ZIP; all API and subprocess boundaries simulated, no real Office signing or publication",
+  "cases": [
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "normal",
+      "expected_accept": true,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "irrelevant",
+      "expected_accept": true,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "availability_conflict",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "availability_empty",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "availability_null",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "availability_object",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "source_distinct",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "source_null",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "source_uppercase",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "source_all_zeros",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "nested_missing",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "HOLD:SIGNING_EVIDENCE_PROVENANCE_INVALID",
+        "acquisition": "HOLD:SIGNING_EVIDENCE_PROVENANCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "nested_availability_conflict",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "HOLD:UNSIGNED_EVIDENCE_INVALID",
+        "acquisition": "HOLD:UNSIGNED_EVIDENCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "nested_source_distinct",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "HOLD:UNSIGNED_EVIDENCE_INVALID",
+        "acquisition": "HOLD:UNSIGNED_EVIDENCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "UNSIGNED",
+      "case": "different_valid_fallback_reason",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "normal",
+      "expected_accept": true,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "irrelevant",
+      "expected_accept": true,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "availability_conflict",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "availability_empty",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "availability_null",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "availability_object",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "source_distinct",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "source_null",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "source_uppercase",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "source_all_zeros",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "HOLD:GITHUB_CANDIDATE_SIGNING_SOURCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "nested_missing",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "HOLD:SIGNING_EVIDENCE_PROVENANCE_INVALID",
+        "acquisition": "HOLD:SIGNING_EVIDENCE_PROVENANCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "nested_availability_conflict",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "HOLD:SIGNED_VBA_EVIDENCE_INVALID",
+        "acquisition": "HOLD:SIGNED_VBA_EVIDENCE_INVALID"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    },
+    {
+      "signing_mode": "SIGNED-SHAPE",
+      "case": "nested_source_distinct",
+      "expected_accept": false,
+      "old": {
+        "receipt": "ACCEPT",
+        "smoke": "READER_BOUNDARY",
+        "acquisition": "ACCEPT_HOLD"
+      },
+      "new": {
+        "receipt": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "smoke": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH",
+        "acquisition": "HOLD:CANDIDATE_SIGNING_SUMMARY_MISMATCH"
+      }
+    }
+  ],
+  "totals": {
+    "receipt": {
+      "old_false_accept_new_hold": 23,
+      "normal_preserved": 4,
+      "prior_hold_preserved": 0
+    },
+    "smoke": {
+      "old_false_accept_new_hold": 18,
+      "normal_preserved": 4,
+      "prior_hold_preserved": 5
+    },
+    "acquisition": {
+      "old_false_accept_new_hold": 11,
+      "normal_preserved": 4,
+      "prior_hold_preserved": 12
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "dedicated": {
+    "pdf_sha256": "ca202ece14765aa9ef70b09549d5c9bf377a5720bb47c4480128203e45728248",
+    "pages": 1,
+    "full_guidance": [
+      200,
+      164
+    ],
+    "synthetic_rows": 11,
+    "visible_width_excel_units": 121.0,
+    "frozen_height_pt": 231.0,
+    "freeze": "D6"
+  },
+  "formal": {
+    "pdf_sha256": "0a158087f5182773ea184e372eb4295af9fef0eb91320fd2fe7e62af0946aba8",
+    "pages": 1,
+    "full_guidance": [
+      200,
+      164
+    ],
+    "synthetic_rows": 11,
+    "visible_width_excel_units": 121.0,
+    "frozen_height_pt": 231.0,
+    "freeze": "D6"
+  },
+  "pr9": {
+    "pdf_sha256": "497b44ccbf7f38cfcce63057309968259e9f2a24b9060f99902595811cae493b",
+    "pages": 1,
+    "full_guidance": [
+      160,
+      164
+    ],
+    "synthetic_rows": 11,
+    "visible_width_excel_units": 121.0,
+    "frozen_height_pt": 231.0,
+    "freeze": "H6"
+  }
+}

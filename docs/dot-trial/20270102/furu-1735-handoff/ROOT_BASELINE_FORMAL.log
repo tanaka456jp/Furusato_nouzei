@@ -1,0 +1,119 @@
+FFFFFFFFFFFF
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='支払を受ける者')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='氏名')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='架空乙')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲 架空乙' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='別人')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='架空乙')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲架空乙' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace) (extra='別人')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 27, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(from_e03([*normal,extra]))
+AssertionError: '合成甲別人' is not None
+
+======================================================================
+FAIL: test_exact_raw_geometry_and_whitespace (test_recipient_single_geometry.RecipientSingleGeometry.test_exact_raw_geometry_and_whitespace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 31, in test_exact_raw_geometry_and_whitespace
+    self.assertIsNone(validate_name(value))
+AssertionError: '合成甲' is not None
+
+======================================================================
+FAIL: test_physical_single_slips_and_batch_read (test_recipient_single_geometry.RecipientSingleGeometry.test_physical_single_slips_and_batch_read) (case='duplicate_heading')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 74, in test_physical_single_slips_and_batch_read
+    self.assertEqual(decode(opt.get("recipient_name_hex","")),normal.get(case))
+AssertionError: '合成甲' != None
+
+======================================================================
+FAIL: test_physical_single_slips_and_batch_read (test_recipient_single_geometry.RecipientSingleGeometry.test_physical_single_slips_and_batch_read) (case='duplicate_label')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 74, in test_physical_single_slips_and_batch_read
+    self.assertEqual(decode(opt.get("recipient_name_hex","")),normal.get(case))
+AssertionError: '合成甲' != None
+
+======================================================================
+FAIL: test_physical_single_slips_and_batch_read (test_recipient_single_geometry.RecipientSingleGeometry.test_physical_single_slips_and_batch_read) (case='cross_right')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 74, in test_physical_single_slips_and_batch_read
+    self.assertEqual(decode(opt.get("recipient_name_hex","")),normal.get(case))
+AssertionError: '合成甲 架空乙' != None
+
+======================================================================
+FAIL: test_physical_single_slips_and_batch_read (test_recipient_single_geometry.RecipientSingleGeometry.test_physical_single_slips_and_batch_read) (case='off_row')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 74, in test_physical_single_slips_and_batch_read
+    self.assertEqual(decode(opt.get("recipient_name_hex","")),normal.get(case))
+AssertionError: '合成甲別人' != None
+
+======================================================================
+FAIL: test_physical_single_slips_and_batch_read (test_recipient_single_geometry.RecipientSingleGeometry.test_physical_single_slips_and_batch_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-1735-root/test_recipient_single_geometry.py", line 81, in test_physical_single_slips_and_batch_read
+    self.assertEqual([decode(row["RECIPIENT_NAME_HEX"]) for row in rows],
+AssertionError: Lists differ: ['合成甲[20 chars]成甲', '合成甲', '合成甲', '合成甲 架空乙', None, '合成甲別人', None, None, '合成甲'] != ['合成甲[20 chars]成甲', None, None, None, None, None, None, None, '合成甲']
+
+First differing element 4:
+'合成甲'
+None
+
++ ['合成甲', '合成 甲', '合成甲', '合成甲', None, None, None, None, None, None, None, '合成甲']
+- ['合成甲',
+-  '合成 甲',
+-  '合成甲',
+-  '合成甲',
+-  '合成甲',
+-  '合成甲',
+-  '合成甲 架空乙',
+-  None,
+-  '合成甲別人',
+-  None,
+-  None,
+-  '合成甲']
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.215s
+
+FAILED (failures=12)

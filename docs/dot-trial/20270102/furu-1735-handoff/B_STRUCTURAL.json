@@ -1,0 +1,23 @@
+[
+  {
+    "lane": "dedicated",
+    "worksheet_count": 28,
+    "unchanged_other_sheets": 27,
+    "editor_only_differences": "A2/A3 merge and row height",
+    "freeze": "D6"
+  },
+  {
+    "lane": "formal",
+    "worksheet_count": 28,
+    "unchanged_other_sheets": 27,
+    "editor_only_differences": "A2/A3 merge and row height",
+    "freeze": "D6"
+  },
+  {
+    "lane": "pr9",
+    "worksheet_count": 28,
+    "unchanged_other_sheets": 27,
+    "editor_only_differences": "A2/A3 merge and row height",
+    "freeze": "H6"
+  }
+]

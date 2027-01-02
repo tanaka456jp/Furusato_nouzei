@@ -1,0 +1,914 @@
+{
+  "normal": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "split": {
+    "direct_name": "合成 甲",
+    "name": "合成 甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        130.0,
+        122.0,
+        "合成"
+      ],
+      [
+        152.0,
+        110.0,
+        162.0,
+        122.0,
+        "甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "right_neighbor": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        330.0,
+        112.0,
+        354.0,
+        121.6,
+        "支払者"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "other_row_label": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "duplicate_heading": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        350.0,
+        82.0,
+        406.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "duplicate_label": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        18.0,
+        112.0,
+        34.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "cross_right": {
+    "direct_name": "合成甲 架空乙",
+    "name": "合成甲 架空乙",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        310.0,
+        108.0,
+        346.0,
+        122.4,
+        "架空乙"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "cross_left": {
+    "direct_name": null,
+    "name": null,
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        108.0,
+        113.0,
+        122.4,
+        "E03別人"
+      ],
+      [
+        155.0,
+        110.0,
+        185.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "overlap": {
+    "direct_name": "合成甲架空乙",
+    "name": "合成甲架空乙",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        155.0,
+        122.0,
+        "合成甲架空乙"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "off_row": {
+    "direct_name": "合成甲別人",
+    "name": "合成甲別人",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        113.0,
+        117.0,
+        137.0,
+        131.4,
+        "別人"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "no_label": {
+    "direct_name": null,
+    "name": null,
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "no_heading": {
+    "direct_name": null,
+    "name": null,
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "basic_reference": 1040000,
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ]
+  },
+  "far_other": {
+    "direct_name": "合成甲",
+    "name": "合成甲",
+    "words": [
+      [
+        55.0,
+        48.0,
+        115.0,
+        62.4,
+        "令和8年分"
+      ],
+      [
+        245.0,
+        51.0,
+        355.0,
+        64.2,
+        "給与所得の源泉徴収票"
+      ],
+      [
+        50.0,
+        82.0,
+        106.0,
+        91.6,
+        "支払を受ける者"
+      ],
+      [
+        50.0,
+        112.0,
+        66.0,
+        121.6,
+        "氏名"
+      ],
+      [
+        77.0,
+        113.39,
+        89.45,
+        121.57,
+        "E03"
+      ],
+      [
+        110.0,
+        110.0,
+        140.0,
+        122.0,
+        "合成甲"
+      ],
+      [
+        110.0,
+        138.66,
+        156.7,
+        152.69,
+        "3200000"
+      ]
+    ],
+    "amounts": {
+      "salary_gross": 3200000,
+      "salary_reference": 2160000,
+      "deductions_reference": 1350000,
+      "income_tax_withheld": 41300,
+      "social_insurance": 310000
+    },
+    "status": "REQUIRES_REVIEW",
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_G46_UNPARSED_AMOUNT"
+    ]
+  }
+}
