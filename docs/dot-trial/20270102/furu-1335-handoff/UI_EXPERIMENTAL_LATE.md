@@ -1,0 +1,2 @@
+# UI experimental late result
+Actual local LibreOffice conversion completed after initial checkpoint. Eleven synthetic sheets all match expected D4/F4/H4/G4 values; eight legacy misleading statuses or silent incomplete summaries corrected, three unchanged. Source exact formula patch and fixture in preceding commit. This is author's own test only; independent calculation had not completed at the time of this addendum. Native Excel/VBA, identity authenticity and appearance NOT_RUN. Product unchanged; EXPERIMENTAL HOLD until independent review. No new Runner or extra fees.
