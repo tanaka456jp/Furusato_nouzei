@@ -854,8 +854,12 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
     # A longer ASCII suffix can be an ordinary identifier outside the form
     # cell. Recognize it only as local veto evidence, never as a tax-code anchor.
     long_tokens = [w for w in words if w not in codes and re.match(tag + r"[A-Za-z]", w[4])]
-    if codes and (len(codes) != 1 or codes[0][4] != tag):
-        return True
+    if tag == "G13":
+        # An optional spouse-deduction tag in free text is not a form field.
+        # Subject even short damaged tokens to the existing local row/column
+        # corroboration; never turn them into values or use a global veto.
+        long_tokens.extend(w for w in codes if w[4] != tag)
+        codes = [w for w in codes if w[4] == tag]
     if not codes and not long_tokens:
         return False
     anchors = _native_code_anchors(words, fused_g26_boundary=True,
@@ -870,6 +874,36 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
     remarks = [w for w in words if re.fullmatch(
         r"(?:摘要(?:欄)?|\(摘要(?:欄)?\)):?",
         unicodedata.normalize("NFKC", w[4]))]
+    if tag == "G13" and remarks:
+        # An exact-looking G13 may be prose underneath an explicit remarks
+        # heading. Ignore only a separate right-hand remarks column, outside
+        # the amount lane of two observed left-column tags on distinct rows.
+        # Never discard a printed numeric G13 amount or infer one from a note.
+        def separate_remarks(code):
+            if any(number(w[4]) is not None and _in_code_value_region(code, w, anchors)
+                   for w in words):
+                return False
+            peers = [a for a in anchors if re.fullmatch(r"G[0-9]{2}", a[4])
+                     and a[4] != tag and not same_row(code, a)]
+            for label in remarks:
+                if not (same_row(code, label) and 0 <= code[0]-label[2] <= _NATIVE_VALUE_SPAN):
+                    continue
+                if any(label[0] < a[0] < code[0] and same_row(code, a) for a in anchors):
+                    continue
+                left = [a for a in peers if a[2]+_NATIVE_VALUE_SPAN < label[0]]
+                # The form's regular left margin must itself be evidenced;
+                # a solitary annotation cannot create a separate column.
+                if left:
+                    margin = min(a[0] for a in left)
+                    rows = [a[1]+a[3] for a in left if a[0] <= margin+9]
+                    if max(rows)-min(rows) > 18:
+                        return True
+            return False
+        codes = [w for w in codes if not separate_remarks(w)]
+    if codes and (len(codes) != 1 or codes[0][4] != tag):
+        return True
+    if not codes and not long_tokens:
+        return False
     if codes:
         exact = codes[0]
         for token in long_tokens:
@@ -906,8 +940,9 @@ def _native_optional_amount_veto(words, ink_rows, proposed, tag):
             if (len(centers) >= 2 and max(centers)-min(centers) > 18
                     and any(abs(anchor[1]+anchor[3]-token[1]-token[3]) <= 2*_NATIVE_VALUE_SPAN
                             for anchor in peers)
-                    and any(number(w[4]) is not None and _in_code_value_region(token, w, anchors)
-                            for w in words)):
+                    and any((number(w[4]) is not None or
+                             (tag == "G13" and w[4] in {"?", "？"}))
+                            and _in_code_value_region(token, w, anchors) for w in words)):
                 return True
         return False
     entries = sorted((w for w in words if _in_code_value_region(codes[0], w, anchors)),
@@ -2022,12 +2057,12 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
             words, native_g47_ink_rows, vals.get("mortgage_credit")):
         flags.append(G29_UNPARSED)
         vals.pop("mortgage_credit", None)
-    # G28 and G45 are optional printed amount boxes, not a license
+    # G13, G28 and G45 are optional printed amount boxes, not a license
     # to ignore a malformed label or accept only its surviving zero.
     # Use the established bounded native geometry and fatal field-warning
     # vocabulary. No values are supplied, and a genuine blank stays blank.
     if native_pdf:
-        for tag in ("G28", "G45"):
+        for tag in ("G13", "G28", "G45"):
             field = CODE_MAP[tag]
             if _native_optional_amount_veto(words, native_g47_ink_rows, vals.get(field), tag):
                 flags.append("AMBIGUOUS_" + field)
