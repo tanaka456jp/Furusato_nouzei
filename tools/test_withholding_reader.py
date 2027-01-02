@@ -1717,6 +1717,8 @@ def load_tests(loader, tests, pattern):
         tests.addTests(loader.loadTestsFromTestCase(NativeSpouseAmountIntegrity))
         from test_native_g13_label_conflict import NativeG13LabelConflict
         tests.addTests(loader.loadTestsFromTestCase(NativeG13LabelConflict))
+        from test_native_label_only_g13 import NativeLabelOnlyG13
+        tests.addTests(loader.loadTestsFromTestCase(NativeLabelOnlyG13))
         tests.addTests(loader.loadTestsFromTestCase(NativeSpouseIncomeIntegrity))
         tests.addTests(loader.loadTestsFromTestCase(NativeMedicalPremiumIntegrity))
         from test_native_quake_amount_integrity import NativeQuakeAmountIntegrity

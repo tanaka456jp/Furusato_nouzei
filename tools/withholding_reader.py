@@ -2098,9 +2098,12 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
             if _native_optional_amount_veto(words, native_g47_ink_rows, vals.get(field), tag):
                 flags.append("AMBIGUOUS_" + field)
                 vals.pop(field, None)
-    if native_pdf and from_codes:
+    if native_pdf:
         # A separately printed G13 label cannot establish a spouse claim or
-        # repair the coordinate value. Retain conflicting source provenance.
+        # repair the coordinate value. This also applies to a native text
+        # slip read from labels without any detected numeric codes; a
+        # positive or unreadable G13 label is not evidence of a blank box.
+        # Retain conflicting source provenance, never supply a deduction.
         spouse_amount_veto = _spouse_deduction_label_veto(
             text, vals.get("spouse_deduction_reference"))
         if spouse_amount_veto:

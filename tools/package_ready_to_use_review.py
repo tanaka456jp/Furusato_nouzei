@@ -14,6 +14,7 @@ import shutil
 import stat
 import struct
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
@@ -307,6 +308,67 @@ def check_distribution_zip_entries(entries):
         raise ValueError("UNSAFE_DISTRIBUTION_ZIP_ENTRIES")
 
 
+@contextmanager
+def _capture_distribution_archive(path):
+    """Bind archive hash and all member checks to one bounded private capture."""
+    invalid = "INVALID_DISTRIBUTION_INPUT_OR_DIGEST"
+    changed = "DISTRIBUTION_CHANGED_DURING_VERIFICATION"
+    def state(s):
+        return (s.st_dev, s.st_ino, s.st_mode, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+    try:
+        selected = path.lstat()
+    except OSError as exc:
+        raise ValueError(invalid) from exc
+    if not stat.S_ISREG(selected.st_mode) or not 0 < selected.st_size <= MAX_PACKAGE_BYTES:
+        raise ValueError(invalid)
+    flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        fd = os.open(path, flags)
+    except OSError as exc:
+        raise ValueError(changed) from exc
+    try:
+        source = os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+    with source, tempfile.SpooledTemporaryFile(max_size=8*1024*1024, mode="w+b") as captured:
+        def ensure_same():
+            try:
+                current = state(path.lstat())
+                opened = state(os.fstat(source.fileno()))
+            except OSError as exc:
+                raise ValueError(changed) from exc
+            if not current == opened == state(selected):
+                raise ValueError(changed)
+        def read_hash(destination=None):
+            h = hashlib.sha256()
+            remaining = selected.st_size
+            while remaining:
+                chunk = source.read(min(1024*1024, remaining))
+                if not chunk:
+                    raise ValueError(changed)
+                if destination is not None:
+                    destination.write(chunk)
+                h.update(chunk)
+                remaining -= len(chunk)
+            if source.read(1):
+                raise ValueError(changed)
+            return h.hexdigest()
+        ensure_same()
+        archive_sha = read_hash(captured)
+        ensure_same()
+        captured.seek(0)
+        yield captured, archive_sha
+        # Keep the existing end-of-verification identity/content check without
+        # reopening the path (which might now name a different file or FIFO).
+        ensure_same()
+        source.seek(0)
+        if read_hash() != archive_sha:
+            raise ValueError(changed)
+        ensure_same()
+
+
 def verify_distribution_archive(path, *, head_sha, version, accepted_workbook_sha256,
                                 accepted_reader_sha256, signing_state="UNSIGNED", signing_evidence=None):
     path = Path(path)
@@ -317,29 +379,27 @@ def verify_distribution_archive(path, *, head_sha, version, accepted_workbook_sh
         signing_evidence, head_sha=head_sha, workbook_sha256=accepted_workbook_sha256,
         signing_state=signing_state,
     )
-    archive_sha = digest(path)
-    try:
-        with ZipFile(path) as archive:
-            check_distribution_zip_entries(archive.infolist())
-            book = archive.read(BOOK_NAME)
-            if hashlib.sha256(book).hexdigest() != accepted_workbook_sha256:
-                raise ValueError("DISTRIBUTION_WORKBOOK_DIGEST_MISMATCH")
-            vba_sha = _verify_xlsm(book, version, signing_state, expected_vba_sha)
-            with archive.open(READER_NAME) as reader:
-                reader_size = archive.getinfo(READER_NAME).file_size
-                _inspect_reader(reader, reader_size)
-                reader.seek(0)
-                reader_sha = hashlib.sha256()
-                for block in iter(lambda: reader.read(1024 * 1024), b""):
-                    reader_sha.update(block)
-            if reader_sha.hexdigest() != accepted_reader_sha256:
-                raise ValueError("DISTRIBUTION_READER_DIGEST_MISMATCH")
-            readme = archive.read(README_NAME)
-            verify_release_readme(readme, head_sha, version, signing_state)
-    except (BadZipFile, ElementTree.ParseError, KeyError, UnicodeError) as exc:
-        raise ValueError("INVALID_DISTRIBUTION_PACKAGE_FORMAT") from exc
-    if digest(path) != archive_sha:
-        raise ValueError("DISTRIBUTION_CHANGED_DURING_VERIFICATION")
+    with _capture_distribution_archive(path) as (captured, archive_sha):
+        try:
+            with ZipFile(captured) as archive:
+                check_distribution_zip_entries(archive.infolist())
+                book = archive.read(BOOK_NAME)
+                if hashlib.sha256(book).hexdigest() != accepted_workbook_sha256:
+                    raise ValueError("DISTRIBUTION_WORKBOOK_DIGEST_MISMATCH")
+                vba_sha = _verify_xlsm(book, version, signing_state, expected_vba_sha)
+                with archive.open(READER_NAME) as reader:
+                    reader_size = archive.getinfo(READER_NAME).file_size
+                    _inspect_reader(reader, reader_size)
+                    reader.seek(0)
+                    reader_sha = hashlib.sha256()
+                    for block in iter(lambda: reader.read(1024 * 1024), b""):
+                        reader_sha.update(block)
+                if reader_sha.hexdigest() != accepted_reader_sha256:
+                    raise ValueError("DISTRIBUTION_READER_DIGEST_MISMATCH")
+                readme = archive.read(README_NAME)
+                verify_release_readme(readme, head_sha, version, signing_state)
+        except (BadZipFile, ElementTree.ParseError, KeyError, UnicodeError) as exc:
+            raise ValueError("INVALID_DISTRIBUTION_PACKAGE_FORMAT") from exc
     return {
         "schema": DISTRIBUTION_SCHEMA, "head_sha": head_sha, "version": version,
         "archive_sha256": archive_sha, "workbook_sha256": accepted_workbook_sha256,

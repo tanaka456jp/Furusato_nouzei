@@ -109,10 +109,29 @@ class G29Replay(unittest.TestCase):
                         self.assertEqual(row["EDIT_WARNINGS"],result["import"]["EDIT_WARNINGS"])
                         for field in ("REFERENCE_LIMIT","FILING_LIMIT","FILING_TRIAL_DONATION","FILING_TRIAL_BURDEN",*REPORT_COLUMNS):
                             self.assertEqual(row[field],"")
-                if case in ("valid","explicit_positive_edit","explicit_zero_edit","zero","small"):
+                if case in ("valid","explicit_positive_edit","explicit_zero_edit"):
                     for stage in ("replay1","replay2"):
                         self.assertEqual(result[stage]["STATUS"],"PROVISIONAL")
                         self.assertEqual(result[stage]["REFERENCE_LIMIT"],"109000")
+                if case in ("zero","small"):
+                    # The source actually prints an applied credit of 0 or
+                    # 10,000 while the same withholding slip needs 278,500
+                    # for zero withheld tax. It is not missing evidence or
+                    # an explicit operator correction. The original-source
+                    # conflict must remain HOLD through untouched TSV edits.
+                    entered = "0" if case=="zero" else "10000"
+                    original_warnings=result["import"]["EDIT_WARNINGS"]
+                    self.assertIn("INVALID_EDITOR_G29_RECONCILE_2026",original_warnings)
+                    for stage in ("import","replay1","replay2"):
+                        row=result[stage]
+                        self.assertEqual(row["STATUS"],"HOLD")
+                        self.assertEqual(row["EDIT_MORTGAGE_CREDIT"],entered)
+                        self.assertEqual(row["EDIT_WARNINGS"],original_warnings)
+                        self.assertEqual(row["REASON"],"MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW" if stage=="import"
+                                         else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+                        for field in ("REFERENCE_LIMIT","FILING_LIMIT","FILING_TRIAL_DONATION",
+                                      "FILING_TRIAL_BURDEN",*REPORT_COLUMNS):
+                            self.assertEqual(row[field],"")
                 if case=="no_housing_blank":
                     for stage in ("import","replay1","replay2"):
                         self.assertEqual(result[stage]["STATUS"],"PROVISIONAL")
