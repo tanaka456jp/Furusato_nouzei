@@ -1,0 +1,139 @@
+{
+  "product": {
+    "formal": {
+      "sha": "7a80a747880310bffcc8216c7aecbeaf482697c6",
+      "tree": "b1fc2ee44cbee5359d3f9709f7af060da3f22713",
+      "parent": "a5ca3351672f2645de2aead54b6de6ad4ead81c9",
+      "paths": [
+        "tools/withholding_reader.py",
+        "tools/test_withholding_reader.py",
+        "tools/test_native_g32_amount_integrity.py",
+        "tools/automatic_slip_reference.py",
+        "tools/bulk_salary_only.py",
+        "tools/batch_manual_edit.py",
+        "tools/test_housing_g08_source_replay.py",
+        "tools/test_bridge_numeric_contract.py",
+        "tools/collect_reader_notices.py",
+        "tools/smoke_excel_release.py",
+        "tools/publish_excel_release.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/build_workbook.py",
+        "tools/test_workbook.py"
+      ]
+    },
+    "pr9": {
+      "sha": "f97458b2beceff731044a93abaeb55954517b533",
+      "tree": "701dae8c26ce649517a8c30f1e9fd599440dd9c3",
+      "parent": "7b826b72359af932a0768d1c4f85ddd160faa16a",
+      "paths": [
+        "tools/withholding_reader.py",
+        "tools/test_withholding_reader.py",
+        "tools/test_native_g32_amount_integrity.py",
+        "tools/automatic_slip_reference.py",
+        "tools/bulk_salary_only.py",
+        "tools/batch_manual_edit.py",
+        "tools/test_housing_g08_source_replay.py",
+        "tools/test_bridge_numeric_contract.py",
+        "tools/collect_reader_notices.py",
+        "tools/smoke_excel_release.py",
+        "tools/publish_excel_release.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/build_workbook.py",
+        "tools/test_workbook.py"
+      ]
+    },
+    "dedicated": {
+      "sha": "f30c8c7aef06e765cd9c1395d63a70ab141c5b2a",
+      "tree": "5f66b7ed685604d8beb89f2eb58f4a4bc126f10f",
+      "parent": "59833d4a66aed408aab37d13521b0bdb11da1801",
+      "paths": [
+        "tools/withholding_reader.py",
+        "tools/test_withholding_reader.py",
+        "tools/test_native_g32_amount_integrity.py",
+        "tools/automatic_slip_reference.py",
+        "tools/bulk_salary_only.py",
+        "tools/batch_manual_edit.py",
+        "tools/test_housing_g08_source_replay.py",
+        "tools/test_bridge_numeric_contract.py",
+        "tools/collect_reader_notices.py",
+        "tools/smoke_excel_release.py",
+        "tools/publish_excel_release.py",
+        "tools/test_candidate_evidence_diagnostics.py",
+        "tools/build_workbook.py",
+        "tools/test_workbook.py"
+      ]
+    }
+  },
+  "followOn": {
+    "formal": {
+      "sha": "738dd099b370f77325d171e58eae1593b0a6097e",
+      "tree": "f4547781c5a3058f55045b477c25804cc2bdc7a8",
+      "parent": "7a80a747880310bffcc8216c7aecbeaf482697c6",
+      "paths": {
+        "tools/test_medical_source_replay.py": "cf9b910a1e1a19320c6cef8f843bf1c143938f9e",
+        "tools/batch_manual_edit.py": "fc9ff38da64f0045d388067ee88d7bf700e68b70",
+        "tools/bulk_salary_only.py": "af93d6d369a1bca09ec579e1203d822832972851"
+      }
+    },
+    "pr9": {
+      "sha": "0f0e5b21df3b9b711076694fc48cf81117aa8eb1",
+      "tree": "8ab80e39b2c7f084ed84ebd9828aa9fe8b181bd7",
+      "parent": "f97458b2beceff731044a93abaeb55954517b533",
+      "paths": {
+        "tools/test_medical_source_replay.py": "cf9b910a1e1a19320c6cef8f843bf1c143938f9e",
+        "tools/batch_manual_edit.py": "6bbeb21c46aecdb427b0f0e16b4b2581a88b6d6d",
+        "tools/bulk_salary_only.py": "1fd5d869b4a87a5fdc11c3b8c9092785e47966dc"
+      }
+    }
+  },
+  "blobs": {
+    "dedicated": {
+      "tools/withholding_reader.py": "eb1f6e0020ebfff4e43910756b8fdadb333317e6",
+      "tools/test_withholding_reader.py": "c27d228773a9572aae65cdf8e8a9028cf862acba",
+      "tools/test_native_g32_amount_integrity.py": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5",
+      "tools/automatic_slip_reference.py": "2cb3c5605567a1f83c4dccd0e17c630229d77369",
+      "tools/bulk_salary_only.py": "e71cbf0929888163eda6cd1398c8d17c2213901a",
+      "tools/batch_manual_edit.py": "efeed332d4874f4dd11c2aa13c0827c7f988e69f",
+      "tools/test_housing_g08_source_replay.py": "386e211e1b34886c0709ccda13117293c274d660",
+      "tools/test_bridge_numeric_contract.py": "b01253f9ece6acfe28d191feb9db758d1a8fceb3",
+      "tools/collect_reader_notices.py": "7a8c1a8dada42a241f9001366f97c8add74885f2",
+      "tools/smoke_excel_release.py": "c22615cc7d1e8a79c0266da7bbbfca30b6bd982a",
+      "tools/publish_excel_release.py": "7afc2c47d134c9fd8fb3568f7ade222d55531d28",
+      "tools/test_candidate_evidence_diagnostics.py": "d0030d678bd246eb6f62611cbc367f464ab4108a",
+      "tools/build_workbook.py": "ddd4a14a0f7bee11269f0fe242eb975e8da98d1b",
+      "tools/test_workbook.py": "c9696d675fd6aa1aa4a52b8311e84f529a6991b2"
+    },
+    "formal": {
+      "tools/withholding_reader.py": "af61cba938e7788d6b4e6c1c63b83b72e2a95809",
+      "tools/test_withholding_reader.py": "ea95f7a0eb9508117962806daa1a3feea7f0d31f",
+      "tools/test_native_g32_amount_integrity.py": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5",
+      "tools/automatic_slip_reference.py": "09d3e24d1b586f6f3c339218abe0f1a3cf51cf08",
+      "tools/bulk_salary_only.py": "e8f9821fac45e0e50c9fa2ca7e6413112b7a2638",
+      "tools/batch_manual_edit.py": "e8a9ccf51cd45c27a9c401df69dcb7f2f1b71b77",
+      "tools/test_housing_g08_source_replay.py": "386e211e1b34886c0709ccda13117293c274d660",
+      "tools/test_bridge_numeric_contract.py": "b01253f9ece6acfe28d191feb9db758d1a8fceb3",
+      "tools/collect_reader_notices.py": "1cf48452309ced3dc0eaac0b88f55054fb038ffa",
+      "tools/smoke_excel_release.py": "c22615cc7d1e8a79c0266da7bbbfca30b6bd982a",
+      "tools/publish_excel_release.py": "9e2d7efe76f8f8fa29a6698ca6534d48fefab287",
+      "tools/test_candidate_evidence_diagnostics.py": "d0030d678bd246eb6f62611cbc367f464ab4108a",
+      "tools/build_workbook.py": "3e7b3f98fd1f842d9d14b5bf447c56693f5dea78",
+      "tools/test_workbook.py": "f287570f9bcdd44c956a9d48aacbf95d84c58629"
+    },
+    "pr9": {
+      "tools/withholding_reader.py": "c8e6ee76363f25efc776ea7f7f00a095d74ee75a",
+      "tools/test_withholding_reader.py": "0b5e2d9611f896620444364305c55bb60fee7f4c",
+      "tools/test_native_g32_amount_integrity.py": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5",
+      "tools/automatic_slip_reference.py": "ddc8f53666c6a60015b0cc1fce35d478ec6f84f0",
+      "tools/bulk_salary_only.py": "0942d54fac30c78da59a148bcbfaf1f77c4426c3",
+      "tools/batch_manual_edit.py": "2d5a9352443d26bd049fef32187d69fdd70aa28d",
+      "tools/test_housing_g08_source_replay.py": "386e211e1b34886c0709ccda13117293c274d660",
+      "tools/test_bridge_numeric_contract.py": "b01253f9ece6acfe28d191feb9db758d1a8fceb3",
+      "tools/collect_reader_notices.py": "3c2b86dd49cc9b6e4cffddd12aa0e5172c3b12fa",
+      "tools/smoke_excel_release.py": "c22615cc7d1e8a79c0266da7bbbfca30b6bd982a",
+      "tools/publish_excel_release.py": "9e2d7efe76f8f8fa29a6698ca6534d48fefab287",
+      "tools/test_candidate_evidence_diagnostics.py": "d0030d678bd246eb6f62611cbc367f464ab4108a",
+      "tools/build_workbook.py": "80787277676b2e308ace824a79044118fa9349d7",
+      "tools/test_workbook.py": "f287570f9bcdd44c956a9d48aacbf95d84c58629"
+    }
+  }
+}
