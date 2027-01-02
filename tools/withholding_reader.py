@@ -1052,6 +1052,26 @@ def _spouse_income_label_veto(text, proposed):
 
 
 
+def _native_life_label_veto(text, label, proposed):
+    """An independently printed exact life-premium subtype can only veto its code."""
+    for row in text.splitlines():
+        match = re.fullmatch(
+            rf"[ \u3000]*{re.escape(label)}(?:の金額)?[ \u3000]*[:：\t](.*)", row)
+        if not match:
+            continue
+        payload = match[1].strip(" \t\u3000")
+        if not payload or payload == "円":
+            continue  # a printed empty caption is not an observed amount
+        if payload.endswith("円"):
+            payload = payload[:-1].strip(" \t\u3000")
+        numeric = payload.translate(DIGITS).replace("，", ",")
+        amount = number(payload) if AMOUNT.fullmatch(numeric) else None
+        if amount is None or (amount != proposed and
+                              not (proposed is None and amount == 0)):
+            return True
+    return False
+
+
 def _spouse_deduction_label_veto(text, proposed):
     """An explicit G13 amount label is independent conflicting evidence only."""
     mismatch = False
@@ -2109,6 +2129,16 @@ def extract(path,page_number=None,include_recipient_name=False, *, pdf_snapshot=
         if spouse_amount_veto:
             flags.append(spouse_amount_veto)
             vals.pop("spouse_deduction_reference", None)
+    if native_pdf and from_codes:
+        # Independent explicit subtype labels can veto, but cannot fill a
+        # missing coded premium or transfer an amount between insurance boxes.
+        for tag, label in (("G30", "新生命保険料"), ("G31", "旧生命保険料"),
+                           ("G32", "介護医療保険料"), ("G33", "新個人年金保険料"),
+                           ("G34", "旧個人年金保険料")):
+            field = CODE_MAP[tag]
+            if _native_life_label_veto(text, label, vals.get(field)):
+                flags.append("UNSUPPORTED_" + tag + "_UNPARSED_AMOUNT")
+                vals.pop(field, None)
     # A labelled source tax is independent evidence, not a way to fill a
     # missing G08 on a code-based PDF. Explicit zero remains a valid value.
     if native_pdf and from_codes and any(w[4] == "G08" for w in words):

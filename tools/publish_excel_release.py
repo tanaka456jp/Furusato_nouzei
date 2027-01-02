@@ -1,6 +1,7 @@
 """Verify exact-HEAD GitHub Actions evidence; publish only an accepted Excel ZIP."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -16,7 +17,7 @@ from release_readiness import (
     validate_candidate_report, validate_github, valid_sha,
 )
 from verify_excel_release_candidate import verify_distribution
-from verify_release_display_matrix import inspect_display_matrix
+from verify_release_display_matrix import capture_display_review, inspect_display_matrix
 
 SUMS = "SHA256SUMS.txt"
 
@@ -49,22 +50,34 @@ def apply_private_display_and_scope(report, folder_100, folder_150, manifest, ca
             "PRIVATE_V6_SCOPE_MANIFEST_INCOMPLETE")
     summary = inspect_display_matrix(
         [folder_100, folder_150], report["workbook_sha256"], report["head_sha"],
-        modes=("1920x1080@100", "1366x768@150"))
+        modes=("1920x1080@100", "1366x768@150"),
+        include_private_review_hashes=True)
     require(summary["status"] == "PASS"
             and summary["verified_modes"] == ["1920x1080@100", "1366x768@150"]
             and summary["image_count"] == 8,
             "PRIVATE_TWO_DISPLAY_MODES_INCOMPLETE")
-    # A v6 REVIEWED SHA is not itself evidence. Rehash the *actual*
-    # private screens and exact-run candidate ZIP, never trust a typed digest.
+    # Bind the private manifest to the exact receipt bytes which were
+    # parsed and matched to screenshots, never just a later pathname hash.
+    # Also reject a currently visible change before accepting the scope.
+    hashes = summary.get("display_review_sha256")
+    require(isinstance(hashes, dict)
+            and set(hashes) == {"1920x1080@100", "1366x768@150"}
+            and all(valid_sha(value) for value in hashes.values()),
+            "PRIVATE_DISPLAY_RECEIPT_HASHES_INCOMPLETE")
+    require(
+        all(hashlib.sha256(capture_display_review(Path(folder) / "display_review.json")).hexdigest()
+            == hashes[mode]
+            for folder, mode in ((folder_100, "1920x1080@100"), (folder_150, "1366x768@150"))),
+        "PRIVATE_V6_MANIFEST_HASH_NOT_BOUND_TO_ACTUAL_EVIDENCE")
     candidate_folder = Path(candidate_folder)
     receipt_sha = digest_file(candidate_folder / "candidate.json")
     expected_hashes = {
         "ci_exact_commit": receipt_sha,
-        "screen_1920x1080_100pct": digest_file(Path(folder_100) / "display_review.json"),
+        "screen_1920x1080_100pct": hashes["1920x1080@100"],
         # The accepted CI candidate binds the PC1 125%-mode result to the
         # exact 5-job workflow; the same byte-for-byte receipt is its record.
         "screen_1920x1080_125pct": receipt_sha,
-        "screen_1366x768_150pct": digest_file(Path(folder_150) / "display_review.json"),
+        "screen_1366x768_150pct": hashes["1366x768@150"],
         "distribution_integrity_and_sha256": digest_file(candidate_folder / RELEASE_ZIP),
     }
     require(expected_hashes["distribution_integrity_and_sha256"] ==

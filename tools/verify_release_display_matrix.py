@@ -2,10 +2,14 @@
 import argparse
 import hashlib
 import json
+import os
+import stat
 import re
 import struct
 import zlib
 from pathlib import Path
+
+from release_readiness import parse_evidence_json
 
 MODES = ("1920x1080@100", "1920x1080@125", "1366x768@150")
 EXPECTED_IMAGES = (
@@ -197,7 +201,37 @@ def _measurements_pass(data):
             raise ValueError("WORKSHEET_VIEW_CLIPPED_OR_NOT_FOCUSED")
 
 
-def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
+MAX_DISPLAY_RECEIPT_BYTES = 20_000
+
+
+def capture_display_review(path):
+    """Bound and fingerprint the exact receipt bytes used for display checks."""
+    path = Path(path)
+    def state(info):
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                info.st_mtime_ns, info.st_ctime_ns)
+    try:
+        selected = path.lstat()
+        if (not stat.S_ISREG(selected.st_mode) or
+                not 0 < selected.st_size <= MAX_DISPLAY_RECEIPT_BYTES):
+            raise ValueError("DISPLAY_EVIDENCE_JSON_MISSING")
+        flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0) |
+                 getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(os.open(path, flags), "rb") as handle:
+            if state(os.fstat(handle.fileno())) != state(selected):
+                raise ValueError("DISPLAY_EVIDENCE_JSON_CHANGED")
+            raw = handle.read(MAX_DISPLAY_RECEIPT_BYTES + 1)
+            if (len(raw) != selected.st_size or
+                    state(os.fstat(handle.fileno())) != state(selected) or
+                    state(path.lstat()) != state(selected)):
+                raise ValueError("DISPLAY_EVIDENCE_JSON_CHANGED")
+        return raw
+    except OSError:
+        raise ValueError("DISPLAY_EVIDENCE_JSON_MISSING") from None
+
+
+def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES, *,
+                           include_private_review_hashes=False):
     if (type(workbook_sha256) is not str or
             re.fullmatch(r"[0-9a-f]{64}", workbook_sha256) is None or
             type(source_head) is not str or
@@ -207,16 +241,15 @@ def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
             len(set(modes)) != len(modes) or len(folders) != len(modes)):
         raise ValueError("DISTINCT_MODE_FOLDERS_REQUIRED")
     observed = {}
+    review_hashes = {}
     for path in folders:
         folder = Path(path)
         if folder.is_symlink() or not folder.is_dir():
             raise ValueError("UNSAFE_DISPLAY_EVIDENCE_FOLDER")
-        source = folder / "display_review.json"
-        if source.is_symlink() or not source.is_file() or source.stat().st_size > 20_000:
-            raise ValueError("DISPLAY_EVIDENCE_JSON_MISSING")
+        raw = capture_display_review(folder / "display_review.json")
         try:
-            data = json.loads(source.read_text(encoding="utf-8-sig"))
-        except (UnicodeError, json.JSONDecodeError):
+            data = parse_evidence_json(raw.decode("utf-8-sig"))
+        except (UnicodeError, ValueError):
             raise ValueError("INVALID_DISPLAY_EVIDENCE_JSON") from None
         if (not isinstance(data, dict) or
                 data.get("schema") != "furusato-display-review/v2" or
@@ -259,9 +292,12 @@ def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
                 raise ValueError("SCREENSHOT_HASH_OR_DIMENSIONS_MISMATCH")
             hashes.add(sha)
         observed[mode] = len(EXPECTED_IMAGES)
+        # Bind the receipt which was actually parsed, not a later pathname
+        # reopen after screenshots or a different file's digest.
+        review_hashes[mode] = hashlib.sha256(raw).hexdigest()
     if set(observed) != set(modes):
         raise ValueError("DISPLAY_MODE_MATRIX_INCOMPLETE")
-    return {
+    result = {
         "schema": "furusato-excel-display-acceptance/v2",
         "status": "PASS",
         "source_head": source_head,
@@ -271,6 +307,11 @@ def inspect_display_matrix(folders, workbook_sha256, source_head, modes=MODES):
         "image_count": sum(observed.values()),
         "checks": CHECKS,
     }
+    # Keep the existing CI/public evidence schema and privacy boundary. Only
+    # the local publisher's in-process scope check needs these receipt hashes.
+    if include_private_review_hashes:
+        result["display_review_sha256"] = review_hashes
+    return result
 
 
 def main():

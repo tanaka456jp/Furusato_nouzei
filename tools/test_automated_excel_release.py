@@ -457,7 +457,11 @@ class ReleaseAutomationTest(unittest.TestCase):
             manifest = {"schema": SCHEMA, "head_sha": HEAD, "checks": checks}
             accepted = {"status": "PASS",
                         "verified_modes": ["1920x1080@100", "1366x768@150"],
-                        "image_count": 8}
+                        "image_count": 8,
+                        "display_review_sha256": {
+                            "1920x1080@100": actual["screen_1920x1080_100pct"],
+                            "1366x768@150": actual["screen_1366x768_150pct"],
+                        }}
             def original():
                 return {"candidate_verified": True,
                         "display_modes": ["1920x1080@125"],
@@ -471,7 +475,8 @@ class ReleaseAutomationTest(unittest.TestCase):
                     report, folder100, folder150, manifest, candidate_dir)
                 verify.assert_called_once_with(
                     [folder100, folder150], BOOK, HEAD,
-                    modes=("1920x1080@100", "1366x768@150"))
+                    modes=("1920x1080@100", "1366x768@150"),
+                    include_private_review_hashes=True)
                 self.assertEqual(report["unverified_display_modes"], [])
                 self.assertTrue(report["private_manifest_v6_checked"])
                 bad = original()
