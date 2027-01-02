@@ -1,0 +1,212 @@
+[
+  {
+    "path": "furu-jan2-2035-d/a-dedicated-old.json",
+    "bytes": 40677,
+    "sha256": "f432dcd3885028ad6f2968ff28b335072e581e98138ce2d50fb55ad55b86304f",
+    "count": 45
+  },
+  {
+    "path": "furu-jan2-2035-d/a-formal-new.json",
+    "bytes": 40772,
+    "sha256": "57dafceb76619e567d0613ce246f159a701bf54a625f76c6b3bd5d62f7cfede3",
+    "count": 45
+  },
+  {
+    "path": "furu-jan2-2035-d/a-formal-old.json",
+    "bytes": 37897,
+    "sha256": "f7dbf3fb1e401ac66f2c57cfcbc041c8dca562b56d178d7acf1043d4ba4b4adb",
+    "count": 45
+  },
+  {
+    "path": "furu-jan2-2035-d/a-pr9-new.json",
+    "bytes": 40772,
+    "sha256": "57dafceb76619e567d0613ce246f159a701bf54a625f76c6b3bd5d62f7cfede3",
+    "count": 45
+  },
+  {
+    "path": "furu-jan2-2035-d/a-pr9-old.json",
+    "bytes": 37897,
+    "sha256": "f7dbf3fb1e401ac66f2c57cfcbc041c8dca562b56d178d7acf1043d4ba4b4adb",
+    "count": 45
+  },
+  {
+    "path": "furu-jan2-2035-d/b-f.json",
+    "bytes": 336601,
+    "sha256": "b4e2fe9bb73178fc1346c4afa76cb6b673f0d6209dd99854d292e10cb301f943",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b-m.json",
+    "bytes": 336601,
+    "sha256": "b4e2fe9bb73178fc1346c4afa76cb6b673f0d6209dd99854d292e10cb301f943",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b2-f.json",
+    "bytes": 364806,
+    "sha256": "0cd788a68004de09a77a3ac259cfe4c84268857d3fcc163f074c688f4d48a362",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b2-m.json",
+    "bytes": 364806,
+    "sha256": "0cd788a68004de09a77a3ac259cfe4c84268857d3fcc163f074c688f4d48a362",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b3-f.json",
+    "bytes": 84270,
+    "sha256": "4a7c25a959e5be0cb7ca28eec34a7e50cae72448a86a908e696f55e3d7db2778",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b3-m.json",
+    "bytes": 84270,
+    "sha256": "4a7c25a959e5be0cb7ca28eec34a7e50cae72448a86a908e696f55e3d7db2778",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/b_cap_independent.json",
+    "bytes": 1100,
+    "sha256": "b99cb758cb5d4f1b38ddfd9183ca0df78d73d23d9a23f729ee99a5781aba540f",
+    "count": 10
+  },
+  {
+    "path": "furu-jan2-2035-d/b_edge_witness_failure.json",
+    "bytes": 13720,
+    "sha256": "359d2ddec86a136713702f70572e873b912aa8cce016ad763474d22179ee8407",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-d/c-capture-dedicated.json",
+    "bytes": 946,
+    "sha256": "9d6a5f61fc69baaec803bad0c0b239b013434ae5c26abdff39418cd353b1afcf",
+    "count": 12
+  },
+  {
+    "path": "furu-jan2-2035-d/c-capture-formal.json",
+    "bytes": 946,
+    "sha256": "9d6a5f61fc69baaec803bad0c0b239b013434ae5c26abdff39418cd353b1afcf",
+    "count": 12
+  },
+  {
+    "path": "furu-jan2-2035-d/c-capture-pr9.json",
+    "bytes": 946,
+    "sha256": "9d6a5f61fc69baaec803bad0c0b239b013434ae5c26abdff39418cd353b1afcf",
+    "count": 12
+  },
+  {
+    "path": "furu-jan2-2035-d/c-dedicated-new.json",
+    "bytes": 1664,
+    "sha256": "e4f901d17cb2ee33287eb2d7fe5da1a550aadd39cfcaaad2759955b35fa7e70d",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/c-dedicated-old.json",
+    "bytes": 1228,
+    "sha256": "9591a58ac4aa9f2a3cef268382f3017bc504a2a4ca6b43910dc46cd1be4b2d83",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/c-formal-new.json",
+    "bytes": 1664,
+    "sha256": "e4f901d17cb2ee33287eb2d7fe5da1a550aadd39cfcaaad2759955b35fa7e70d",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/c-formal-old.json",
+    "bytes": 1228,
+    "sha256": "d2710a387c4a13f6cb958f60d0db81062c8598695ed69d7556fd0c9e9061fdf4",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/c-pr9-new.json",
+    "bytes": 1664,
+    "sha256": "e4f901d17cb2ee33287eb2d7fe5da1a550aadd39cfcaaad2759955b35fa7e70d",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/c-pr9-old.json",
+    "bytes": 1228,
+    "sha256": "60320a5ccff8df239b6af868ac94edf1e2b0f468288e9210fa49fcccaacfe82e",
+    "count": 15
+  },
+  {
+    "path": "furu-jan2-2035-d/tree-dedicated.json",
+    "bytes": 59031,
+    "sha256": "050899ab5105666b2988ec8ebe53e26aee6db3c242df8c9fd8ae147ef94c3f69",
+    "count": 4
+  },
+  {
+    "path": "furu-jan2-2035-d/tree-formal.json",
+    "bytes": 47638,
+    "sha256": "061f8fbb5662c440daafafc4567e16a779fa7c52fd115e73ac975dbdeb8c87ae",
+    "count": 4
+  },
+  {
+    "path": "furu-jan2-2035-d/tree-pr9.json",
+    "bytes": 40696,
+    "sha256": "6adc09de9cc8a09b9d6fa63c2669f3f52dd065dde25a683529787744c6ef0a8a",
+    "count": 4
+  },
+  {
+    "path": "furu-jan2-2035-b/d_raw.json",
+    "bytes": 659584,
+    "sha256": "c268134fcb38c9edb35a78fb17fe8425d23a6b18065a45cb30199566d6333e5d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/f_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/f_v2_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/f_v3_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/m_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/m_v2_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-b/m_v3_raw.json",
+    "bytes": 659870,
+    "sha256": "5924ec4dc90dfd5118dd938d4e0ce77837ff04ed96c330c92433a33eb08ffa2d",
+    "count": 2
+  },
+  {
+    "path": "furu-jan2-2035-c/dedicated-TEST.log",
+    "bytes": 115491,
+    "sha256": "3be76c86ffb646e16a4e69077b58b6088d824dc697c9efe51fc2a50463f02708",
+    "count": null
+  },
+  {
+    "path": "furu-jan2-2035-c/formal-TEST.log",
+    "bytes": 114396,
+    "sha256": "bedb253e4187067916a436afd2b373f64329b86191bb73cd1e447612538f5f9e",
+    "count": null
+  },
+  {
+    "path": "furu-jan2-2035-c/pr9-TEST.log",
+    "bytes": 113190,
+    "sha256": "436a4c9c06c2ec292bf6a9d9db4c44f98b87777951e23a9a051cae0773be4cd8",
+    "count": null
+  }
+]

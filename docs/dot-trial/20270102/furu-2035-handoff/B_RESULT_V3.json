@@ -1,0 +1,745 @@
+{
+  "f": {
+    "counts": {
+      "pairs": 60,
+      "unchanged_sibling": 60,
+      "old_false_accept_removed": 22,
+      "prior_hold": 6,
+      "normal": 32
+    },
+    "rows": [
+      {
+        "case": "left_straddle-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-10.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-11.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-7.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-10.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-11.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-7.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      }
+    ]
+  },
+  "m": {
+    "counts": {
+      "pairs": 60,
+      "unchanged_sibling": 60,
+      "old_false_accept_removed": 22,
+      "prior_hold": 6,
+      "normal": 32
+    },
+    "rows": [
+      {
+        "case": "left_straddle-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_straddle-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "left_truncated-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-10.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-11.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-0-7.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-10.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-11.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "missing_name-1-7.pdf",
+        "outcome": "prior_hold",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_left-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_right-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "normal_split-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_straddle-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-0-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-10.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-11.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "right_truncated-1-7.pdf",
+        "outcome": "HOLD",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-0-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-10.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-11.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      },
+      {
+        "case": "separate_outside-1-7.pdf",
+        "outcome": "normal",
+        "sibling_exact": true,
+        "source_fields_exact": true
+      }
+    ]
+  },
+  "v3_exact_source_same_full_actual_results": true
+}

@@ -1,0 +1,560 @@
+{
+  "checked_at": "2027-01-02T11:37:38Z",
+  "scope": "Fixed V2 baseline tree files, all local inputs exact; no customer data",
+  "lanes": {
+    "d": {
+      "tree": "816d9212c49dd01a1e7cdcd41cc8a01f6d6a49a9",
+      "count": 49,
+      "files": [
+        {
+          "path": "tools/withholding_reader.py",
+          "sha": "a4f9e827e7c46f173669d15ac59a81c2d442a06a"
+        },
+        {
+          "path": "tools/municipality_hint.py",
+          "sha": "dc48e995e0c22e8407e07b02dd42e354f8c7e1e3"
+        },
+        {
+          "path": "tools/audit_withholding_reconciliation.py",
+          "sha": "d4a4adbc1abc8d328ae355e309f0ddfb90679c94"
+        },
+        {
+          "path": "tools/audit_insurance_deductions.py",
+          "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+        },
+        {
+          "path": "tools/test_native_g29_edit_replay.py",
+          "sha": "70bc6b4f4ed184f616bad7a2fa211aaf39cca967"
+        },
+        {
+          "path": "tools/test_native_form_frontiers.py",
+          "sha": "673fa63657ec8538539b76e744004a67154df5ad"
+        },
+        {
+          "path": "tools/test_native_g13_label_conflict.py",
+          "sha": "fe920baa14e6c240dedc43583e0ec5dcea5c0192"
+        },
+        {
+          "path": "tools/test_report_year_binding.py",
+          "sha": "6fa499ebf8a21897f202a4c38f20894685bb693e"
+        },
+        {
+          "path": "tools/test_native_life_g30_label.py",
+          "sha": "67627e3f7168934a62b7b489e79e53e2496a7dc1"
+        },
+        {
+          "path": "tools/test_batch_pdf_snapshot.py",
+          "sha": "00dbf8ce8c3ea7fa1e06a89c1decbad1d5700df0"
+        },
+        {
+          "path": "tools/test_bridge_numeric_contract.py",
+          "sha": "b01253f9ece6acfe28d191feb9db758d1a8fceb3"
+        },
+        {
+          "path": "tools/automatic_slip_reference.py",
+          "sha": "2cb3c5605567a1f83c4dccd0e17c630229d77369"
+        },
+        {
+          "path": "tools/test_vba_single_import_limit_preflight.py",
+          "sha": "b6fbdda5393d653cd15b39e8c91134f17e4d0ab8"
+        },
+        {
+          "path": "tools/test_native_font_profile.py",
+          "sha": "1659e98257eacf8535f2f4413f326b47862f6f9a"
+        },
+        {
+          "path": "tools/test_native_l01_year.py",
+          "sha": "7e17e962ddefe2bcfc862d63732f65ca85008992"
+        },
+        {
+          "path": "tools/municipality_names.py",
+          "sha": "f4f6a21e5d9d3f631f96714b0f0e3d4f4e666e61"
+        },
+        {
+          "path": "tools/two_up_withholding.py",
+          "sha": "a9f6690b22d0276efee8133f3329bc47bbf0e695"
+        },
+        {
+          "path": "tools/audit_tax_tables.py",
+          "sha": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50"
+        },
+        {
+          "path": "tools/audit_statutory_tables.py",
+          "sha": "08948938a157a7a2c8c1860479d17e6bc220cb78"
+        },
+        {
+          "path": "tools/recipient_name.py",
+          "sha": "7c87f6aba1f48e5407b507705350c078003e367e"
+        },
+        {
+          "path": "tools/test_native_basic_amount.py",
+          "sha": "8ebac35210f706f6186b4cf1dce74eb8d128f51a"
+        },
+        {
+          "path": "tools/test_native_g13_amount_integrity.py",
+          "sha": "1ab3ea7f3166004b35517a3be6cdcebc15bd1933"
+        },
+        {
+          "path": "tools/test_native_label_only_g13.py",
+          "sha": "ecef968e6a7fb5b08e844b0225fa69d367ba911a"
+        },
+        {
+          "path": "tools/test_native_g43_amount_integrity.py",
+          "sha": "6e9f42834d661d3722a2ce4d06aa45b91ddcd1b7"
+        },
+        {
+          "path": "tools/test_native_g26_included.py",
+          "sha": "927b67b3d4cc8ce2235ba21e4b96a5cbb324d450"
+        },
+        {
+          "path": "tools/test_vba_single_amount_bridge.py",
+          "sha": "46843e2e1ba566444329c6c129e3ffc4ffc54daf"
+        },
+        {
+          "path": "tools/batch_manual_edit.py",
+          "sha": "beb24d96c9dbf23601b9dae68c80fc3d1f9c2445"
+        },
+        {
+          "path": "tools/test_native_personal_relief_unavailable.py",
+          "sha": "8d1873608c73bed03bd076f0e37ee7cff54b2dec"
+        },
+        {
+          "path": "tools/test_withholding_reader.py",
+          "sha": "ee9766719b4b3222b3a4910fa57c0006ca2ec2ac"
+        },
+        {
+          "path": "tools/audit_salary_donation_limit.py",
+          "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+        },
+        {
+          "path": "tools/test_native_personal_relief.py",
+          "sha": "ad21c34a3dbdd25526081a5ff9d09697a7c1d316"
+        },
+        {
+          "path": "tools/test_vba_single_warning_bridge.py",
+          "sha": "2092042c3faacf1f448711025f8f8414ea58b05d"
+        },
+        {
+          "path": "tools/test_native_life_g31_g34_labels.py",
+          "sha": "7dff8876ddb576856b5a81fb3010dd80d6670767"
+        },
+        {
+          "path": "tools/test_two_up_spouse_mark_boundary.py",
+          "sha": "80525c2526853331c0b6802d29bc49fdb14633c4"
+        },
+        {
+          "path": "tools/audit_mortgage_filing.py",
+          "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+        },
+        {
+          "path": "tools/test_two_up_spouse_flag.py",
+          "sha": "c52ee6b7bf4015b554f90fa580887e608c157530"
+        },
+        {
+          "path": "tools/batch_source_deductions.py",
+          "sha": "0f471bbe1844df2af74a85b7536f816f7f7135cd"
+        },
+        {
+          "path": "tools/audit_salary_filing.py",
+          "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+        },
+        {
+          "path": "tools/test_native_amount_unavailable.py",
+          "sha": "13a0de4105d8f7819dd06f6675781ad2b34aa949"
+        },
+        {
+          "path": "tools/batch_mortgage_one_stop.py",
+          "sha": "31cdca4e34894ac5a049a863ec037018553f7805"
+        },
+        {
+          "path": "tools/test_terminal_single_spread.py",
+          "sha": "aff6443b6c52c2ccfc7ce3bfa608e19c79cc092e"
+        },
+        {
+          "path": "tools/test_native_g32_amount_integrity.py",
+          "sha": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5"
+        },
+        {
+          "path": "tools/bulk_salary_only.py",
+          "sha": "c215eb1cdeb92021f33cb9e8b0fc874f331b6ef0"
+        },
+        {
+          "path": "tools/audit_prior_year_projection.py",
+          "sha": "9d5594f05f72b99fbfd3d7cab895b6c294402d50"
+        },
+        {
+          "path": "tools/test_native_withholding_remarks.py",
+          "sha": "f7d45f72809ca0bd3628930e344c2fd62d806c3d"
+        },
+        {
+          "path": "tools/test_audit_withholding_snapshot.py",
+          "sha": "89519b04c1bc0879d6db17842c66f5d92ae574fb"
+        },
+        {
+          "path": "tools/test_housing_g08_source_replay.py",
+          "sha": "386e211e1b34886c0709ccda13117293c274d660"
+        },
+        {
+          "path": "tools/test_native_quake_amount_integrity.py",
+          "sha": "0b626560ea0754cd23e8dcb66b3fc4707a496664"
+        },
+        {
+          "path": "vba/TaxLawUpdater.bas",
+          "sha": "837a8290993ca2053519f0e9dc7451f550d05d3f"
+        }
+      ]
+    },
+    "f": {
+      "tree": "4805d28febcf3904e758bc15fcd891700dc0b06c",
+      "count": 44,
+      "files": [
+        {
+          "path": "tools/withholding_reader.py",
+          "sha": "35d750344582ec85cdcfbc4aab66934f4f58bd3e"
+        },
+        {
+          "path": "tools/test_recipient_name.py",
+          "sha": "96cad3c054128419c8a1530071c5b839eff2354d"
+        },
+        {
+          "path": "tools/municipality_hint.py",
+          "sha": "f6df4883075c802f7f1813c77396afa44cd70559"
+        },
+        {
+          "path": "tools/audit_withholding_reconciliation.py",
+          "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+        },
+        {
+          "path": "tools/audit_insurance_deductions.py",
+          "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+        },
+        {
+          "path": "tools/test_native_g29_edit_replay.py",
+          "sha": "70bc6b4f4ed184f616bad7a2fa211aaf39cca967"
+        },
+        {
+          "path": "tools/test_native_form_frontiers.py",
+          "sha": "673fa63657ec8538539b76e744004a67154df5ad"
+        },
+        {
+          "path": "tools/test_native_g13_label_conflict.py",
+          "sha": "fe920baa14e6c240dedc43583e0ec5dcea5c0192"
+        },
+        {
+          "path": "tools/test_report_year_binding.py",
+          "sha": "6fa499ebf8a21897f202a4c38f20894685bb693e"
+        },
+        {
+          "path": "tools/test_native_life_g30_label.py",
+          "sha": "67627e3f7168934a62b7b489e79e53e2496a7dc1"
+        },
+        {
+          "path": "tools/test_bridge_numeric_contract.py",
+          "sha": "b01253f9ece6acfe28d191feb9db758d1a8fceb3"
+        },
+        {
+          "path": "tools/automatic_slip_reference.py",
+          "sha": "09d3e24d1b586f6f3c339218abe0f1a3cf51cf08"
+        },
+        {
+          "path": "tools/test_native_font_profile.py",
+          "sha": "bd7ff8008539d9c1b45e42b4bd98aee1e0eeb87f"
+        },
+        {
+          "path": "tools/test_native_l01_year.py",
+          "sha": "7e17e962ddefe2bcfc862d63732f65ca85008992"
+        },
+        {
+          "path": "tools/two_up_withholding.py",
+          "sha": "e00a1dce0c58a0938b52f7443d06b07c2a8b805e"
+        },
+        {
+          "path": "tools/audit_tax_tables.py",
+          "sha": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50"
+        },
+        {
+          "path": "tools/audit_statutory_tables.py",
+          "sha": "08948938a157a7a2c8c1860479d17e6bc220cb78"
+        },
+        {
+          "path": "tools/recipient_name.py",
+          "sha": "9d6c0023f91788f573c97c1dd1fc5b4852e7f7a1"
+        },
+        {
+          "path": "tools/test_native_basic_amount.py",
+          "sha": "b26cbf08339f9e208a0240e9d51f4a3ff94efa58"
+        },
+        {
+          "path": "tools/test_native_g13_amount_integrity.py",
+          "sha": "1ab3ea7f3166004b35517a3be6cdcebc15bd1933"
+        },
+        {
+          "path": "tools/test_native_label_only_g13.py",
+          "sha": "ecef968e6a7fb5b08e844b0225fa69d367ba911a"
+        },
+        {
+          "path": "tools/test_native_g43_amount_integrity.py",
+          "sha": "6e9f42834d661d3722a2ce4d06aa45b91ddcd1b7"
+        },
+        {
+          "path": "tools/test_native_g26_included.py",
+          "sha": "927b67b3d4cc8ce2235ba21e4b96a5cbb324d450"
+        },
+        {
+          "path": "tools/batch_manual_edit.py",
+          "sha": "ac4f69610554581ada7987e5360506de7ec2b1c0"
+        },
+        {
+          "path": "tools/test_native_personal_relief_unavailable.py",
+          "sha": "53edfcbc2c71717d152d15d343694e1648d840b6"
+        },
+        {
+          "path": "tools/test_withholding_reader.py",
+          "sha": "6103b84afc23d44ee2ef6d842948b56f101fa197"
+        },
+        {
+          "path": "tools/audit_salary_donation_limit.py",
+          "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+        },
+        {
+          "path": "tools/test_native_personal_relief.py",
+          "sha": "910147a270d5165a0813fda7cd83c2bca74b304b"
+        },
+        {
+          "path": "tools/test_native_life_g31_g34_labels.py",
+          "sha": "7dff8876ddb576856b5a81fb3010dd80d6670767"
+        },
+        {
+          "path": "tools/test_two_up_spouse_mark_boundary.py",
+          "sha": "80525c2526853331c0b6802d29bc49fdb14633c4"
+        },
+        {
+          "path": "tools/audit_mortgage_filing.py",
+          "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+        },
+        {
+          "path": "tools/test_two_up_spouse_flag.py",
+          "sha": "c52ee6b7bf4015b554f90fa580887e608c157530"
+        },
+        {
+          "path": "tools/batch_source_deductions.py",
+          "sha": "a5db60c19e9d41fdc7b7ed5a3b0eb2f94e22550c"
+        },
+        {
+          "path": "tools/audit_salary_filing.py",
+          "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+        },
+        {
+          "path": "tools/test_native_amount_unavailable.py",
+          "sha": "0239051a89d95e9518bb1aee5ef92d2fd0a7a038"
+        },
+        {
+          "path": "tools/batch_mortgage_one_stop.py",
+          "sha": "df9476a6eaab93b989a77053aa30144821b24c3a"
+        },
+        {
+          "path": "tools/test_terminal_single_spread.py",
+          "sha": "aff6443b6c52c2ccfc7ce3bfa608e19c79cc092e"
+        },
+        {
+          "path": "tools/test_native_g32_amount_integrity.py",
+          "sha": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5"
+        },
+        {
+          "path": "tools/bulk_salary_only.py",
+          "sha": "bcea08e3a00549ca4fb24e502537e6af74d0a8ad"
+        },
+        {
+          "path": "tools/audit_prior_year_projection.py",
+          "sha": "9d5594f05f72b99fbfd3d7cab895b6c294402d50"
+        },
+        {
+          "path": "tools/test_native_withholding_remarks.py",
+          "sha": "f7d45f72809ca0bd3628930e344c2fd62d806c3d"
+        },
+        {
+          "path": "tools/test_housing_g08_source_replay.py",
+          "sha": "386e211e1b34886c0709ccda13117293c274d660"
+        },
+        {
+          "path": "tools/test_native_quake_amount_integrity.py",
+          "sha": "0b626560ea0754cd23e8dcb66b3fc4707a496664"
+        },
+        {
+          "path": "vba/TaxLawUpdater.bas",
+          "sha": "1c9c18c13755a864287f0107e67b874484eca461"
+        }
+      ]
+    },
+    "m": {
+      "tree": "d6ca196c56e6aa993c153695a99a43a46034fa0e",
+      "count": 41,
+      "files": [
+        {
+          "path": "tools/withholding_reader.py",
+          "sha": "b7dbfcbef3d08a013f6395023dff053c9aa2f5a3"
+        },
+        {
+          "path": "tools/test_recipient_name.py",
+          "sha": "96cad3c054128419c8a1530071c5b839eff2354d"
+        },
+        {
+          "path": "tools/municipality_hint.py",
+          "sha": "f6df4883075c802f7f1813c77396afa44cd70559"
+        },
+        {
+          "path": "tools/audit_withholding_reconciliation.py",
+          "sha": "a0ed345a01e7b7a9808244cfb8e6b1093356296a"
+        },
+        {
+          "path": "tools/audit_insurance_deductions.py",
+          "sha": "94476824c3541f1488af18a1438e86ed0d90a785"
+        },
+        {
+          "path": "tools/test_native_g29_edit_replay.py",
+          "sha": "70bc6b4f4ed184f616bad7a2fa211aaf39cca967"
+        },
+        {
+          "path": "tools/test_native_form_frontiers.py",
+          "sha": "673fa63657ec8538539b76e744004a67154df5ad"
+        },
+        {
+          "path": "tools/test_native_g13_label_conflict.py",
+          "sha": "fe920baa14e6c240dedc43583e0ec5dcea5c0192"
+        },
+        {
+          "path": "tools/test_report_year_binding.py",
+          "sha": "6fa499ebf8a21897f202a4c38f20894685bb693e"
+        },
+        {
+          "path": "tools/test_native_life_g30_label.py",
+          "sha": "67627e3f7168934a62b7b489e79e53e2496a7dc1"
+        },
+        {
+          "path": "tools/test_bridge_numeric_contract.py",
+          "sha": "b01253f9ece6acfe28d191feb9db758d1a8fceb3"
+        },
+        {
+          "path": "tools/automatic_slip_reference.py",
+          "sha": "ddc8f53666c6a60015b0cc1fce35d478ec6f84f0"
+        },
+        {
+          "path": "tools/test_native_font_profile.py",
+          "sha": "bd7ff8008539d9c1b45e42b4bd98aee1e0eeb87f"
+        },
+        {
+          "path": "tools/two_up_withholding.py",
+          "sha": "381b5258208771a7c8f48a66a41f4933af3fec75"
+        },
+        {
+          "path": "tools/audit_tax_tables.py",
+          "sha": "5a9e2c75dd87bde40df6d9c6adac9a19c64e6c50"
+        },
+        {
+          "path": "tools/audit_statutory_tables.py",
+          "sha": "08948938a157a7a2c8c1860479d17e6bc220cb78"
+        },
+        {
+          "path": "tools/recipient_name.py",
+          "sha": "9d6c0023f91788f573c97c1dd1fc5b4852e7f7a1"
+        },
+        {
+          "path": "tools/test_native_basic_amount.py",
+          "sha": "b26cbf08339f9e208a0240e9d51f4a3ff94efa58"
+        },
+        {
+          "path": "tools/test_native_g13_amount_integrity.py",
+          "sha": "1ab3ea7f3166004b35517a3be6cdcebc15bd1933"
+        },
+        {
+          "path": "tools/test_native_label_only_g13.py",
+          "sha": "ecef968e6a7fb5b08e844b0225fa69d367ba911a"
+        },
+        {
+          "path": "tools/test_native_g43_amount_integrity.py",
+          "sha": "6e9f42834d661d3722a2ce4d06aa45b91ddcd1b7"
+        },
+        {
+          "path": "tools/test_native_g26_included.py",
+          "sha": "927b67b3d4cc8ce2235ba21e4b96a5cbb324d450"
+        },
+        {
+          "path": "tools/batch_manual_edit.py",
+          "sha": "7f777b8dba804dd26762ec841a750d86e6f2f8c8"
+        },
+        {
+          "path": "tools/test_native_personal_relief_unavailable.py",
+          "sha": "53edfcbc2c71717d152d15d343694e1648d840b6"
+        },
+        {
+          "path": "tools/test_withholding_reader.py",
+          "sha": "44d735c8995dbc395de8ee0486bd563271acd441"
+        },
+        {
+          "path": "tools/audit_salary_donation_limit.py",
+          "sha": "75a48d0ffaabbf31c2834df05cc6fa821e0ef135"
+        },
+        {
+          "path": "tools/test_native_personal_relief.py",
+          "sha": "910147a270d5165a0813fda7cd83c2bca74b304b"
+        },
+        {
+          "path": "tools/test_native_life_g31_g34_labels.py",
+          "sha": "7dff8876ddb576856b5a81fb3010dd80d6670767"
+        },
+        {
+          "path": "tools/audit_mortgage_filing.py",
+          "sha": "26474b7c359c6c1a424c13edc5f20f637b206bc4"
+        },
+        {
+          "path": "tools/batch_source_deductions.py",
+          "sha": "feccfeadf24b12c0b23842aba8f93805ba06d2fd"
+        },
+        {
+          "path": "tools/audit_salary_filing.py",
+          "sha": "5141159d46f88390a306d14d7babd10087c4b2b5"
+        },
+        {
+          "path": "tools/test_native_amount_unavailable.py",
+          "sha": "0239051a89d95e9518bb1aee5ef92d2fd0a7a038"
+        },
+        {
+          "path": "tools/batch_mortgage_one_stop.py",
+          "sha": "df9476a6eaab93b989a77053aa30144821b24c3a"
+        },
+        {
+          "path": "tools/test_terminal_single_spread.py",
+          "sha": "f9a5cf751020763f219e1cc8fe289a0e0531bf2a"
+        },
+        {
+          "path": "tools/test_native_g32_amount_integrity.py",
+          "sha": "b8ae9c3b402d3b25336e52b5cdec38e74a62c5a5"
+        },
+        {
+          "path": "tools/bulk_salary_only.py",
+          "sha": "5174614d750a86e515deb525cd8157ab94d76ab2"
+        },
+        {
+          "path": "tools/audit_prior_year_projection.py",
+          "sha": "9d5594f05f72b99fbfd3d7cab895b6c294402d50"
+        },
+        {
+          "path": "tools/test_native_withholding_remarks.py",
+          "sha": "f7d45f72809ca0bd3628930e344c2fd62d806c3d"
+        },
+        {
+          "path": "tools/test_housing_g08_source_replay.py",
+          "sha": "386e211e1b34886c0709ccda13117293c274d660"
+        },
+        {
+          "path": "tools/test_native_quake_amount_integrity.py",
+          "sha": "0b626560ea0754cd23e8dcb66b3fc4707a496664"
+        },
+        {
+          "path": "vba/TaxLawUpdater.bas",
+          "sha": "df3de2d1d946c237219f83ea7bd2179c9c09b46e"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2236 @@
+{
+  "dedicated": {
+    "observations": 36,
+    "initial_hold_promotions_fixed": 0,
+    "false_replay_outputs_suppressed": 0,
+    "normal_exact": 6,
+    "prior_hold_exact": 9,
+    "dedicated_existing_guard_exact": 21,
+    "held": {},
+    "unchanged": {
+      "2025-2025-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2025-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "PDF_G46_AMOUNT_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      }
+    }
+  },
+  "formal": {
+    "observations": 36,
+    "initial_hold_promotions_fixed": 21,
+    "false_replay_outputs_suppressed": 42,
+    "normal_exact": 6,
+    "prior_hold_exact": 9,
+    "dedicated_existing_guard_exact": 0,
+    "held": {
+      "2025-2025-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      }
+    },
+    "unchanged": {
+      "2025-2025-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2025-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      }
+    }
+  },
+  "pr9": {
+    "observations": 36,
+    "initial_hold_promotions_fixed": 21,
+    "false_replay_outputs_suppressed": 42,
+    "normal_exact": 6,
+    "prior_hold_exact": 9,
+    "dedicated_existing_guard_exact": 0,
+    "held": {
+      "2025-2025-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2025-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2025-2026-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-missing": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-lower": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-higher": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-zero": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-other_year": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-wrong_total_other": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      },
+      "2026-2026-missing_label": {
+        "source_initial": [
+          "HOLD",
+          "",
+          "MORTGAGE_BASIC_DEDUCTION_REVIEW"
+        ],
+        "old_replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ],
+        "new_replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ],
+        "marker": "INVALID_EDITOR_SOURCE_REIMPORT"
+      }
+    },
+    "unchanged": {
+      "2025-2025-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2025-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2025-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2025-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2025-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-normal": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      },
+      "2026-2026-blank": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-unparsed": {
+        "initial": [
+          "HOLD",
+          "",
+          "PDF_G46_AMOUNT_REVIEW"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-label_only_conflict": {
+        "initial": [
+          "HOLD",
+          "",
+          "AUTO_SOURCE_HOLD"
+        ],
+        "replays": [
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ],
+          [
+            "HOLD",
+            "",
+            "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW"
+          ]
+        ]
+      },
+      "2026-2026-correct_label": {
+        "initial": [
+          "PROVISIONAL",
+          "109000",
+          "AUTO_SOURCE_ASSUMPTION"
+        ],
+        "replays": [
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ],
+          [
+            "PROVISIONAL",
+            "109000",
+            "EDIT_SCENARIO"
+          ]
+        ]
+      }
+    }
+  }
+}

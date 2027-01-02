@@ -1,0 +1,8 @@
+test_actual_acquisition_exact_bytes (test_ci_candidate_receipt_capture_20270102.CiCandidateReceiptCapture.test_actual_acquisition_exact_bytes) ... ok
+test_exact_ci_receipt_owns_both_manifest_roles (test_ci_candidate_receipt_capture_20270102.CiCandidateReceiptCapture.test_exact_ci_receipt_owns_both_manifest_roles) ... ok
+test_linked_receipt_capture_refused (test_ci_candidate_receipt_capture_20270102.CiCandidateReceiptCapture.test_linked_receipt_capture_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.287s
+
+OK
