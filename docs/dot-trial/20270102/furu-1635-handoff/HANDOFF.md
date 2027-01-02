@@ -1,0 +1,8 @@
+# 2027-01-02 16:35 Furu開発
+専用固定製品f23fb4321d4ee02027781e0d63189562bbbe3771 treedacd99e384620dd7ca6695700d6a640fa2ce67ec、正式累積detached54e6e64be4872f49f177df093cde92f7dfc334d8 treefece28332fb415449b0279999ed6d97b23e2ae58、PR9最小detachedc344479dfea64c4b463070cf2852f74fa67c8bf2 tree7b6aad9f749ce65b1df0fcc75d08972ee22c8c99。各8 product/test paths、WF2/3/3 unchanged、main7c502c9/actualPR9 draft98d86fc4/fix8f7b94f5不変。3 LIMITED_REVIEWED。
+A G29住宅控除適用額の原票不一致が再計算で消える問題。固定bulk c215eb1c/bcea08e3/5174614d、edit beb24d96/ac4f6961/7f777b8d。実合成6ページ/枝、2誤109000→HOLD二回、明示正額訂正のみ復帰・取り消しHOLD。D96実PDF（48无編集：30誤→HOLD/6既HOLD12正常、48明示訂正：36誤元値→正しい明示補正後のみPROVISIONAL/12正常）、原本不変、回帰probe証跡保存・CI未追加。税式/承認/年別原票マスタ不変。
+B G4原票ID warning：numeric set 1..D4以外の重複/欠番/0/小数等を明示、正常並替・既計数保持。作者実Calc60/60 old/new3枝10個、旧21異常表示訂正9対照各維持、full39/40/40。D独立source/作者実Calc cached audit、独立Calc再起動不可、実Windows/Excel/VBA未。C reader notices exact Source HEAD二重行検出：実27物理追加18誤→HOLD9正、9/9各、D45物理21旧誤→HOLD24対照。通知真正性別、署名/Apex/24h不変。
+Root selected combined direct52(1skip)/46/41 PASS、初回ローカルsmoke/publish過去blob欠落→既存exact closure復元後PASS。重複加算なし。実機/Excel/VBA/実11/正式ZIP/配布NOT_RUN/HOLD。
+## 公式試験経路
+Run53100564226 FAIL unchanged。固定fix8f7b94f5は現PR9親98d86fc4と同じ基点、1/1承認済み隔離再試験1回未消費。独立Draft PR経路だけでは既存Apex One/owner dispatch/PR9 HEAD verification/release_readiness Branch gateを通れないという具体的新発見。RELEASE_ROUTE.md の既存正式開発枝への非強制限定反映+管理者専用既存手動試験を16:42本人へ新規具体承認依頼、承認待ち。PR9 marker true、[skip ci]付固定候補、実自動起動有無を確認し重複を防ぐ。承認まで正式枝/PR/Workflow/Runner/Actions変更なし、main統合/公開なし。別候補や無承認routeへ流用しない。
+内部既存4 distinct6.2 Astra Ultra指定実backend/shared未確認、外部/追加費用/PC/Runner/Actions/顧客0。予定07:35→接続/実開始遅延→Activity07:42:59、純時間未計測/最低10・20未達。後続Bank枠との純時間二重計上なし。次は新承認状態/固定HEAD/起動済み確認を最優先。ADT停止。
