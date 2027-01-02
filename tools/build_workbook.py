@@ -678,6 +678,9 @@ def build(source, output, *, integration_review=False):
                    'SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),'
                    f'--IFERROR(({orphan_observations})>0,TRUE))>0),'
                    'TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）")')
+    # Numeric source identities must form the set 1..read count. Sorting may
+    # change order, not membership. Preserve all prior status/count formulas.
+    batch["G4"] = '=IF(IFERROR(SUMPRODUCT(--ISNUMBER($B$6:$B$105),--IFERROR((($B$6:$B$105<1)+($B$6:$B$105>D4)+($B$6:$B$105<>INT($B$6:$B$105))+(COUNTIF($B$6:$B$105,$B$6:$B$105)>1))>0,TRUE))>0,TRUE),"原票番号要確認（B列）",' + batch["G4"].value[1:] + ")"
     batch["G4"].alignment = Alignment(wrap_text=True, vertical="center")
     batch["H4"] = batch_status_count("HOLD／要確認")
     batch["K4"] = "全員分PDF出力"

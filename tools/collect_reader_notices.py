@@ -33,7 +33,14 @@ def notice_matches_source(path, head, expected_sha256):
         if not 0 < len(data) <= NOTICE_LIMIT:
             return False
         text = data.decode("utf-8")
+        # The producer declares one source HEAD. A second complete HEAD
+        # assertion, even with matching digest or a repeated same value, makes
+        # the archived document ambiguous. Do not interpret license prose
+        # containing ordinary non-assertion mentions as a producer header.
+        headers = [line for line in text.splitlines()
+                   if re.fullmatch(r"Source HEAD: [0-9a-fA-F]{40}", line)]
         return (text.startswith(f"FurusatoDocumentReader.exe third-party notices\nSource HEAD: {head}\n")
+                and headers == [f"Source HEAD: {head}"]
                 and hashlib.sha256(data).hexdigest() == expected_sha256)
     except (OSError, UnicodeError):
         return False

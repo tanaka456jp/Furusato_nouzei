@@ -631,6 +631,34 @@ def evaluate_page(page: int, evidence: dict) -> dict:
     return row
 
 
+# Preserve the narrowly observed native original G29 contradiction over
+# re-edit. A scenario may proceed only when its explicitly entered G29
+# independently agrees with source-year tax and an entered possible credit.
+G29_RECONCILE = "INVALID_EDITOR_G29_RECONCILE_"
+
+
+def original_g29_guard(evidence, reference):
+    if (evidence.get("format") not in ("PDF_TEXT","PDF_PAGE_SELECTED") or
+            reference.get("status") != "HOLD" or
+            reference.get("reason") != "MORTGAGE_ONE_STOP_REQUIRES_INDIVIDUAL_REVIEW" or
+            not isinstance(evidence.get("warnings"),list) or
+            any(type(w) is not str for w in evidence["warnings"]) or
+            set(evidence["warnings"]) - ALLOWED_SOURCE_WARNINGS):
+        return None
+    f=evidence.get("fields") or {}
+    values=[f.get(k) for k in ("salary_reference","deductions_reference","mortgage_credit","mortgage_possible_credit","mortgage_occupancy_year","mortgage_claim_count")]
+    year=evidence.get("year")
+    if (type(year) is not int or year not in (2025,2026) or
+            any(type(v) is not int or not 0 <= v <= 10**12 for v in values)):
+        return None
+    salary,total,applied,possible,occupancy,claims=values
+    if not (claims==1 and 2023<=occupancy<year and 0<=applied<=possible<=100_000_000 and possible>0):
+        return None
+    from audit_withholding_reconciliation import progressive_income_tax
+    expected=min(possible,progressive_income_tax(max(0,salary-total)//1000*1000))
+    return G29_RECONCILE+str(year) if applied!=expected else None
+
+
 def all_page_rows(path: Path, target_year=None) -> list[dict]:
     """Read all pages independently. One damaged page cannot mix taxpayers."""
     from withholding_reader import PdfBatchSnapshot, extract, pdf_page_count
@@ -667,6 +695,8 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                         reference.get("reason") if reference["status"] == "HOLD" else None)))
                 row["EDIT_WARNINGS"] = retain_original_g08_guard(
                     row["EDIT_WARNINGS"], original_g08_guard(result, reference))
+                row["EDIT_WARNINGS"] = retain_original_g08_guard(
+                    row["EDIT_WARNINGS"], original_g29_guard(result, reference))
                 if reference["status"] == "AUTO_REFERENCE":
                     row["SALARY_INCOME"] = reference["salary_income"]
                     row["REFERENCE_LIMIT"] = reference["limit"]

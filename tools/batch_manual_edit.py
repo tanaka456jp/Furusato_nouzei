@@ -18,6 +18,7 @@ from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
     write_batch_bridge, pack_editor_source, editor_warning_codes,
     G08_GUARD_PREFIX, G08_OLD_PREFIX, G08_GUARD_REIMPORT, retain_original_g08_guard,
+    G29_RECONCILE,
     NATIVE_REVIEW_REASONS, native_hold_reason,
     year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
     EDITOR_ACCEPTED_SOURCE, EDITOR_DISPLAY_SOURCE,
@@ -135,6 +136,11 @@ def evidence_from_edit(row):
 
     # G08 is captured at import, not inferred by the scenario. Unknown,
     # malformed or duplicate reserved tags require the original re-import.
+    g29_tags=[w for w in warnings if w.startswith(G29_RECONCILE)]
+    original_g29=(g29_tags[0] if len(g29_tags)==1 and
+                  g29_tags[0] in (G29_RECONCILE+"2025",G29_RECONCILE+"2026") else None)
+    if original_g29:
+        warnings = [w for w in warnings if w != original_g29]
     original_g08_tags = [w for w in warnings if w.startswith((G08_GUARD_PREFIX, G08_OLD_PREFIX))]
     warnings = [w for w in warnings if not w.startswith((G08_GUARD_PREFIX, G08_OLD_PREFIX))]
     original_g08_guard = None
@@ -148,6 +154,7 @@ def evidence_from_edit(row):
 
     record = {"year": year, "fields": values, "filing_trial_donation": trial_donation,
               "original_g08_guard": original_g08_guard,
+              "original_g29": original_g29,
               "format": row["EDIT_FORMAT"], "warnings": warnings,
               "source_guard_tags": source_tags,
               "source_deduction_guard": source_guard,
@@ -289,6 +296,12 @@ def scenario_for_edit(record):
             and "mortgage_credit" not in fields
             and (housing or "MORTGAGE_APPLIED_CREDIT_MISSING" in warnings)):
         fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+    if record.get("original_g29") and (
+            record["original_g29"] != G29_RECONCILE+str(record["year"]) or
+            record["format"] not in ("PDF_TEXT","PDF_PAGE_SELECTED") or not housing or
+            type(fields.get("mortgage_credit")) is not int or
+            type(fields.get("mortgage_possible_credit")) is not int):
+        fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     if housing:
         possible = fields.get("mortgage_possible_credit")
         # A blank allowable amount can mean the applied credit was fully
@@ -302,6 +315,8 @@ def scenario_for_edit(record):
             possible = applied
         if not 0 < possible <= 100_000_000 or not 0 <= applied <= possible:
             fail("EDIT_MORTGAGE_POSSIBLE_REQUIRED")
+        if record.get("original_g29") and applied != min(tax, possible):
+            fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
         applied = min(tax, possible)
         fields.update(mortgage_credit=applied, mortgage_possible_credit=possible)
     fields["income_tax_withheld"] = ((tax-applied)*1021//100_000)*100
@@ -413,6 +428,8 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
     row.update(pack_editor_source(record, target))
     row["EDIT_WARNINGS"] = retain_original_g08_guard(
         row["EDIT_WARNINGS"], record.get("original_g08_guard"))
+    row["EDIT_WARNINGS"] = retain_original_g08_guard(
+        row["EDIT_WARNINGS"], record.get("original_g29"))
     # Preserve the user's independent donation scenario across re-import.
     trial = record.get("filing_trial_donation")
     row["EDIT_TRIAL_DONATION"] = trial if trial is not None else ""
@@ -538,6 +555,12 @@ def recalculate_file(source: Path, destination: Path):
                 row = evaluated_row(page, hex_name, None, None, None)
                 row["REASON"] = reason
                 row.update(pack_editor_source(retained, target_year))
+                stamped=[w for w in warning.split("|") if w.startswith(G29_RECONCILE)]
+                if stamped:
+                    row["EDIT_WARNINGS"] = retain_original_g08_guard(
+                        row["EDIT_WARNINGS"], stamped[0] if len(stamped)==1 and
+                        stamped[0] in (G29_RECONCILE+"2025",G29_RECONCILE+"2026") else
+                        "INVALID_EDITOR_WARNING_METADATA")
                 row["EDIT_TRIAL_DONATION"] = trial if trial is not None else ""
                 results.append(row)
                 continue

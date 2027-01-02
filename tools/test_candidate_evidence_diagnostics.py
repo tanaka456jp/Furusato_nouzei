@@ -200,7 +200,8 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 "status":"READY_FOR_EXCEL_CROSSCHECK","fields":{"salary_gross":7000000}}))
             return SimpleNamespace(returncode=0)
         for mode in ('valid','missing','empty','bad_digest','wrong_head_same_digest',
-                     'bad_header_same_digest','invalid_utf8_same_digest','oversized','directory'):
+                     'bad_header_same_digest','invalid_utf8_same_digest','oversized','directory',
+                     'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
             with self.subTest(mode=mode), TemporaryDirectory() as root:
                 out,run=self.full_synthetic_candidate(root);receipt=run()
                 notice=out/NOTICE_NAME
@@ -216,12 +217,19 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 elif mode=='oversized':
                     with notice.open('wb') as f:f.truncate(NOTICE_LIMIT+1)
                 elif mode=='directory':notice.unlink();notice.mkdir()
-                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest'):
+                if mode=='second_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense\r\nSource HEAD: '+b'b'*40+b'\r\n')
+                elif mode=='repeated_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nFurusatoDocumentReader.exe third-party notices\nSource HEAD: '+HEAD.encode()+b'\n')
+                elif mode=='valid_body_mentions':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense text discussing Source HEAD: metadata.\n')
+                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest',
+                            'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
                     receipt['third_party_notices_sha256']=sha(notice)
                     (out/'candidate.json').write_text(json.dumps(receipt))
                 archive_bytes=(out/'candidate.json').read_bytes()
                 with patch.object(smoke.subprocess,"run",side_effect=reader) as invoke:
-                    if mode=='valid':
+                    if mode in ('valid','valid_body_mentions'):
                         smoke.smoke(out)
                         invoke.assert_called_once()
                     else:
@@ -253,7 +261,8 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
         artifact={"total_count":1,"artifacts":[{"id":1000,"name":f"{RELEASE_ARTIFACT}_1-1",
                    "expired":False,"workflow_run":{"id":1,"head_sha":HEAD,"head_branch":BRANCH}}]}
         for mode in ('valid','wrong_head_same_digest','bad_header_same_digest',
-                     'invalid_utf8_same_digest','bad_digest','empty','oversized'):
+                     'invalid_utf8_same_digest','bad_digest','empty','oversized',
+                     'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
             with self.subTest(mode=mode), TemporaryDirectory() as root:
                 out,run=self.full_synthetic_candidate(root);receipt=run()
                 notice=out/NOTICE_NAME
@@ -266,7 +275,14 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 elif mode=='empty':notice.write_bytes(b"")
                 elif mode=='oversized':
                     with notice.open('wb') as f:f.truncate(NOTICE_LIMIT+1)
-                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest'):
+                if mode=='second_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense\r\nSource HEAD: '+b'b'*40+b'\r\n')
+                elif mode=='repeated_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nFurusatoDocumentReader.exe third-party notices\nSource HEAD: '+HEAD.encode()+b'\n')
+                elif mode=='valid_body_mentions':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense text discussing Source HEAD: metadata.\n')
+                if mode in ('wrong_head_same_digest','bad_header_same_digest','invalid_utf8_same_digest',
+                            'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
                     receipt['third_party_notices_sha256']=sha(notice)
                     (out/'candidate.json').write_text(json.dumps(receipt))
                 received=Path(root)/"mock-download"
@@ -276,7 +292,7 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 with patch.object(publication,"approved_head"), \
                      patch.object(publication,"api",side_effect=[run_meta,{"total_count":5,"jobs":jobs},artifact]), \
                      patch.object(publication,"gh",side_effect=download) as gh:
-                    if mode=='valid':
+                    if mode in ('valid','valid_body_mentions'):
                         verified=publication.pull_verified_candidate(1,HEAD,received)
                         self.assertEqual(verified['release_decision'],'HOLD')
                         self.assertTrue((received/'release-report.json').is_file())
@@ -294,7 +310,8 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
         # Publication approval is mocked only to isolate the local file
         # gate. The very next step raises a sentinel; no external side
         # effect, no actual approval, and no real publish can occur.
-        for mode in ('valid','wrong_head_same_digest','bad_header_same_digest','bad_digest'):
+        for mode in ('valid','wrong_head_same_digest','bad_header_same_digest','bad_digest',
+                     'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
             with self.subTest(mode=mode),TemporaryDirectory() as root:
                 out,run=self.full_synthetic_candidate(root);receipt=run()
                 notice=out/NOTICE_NAME
@@ -303,7 +320,14 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 elif mode=='bad_header_same_digest':
                     notice.write_bytes(b"another notice\nSource HEAD: "+HEAD.encode()+b"\n")
                 elif mode=='bad_digest':notice.write_bytes(notice.read_bytes()+b"changed")
-                if mode in ('wrong_head_same_digest','bad_header_same_digest'):
+                if mode=='second_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense\r\nSource HEAD: '+b'b'*40+b'\r\n')
+                elif mode=='repeated_head_same_digest':
+                    notice.write_bytes(notice.read_bytes()+b'\nFurusatoDocumentReader.exe third-party notices\nSource HEAD: '+HEAD.encode()+b'\n')
+                elif mode=='valid_body_mentions':
+                    notice.write_bytes(notice.read_bytes()+b'\nLicense text discussing Source HEAD: metadata.\n')
+                if mode in ('wrong_head_same_digest','bad_header_same_digest',
+                            'second_head_same_digest','repeated_head_same_digest','valid_body_mentions'):
                     receipt['third_party_notices_sha256']=sha(notice)
                 (out/'SHA256SUMS.txt').write_text(
                     f'{receipt["archive_sha256"]}  {RELEASE_ZIP}\n'
@@ -311,7 +335,7 @@ class CandidateEvidenceDiagnostics(unittest.TestCase):
                 with patch.object(publication,"require_publication_clearance") as clearance, \
                      patch.object(publication,"approved_head",side_effect=RuntimeError("synthetic cutoff")) as boundary, \
                      patch.object(publication,"gh") as gh,patch.object(publication,"api") as api:
-                    if mode=='valid':
+                    if mode in ('valid','valid_body_mentions'):
                         with self.assertRaisesRegex(RuntimeError,"synthetic cutoff"):
                             publication.publish(out,receipt)
                         boundary.assert_called_once()

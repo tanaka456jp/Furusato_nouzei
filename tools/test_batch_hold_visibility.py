@@ -12,7 +12,7 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 
 NS={"s":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 HOLD="HOLD／要確認"
-LEGEND='=IF(IFERROR(OR(D4<>F4+H4,COUNTA($B$6:$B$105)<>D4,SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),--IFERROR((($A$6:$A$105<>"")+($C$6:$C$105<>"")+($D$6:$D$105<>"")+($E$6:$E$105<>"")+($F$6:$F$105<>"")+($G$6:$G$105<>"")+($H$6:$H$105<>"")+($I$6:$I$105<>"")+($J$6:$J$105<>"")+($K$6:$K$105<>"")+($L$6:$L$105<>"")+($M$6:$M$105<>"")+($N$6:$N$105<>"")+($O$6:$O$105<>"")+($P$6:$P$105<>"")+($Q$6:$Q$105<>"")+($R$6:$R$105<>"")+($S$6:$S$105<>"")+($T$6:$T$105<>"")+($U$6:$U$105<>"")+($V$6:$V$105<>"")+($X$6:$X$105<>""))>0,TRUE))>0),TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）")'
+LEGEND='=IF(IFERROR(SUMPRODUCT(--ISNUMBER($B$6:$B$105),--IFERROR((($B$6:$B$105<1)+($B$6:$B$105>D4)+($B$6:$B$105<>INT($B$6:$B$105))+(COUNTIF($B$6:$B$105,$B$6:$B$105)>1))>0,TRUE))>0,TRUE),"原票番号要確認（B列）",IF(IFERROR(OR(D4<>F4+H4,COUNTA($B$6:$B$105)<>D4,SUMPRODUCT(1- --ISNUMBER($B$6:$B$105),--IFERROR((($A$6:$A$105<>"")+($C$6:$C$105<>"")+($D$6:$D$105<>"")+($E$6:$E$105<>"")+($F$6:$F$105<>"")+($G$6:$G$105<>"")+($H$6:$H$105<>"")+($I$6:$I$105<>"")+($J$6:$J$105<>"")+($K$6:$K$105<>"")+($L$6:$L$105<>"")+($M$6:$M$105<>"")+($N$6:$N$105<>"")+($O$6:$O$105<>"")+($P$6:$P$105<>"")+($Q$6:$Q$105<>"")+($R$6:$R$105<>"")+($S$6:$S$105<>"")+($T$6:$T$105<>"")+($U$6:$U$105<>"")+($V$6:$V$105<>"")+($X$6:$X$105<>""))>0,TRUE))>0),TRUE),"HOLD・未確認あり（J/K確認）","HOLD（橙色・J/K確認）"))'
 RULE='IFERROR(EXACT($J6,"HOLD／要確認"),FALSE)'
 
 def build_slice(source, path):

@@ -8,6 +8,12 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 H="HOLD／要確認"; P="参考額（仮）"
 normal="HOLD（橙色・J/K確認）"; alert="HOLD・未確認あり（J/K確認）"
 CASES={
+ "duplicate_numeric":([("A",1,P),("B",1,H)],(2,1,1,"原票番号要確認（B列）")),
+ "zero_numeric":([("A",0,H)],(1,0,1,"原票番号要確認（B列）")),
+ "fraction_numeric":([("A",0.5,P)],(1,1,0,"原票番号要確認（B列）")),
+ "missing_one":([("A",2,P)],(1,1,0,"原票番号要確認（B列）")),
+ "gap_numeric":([("A",1,P),("B",3,H)],(2,1,1,"原票番号要確認（B列）")),
+ "sorted_valid":([("B",2,H),("A",1,P)],(2,1,1,normal)),
  "normal":([("A",1,P),("B",2,H)],(2,1,1,normal)),
  "empty":([],(0,0,0,normal)),
  "case":([("A",1,"hold／要確認")],(1,0,0,alert)),
