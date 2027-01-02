@@ -1,0 +1,142 @@
+[
+  {
+    "signed": false,
+    "fault": "stable",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "same_size_peer_swap_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:UNSIGNED_CANDIDATE_NOT_IDENTICAL_TO_ACCEPTED_CI_BYTES",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "59676c2c4a690e4f857764d5415043e2be63cd5c2ac76dee7250ba75f750cc3e",
+    "expected_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5"
+  },
+  {
+    "signed": false,
+    "fault": "mtime_touch_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "append_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "31fc3fc263082b1a697423b7e828db719ca052117fef2a8141e2522847f20ace",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "same_bytes_new_inode",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "stable",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "same_size_peer_swap_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:SIGNED_ARCHIVE_LOCAL_EVIDENCE_INVALID",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "59676c2c4a690e4f857764d5415043e2be63cd5c2ac76dee7250ba75f750cc3e",
+    "expected_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5"
+  },
+  {
+    "signed": true,
+    "fault": "mtime_touch_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "append_after_capture",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "2ba439c72fef7333a7a0b054cc528ee7cc5aa79a69ba9d159876c6be2e115c2a",
+    "physical_at_end_sha": "31fc3fc263082b1a697423b7e828db719ca052117fef2a8141e2522847f20ace",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "same_bytes_new_inode",
+    "first_zip_input": [
+      "SpooledTemporaryFile"
+    ],
+    "returned": false,
+    "error": "ValueError:RELEASE_ARCHIVE_CHANGED_DURING_VERIFICATION",
+    "receipt_archive": null,
+    "receipt_reader": null,
+    "expected": "c4974e7b20dd4f18446210bd429a2ae70794f44400a14a2423d14d684f5b0deb",
+    "physical_at_end_sha": "c4974e7b20dd4f18446210bd429a2ae70794f44400a14a2423d14d684f5b0deb",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  }
+]

@@ -1,0 +1,1167 @@
+[
+  {
+    "tag": "G28",
+    "kind": "absent",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "plain_zero",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "blank",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "unit_only",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "zero_yen",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "zero_question",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "zero_minus",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "zero_plus",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "zero_other_digit",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "AMBIGUOUS_earthquake_deduction_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_EARTHQUAKE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_EARTHQUAKE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_EARTHQUAKE_DEDUCTION_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "duplicate_exact",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "short_letters",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "numeric_continuation",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "punctuation_suffix",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "long_aligned",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "long_far",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "remarks_long",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "neighbor_code",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G28",
+    "kind": "neighbor_e03",
+    "fields": [
+      0,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "absent",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "plain_zero",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "blank",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "unit_only",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "zero_yen",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "zero_question",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "zero_minus",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "zero_plus",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "zero_other_digit",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "AMBIGUOUS_old_long_premium_reference",
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_OLD_LONG_PREMIUM_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_OLD_LONG_PREMIUM_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_MULTIPLE_SOURCE_REVIEW",
+        "",
+        "AMBIGUOUS_OLD_LONG_PREMIUM_REFERENCE|INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "duplicate_exact",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "short_letters",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "numeric_continuation",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "punctuation_suffix",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "long_aligned",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ],
+      [
+        "HOLD",
+        "PDF_COUNT_BOX_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|UNSUPPORTED_NATIVE_UNASSIGNED_COUNT"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "long_far",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "remarks_long",
+    "fields": [
+      null,
+      null
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "neighbor_code",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW",
+      "SPOUSE_AGE_AND_INCOME_REVIEW"
+    ],
+    "stages": [
+      [
+        "HOLD",
+        "MORTGAGE_SPOUSE_DEDUCTION_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+      ],
+      [
+        "HOLD",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+      ],
+      [
+        "HOLD",
+        "EDIT_SPOUSE_DEDUCTION_REVIEW",
+        "",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|SPOUSE_AGE_AND_INCOME_REVIEW"
+      ]
+    ]
+  },
+  {
+    "tag": "G45",
+    "kind": "neighbor_e03",
+    "fields": [
+      null,
+      0
+    ],
+    "warnings": [
+      "INCOMPLETE_OR_UNVERIFIED",
+      "MULTIPAGE_SELECTED_PAGE_REVIEW"
+    ],
+    "stages": [
+      [
+        "PROVISIONAL",
+        "AUTO_SOURCE_ASSUMPTION",
+        109000,
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  }
+]

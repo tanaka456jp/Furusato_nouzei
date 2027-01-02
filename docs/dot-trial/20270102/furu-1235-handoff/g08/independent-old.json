@@ -1,0 +1,338 @@
+[
+  {
+    "case": "canonical_reimport",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "selected_reimport",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "legacy_v1",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "leading_zero",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "unknown_version",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "duplicate_valid",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "reserved_nonsense",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "old_plus_current",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "ordinary_unmarked",
+    "stages": [
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284300",
+        ""
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284300",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "valid_v2",
+    "stages": [
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284300",
+        "INVALID_EDITOR_G08_V2_2026_284300_1670000_MISSING"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284300",
+        "INVALID_EDITOR_G08_V2_2026_284300_1670000_MISSING"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_warning",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "AMBIGUOUS_EARTHQUAKE_DEDUCTION_REFERENCE|INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "AMBIGUOUS_EARTHQUAKE_DEDUCTION_REFERENCE|INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "invalid_source_guard",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_SOURCE_METADATA|INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284300",
+        "INVALID_EDITOR_SOURCE_METADATA|INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "legacy_priority",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_REIMPORT_REQUIRED",
+        "",
+        "",
+        "284300",
+        "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_REIMPORT_REQUIRED",
+        "",
+        "",
+        "284300",
+        "INVALID_EDITOR_LEGACY_SOURCE_REIMPORT|INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "missing_required",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_REQUIRED_FIELDS_MISSING",
+        "",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ],
+      [
+        "HOLD",
+        "EDIT_REQUIRED_FIELDS_MISSING",
+        "",
+        "",
+        "284300",
+        "INVALID_EDITOR_G08_REIMPORT"
+      ]
+    ]
+  },
+  {
+    "case": "known_mismatch",
+    "stages": [
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284500",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|INVALID_EDITOR_G08_V2_2026_284500_1670000_MISSING"
+      ],
+      [
+        "HOLD",
+        "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW",
+        "1670000",
+        "",
+        "284500",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|INVALID_EDITOR_G08_V2_2026_284500_1670000_MISSING"
+      ]
+    ]
+  },
+  {
+    "case": "known_mismatch_correction",
+    "stages": [
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284500",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|INVALID_EDITOR_G08_V2_2026_284500_1670000_MISSING"
+      ],
+      [
+        "PROVISIONAL",
+        "EDIT_SCENARIO",
+        "1670000",
+        "109000",
+        "284500",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW|INVALID_EDITOR_G08_V2_2026_284500_1670000_MISSING"
+      ]
+    ]
+  }
+]

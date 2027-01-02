@@ -1,0 +1,142 @@
+[
+  {
+    "signed": false,
+    "fault": "stable",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "same_size_peer_swap_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "021b1818742e0306e8af310e761534c9b8545500ccc75ae13ccc83f97f964625",
+    "expected_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5"
+  },
+  {
+    "signed": false,
+    "fault": "mtime_touch_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "append_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "4d52b949dd604eba406d6f7f41d651b82da123477b907042e0552507e8188548",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": false,
+    "fault": "same_bytes_new_inode",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "stable",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "same_size_peer_swap_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "021b1818742e0306e8af310e761534c9b8545500ccc75ae13ccc83f97f964625",
+    "expected_reader": "c41ec89bf076f0145102b438fbff6b834b899f816420cc50f2935c02b77425d5"
+  },
+  {
+    "signed": true,
+    "fault": "mtime_touch_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "append_after_capture",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "4d52b949dd604eba406d6f7f41d651b82da123477b907042e0552507e8188548",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  },
+  {
+    "signed": true,
+    "fault": "same_bytes_new_inode",
+    "first_zip_input": [
+      "PosixPath"
+    ],
+    "returned": true,
+    "error": null,
+    "receipt_archive": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "receipt_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a",
+    "expected": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "physical_at_end_sha": "fb7a9d3e44d28a4d0fd0c4a84a41144ef06445b13fe0e5a0a91bd738f324dcc8",
+    "expected_reader": "0ef2c6cc8ad0bdd8123f174fe16a6a4422ddd92c2ec43f0bced4045dbed0f64a"
+  }
+]
