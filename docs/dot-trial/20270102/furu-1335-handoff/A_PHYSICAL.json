@@ -1,0 +1,44 @@
+[
+  {
+    "case": "malformed",
+    "wire_status": "HOLD",
+    "wire_amount_present": false,
+    "old_accepts_wire": false,
+    "new_accepts_wire": true
+  },
+  {
+    "case": "missinglabel",
+    "wire_status": "AUTO_REFERENCE",
+    "wire_amount_present": true,
+    "old_accepts_wire": true,
+    "new_accepts_wire": true
+  },
+  {
+    "case": "zero",
+    "wire_status": "AUTO_REFERENCE",
+    "wire_amount_present": true,
+    "old_accepts_wire": true,
+    "new_accepts_wire": true
+  },
+  {
+    "case": "repeat",
+    "wire_status": "HOLD",
+    "wire_amount_present": false,
+    "old_accepts_wire": false,
+    "new_accepts_wire": true
+  },
+  {
+    "case": "unknown_fused",
+    "wire_status": "HOLD",
+    "wire_amount_present": false,
+    "old_accepts_wire": false,
+    "new_accepts_wire": true
+  },
+  {
+    "case": "amount_group",
+    "wire_status": "HOLD",
+    "wire_amount_present": false,
+    "old_accepts_wire": false,
+    "new_accepts_wire": true
+  }
+]

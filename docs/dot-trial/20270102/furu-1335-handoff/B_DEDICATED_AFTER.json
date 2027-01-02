@@ -1,0 +1,82 @@
+{
+  "valid": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "valid-reorder": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "obj-True": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "obj-False": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "obj-FAIL": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "obj-None": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-command_bounds": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-command_captions": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-no_command_overlap": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-focus_and_scroll": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-visible_content_bounds": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "duplicate-rendered_worksheet": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "missing": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "none": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "nested": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "numeric": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ]
+}

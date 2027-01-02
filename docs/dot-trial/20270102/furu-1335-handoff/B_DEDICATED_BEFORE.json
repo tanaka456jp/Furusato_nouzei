@@ -1,0 +1,82 @@
+{
+  "valid": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "valid-reorder": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "obj-True": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "obj-False": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "obj-FAIL": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "obj-None": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-command_bounds": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-command_captions": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-no_command_overlap": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-focus_and_scroll": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-visible_content_bounds": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "duplicate-rendered_worksheet": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ],
+  "missing": [
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE",
+    false,
+    "EXCEL_DISPLAY_SCOPE_INCOMPLETE"
+  ],
+  "none": [
+    "'NoneType' object is not iterable",
+    false,
+    "'NoneType' object is not iterable"
+  ],
+  "nested": [
+    "unhashable type: 'dict'",
+    false,
+    "unhashable type: 'dict'"
+  ],
+  "numeric": [
+    "VALIDATED",
+    true,
+    "DISTRIBUTION_SOURCE_SIZE_OR_DIGEST_MISMATCH"
+  ]
+}
