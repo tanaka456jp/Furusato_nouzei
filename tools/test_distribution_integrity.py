@@ -5,6 +5,9 @@ import unittest
 import warnings
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
+
+import verify_distribution_integrity as integrity
 
 from verify_distribution_integrity import REQUIRED, SCHEMA, inspect_package
 
@@ -58,6 +61,112 @@ class DistributionIntegrityTest(unittest.TestCase):
             inspect_package(self.package, expected_sha256="a" * 64)
         with self.assertRaisesRegex(ValueError, "INVALID_EXPECTED_SHA256"):
             inspect_package(self.package, expected_sha256="invalid")
+
+    def test_same_size_replacement_cannot_mix_archive_and_member_digests(self):
+        other = self.package.with_name("replacement.zip")
+        alternate = dict(self.contents)
+        alternate["README.txt"] = b"R" * len(self.contents["README.txt"])
+        for path, contents in ((self.package, self.contents), (other, alternate)):
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+                for name, data in contents.items():
+                    z.writestr(name, data)
+        self.assertEqual(self.package.stat().st_size, other.stat().st_size)
+        original = self.package.read_bytes()
+        sha = hashlib.sha256(original).hexdigest()
+        other_sha = hashlib.sha256(other.read_bytes()).hexdigest()
+        self.assertNotEqual(sha, other_sha)
+        real_zip = zipfile.ZipFile
+        replaced = False
+        blocked = False
+
+        def replace_then_open(*args, **kwargs):
+            nonlocal replaced, blocked
+            try:
+                other.replace(self.package)
+                replaced = True
+            except PermissionError:
+                # An open Windows handle may prevent the rename itself.
+                blocked = True
+            return real_zip(*args, **kwargs)
+
+        result = None
+        with patch.object(integrity.zipfile, "ZipFile", side_effect=replace_then_open):
+            try:
+                result = inspect_package(self.package, expected_sha256=sha)
+            except ValueError as exc:
+                self.assertEqual(str(exc), "PACKAGE_CHANGED_DURING_INSPECTION")
+        if replaced:
+            self.assertIsNone(result, "mixed archive/member receipt produced")
+            self.assertEqual(hashlib.sha256(self.package.read_bytes()).hexdigest(), other_sha)
+        else:
+            self.assertTrue(blocked, "replacement hook not reached")
+            self.assertEqual(self.package.read_bytes(), original)
+            self.assertEqual(result["archive_sha256"], sha)
+            self.assertEqual(result["member_sha256"]["README.txt"],
+                             hashlib.sha256(self.contents["README.txt"]).hexdigest())
+
+    def test_growth_after_capture_does_not_produce_receipt(self):
+        self.write_package(self.contents)
+        original = self.package.read_bytes()
+        sha = hashlib.sha256(original).hexdigest()
+        real_zip = zipfile.ZipFile
+        appended = False
+        blocked = False
+
+        def append_then_open(*args, **kwargs):
+            nonlocal appended, blocked
+            try:
+                with self.package.open("ab") as f:
+                    f.write(b"synthetic trailing bytes")
+                appended = True
+            except PermissionError:
+                blocked = True
+            return real_zip(*args, **kwargs)
+
+        result = None
+        with patch.object(integrity.zipfile, "ZipFile", side_effect=append_then_open):
+            try:
+                result = inspect_package(self.package, expected_sha256=sha)
+            except ValueError as exc:
+                self.assertEqual(str(exc), "PACKAGE_CHANGED_DURING_INSPECTION")
+        if appended:
+            self.assertIsNone(result, "receipt produced for changed package")
+            self.assertGreater(self.package.stat().st_size, len(original))
+        else:
+            self.assertTrue(blocked, "growth hook not reached")
+            self.assertEqual(self.package.read_bytes(), original)
+            self.assertEqual(result["archive_sha256"], sha)
+
+    def test_disk_spool_is_closed_and_receipt_matches_captured_bytes(self):
+        self.write_package(self.contents)
+        before = self.package.read_bytes()
+        opened = []
+        real_spool = integrity.tempfile.SpooledTemporaryFile
+
+        def disk_spool(*args, **kwargs):
+            kwargs["max_size"] = 1
+            f = real_spool(*args, **kwargs)
+            opened.append(f)
+            return f
+
+        with patch.object(integrity.tempfile, "SpooledTemporaryFile", side_effect=disk_spool):
+            result = inspect_package(self.package, expected_sha256=hashlib.sha256(before).hexdigest())
+        self.assertEqual(len(opened), 1)
+        self.assertTrue(opened[0]._rolled)
+        self.assertTrue(opened[0].closed)
+        self.assertEqual(self.package.read_bytes(), before)
+        self.assertEqual(result["member_sha256"],
+                         {k: hashlib.sha256(v).hexdigest() for k, v in self.contents.items()})
+        self.assertEqual(result["release_decision"], "HOLD")
+
+    def test_size_boundary_remains_fail_closed(self):
+        self.write_package(self.contents)
+        size = self.package.stat().st_size
+        with patch.object(integrity, "MAX_PACKAGE_BYTES", size):
+            self.assertEqual(inspect_package(self.package)["release_decision"], "HOLD")
+        with patch.object(integrity, "MAX_PACKAGE_BYTES", size - 1):
+            with self.assertRaisesRegex(ValueError, "INVALID_PACKAGE_SIZE_OR_PATH"):
+                inspect_package(self.package)
 
 
 if __name__ == "__main__":

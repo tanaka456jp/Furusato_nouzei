@@ -1,0 +1,23 @@
+test_same_size_replacement_cannot_mix_archive_and_member_digests (test_distribution_integrity.DistributionIntegrityTest.test_same_size_replacement_cannot_mix_archive_and_member_digests) ... FAIL
+test_growth_after_capture_does_not_produce_receipt (test_distribution_integrity.DistributionIntegrityTest.test_growth_after_capture_does_not_produce_receipt) ... FAIL
+
+======================================================================
+FAIL: test_same_size_replacement_cannot_mix_archive_and_member_digests (test_distribution_integrity.DistributionIntegrityTest.test_same_size_replacement_cannot_mix_archive_and_member_digests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic baseline test directory>/test_distribution_integrity.py", line 99, in test_same_size_replacement_cannot_mix_archive_and_member_digests
+    self.assertIsNone(result, "mixed archive/member receipt produced")
+AssertionError: {'schema': 'furusato-distribution-integrity/v1', 'release_decision': 'HOLD', 'archive_integrity': 'STRUCTURE_CRC_AND_SHA256_VERIFIED', 'archive_sha256': '3adf3b03a96917301e7e841e6efbc9fb34a5b386527cb2a0e8944e6148fc66ea', 'member_sha256': {'FurusatoDocumentReader.exe': 'dae575ece0a4ce3ce5c233e7da8affde1119bb4d60dce20fc7f22244c473d524', 'Furusato_nouzei.xlsx': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'README.txt': '16c00355fdcf993e082a34740eabec6a04416768049dcee26bee9d33c5c35d05', 'START_SETUP.cmd': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'TaxLawUpdater.bas': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'setup.ps1': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f'}, 'authenticode': 'NOT_VERIFIED_BY_THIS_TOOL', 'operator_release_approval': 'NOT_PROVIDED', 'note': 'Archive integrity is not code signing, human tax approval or authorization to distribute.'} is not None : mixed archive/member receipt produced
+
+======================================================================
+FAIL: test_growth_after_capture_does_not_produce_receipt (test_distribution_integrity.DistributionIntegrityTest.test_growth_after_capture_does_not_produce_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<synthetic baseline test directory>/test_distribution_integrity.py", line 133, in test_growth_after_capture_does_not_produce_receipt
+    self.assertIsNone(result, "receipt produced for changed package")
+AssertionError: {'schema': 'furusato-distribution-integrity/v1', 'release_decision': 'HOLD', 'archive_integrity': 'STRUCTURE_CRC_AND_SHA256_VERIFIED', 'archive_sha256': '079a4eb76e881ee79d91496ca9eb52691fab6f54ff8c11a95a24b7f587e926f8', 'member_sha256': {'FurusatoDocumentReader.exe': 'dae575ece0a4ce3ce5c233e7da8affde1119bb4d60dce20fc7f22244c473d524', 'Furusato_nouzei.xlsx': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'README.txt': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'START_SETUP.cmd': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'TaxLawUpdater.bas': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f', 'setup.ps1': '62cb3912473c8220666dabd7c2957208f25125067db91a5f805c4695f26b742f'}, 'authenticode': 'NOT_VERIFIED_BY_THIS_TOOL', 'operator_release_approval': 'NOT_PROVIDED', 'note': 'Archive integrity is not code signing, human tax approval or authorization to distribute.'} is not None : receipt produced for changed package
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+FAILED (failures=2)

@@ -1,0 +1,61 @@
+{
+  "old": "a5e0e8958d3851344ead32deeccc4218f8e6a81b",
+  "new": "0cb7f24dbe208eae76c5f356f513cf94cda72817",
+  "records": [
+    {
+      "mode": "stable",
+      "version": "old",
+      "outcome": "RECEIPT_HOLD",
+      "failure": null
+    },
+    {
+      "mode": "stable",
+      "version": "candidate",
+      "outcome": "RECEIPT_HOLD",
+      "failure": null
+    },
+    {
+      "mode": "same-size-replace-during-capture",
+      "version": "old",
+      "outcome": "RECEIPT_HOLD",
+      "failure": null
+    },
+    {
+      "mode": "same-size-replace-during-capture",
+      "version": "candidate",
+      "outcome": "HOLD",
+      "failure": "PACKAGE_CHANGED_DURING_INSPECTION"
+    },
+    {
+      "mode": "mtime-only-during-capture",
+      "version": "old",
+      "outcome": "RECEIPT_HOLD",
+      "failure": null
+    },
+    {
+      "mode": "mtime-only-during-capture",
+      "version": "candidate",
+      "outcome": "HOLD",
+      "failure": "PACKAGE_CHANGED_DURING_INSPECTION"
+    },
+    {
+      "mode": "grow-during-capture",
+      "version": "old",
+      "outcome": "HOLD",
+      "failure": "PACKAGE_SHA256_MISMATCH"
+    },
+    {
+      "mode": "grow-during-capture",
+      "version": "candidate",
+      "outcome": "HOLD",
+      "failure": "PACKAGE_CHANGED_DURING_INSPECTION"
+    },
+    {
+      "mode": "natural-rollover",
+      "version": "candidate",
+      "outcome": "RECEIPT_HOLD",
+      "bytes": 9437896
+    }
+  ],
+  "windows": "NOT_RUN"
+}

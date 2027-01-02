@@ -1,0 +1,13 @@
+test_disk_spool_is_closed_and_receipt_matches_captured_bytes (test_distribution_integrity.DistributionIntegrityTest.test_disk_spool_is_closed_and_receipt_matches_captured_bytes) ... ok
+test_duplicate_and_traversal_entries_are_rejected (test_distribution_integrity.DistributionIntegrityTest.test_duplicate_and_traversal_entries_are_rejected) ... ok
+test_growth_after_capture_does_not_produce_receipt (test_distribution_integrity.DistributionIntegrityTest.test_growth_after_capture_does_not_produce_receipt) ... ok
+test_healthy_zip_never_authorizes_release (test_distribution_integrity.DistributionIntegrityTest.test_healthy_zip_never_authorizes_release) ... ok
+test_missing_binary_or_added_python_source_is_rejected (test_distribution_integrity.DistributionIntegrityTest.test_missing_binary_or_added_python_source_is_rejected) ... ok
+test_same_size_replacement_cannot_mix_archive_and_member_digests (test_distribution_integrity.DistributionIntegrityTest.test_same_size_replacement_cannot_mix_archive_and_member_digests) ... ok
+test_size_boundary_remains_fail_closed (test_distribution_integrity.DistributionIntegrityTest.test_size_boundary_remains_fail_closed) ... ok
+test_stale_or_fake_expected_checksum_is_rejected (test_distribution_integrity.DistributionIntegrityTest.test_stale_or_fake_expected_checksum_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.018s
+
+OK
