@@ -1,0 +1,94 @@
+{
+  "synthetic_PDF_people": 8,
+  "original_hold": 5,
+  "valid_controls": 3,
+  "two_replays": [
+    [
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "0",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ],
+    [
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "109000",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ],
+      [
+        "PROVISIONAL",
+        "0",
+        "INCOMPLETE_OR_UNVERIFIED|MULTIPAGE_SELECTED_PAGE_REVIEW"
+      ]
+    ]
+  ],
+  "extra_correct_undo": 0,
+  "tamper_replays": 0,
+  "input_bytes_unchanged": true
+}

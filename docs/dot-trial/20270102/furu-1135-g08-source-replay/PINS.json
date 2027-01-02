@@ -1,0 +1,56 @@
+{
+  "dedicated": {
+    "tools/bulk_salary_only.py": [
+      "c988e1673ca855bde11b5bc21d53cf813cf2e7d6",
+      "2a9a39114b9dbd028d4b05951b7ed02a8ddeab1c"
+    ],
+    "tools/batch_manual_edit.py": [
+      "43f173bd67cdf3be3fa9eb23d2a55d6e1db65f20",
+      "61a893c972caeb6dbfd9a7c9d23428e168983ca6"
+    ],
+    "tools/test_batch_manual_edit.py": [
+      "708bf265bc9cbf14a706a6d2a1023d95794a606b",
+      "1679389e68a7e1f9336c4b7ad4b4b39589a0f1f4"
+    ],
+    "tools/test_g08_source_replay.py": [
+      null,
+      "f488a4478730727fb705372f8461b138cee174d2"
+    ]
+  },
+  "formal": {
+    "tools/bulk_salary_only.py": [
+      "45223b558fa588b4b411c0345fcb8dd76f714424",
+      "f41d4d767e6279c048b69cf6dcde42a5bfb9f249"
+    ],
+    "tools/batch_manual_edit.py": [
+      "d040bf0c1428aea09107c48904e58687a55356d7",
+      "9f52926f592664729d0f943906d30775d9ef88b7"
+    ],
+    "tools/test_batch_manual_edit.py": [
+      "54311224992f39b1f68c442040c0766bbd12f9ca",
+      "c0a5ac99481fcacca12ce1efd5c08749e2ab2284"
+    ],
+    "tools/test_g08_source_replay.py": [
+      null,
+      "f488a4478730727fb705372f8461b138cee174d2"
+    ]
+  },
+  "pr9": {
+    "tools/bulk_salary_only.py": [
+      "d526ecc7c8aa4ce7c6cac2afe7378593f266df8f",
+      "346a581392e08b15fd7b289ec6b58f3a9374b07a"
+    ],
+    "tools/batch_manual_edit.py": [
+      "d71e163a44368d2fce3f2408d8c7718f06ab11ee",
+      "f29766d8fbd3de8ea250e36e5b334c3def4367d8"
+    ],
+    "tools/test_batch_manual_edit.py": [
+      "9f0f921655d2a04b8f979c75ff77914936608d8d",
+      "6c27b3f32b9419048af84d16c83dab8b520b899e"
+    ],
+    "tools/test_g08_source_replay.py": [
+      null,
+      "f488a4478730727fb705372f8461b138cee174d2"
+    ]
+  }
+}

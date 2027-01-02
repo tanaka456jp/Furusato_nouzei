@@ -740,6 +740,15 @@ class MissingG26SourceGuidance(unittest.TestCase):
 from test_warning_source_admission import WarningSourceAdmissionTests
 
 
+def load_tests(loader, tests, pattern):
+    # The existing direct Workflow entry now includes the physical source
+    # provenance fixture; no Workflow/dependency change.
+    if pattern is None:
+        from test_g08_source_replay import OriginalG08ReplayTests
+        tests.addTests(loader.loadTestsFromTestCase(OriginalG08ReplayTests))
+    return tests
+
+
 if __name__ == "__main__":
     from test_batch_recalculate_create_only import BatchEditPublishTests
     from test_recovered_input_boundaries import RecoveredInputBoundaries

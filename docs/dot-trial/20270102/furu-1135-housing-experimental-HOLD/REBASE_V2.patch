@@ -1,0 +1,79 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -918,6 +918,65 @@
+         entries.pop()
+     value = number(entries[0][4]) if len(entries) == 1 else None
+     return value is None or value != proposed
++
++
++def _native_housing_detail_veto(words, ink_rows, fields):
++    """Review a G35/G36 value lane; never infer a claim count or ceiling."""
++    groups = {}
++    for word in words:
++        match = re.fullmatch(r"(G35|G36)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
++        if match:
++            groups.setdefault(match[1], []).append(word)
++    # Long alphabetic suffixes can be ordinary identifiers in remarks. They
++    # only veto where tied to an exact same-code anchor by the existing row
++    # and value-span geometry; a separate form/remarks boundary owns its text.
++    fences = [w for w in words if re.fullmatch(r"[GNEL][0-9]{2}", w[4])
++              or w[4] in {"摘要", "摘要欄", "摘要:", "摘要："}]
++    for word in words:
++        long_hit = re.fullmatch(r"(G35|G36)[A-Za-z]{3,}", word[4])
++        if not long_hit:
++            continue
++        tag = long_hit[1]
++        cy = (word[1] + word[3]) / 2
++        for code in tuple(groups.get(tag, ())):
++            if code[4] != tag or abs(cy - (code[1] + code[3]) / 2) > 9:
++                continue
++            if word[2] < code[0] - _NATIVE_VALUE_SPAN or word[0] > code[2] + _NATIVE_VALUE_SPAN:
++                continue
++            left, right = sorted((word[0], code[0]))
++            if any(fence is not code and left < fence[0] < right
++                   and abs((fence[1] + fence[3]) / 2 - cy) <= 9 for fence in fences):
++                continue
++            groups[tag].append(word)
++            break
++    if not groups:
++        return
++    anchors = _native_code_anchors(words, fused_g26_boundary=True,
++                                   strict_native_g46=True, strict_native_g47=True,
++                                   native_g47_ink_rows=ink_rows, strict_native_g20=True)
++    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
++    # A nearby damaged housing anchor cannot lend its value to the other box.
++    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
++    for tag, hits in groups.items():
++        field = CODE_MAP[tag]
++        warning = "AMBIGUOUS_" + field  # existing source/editor warning enum
++        if len(hits) != 1 or hits[0][4] != tag:
++            yield field, warning
++            continue
++        unit = "回" if tag == "G35" else "円"
++        entries = sorted((w for w in words if _in_code_value_region(hits[0], w, anchors)),
++                         key=lambda w: w[0])
++        if not entries or (len(entries) == 1 and entries[0][4] == unit):
++            if field in fields:
++                yield field, warning
++            continue
++        if len(entries) == 2 and entries[1][4] == unit:
++            entries.pop()
++        token = entries[0][4] if len(entries) == 1 else None
++        value = number(token) if token is not None and (
++            tag == "G36" or re.fullmatch(r"[0-9０-９]{1,12}", token)) else None
++        if value is None or value != fields.get(field):
++            yield field, warning
+ 
+ 
+ def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
+@@ -1919,6 +1978,10 @@
+     if not vals:
+         vals,label_flags=extract_labelled(text,with_flags=True)
+         flags.extend(label_flags)
++    if native_pdf:
++        for field, warning in _native_housing_detail_veto(words, native_g47_ink_rows, vals):
++            flags.append(warning)
++            vals.pop(field, None)
+     if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
+         vals.pop("under16_count", None)
+     if native_pdf:

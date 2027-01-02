@@ -17,6 +17,7 @@ from audit_withholding_reconciliation import reconcile, progressive_income_tax
 from bulk_salary_only import (
     COLUMNS, REPORT_COLUMNS, EDIT_COLUMNS, EDIT_FIELDS, _life_deductions,
     write_batch_bridge, pack_editor_source, editor_warning_codes,
+    G08_GUARD_PREFIX, G08_OLD_PREFIX, G08_GUARD_REIMPORT, retain_original_g08_guard,
     NATIVE_REVIEW_REASONS, native_hold_reason,
     year_order_diagnostic_warnings_clear, SOURCE_DEDUCTION_HOLDS, SOURCE_GUARD_PREFIX, SOURCE_GUARD_SENTINEL,
     EDITOR_ACCEPTED_SOURCE, EDITOR_DISPLAY_SOURCE,
@@ -131,7 +132,22 @@ def evidence_from_edit(row):
     if any(len(code) > 64 or not CODE.fullmatch(code) for code in warnings):
         fail("EDIT_WARNINGS_INVALID")
     warnings, source_tags, source_guard = _source_deduction_guard(warnings)
+
+    # G08 is captured at import, not inferred by the scenario. Unknown,
+    # malformed or duplicate reserved tags require the original re-import.
+    original_g08_tags = [w for w in warnings if w.startswith((G08_GUARD_PREFIX, G08_OLD_PREFIX))]
+    warnings = [w for w in warnings if not w.startswith((G08_GUARD_PREFIX, G08_OLD_PREFIX))]
+    original_g08_guard = None
+    if original_g08_tags:
+        if (len(original_g08_tags) == 1 and re.fullmatch(
+                G08_GUARD_PREFIX + r"V2_(?:2025|2026)_(?:0|[1-9][0-9]{0,11})_(?:0|[1-9][0-9]{0,11})_(?:MISSING|0|[1-9][0-9]{0,11})",
+                original_g08_tags[0])):
+            original_g08_guard = original_g08_tags[0]
+        else:
+            original_g08_guard = G08_GUARD_REIMPORT
+
     record = {"year": year, "fields": values, "filing_trial_donation": trial_donation,
+              "original_g08_guard": original_g08_guard,
               "format": row["EDIT_FORMAT"], "warnings": warnings,
               "source_guard_tags": source_tags,
               "source_deduction_guard": source_guard,
@@ -240,6 +256,20 @@ def scenario_for_edit(record):
                          "UNSUPPORTED_", "UNVERIFIED_", "OCR_REQUIRES_VERIFICATION",
                          "YEAR_NOT_APPROVED")) for w in warnings):
         raise _FatalEditorSourceWarning("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+
+    original_guard = record.get("original_g08_guard")
+    if original_guard is not None:
+        captured = re.fullmatch(G08_GUARD_PREFIX + r"V2_(2025|2026)_(0|[1-9][0-9]{0,11})_(0|[1-9][0-9]{0,11})_(MISSING|0|[1-9][0-9]{0,11})", original_guard)
+        if (captured is None or int(captured[1]) != record["year"] or
+                fields.get("income_tax_withheld") != int(captured[2]) or
+                fields.get("deductions_reference") != int(captured[3]) or
+                fields.get("life_deduction_reference") != (0 if captured[4] == "MISSING" else int(captured[4])) or
+                any(fields.get(k) not in (None, 0) for k in
+                    ("mortgage_credit", "mortgage_possible_credit",
+                     "mortgage_occupancy_year", "mortgage_claim_count")) or
+                reconcile(record["year"], fields).get("source_tax") != "MATCH"):
+            fail("EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
+
     taxable = max(0, fields["salary_reference"] -
                   fields["deductions_reference"]) // 1000 * 1000
     tax = progressive_income_tax(taxable)
@@ -373,6 +403,7 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
             elif (auto.get("reason") == "SOURCE_TARGET_UNAPPROVED"
                     and type(record["year"]) is int and type(target) is int
                     and record["year"] == 2026 and target == 2025
+                    and record.get("original_g08_guard") is None
                     and year_order_diagnostic_warnings_clear(
                         editor_warning_codes(record.get("warnings")))):
                 row["REASON"] = "EDIT_SOURCE_YEAR_AFTER_TARGET"
@@ -380,6 +411,8 @@ def evaluated_row(page, name_hex, record, target, total, reason="EDIT_INPUT_REVI
                 row["REASON"] = (auto.get("reason") if auto.get("reason") in specific
                                  else "EDIT_SOURCE_TAX_OR_DEDUCTIONS_REVIEW")
     row.update(pack_editor_source(record, target))
+    row["EDIT_WARNINGS"] = retain_original_g08_guard(
+        row["EDIT_WARNINGS"], record.get("original_g08_guard"))
     # Preserve the user's independent donation scenario across re-import.
     trial = record.get("filing_trial_donation")
     row["EDIT_TRIAL_DONATION"] = trial if trial is not None else ""

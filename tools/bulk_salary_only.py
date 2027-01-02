@@ -145,6 +145,53 @@ def editor_warning_codes(warnings):
     return joined if len(joined) <= 250 else "INVALID_EDITOR_WARNING_OVERFLOW"
 
 
+
+# Imported G08 mismatch provenance in the existing protected warning field.
+# Old readers treat INVALID_ as HOLD; the wire itself is not authentication.
+G08_GUARD_PREFIX = "INVALID_EDITOR_G08_"
+G08_OLD_PREFIX = "INVALID_EDITOR_SOURCE_G08_"
+G08_GUARD_REIMPORT = G08_GUARD_PREFIX + "REIMPORT"
+
+
+def original_g08_guard(evidence, reference):
+    # Reserved tags can only originate here, never from arbitrary reader
+    # warning text. Such a collision stays re-import-only.
+    warnings = evidence.get("warnings")
+    if isinstance(warnings, list) and any(type(w) is str and
+            w.upper().startswith((G08_GUARD_PREFIX, G08_OLD_PREFIX)) for w in warnings):
+        return G08_GUARD_REIMPORT
+    if (reference.get("status") != "HOLD" or
+            reference.get("reason") != "SOURCE_TAX_NOT_RECONCILED" or
+            evidence.get("format") not in ("PDF_TEXT", "PDF_PAGE_SELECTED")):
+        return None
+    fields = evidence.get("fields") or {}
+    if any(fields.get(k) not in (None, 0) for k in
+           ("mortgage_credit", "mortgage_possible_credit",
+            "mortgage_occupancy_year", "mortgage_claim_count")):
+        return None
+    year, observed = evidence.get("year"), fields.get("income_tax_withheld")
+    total = fields.get("deductions_reference")
+    life = fields.get("life_deduction_reference") if "life_deduction_reference" in fields else None
+    if (type(year) is not int or year not in (2025, 2026) or
+            any(type(v) is not int or not 0 <= v < 10**12 for v in (observed, total)) or
+            ("life_deduction_reference" in fields and (type(life) is not int or not 0 <= life < 10**12))):
+        return G08_GUARD_REIMPORT
+    # Preserve printed deduction totals too: an initial source-tax mismatch
+    # may be caused by an inconsistent G06/G27, not by G08 itself.
+    token = G08_GUARD_PREFIX + f"V2_{year}_{observed}_{total}_" + ("MISSING" if life is None else str(life))
+    return token if len(token) <= 64 else G08_GUARD_REIMPORT
+
+
+def retain_original_g08_guard(codes, tag):
+    if tag is None:
+        return codes
+    combined = editor_warning_codes(([v for v in codes.split("|") if v] + [tag]))
+    if combined == "INVALID_EDITOR_WARNING_OVERFLOW":
+        # Never drop the fatal source status when the private wire is full.
+        return "INVALID_EDITOR_WARNING_OVERFLOW|" + tag
+    return combined
+
+
 def year_order_diagnostic_warnings_clear(value):
     """New year-order reason cannot mask invalid or fatal editor warnings.
 
@@ -615,6 +662,8 @@ def all_page_rows(path: Path, target_year=None) -> list[dict]:
                 row.update(pack_editor_source(
                     result, target_year, source_hold_reason=(
                         reference.get("reason") if reference["status"] == "HOLD" else None)))
+                row["EDIT_WARNINGS"] = retain_original_g08_guard(
+                    row["EDIT_WARNINGS"], original_g08_guard(result, reference))
                 if reference["status"] == "AUTO_REFERENCE":
                     row["SALARY_INCOME"] = reference["salary_income"]
                     row["REFERENCE_LIMIT"] = reference["limit"]

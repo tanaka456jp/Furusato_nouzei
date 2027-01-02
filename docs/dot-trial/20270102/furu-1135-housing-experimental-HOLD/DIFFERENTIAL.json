@@ -1,0 +1,48 @@
+{
+  "experimental": "HOLD",
+  "base_v2_exact_same": 60,
+  "v2_to_v5": [
+    {
+      "stage": 0,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    },
+    {
+      "stage": 1,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    },
+    {
+      "stage": 2,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    }
+  ],
+  "base_to_v5": [
+    {
+      "stage": 0,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    },
+    {
+      "stage": 1,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    },
+    {
+      "stage": 2,
+      "false_provisional_to_hold": 33,
+      "unchanged_provisional": 26,
+      "unchanged_prior_hold": 1
+    }
+  ],
+  "windows": "NOT_RUN",
+  "actual_slips": "NOT_RUN",
+  "pdfium": "actual synthetic",
+  "input_source_mutated": 0
+}

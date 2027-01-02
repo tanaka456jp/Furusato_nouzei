@@ -1,0 +1,191 @@
+--- a/tools/withholding_reader.py
++++ b/tools/withholding_reader.py
+@@ -918,6 +918,144 @@
+         entries.pop()
+     value = number(entries[0][4]) if len(entries) == 1 else None
+     return value is None or value != proposed
++
++
++def _native_housing_detail_veto(words, ink_rows, fields):
++    """Review a G35/G36 value lane; never infer a claim count or ceiling."""
++    groups = {}
++    for word in words:
++        match = re.fullmatch(r"(G35|G36)(?:[^A-Za-z].*|[A-Za-z]{1,2})?", word[4])
++        if match:
++            groups.setdefault(match[1], []).append(word)
++    # Long alphabetic suffixes can be ordinary identifiers in remarks. They
++    # only veto where tied to an exact same-code anchor by the existing row
++    # and value-span geometry; a separate form/remarks boundary owns its text.
++    fences = [w for w in words if re.fullmatch(r"[GNEL][0-9]{2}", w[4])
++              or w[4] in {"摘要", "摘要欄", "摘要:", "摘要："}]
++    for word in words:
++        long_hit = re.fullmatch(r"(G35|G36)[A-Za-z]{3,}", word[4])
++        if not long_hit:
++            continue
++        tag = long_hit[1]
++        cy = (word[1] + word[3]) / 2
++        for code in tuple(groups.get(tag, ())):
++            if code[4] != tag or abs(cy - (code[1] + code[3]) / 2) > 9:
++                continue
++            if word[2] < code[0] - _NATIVE_VALUE_SPAN or word[0] > code[2] + _NATIVE_VALUE_SPAN:
++                continue
++            left, right = sorted((word[0], code[0]))
++            if any(fence is not code and left < fence[0] < right
++                   and abs((fence[1] + fence[3]) / 2 - cy) <= 9 for fence in fences):
++                continue
++            groups[tag].append(word)
++            break
++    if not groups:
++        return
++    anchors = _native_code_anchors(words, fused_g26_boundary=True,
++                                   strict_native_g46=True, strict_native_g47=True,
++                                   native_g47_ink_rows=ink_rows, strict_native_g20=True)
++    anchors.extend(w for w in words if re.fullmatch(r"[NEL][0-9]{2}", w[4]))
++    # A nearby damaged housing anchor cannot lend its value to the other box.
++    anchors.extend(w for tag, hits in groups.items() for w in hits if w[4] != tag)
++    for tag, hits in groups.items():
++        field = CODE_MAP[tag]
++        warning = "AMBIGUOUS_" + field  # existing source/editor warning enum
++        if len(hits) != 1 or hits[0][4] != tag:
++            yield field, warning
++            continue
++        unit = "回" if tag == "G35" else "円"
++        entries = sorted((w for w in words if _in_code_value_region(hits[0], w, anchors)),
++                         key=lambda w: w[0])
++        if not entries or (len(entries) == 1 and entries[0][4] == unit):
++            if field in fields:
++                yield field, warning
++            continue
++        if len(entries) == 2 and entries[1][4] == unit:
++            entries.pop()
++        token = entries[0][4] if len(entries) == 1 else None
++        value = number(token) if token is not None and (
++            tag == "G36" or re.fullmatch(r"[0-9０-９]{1,12}", token)) else None
++        if value is None or value != fields.get(field):
++            yield field, warning
++
++
++def _native_housing_fence_paint_veto(text_page, group, index_map):
++    # An exact remarks heading only needs its visible 摘要 glyphs: the
++    # optional full-width colon can have narrow ink under the numeric
++    # paint profile and is not essential to the explicit heading.
++    if len(group) == 1 and group[0][4] in {"摘要", "摘要欄", "摘要:", "摘要："}:
++        key = id(group[0])
++        indices = index_map.get(key)
++        if not indices or len(indices) < 2:
++            return True
++        return _native_word_paint_veto(text_page, group, {key:indices[:2]})
++    return _native_word_paint_veto(text_page, group, index_map)
++
++
++def _native_sole_long_housing_review(words, ink_rows, may_be_obscured):
++    """Veto only a damaged sole label in a witnessed aligned housing strip.
++
++    The strip localizes possible ambiguity; it never assigns the adjoining
++    numeral, a count, ceiling, blank, or zero. Without that geometry the
++    token may be an ordinary identifier; other source checks remain active.
++    """
++    exact = [w for w in words if re.fullmatch(r"[GNEL][0-9]{2}", w[4])]
++    remarks = [w for w in words if w[4] in {"摘要", "摘要欄", "摘要:", "摘要："}]
++    def ink(w):
++        return ink_rows.get(id(w))
++    def center(w):
++        b = ink(w)
++        return (b[0] + b[1]) / 2
++    def shares_row(a, b):
++        return abs((a[1] + a[3] - b[1] - b[3]) / 2) <= 9
++
++    for tag, sibling in (("G35", "G36"), ("G36", "G35")):
++        # Exact same-code anchor and short damage use the V2 path, not
++        # this independent sole-long token geometry.
++        if any(re.fullmatch(tag + r"(?:[^A-Za-z].*|[A-Za-z]{1,2})?", w[4])
++               for w in words):
++            continue
++        start = [w for w in exact if w[4] == "G29"]
++        other = [w for w in exact if w[4] == sibling]
++        if len(start) != 1 or len(other) != 1:
++            continue
++        a, b = start[0], other[0]
++        if ink(a) is None or ink(b) is None:
++            continue
++        ah, bh = ink(a)[1] - ink(a)[0], ink(b)[1] - ink(b)[0]
++        if not (3 <= min(ah,bh) <= max(ah,bh) <= 20
++                and max(ah,bh) <= 1.5 * min(ah,bh)
++                and abs(a[0]-b[0]) <= 4):
++            continue
++        pitch = (center(b) - center(a)) / (2 if tag == "G35" else 1)
++        if not min(ah,bh) <= pitch <= 5 * max(ah,bh):
++            continue
++        expected_y = center(a) + (1 if tag == "G35" else 2) * pitch
++        expected_x = (a[0]+b[0])/2
++        for word in words:
++            if not re.fullmatch(tag + r"[A-Za-z]{3,}", word[4]) or ink(word) is None:
++                continue
++            h = ink(word)[1] - ink(word)[0]
++            if not (0.65 * min(ah,bh) <= h <= 1.5 * max(ah,bh)
++                    and abs(word[0]-expected_x) <= 4
++                    and abs(center(word)-expected_y) <= max(2, min(5, 0.65 * min(ah,bh)))):
++                continue
++            # A confirmed visible same-row remarks heading or another
++            # exact code that actually owns this lane may fence the text.
++            # A hidden/overpainted/unproved fence cannot erase ambiguity.
++            if any(0 <= word[0]-fence[2] <= _NATIVE_VALUE_SPAN
++                   and shares_row(fence, word)
++                   and not any(fence[0] < code[0] < word[0] and shares_row(code, word)
++                               for code in exact)
++                   and not may_be_obscured([fence]) for fence in remarks):
++                continue
++            if any(_in_code_value_region(fence, word, exact) and
++                   not may_be_obscured([fence]) for fence in exact):
++                continue
++            # Even ordinary paint is insufficient to prove what a long
++            # identifier means. With doubtful paint, remain equally HOLD.
++            yield "AMBIGUOUS_" + CODE_MAP[tag]
++            break
+ 
+ 
+ def extract_codes(words, *, fused_g26_boundary=False, strict_native_g46=False,
+@@ -1328,7 +1466,8 @@
+                 "".join(letters))
+         words.append(word)
+         if (native_g47_ink_rows is not None
+-                and (re.fullmatch(r"G[0-9]{2}", word[4]) or _fused_g47_token(word[4]))):
++                and (re.fullmatch(r"G[0-9]{2}", word[4]) or _fused_g47_token(word[4])
++                     or re.fullmatch(r"(?:G35|G36)[A-Za-z]{3,}", word[4]))):
+             # The suffix may use a different font. Measure just the three
+             # code glyphs in PDFium's tight, rather than loose, ink boxes.
+             try:
+@@ -1346,6 +1485,8 @@
+                 or word[4].casefold() in {"page", "p."} or re.fullmatch(r"[GEN][0-9]{2}", word[4])
+                 or _native_count(word[4]) is not None
+                 or _PERSON_UNIT_COUNT.fullmatch(word[4])
++                or re.fullmatch(r"(?:G35|G36)[A-Za-z]{3,}|L[0-9]{2}", word[4])
++                or word[4] in {"摘要", "摘要欄", "摘要:", "摘要："}
+                 or (check_recipient and word[1] < 230 and len(word[4]) <= 64))):
+             count_word_indices[id(word)] = tuple(indices)
+         letters.clear()
+@@ -1620,6 +1761,9 @@
+                                       unsafe_amount_words=unsafe_amount_words,
+                                       native_g47_ink_rows=native_g47_ink_rows,
+                                       count_word_indices=count_word_indices, check_recipient=check_recipient)
++                    flags.extend(_native_sole_long_housing_review(
++                        words, native_g47_ink_rows,
++                        lambda group: _native_housing_fence_paint_veto(text_page, group, count_word_indices)))
+                     if _native_g20_paint_veto(text_page, words, count_word_indices, native_g47_ink_rows):
+                         flags.append(G20_UNPARSED)
+                     if TITLE in compact(text):
+@@ -1919,6 +2063,14 @@
+     if not vals:
+         vals,label_flags=extract_labelled(text,with_flags=True)
+         flags.extend(label_flags)
++    if native_pdf:
++        for field, warning in _native_housing_detail_veto(words, native_g47_ink_rows, vals):
++            flags.append(warning)
++            vals.pop(field, None)
++        for tag in ("G35", "G36"):
++            field = CODE_MAP[tag]
++            if "AMBIGUOUS_" + field in flags:
++                vals.pop(field, None)
+     if native_pdf and (G20_UNPARSED in flags or UNASSIGNED_NATIVE_COUNT in flags):
+         vals.pop("under16_count", None)
+     if native_pdf:
