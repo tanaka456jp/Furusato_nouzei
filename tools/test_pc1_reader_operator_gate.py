@@ -66,6 +66,26 @@ class GateContractTest(unittest.TestCase):
         self.assertNotIn("contents: write", package)
         self.assertIn("Furusato_ReadyToUse_REVIEW_HOLD_", package)
 
+    def test_pr9_scoped_candidate_requires_compile_signing_same_owner_dispatch(self):
+        branch = "feature/excel-simulation-ux-20261215"
+        step = self.workflow.split(
+            "Compile the source project and select a verified VBA signing route", 1
+        )[1].split("Independent PC1 source-only full Excel acceptance (HOLD)", 1)[0]
+        expected = (
+            "github.event_name == 'workflow_dispatch' &&\n"
+            "           github.repository == 'tanaka456jp/Furusato_nouzei' &&\n"
+            "           github.actor == 'tanaka456jp' &&\n"
+            f"           github.ref == 'refs/heads/{branch}'"
+        )
+        self.assertEqual(step.count(expected), 1)
+        self.assertIn("$env:RUNNER_NAME -cne 'PC1-Furusato-Excel'", step)
+        for receipt in ("compile_source.json", "compile_final.json",
+                        "release_runner.json", "release_signing.json"):
+            self.assertIn(receipt, step)
+        self.assertIn('github.event.pull_request.number == 5', step)
+        self.assertIn('verify_vbe_compile.ps1', step)
+        self.assertIn('try_release_excel_signature.ps1', step)
+
     def test_saved_pdf_import_control_gate_precedes_final_publication(self):
         setup = (ROOT / "tools/setup.ps1").read_text(encoding="utf-8-sig")
         guard = setup.split("# Read-only, macros-disabled reopen of the SAVED bytes.", 1)[1]

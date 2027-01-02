@@ -600,7 +600,11 @@ jobs:
         if: >-
           success() && (github.event.pull_request.number == 5 ||
           (github.event_name == 'workflow_dispatch' &&
-           github.ref == 'refs/heads/fix/excel-2026-salary-nta-20261107'))
+           github.ref == 'refs/heads/fix/excel-2026-salary-nta-20261107') ||
+          (github.event_name == 'workflow_dispatch' &&
+           github.repository == 'tanaka456jp/Furusato_nouzei' &&
+           github.actor == 'tanaka456jp' &&
+           github.ref == 'refs/heads/feature/excel-simulation-ux-20261215'))
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
