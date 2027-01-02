@@ -1,0 +1,8 @@
+test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) ... ok
+test_pre_signing_receipt_only_after_signed_validation (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_pre_signing_receipt_only_after_signed_validation) ... ok
+test_valid_and_other_invalid_payloads_unchanged (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_valid_and_other_invalid_payloads_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.044s
+
+OK

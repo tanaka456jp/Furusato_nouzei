@@ -162,13 +162,28 @@ def main():
     return 0
 
 
+def _candidate_evidence(path, name):
+    """Keep evidence refusal fail-closed and identify only its fixed role."""
+    from release_readiness import read_evidence
+    try:
+        return read_evidence(path)
+    except FileNotFoundError:
+        raise ValueError("RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:" + name) from None
+    except OSError:
+        raise ValueError("RELEASE_EVIDENCE_IO_ERROR:" + name) from None
+    except ValueError as exc:
+        if str(exc) != "RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED":
+            raise
+        raise ValueError("RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:" + name) from None
+
+
 def build_automated_candidate(head, run_id, run_attempt, jobs, book, reader, excel_dir,
                               display_dir, pdf_dir, reader_report, output):
     from collect_reader_notices import NOTICE_NAME, NOTICE_LIMIT
     from package_ready_to_use_review import package_distribution
     from record_ci_acceptance import digest_file
     from release_readiness import (AUTOMATED_SCHEMA, RELEASE_JOBS, RELEASE_ZIP, VERSION,
-                                   read_evidence, require, valid_sha, validate_runner)
+                                   require, valid_sha, validate_runner)
     from verify_excel_release_candidate import verify_distribution
 
     require(type(run_id) is int and run_id > 0 and type(run_attempt) is int and run_attempt > 0,
@@ -176,7 +191,7 @@ def build_automated_candidate(head, run_id, run_attempt, jobs, book, reader, exc
     require(jobs == {job: "success" for job in RELEASE_JOBS if job != "ready_to_use_review"},
             "CANDIDATE_CI_PREREQUISITES_INCOMPLETE")
     book_sha, reader_sha = digest_file(book), digest_file(reader)
-    reader_evidence = read_evidence(reader_report)
+    reader_evidence = _candidate_evidence(reader_report, "reader_build.json")
     notice = reader_report.with_name(NOTICE_NAME)
     require(notice.is_file() and 0 < notice.stat().st_size <= NOTICE_LIMIT,
             "THIRD_PARTY_NOTICES_MISSING")
@@ -196,13 +211,13 @@ def build_automated_candidate(head, run_id, run_attempt, jobs, book, reader, exc
              "release_signing.json")
     folders = (excel_dir, excel_dir, excel_dir, excel_dir, display_dir, pdf_dir,
                excel_dir, excel_dir, excel_dir, excel_dir)
-    reports = [read_evidence(folder / name) for name, folder in zip(names, folders)]
+    reports = [_candidate_evidence(folder / name, name) for name, folder in zip(names, folders)]
     runner = reports[0]
     require(runner.get("run_id") == run_id and runner.get("run_attempt") == run_attempt,
             "EXCEL_RUNNER_WRONG_RUN_ATTEMPT")
     scope = validate_runner(head, book_sha, *reports)
     if scope["signing_state"] == "SIGNED":
-        before = read_evidence(excel_dir / "excel_before_signing.json")
+        before = _candidate_evidence(excel_dir / "excel_before_signing.json", "excel_before_signing.json")
         require(before.get("schema") == "furusato-excel-acceptance/v1"
                 and before.get("status") == "PASS"
                 and isinstance(before.get("workbook_sha256"), str)

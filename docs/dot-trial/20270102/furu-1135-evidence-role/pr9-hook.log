@@ -1,0 +1,14 @@
+test_bad_paper_rejected (test_prepare_official_excel_release.OfficialStagingTest.test_bad_paper_rejected) ... ok
+test_claim_remains_hold (test_prepare_official_excel_release.OfficialStagingTest.test_claim_remains_hold) ... ok
+test_paper_is_optional_for_offline_staging (test_prepare_official_excel_release.OfficialStagingTest.test_paper_is_optional_for_offline_staging) ... ok
+test_private_staging_evidence_rejects_conflicting_json_keys (test_prepare_official_excel_release.OfficialStagingTest.test_private_staging_evidence_rejects_conflicting_json_keys) ... ok
+test_staging_is_exact_and_cannot_publish (test_prepare_official_excel_release.OfficialStagingTest.test_staging_is_exact_and_cannot_publish) ... ok
+test_unsigned_stage_uses_versioned_generic_paper_receipt (test_prepare_official_excel_release.OfficialStagingTest.test_unsigned_stage_uses_versioned_generic_paper_receipt) ... ok
+test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) ... ok
+test_pre_signing_receipt_only_after_signed_validation (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_pre_signing_receipt_only_after_signed_validation) ... ok
+test_valid_and_other_invalid_payloads_unchanged (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_valid_and_other_invalid_payloads_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.067s
+
+OK

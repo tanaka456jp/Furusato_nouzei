@@ -1,0 +1,588 @@
+test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) ... 
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='directory') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='missing') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='empty') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='oversized') ... FAIL
+  test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='directory') ... FAIL
+test_pre_signing_receipt_only_after_signed_validation (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_pre_signing_receipt_only_after_signed_validation) ... FAIL
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json
+?                                           ++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json
+?                                           ++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json
+?                                           ++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='reader_build.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:reader_build.json
+?                                           ++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_runner.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_runner.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json
+?                                           ++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json
+?                                           ++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json
+?                                           ++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_acceptance.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_acceptance.json
+?                                           ++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_source.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_source.json
+?                                           ++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json
+?                                           +++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json
+?                                           +++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json
+?                                           +++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='compile_final.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:compile_final.json
+?                                           +++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json
+?                                           ++++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json
+?                                           ++++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json
+?                                           ++++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='display_acceptance.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:display_acceptance.json
+?                                           ++++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json
+?                                           +++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json
+?                                           +++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json
+?                                           +++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='audit.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:audit.json
+?                                           +++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json
+?                                           +++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json
+?                                           +++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json
+?                                           +++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_bridge.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_bridge.json
+?                                           +++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='vbaupdater_push.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:vbaupdater_push.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='excel_gas_41_comparison.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_gas_41_comparison.json
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='oversized')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_missing_empty_oversized_role_and_no_candidate_output (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_missing_empty_oversized_role_and_no_candidate_output) (name='release_signing.json', mode='directory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 46, in test_missing_empty_oversized_role_and_no_candidate_output
+    self.assertEqual(str(err.exception),"RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:"+name)
+AssertionError: 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED' != 'RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json'
+- RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
++ RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:release_signing.json
+?                                           +++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_pre_signing_receipt_only_after_signed_validation (test_candidate_evidence_diagnostics.CandidateEvidenceDiagnostics.test_pre_signing_receipt_only_after_signed_validation)
+----------------------------------------------------------------------
+ValueError: RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/695f3308cb86/furu-jan2-root/dedicated/base/tools/test_candidate_evidence_diagnostics.py", line 54, in test_pre_signing_receipt_only_after_signed_validation
+    with self.assertRaisesRegex(ValueError,"^RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_before_signing.json$"):run()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "^RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED:excel_before_signing.json$" does not match "RELEASE_EVIDENCE_FILE_MISSING_OR_OVERSIZED"
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.059s
+
+FAILED (failures=45)

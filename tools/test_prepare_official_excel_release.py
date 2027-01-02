@@ -194,5 +194,12 @@ class OfficialStagingTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SOURCE_CHANGED"):
                 stage(original, Path(d) / "new", "v4.18.34", report)
 
+def load_tests(loader, tests, pattern):
+    if pattern is None:
+        from test_candidate_evidence_diagnostics import CandidateEvidenceDiagnostics
+        tests.addTests(loader.loadTestsFromTestCase(CandidateEvidenceDiagnostics))
+    return tests
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
